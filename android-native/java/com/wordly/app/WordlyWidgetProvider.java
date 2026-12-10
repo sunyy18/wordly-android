@@ -65,10 +65,10 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.widget_meaning, mainText);
         views.setTextColor(R.id.widget_example, secondaryText);
         views.setTextColor(R.id.widget_footer, secondaryText);
-        views.setText(R.id.widget_word, prefs.getString("word", "Wordly"));
-        views.setText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
-        views.setText(R.id.widget_example, prefs.getString("example", ""));
-        views.setText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
+        views.setTextViewText(R.id.widget_word, prefs.getString("word", "Wordly"));
+        views.setTextViewText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
+        views.setTextViewText(R.id.widget_example, prefs.getString("example", ""));
+        views.setTextViewText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
         views.setViewVisibility(R.id.widget_date, prefs.getBoolean("showDate", true) ? android.view.View.VISIBLE : android.view.View.GONE);
 
         String content = prefs.getString("content", "meaning");

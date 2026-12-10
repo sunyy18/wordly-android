@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart({
       server: { entry: "./src/server.ts" },
+      prerender: { concurrency: 2 },
       spa: { enabled: true, prerender: { outputPath: "/index.html" } },
     }),
     viteReact(),
