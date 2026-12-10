@@ -1,0 +1,7 @@
+{
+  "appId": "com.wordly.app",
+  "versionName": "5.9.8",
+  "versionCode": 5009008,
+  "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
+  "releaseNotes": "Wordly app improvements and fixes."
+}

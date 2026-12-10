@@ -1,0 +1,162 @@
+import { cp, mkdir, readFile, writeFile, access } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const androidRoot = path.join(root, "android");
+const patchOnly = process.argv.includes("--patch-only");
+
+async function exists(file) {
+  try { await access(file); return true; } catch { return false; }
+}
+
+function run(command, args, cwd = root) {
+  const result = spawnSync(command, args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed with exit code ${result.status}`);
+}
+
+function androidVersionCode(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version);
+  if (!match) throw new Error(`Invalid app version "${version}". Use MAJOR.MINOR.PATCH.`);
+  const code = Number(match[1]) * 1_000_000 + Number(match[2]) * 1_000 + Number(match[3]);
+  if (!Number.isSafeInteger(code) || code <= 0 || code > 2_100_000_000) {
+    throw new Error(`Version ${version} cannot be represented as a valid Android versionCode.`);
+  }
+  return code;
+}
+
+const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+const versionName = packageJson.version;
+const versionCode = androidVersionCode(versionName);
+
+if (!(await exists(androidRoot))) {
+  if (patchOnly) throw new Error("Android project is missing. Run npm run android:setup first.");
+  console.log("Creating the native Android project with Capacitor...");
+  run("npx", ["cap", "add", "android"]);
+}
+
+const javaSource = path.join(root, "android-native", "java", "com", "wordly", "app");
+const javaTarget = path.join(androidRoot, "app", "src", "main", "java", "com", "wordly", "app");
+const resSource = path.join(root, "android-native", "res");
+const resTarget = path.join(androidRoot, "app", "src", "main", "res");
+const manifestPath = path.join(androidRoot, "app", "src", "main", "AndroidManifest.xml");
+const gradlePath = path.join(androidRoot, "app", "build.gradle");
+
+await mkdir(javaTarget, { recursive: true });
+await mkdir(resTarget, { recursive: true });
+await cp(javaSource, javaTarget, { recursive: true, force: true });
+await cp(resSource, resTarget, { recursive: true, force: true });
+
+let manifest = await readFile(manifestPath, "utf8");
+function addPermission(permission) {
+  const tag = `<uses-permission android:name="${permission}" />`;
+  if (!manifest.includes(tag)) manifest = manifest.replace(/<application\b/, `${tag}\n    <application`);
+}
+addPermission("android.permission.POST_NOTIFICATIONS");
+addPermission("android.permission.REQUEST_INSTALL_PACKAGES");
+
+const widgetReceiver = 'android:name="com.wordly.app.WordlyWidgetProvider"';
+if (!manifest.includes(widgetReceiver)) {
+  const receiver = `
+        <receiver
+            android:name="com.wordly.app.WordlyWidgetProvider"
+            android:label="Wordly"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wordly_widget_info" />
+        </receiver>
+`;
+  manifest = manifest.replace("</application>", `${receiver}    </application>`);
+}
+
+// Use the actual Wordly launcher artwork rather than Capacitor's starter icon.
+manifest = manifest.replace(/<application\b([^>]*)>/, (full, attrs) => {
+  let next = attrs;
+  for (const attribute of ["icon", "roundIcon"]) {
+    const value = `android:${attribute}="@drawable/wordly_launcher"`;
+    if (new RegExp(`android:${attribute}\\s*=`).test(next)) {
+      next = next.replace(new RegExp(`android:${attribute}\\s*=\\s*["'][^"']*["']`), value);
+    } else {
+      next += ` ${value}`;
+    }
+  }
+  if (/android:label\s*=/.test(next)) {
+    next = next.replace(/android:label\s*=\s*["'][^"']*["']/, 'android:label="@string/app_name"');
+  } else {
+    next += ' android:label="@string/app_name"';
+  }
+  return `<application${next}>`;
+});
+
+const providerName = 'android:name="androidx.core.content.FileProvider"';
+const providerBlocks = manifest.match(/<provider\b[\s\S]*?<\/provider>/g) ?? [];
+const existingFileProvider = providerBlocks.find((block) => block.includes(providerName));
+if (existingFileProvider) {
+  // Capacitor already creates a FileProvider, but its default paths do not
+  // include the external-files/Download folder used by the APK updater.
+  let updatedProvider = existingFileProvider.replace(/<meta-data\b[^>]*>/g, (tag) => {
+    if (!tag.includes("android.support.FILE_PROVIDER_PATHS")) return tag;
+    if (/android:resource=/.test(tag)) return tag.replace(/android:resource="[^"]+"/, 'android:resource="@xml/wordly_file_paths"');
+    return tag.replace(/\s*\/?>$/, ' android:resource="@xml/wordly_file_paths" />');
+  });
+  if (!updatedProvider.includes("android.support.FILE_PROVIDER_PATHS")) {
+    updatedProvider = updatedProvider.replace("</provider>", `            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/wordly_file_paths" />\n        </provider>`);
+  }
+  manifest = manifest.replace(existingFileProvider, updatedProvider);
+} else {
+  const provider = `
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${'${applicationId}'}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/wordly_file_paths" />
+        </provider>
+`;
+  manifest = manifest.replace("</application>", `${provider}    </application>`);
+}
+
+// Keyboard resize + hardware acceleration are important for a responsive WebView shell.
+manifest = manifest.replace(/<activity\b([^>]*android:name="\.MainActivity"[^>]*)>/, (full, attrs) => {
+  const selfClosing = /\/\s*$/.test(attrs);
+  let next = attrs.replace(/\/\s*$/, "");
+  if (!/android:windowSoftInputMode=/.test(next)) next += ' android:windowSoftInputMode="adjustResize"';
+  if (!/android:hardwareAccelerated=/.test(next)) next += ' android:hardwareAccelerated="true"';
+  return `<activity${next}${selfClosing ? " /" : ""}>`;
+});
+await writeFile(manifestPath, manifest);
+
+if (await exists(gradlePath)) {
+  let gradle = await readFile(gradlePath, "utf8");
+  gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
+  gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "${versionName}"`);
+
+  // Configure a release signing block only when a private signing key is supplied by CI.
+  // Local setup remains usable without exposing or inventing a signing key.
+  const hasReleaseKeystore = Boolean(process.env.WORDLY_UPLOAD_KEYSTORE);
+  if (hasReleaseKeystore && !gradle.includes("WORDLY_UPLOAD_KEYSTORE")) {
+    const signingBlock = `\n    signingConfigs {\n        release {\n            storeFile file(System.getenv("WORDLY_UPLOAD_KEYSTORE") ?: "wordly-release.jks")\n            storePassword System.getenv("WORDLY_UPLOAD_STORE_PASSWORD") ?: ""\n            keyAlias System.getenv("WORDLY_UPLOAD_KEY_ALIAS") ?: ""\n            keyPassword System.getenv("WORDLY_UPLOAD_KEY_PASSWORD") ?: ""\n        }\n    }\n`;
+    gradle = gradle.replace(/android\s*\{/, (opening) => `${opening}${signingBlock}`);
+  }
+  if (hasReleaseKeystore && !/signingConfig\s+signingConfigs\.release/.test(gradle)) {
+    const releaseBlock = /(buildTypes\s*\{[\s\S]*?release\s*\{)/;
+    if (releaseBlock.test(gradle)) {
+      gradle = gradle.replace(releaseBlock, "$1\n            signingConfig signingConfigs.release");
+    } else {
+      gradle = gradle.replace(/buildTypes\s*\{/, (opening) => `${opening}\n        release { signingConfig signingConfigs.release }`);
+    }
+  }
+  await writeFile(gradlePath, gradle);
+}
+
+console.log(`Wordly Android native sources installed. App version ${versionName} (versionCode ${versionCode}).`);
+console.log("Widget, update installer, FileProvider, notification permission and edge-to-edge setup are configured.");
+console.log("Next: run npx cap sync android, then build with Android Studio or Gradle.");

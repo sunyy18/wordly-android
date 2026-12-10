@@ -1,0 +1,133 @@
+name: Publish signed Wordly Android release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Validate release signing secrets
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WORDLY_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.WORDLY_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WORDLY_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing WORDLY_UPLOAD_KEYSTORE_BASE64" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "Missing WORDLY_UPLOAD_STORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing WORDLY_UPLOAD_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing WORDLY_UPLOAD_KEY_PASSWORD" && exit 1)
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wordly-upload-key.jks"
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build bundled web app
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_WORDLY_UPDATE_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/android-update.json
+
+      - name: Generate Android project and install native features
+        run: |
+          npm run android:setup
+          npx cap sync android
+          node scripts/setup-android.mjs --patch-only
+        env:
+          WORDLY_UPLOAD_KEYSTORE: ${{ runner.temp }}/wordly-upload-key.jks
+          WORDLY_UPLOAD_STORE_PASSWORD: ${{ secrets.WORDLY_UPLOAD_STORE_PASSWORD }}
+          WORDLY_UPLOAD_KEY_ALIAS: ${{ secrets.WORDLY_UPLOAD_KEY_ALIAS }}
+          WORDLY_UPLOAD_KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
+
+      - name: Build signed APK
+        run: cd android && ./gradlew --no-daemon assembleRelease
+        env:
+          WORDLY_UPLOAD_KEYSTORE: ${{ runner.temp }}/wordly-upload-key.jks
+          WORDLY_UPLOAD_STORE_PASSWORD: ${{ secrets.WORDLY_UPLOAD_STORE_PASSWORD }}
+          WORDLY_UPLOAD_KEY_ALIAS: ${{ secrets.WORDLY_UPLOAD_KEY_ALIAS }}
+          WORDLY_UPLOAD_KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
+
+      - name: Prepare stable APK filename
+        run: cp android/app/build/outputs/apk/release/app-release.apk wordly-release.apk
+
+      - name: Create update manifest
+        id: release_meta
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const [major, minor, patch] = pkg.version.split('.').map(Number);
+          const versionCode = major * 1000000 + minor * 1000 + patch;
+          const manifest = {
+            appId: 'com.wordly.app',
+            versionName: pkg.version,
+            versionCode,
+            apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/wordly-release.apk`,
+            releaseNotes: `Wordly ${pkg.version} includes the latest app improvements.`
+          };
+          fs.writeFileSync('android-update.json', JSON.stringify(manifest, null, 2) + '\n');
+          if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${pkg.version}`) {
+            console.error(`The git tag must match package.json version (v${pkg.version}).`);
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\nversion_code=${versionCode}\n`);
+          NODE
+
+      - name: Publish GitHub release and update manifest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.release_meta.outputs.version }}
+          name: Wordly ${{ steps.release_meta.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          files: |
+            wordly-release.apk
+            android-update.json
+          make_latest: true
+          generate_release_notes: true
+
+      - name: Publish the update manifest to the public app channel
+        shell: bash
+        run: |
+          cp android-update.json "$RUNNER_TEMP/android-update.json"
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$RUNNER_TEMP/android-update.json" android-update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-update.json
+          if git diff --cached --quiet; then
+            echo "The update manifest is already current."
+          else
+            git commit -m "chore: publish Wordly update manifest [skip ci]"
+            git push origin main
+          fi
