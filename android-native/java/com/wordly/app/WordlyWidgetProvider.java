@@ -67,10 +67,10 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.widget_example, secondaryText);
 
         String wordText = prefs.getString("word", "Wordly");
-        views.setText(R.id.widget_word, wordText);
-        views.setText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
-        views.setText(R.id.widget_example, prefs.getString("example", ""));
-        views.setText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
+        views.setTextViewText(R.id.widget_word, wordText);
+        views.setTextViewText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
+        views.setTextViewText(R.id.widget_example, prefs.getString("example", ""));
+        views.setTextViewText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
         views.setViewVisibility(R.id.widget_date, prefs.getBoolean("showDate", false) ? android.view.View.VISIBLE : android.view.View.GONE);
 
         String content = prefs.getString("content", "meaning");
@@ -109,7 +109,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 java.util.Calendar localDate = java.util.Calendar.getInstance();
                 long dayNumber = (long) localDate.get(java.util.Calendar.YEAR) * 366L
                         + localDate.get(java.util.Calendar.DAY_OF_YEAR);
-                int index = (int) Math.floorMod((long) learner.hashCode() + dayNumber, candidates.length());
+                int len = candidates.length(); int index = (int) ((((long) learner.hashCode() + dayNumber) % len + len) % len);
                 JSONObject selected = candidates.getJSONObject(index);
                 prefs.edit()
                     .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
