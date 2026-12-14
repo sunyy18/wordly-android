@@ -146,7 +146,7 @@ const DEFAULT_STATE: AppState = {
   needsPractice: [], totalDiscovered: 0, discovered: [], discoveredTerms: [], collections: { "Daily English": [], "Difficult Words": [], "Interview Vocabulary": [], "New Discoveries": [] },
   struggles: [], learningStyle: [], wordNeeds: [], reminder: false, reminderTime: "08:00", avatar: "",
   recallStats: {}, reviewSchedule: {}, quizHistory: [], offlinePacks: [], xp: 0, xpAwardLog: [], knownTodayLog: [],
-  reelBackground: "wordly", accentTheme: "violet", fontStyle: "editorial", textSize: "medium",
+  reelBackground: "paper", accentTheme: "violet", fontStyle: "editorial", textSize: "medium",
   widgetBackground: "wordly", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
   notificationEnabled: false, notificationTime: "08:00", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: false,
 };
@@ -1084,12 +1084,12 @@ function Index() {
     }
     if (currentRank.level > prevXpLevelRef.current) {
       prevXpLevelRef.current = currentRank.level;
-      giveHaptic("success");
+      void performHaptic(app.preferences.haptics, "success");
       setLevelUpRank({ level: currentRank.level, title: currentRank.title, xp: currentXp });
     } else if (currentRank.level < prevXpLevelRef.current) {
       prevXpLevelRef.current = currentRank.level;
     }
-  }, [app.xp, ready, accountDataLoaded, giveHaptic]);
+  }, [app.xp, ready, accountDataLoaded, app.preferences.haptics]);
 
   useEffect(() => {
     if (activeQuiz !== "challenge" || quizCompleted || quizSelected !== null) return;
@@ -1474,7 +1474,7 @@ function Index() {
     const settleTimer = window.setTimeout(() => {
       if (goalCompletionShownFor.current === todayKey) return;
       goalCompletionShownFor.current = todayKey;
-      giveHaptic("success");
+      void performHaptic(app.preferences.haptics, "success");
       setDailyGoalCompleteOpen(true);
     }, 360);
     return () => window.clearTimeout(settleTimer);
@@ -1780,7 +1780,7 @@ function Index() {
   }
 
   function recordLearned(word: VocabularyWord, announce = true) {
-    giveHaptic("success");
+    void performHaptic(app.preferences.haptics, "success");
     const today = getLocalDateKey();
     setApp((previous) => ({
       ...previous,
