@@ -1,18 +1,61 @@
-import { useState, type FormEvent } from "react";
-import { ArrowRight, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { AlertCircle, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   updateProfile,
 } from "firebase/auth";
 import { auth, googleProvider, isFirebaseConfigured } from "@/lib/firebase";
 
 type AuthMode = "signin" | "signup";
 
-export function AuthScreen({ onGuest }: { onGuest: () => void }) {
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getAuthErrorMessage(caught: unknown, fallback: string): string {
+  const code = caught && typeof caught === "object" && "code" in caught
+    ? String((caught as { code?: unknown }).code ?? "")
+    : "";
+  switch (code) {
+    case "auth/invalid-email":
+      return "Enter a valid email address.";
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/invalid-credential":
+      return "Incorrect email or password.";
+    case "auth/email-already-in-use":
+      return "An account with this email already exists. Try signing in.";
+    case "auth/weak-password":
+      return "Choose a stronger password (at least 6 characters).";
+    case "auth/too-many-requests":
+      return "Too many attempts. Wait a moment and try again.";
+    case "auth/network-request-failed":
+      return "No internet connection. Check your network and try again.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Google sign-in was cancelled.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized for sign-in yet.";
+    case "auth/user-disabled":
+      return "This account has been disabled.";
+    default:
+      return caught instanceof Error && caught.message ? caught.message : fallback;
+  }
+}
+
+export function AuthScreen({
+  onGuest,
+  onNotify,
+  animateFromSplash = false,
+}: {
+  onGuest: () => void;
+  onNotify?: (message: string, kind: "success" | "error") => void;
+  animateFromSplash?: boolean;
+}) {
   const [mode, setMode] = useState<AuthMode>("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -22,29 +65,63 @@ export function AuthScreen({ onGuest }: { onGuest: () => void }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  useEffect(() => {
+    if (!auth || !isFirebaseConfigured) return;
+    let cancelled = false;
+    void getRedirectResult(auth)
+      .then((result) => {
+        if (!cancelled && result?.user) {
+          onNotify?.("Signed in with Google", "success");
+        }
+      })
+      .catch((caught) => {
+        if (cancelled) return;
+        const msg = getAuthErrorMessage(caught, "Google sign-in failed. Please try again.");
+        setError(msg);
+        onNotify?.(msg, "error");
+      });
+    return () => { cancelled = true; };
+  }, [onNotify]);
+
+  function reportError(message: string) {
+    setNotice("");
+    setError(message);
+    onNotify?.(message, "error");
+  }
+
+  function reportSuccess(message: string) {
+    setError("");
+    setNotice(message);
+    onNotify?.(message, "success");
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
     if (!auth || !isFirebaseConfigured) {
-      setError("Firebase is not configured yet. Follow FIREBASE_SETUP_GUIDE.md, or continue as a guest for now.");
+      reportError("Account login is not configured on this build. Continue as guest.");
       return;
     }
     const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(cleanEmail)) {
-      setError("Enter a valid email address.");
+    if (!cleanEmail || !EMAIL_PATTERN.test(cleanEmail)) {
+      reportError("Enter a valid email address.");
       return;
     }
-    if (password.length < 8) {
-      setError("Use a password with at least 8 characters.");
+    if (!password) {
+      reportError("Enter your password.");
+      return;
+    }
+    if (mode === "signup" && password.length < 6) {
+      reportError("Password must be at least 6 characters.");
       return;
     }
     if (mode === "signup" && password !== confirmPassword) {
-      setError("Your passwords do not match.");
+      reportError("Passwords do not match.");
       return;
     }
     if (mode === "signup" && !name.trim()) {
-      setError("Enter the name you want to use in Wordly.");
+      reportError("Enter your name.");
       return;
     }
 
@@ -52,14 +129,23 @@ export function AuthScreen({ onGuest }: { onGuest: () => void }) {
     try {
       if (mode === "signup") {
         const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-        await updateProfile(credential.user, { displayName: name.trim() });
-        await sendEmailVerification(credential.user);
-        setNotice("Your account is ready. Check your email to verify your address.");
+        try {
+          await updateProfile(credential.user, { displayName: name.trim() });
+        } catch {
+          // Display name update is non-blocking
+        }
+        try {
+          await sendEmailVerification(credential.user);
+        } catch {
+          // Verification email rate-limit should not fail account creation
+        }
+        reportSuccess("Account created. Welcome to Wordly.");
       } else {
         await signInWithEmailAndPassword(auth, cleanEmail, password);
+        reportSuccess("Signed in successfully.");
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "We couldn't complete that request. Please try again.");
+      reportError(getAuthErrorMessage(caught, "Could not sign in. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -69,14 +155,31 @@ export function AuthScreen({ onGuest }: { onGuest: () => void }) {
     setError("");
     setNotice("");
     if (!auth || !isFirebaseConfigured) {
-      setError("Firebase is not configured yet. Follow FIREBASE_SETUP_GUIDE.md.");
+      reportError("Account login is not configured on this build.");
       return;
     }
     setBusy(true);
     try {
       await signInWithPopup(auth, googleProvider);
+      reportSuccess("Signed in with Google.");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Google sign-in couldn't start. Please try again.");
+      const code = caught && typeof caught === "object" && "code" in caught
+        ? String((caught as { code?: unknown }).code ?? "")
+        : "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment" ||
+        code === "auth/internal-error"
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError) {
+          reportError(getAuthErrorMessage(redirectError, "Google sign-in failed. Try email instead."));
+        }
+      } else {
+        reportError(getAuthErrorMessage(caught, "Google sign-in failed. Please try again."));
+      }
     } finally {
       setBusy(false);
     }
@@ -86,57 +189,56 @@ export function AuthScreen({ onGuest }: { onGuest: () => void }) {
     setError("");
     setNotice("");
     if (!auth || !isFirebaseConfigured) {
-      setError("Connect Firebase first to enable password recovery.");
+      reportError("Account login is not configured on this build.");
       return;
     }
     const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(cleanEmail)) {
-      setError("Enter your account email first.");
+    if (!cleanEmail || !EMAIL_PATTERN.test(cleanEmail)) {
+      reportError("Enter your email address first.");
       return;
     }
     setBusy(true);
     try {
       await sendPasswordResetEmail(auth, cleanEmail);
-      setNotice("Password reset instructions have been sent to your email, if an account exists for it.");
+      reportSuccess("Password reset link sent to your email.");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "We couldn't send the reset email.");
+      reportError(getAuthErrorMessage(caught, "Could not send reset email."));
     } finally {
       setBusy(false);
     }
   }
 
-  return <main className="worldly-auth-screen">
+  return <main className={`worldly-auth-screen ${animateFromSplash ? "is-from-splash" : ""}`}>
     <div className="worldly-auth-content">
-      <header className="worldly-auth-brand"><span className="worldly-auth-mark">w</span><span>wordly</span></header>
-      <section className="worldly-auth-intro">
-        <p className="worldly-kicker">A LITTLE BETTER, EVERY DAY</p>
-        <h1>Your words.<br />Your world.</h1>
-        <p>Sign in to keep your vocabulary, practice and progress together wherever you learn.</p>
-      </section>
-      <section className="worldly-auth-panel" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
-        <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
-          <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => { setMode("signin"); setError(""); setNotice(""); }}>Sign in</button>
-          <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Create account</button>
-        </div>
-        <form className="worldly-auth-form" onSubmit={submit}>
-          {mode === "signup" && <label className="worldly-auth-field"><span>Your name</span><span className="worldly-auth-input-wrap"><UserRound size={17} /><input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="What should we call you?" maxLength={30} /></span></label>}
-          <label className="worldly-auth-field"><span>Email address</span><span className="worldly-auth-input-wrap"><Mail size={17} /><input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></span></label>
-          <label className="worldly-auth-field"><span>Password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" /></span></label>
-          {mode === "signup" && <label className="worldly-auth-field"><span>Confirm password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter the password again" /></span></label>}
-          {mode === "signin" && <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}
-          {error && <p className="worldly-auth-message is-error" role="alert">{error}</p>}
-          {notice && <p className="worldly-auth-message is-notice" role="status">{notice}</p>}
-          <button className="worldly-auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create my account"}<ArrowRight size={18} /></button>
-        </form>
-        <div className="worldly-auth-divider"><span>OR</span></div>
-        <button type="button" className="worldly-auth-google" onClick={signInWithGoogle} disabled={busy}>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.47-4.13 7.12-10.21 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.86-5.86l-7.65-5.94c-2.13 1.43-4.85 2.28-8.21 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
-          Continue with Google
-        </button>
-        <button type="button" className="worldly-auth-guest" onClick={onGuest}>Continue as guest <ArrowRight size={16} /></button>
-      </section>
-      <p className="worldly-auth-footnote"><ShieldCheck size={15} /> Your account is private. Your learning data is linked to your own account.</p>
-      {!isFirebaseConfigured && <p className="worldly-auth-config-note"><Sparkles size={14} /> Account login activates after the Firebase connection steps are completed.</p>}
+      <header className="worldly-auth-brand worldly-auth-brand-lift"><span>wordly</span></header>
+      <div className="worldly-auth-reveal">
+        <section className="worldly-auth-intro">
+          <h1>{mode === "signin" ? "Sign in" : "Create account"}</h1>
+          <p>{mode === "signin" ? "Sync your words and progress." : "Save your progress across devices."}</p>
+        </section>
+        <section className="worldly-auth-panel" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
+          <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
+            <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => { setMode("signin"); setError(""); setNotice(""); }}>Sign in</button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Sign up</button>
+          </div>
+          <form className="worldly-auth-form" onSubmit={submit} noValidate>
+            {mode === "signup" && <label className="worldly-auth-field"><span>Name</span><span className="worldly-auth-input-wrap"><UserRound size={17} /><input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" maxLength={30} /></span></label>}
+            <label className="worldly-auth-field"><span>Email</span><span className="worldly-auth-input-wrap"><Mail size={17} /><input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></span></label>
+            <label className="worldly-auth-field"><span>Password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Min 6 characters" : "Your password"} /></span></label>
+            {mode === "signup" && <label className="worldly-auth-field"><span>Confirm password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat password" /></span></label>}
+            {mode === "signin" && <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}
+            {error && <p className="worldly-auth-message is-error" role="alert"><AlertCircle size={15} /><span>{error}</span></p>}
+            {notice && <p className="worldly-auth-message is-notice" role="status"><CheckCircle2 size={15} /><span>{notice}</span></p>}
+            <button className="worldly-auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}<ArrowRight size={18} /></button>
+          </form>
+          <div className="worldly-auth-divider"><span>OR</span></div>
+          <button type="button" className="worldly-auth-google" onClick={signInWithGoogle} disabled={busy}>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.47-4.13 7.12-10.21 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.86-5.86l-7.65-5.94c-2.13 1.43-4.85 2.28-8.21 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+            Continue with Google
+          </button>
+          <button type="button" className="worldly-auth-guest" onClick={onGuest}>Continue as guest <ArrowRight size={16} /></button>
+        </section>
+      </div>
     </div>
   </main>;
 }

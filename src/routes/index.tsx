@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { gsap } from "gsap";
 import {
+  AlertCircle,
   ArrowDown,
   ArrowLeft,
+  Award,
   ArrowRight,
   ArrowUp,
   Bookmark,
@@ -85,7 +87,7 @@ import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "firebase/firest
 import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMasteryLevel, getRecallAccuracy, type RecallStat, type ReviewGrade, type ReviewScheduleEntry } from "@/lib/learning-engine";
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
-import { getXpRank, getXpProgress, XP_AWARDS } from "@/lib/xp-system";
+import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
 import { isNativeWordly, performHaptic, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -116,7 +118,8 @@ export const Route = createFileRoute("/")({
 
 type MainTab = "Home" | "Explore" | "Practice" | "Profile";
 type ProfileView = "main" | "saved" | "settings" | "collection";
-type SettingsCategory = "account" | "learning" | "widget" | "notification" | "appearance" | "offline" | "privacy" | "about";
+type SettingsCategory = "account" | "levels" | "learning" | "widget" | "notification" | "appearance" | "offline" | "privacy" | "about";
+type ToastNotice = { text: string; kind: "success" | "error" | "info" };
 type SettingsDocument = "data-safety" | "privacy-policy" | "terms";
 type QuizKind = "meaning" | "hindi" | "fill" | "match" | "challenge" | "revision" | "daily";
 type ReviewMode = "due" | "weak" | "saved" | null;
@@ -147,25 +150,31 @@ const DEFAULT_STATE: AppState = {
   widgetBackground: "paper", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
   notificationEnabled: false, notificationTime: "08:00", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: false,
 };
-const SETTINGS_VERSION = "5.9.8";
+const SETTINGS_VERSION = "5.9.9";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
-  { id: "account", title: "Account", note: "Email, password, cloud sync and account access", icon: UserRound, keywords: "account profile avatar name display level beginner intermediate advanced email password sign in sign out logout sync cloud guest delete recovery security" },
-  { id: "learning", title: "Learning preferences", note: "Daily goal, word display and learning interests", icon: BookOpenCheck, keywords: "learning daily goal words remembered hindi pronunciation examples synonyms antonyms haptics vibration interests purpose" },
-  { id: "widget", title: "Widget", note: "Add and customise your daily word home-screen widget", icon: Smartphone, keywords: "widget home screen add customise customize background card content word meaning example font text size date theme launcher" },
-  { id: "notification", title: "Notifications", note: "Choose when and which daily word prompts you receive", icon: Bell, keywords: "notification notifications daily reminder word time enabled disabled meaning usage comparison mixed weekdays weekends meaning" },
-  { id: "appearance", title: "Appearance & customisation", note: "Reel backgrounds, colours, fonts and text size", icon: Palette, keywords: "appearance customize customise background reel colours colors theme accent violet indigo rose teal amber ocean font typography text size small medium large light dark system" },
-  { id: "offline", title: "Offline & storage", note: "Save vocabulary packs on this device", icon: Download, keywords: "offline download storage cache vocabulary packs internet device" },
-  { id: "privacy", title: "Privacy & safety", note: "Data safety, privacy policy and learning data controls", icon: ShieldCheck, keywords: "privacy safety data safety policy terms conditions clear saved reset progress browser device microphone speech share" },
-  { id: "about", title: "About & support", note: "App information, version and contact", icon: Mail, keywords: "about support contact gmail email version app introduction tour" },
+  { id: "account", title: "Account", note: "Profile, email, password & sync", icon: UserRound, keywords: "account profile avatar name display email password sign in sign out logout sync cloud guest delete" },
+  { id: "levels", title: "Level & XP", note: "All levels, ranks & current XP", icon: Award, keywords: "level levels xp exp rank progress starter explorer builder enthusiast expert master difficulty" },
+  { id: "learning", title: "Learning", note: "Daily goal, display & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
+  { id: "widget", title: "Widget", note: "Home-screen daily word card", icon: Smartphone, keywords: "widget home screen add customise background content text size theme" },
+  { id: "notification", title: "Notifications", note: "Daily reminder schedule", icon: Bell, keywords: "notification notifications daily reminder time frequency" },
+  { id: "appearance", title: "Customisation", note: "Combos, backgrounds, colours & fonts", icon: Palette, keywords: "appearance customize customise combo background reel colours colors theme accent violet indigo rose teal amber ocean emerald coral font typography text size light dark system" },
+  { id: "offline", title: "Offline", note: "Saved packs & cache", icon: Download, keywords: "offline download storage cache packs" },
+  { id: "privacy", title: "Privacy", note: "Data controls & policies", icon: ShieldCheck, keywords: "privacy safety data policy terms clear saved reset progress" },
+  { id: "about", title: "About", note: "Version & support", icon: Mail, keywords: "about support contact email version tour" },
 ];
 const REEL_BACKGROUNDS = [
-  { id: "paper", label: "Warm paper", light: "#F4F0E7", dark: "#29262D", swatch: "#F4F0E7", terms: "paper beige current" },
+  { id: "paper", label: "Warm paper", light: "#F4F0E7", dark: "#29262D", swatch: "#F4F0E7", terms: "paper beige warm" },
   { id: "pearl", label: "Soft pearl", light: "#F4F4F1", dark: "#26292B", swatch: "#F4F4F1", terms: "pearl grey neutral" },
   { id: "lilac", label: "Lilac mist", light: "#F0EAF7", dark: "#2D2735", swatch: "#F0EAF7", terms: "lilac lavender purple" },
   { id: "sage", label: "Quiet sage", light: "#EAF1E9", dark: "#252E2B", swatch: "#EAF1E9", terms: "sage green" },
   { id: "blue", label: "Blue haze", light: "#EAF0F6", dark: "#252B34", swatch: "#EAF0F6", terms: "blue mist sky" },
   { id: "blush", label: "Soft blush", light: "#F7ECEE", dark: "#33272D", swatch: "#F7ECEE", terms: "blush rose pink" },
   { id: "sand", label: "Golden sand", light: "#F5EDE0", dark: "#322B24", swatch: "#F5EDE0", terms: "sand cream gold warm" },
+  { id: "mint", label: "Mint frost", light: "#E6F4F0", dark: "#222E2C", swatch: "#E6F4F0", terms: "mint frost teal" },
+  { id: "peach", label: "Peach cream", light: "#FAF0E7", dark: "#332924", swatch: "#FAF0E7", terms: "peach coral warm" },
+  { id: "sky", label: "Clear sky", light: "#E8F3FA", dark: "#222C35", swatch: "#E8F3FA", terms: "sky cyan airy" },
+  { id: "slate", label: "Cool slate", light: "#ECEFF3", dark: "#252930", swatch: "#ECEFF3", terms: "slate cool minimal" },
+  { id: "mocha", label: "Warm mocha", light: "#F1EAE4", dark: "#2E2724", swatch: "#F1EAE4", terms: "mocha coffee earth" },
 ];
 const ACCENT_THEMES = [
   { id: "violet", label: "Violet", light: "#7838C8", dark: "#C5A0F4", softLight: "#EFE5FB", softDark: "#463451", swatch: "#7838C8", terms: "violet purple" },
@@ -174,6 +183,18 @@ const ACCENT_THEMES = [
   { id: "teal", label: "Teal", light: "#167F79", dark: "#83D2C8", softLight: "#DFF4F0", softDark: "#294A48", swatch: "#167F79", terms: "teal green" },
   { id: "amber", label: "Amber", light: "#A66A13", dark: "#E9BD72", softLight: "#F8EEDB", softDark: "#51412B", swatch: "#A66A13", terms: "amber orange gold" },
   { id: "ocean", label: "Ocean", light: "#267BA5", dark: "#8CC9E9", softLight: "#E1F1F8", softDark: "#2B4655", swatch: "#267BA5", terms: "ocean blue cyan" },
+  { id: "emerald", label: "Emerald", light: "#1E8458", dark: "#80D9AE", softLight: "#E1F4EA", softDark: "#254537", swatch: "#1E8458", terms: "emerald green forest" },
+  { id: "coral", label: "Coral", light: "#C8563A", dark: "#F3A995", softLight: "#FDEAE4", softDark: "#52322B", swatch: "#C8563A", terms: "coral terracotta peach" },
+];
+const THEME_COMBOS = [
+  { id: "paper-violet", label: "Paper & Violet", bg: "paper", accent: "violet", bgSwatch: "#F4F0E7", accentSwatch: "#7838C8" },
+  { id: "lilac-indigo", label: "Lilac & Indigo", bg: "lilac", accent: "indigo", bgSwatch: "#F0EAF7", accentSwatch: "#4E5DC5" },
+  { id: "sage-emerald", label: "Sage & Emerald", bg: "sage", accent: "emerald", bgSwatch: "#EAF1E9", accentSwatch: "#1E8458" },
+  { id: "mint-teal", label: "Mint & Teal", bg: "mint", accent: "teal", bgSwatch: "#E6F4F0", accentSwatch: "#167F79" },
+  { id: "blush-rose", label: "Blush & Rose", bg: "blush", accent: "rose", bgSwatch: "#F7ECEE", accentSwatch: "#C34878" },
+  { id: "peach-coral", label: "Peach & Coral", bg: "peach", accent: "coral", bgSwatch: "#FAF0E7", accentSwatch: "#C8563A" },
+  { id: "sky-ocean", label: "Sky & Ocean", bg: "sky", accent: "ocean", bgSwatch: "#E8F3FA", accentSwatch: "#267BA5" },
+  { id: "sand-amber", label: "Sand & Amber", bg: "sand", accent: "amber", bgSwatch: "#F5EDE0", accentSwatch: "#A66A13" },
 ];
 const FONT_STYLES = [
   { id: "editorial", label: "Editorial", display: "Outfit, sans-serif", body: "Roboto, 'Noto Sans Devanagari', system-ui, sans-serif", word: "Georgia, 'Times New Roman', serif", sample: "Aa" },
@@ -183,9 +204,9 @@ const FONT_STYLES = [
   { id: "clean", label: "Clean", display: "Arial, Helvetica, sans-serif", body: "Arial, 'Noto Sans Devanagari', sans-serif", word: "Arial, Helvetica, sans-serif", sample: "Aa" },
 ];
 const TEXT_SIZE_OPTIONS = [
-  { id: "small", label: "Small", note: "Compact reading" },
-  { id: "medium", label: "Medium", note: "Current size" },
-  { id: "large", label: "Large", note: "More comfortable reading" },
+  { id: "small", label: "Small", note: "Compact" },
+  { id: "medium", label: "Medium", note: "Default" },
+  { id: "large", label: "Large", note: "Larger" },
 ] as const;
 const STATE_KEY = "worldly-v1";
 const ONBOARDING_KEY = "worldly-onboarded-v4";
@@ -196,20 +217,20 @@ const TUTORIAL_KEY = "worldly-tutorial-v1";
 const getTutorialStorageKey = (ownerId: string) => `${TUTORIAL_KEY}:${ownerId}`;
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
 const ACTIVITIES: { id: QuizKind; title: string; subtitle: string; icon: LucideIcon; tint: string }[] = [
-  { id: "meaning", title: "Meaning Quiz", subtitle: "Pick the right definition", icon: Lightbulb, tint: "lavender" },
-  { id: "hindi", title: "Hindi to English", subtitle: "Find the English word", icon: Globe2, tint: "mint" },
-  { id: "fill", title: "Fill in the Blanks", subtitle: "Complete the sentence", icon: BookOpen, tint: "pink" },
-  { id: "match", title: "Hindi Meaning Check", subtitle: "Choose the matching Hindi meaning", icon: Target, tint: "sky" },
-  { id: "challenge", title: "Word Challenge", subtitle: "A quick little brain sprint", icon: Flame, tint: "yellow" },
-  { id: "revision", title: "Smart revision", subtitle: "Review words when they are due", icon: RotateCcw, tint: "rose" },
-  { id: "daily", title: "Daily vocabulary test", subtitle: "Check the words you discovered today", icon: Trophy, tint: "yellow" },
+  { id: "meaning", title: "Meaning quiz", subtitle: "Match the definition", icon: Lightbulb, tint: "lavender" },
+  { id: "hindi", title: "Hindi to English", subtitle: "Find the word", icon: Globe2, tint: "mint" },
+  { id: "fill", title: "Fill in the blanks", subtitle: "Complete the sentence", icon: BookOpen, tint: "pink" },
+  { id: "match", title: "Hindi check", subtitle: "Pick the Hindi meaning", icon: Target, tint: "sky" },
+  { id: "challenge", title: "Timed sprint", subtitle: "30-second challenge", icon: Flame, tint: "yellow" },
+  { id: "revision", title: "Revision", subtitle: "Review due words", icon: RotateCcw, tint: "rose" },
+  { id: "daily", title: "Daily test", subtitle: "Test today's words", icon: Trophy, tint: "yellow" },
 ];
 const TUTORIAL_STEPS = [
-  { title: "Your learning feed", body: "Every screen introduces one new English word.", icon: BookOpen },
-  { title: "Swipe to discover", body: "Swipe up for your next word, or down to revisit the last one.", icon: ArrowUp },
-  { title: "Explore your way", body: "Discover words by category, difficulty and interest.", icon: Search },
-  { title: "Practice makes it stick", body: "Test yourself and revise what you've learned.", icon: Target },
-  { title: "All yours", body: "Your learning journey lives here: saved words, progress and settings.", icon: Heart },
+  { title: "Word feed", body: "One word per card.", icon: BookOpen },
+  { title: "Swipe up or down", body: "Move through today's words.", icon: ArrowUp },
+  { title: "Explore", body: "Browse by topic or level.", icon: Search },
+  { title: "Practice", body: "Quizzes, revision & speaking.", icon: Target },
+  { title: "Profile", body: "Saved words, stats & settings.", icon: Heart },
 ];
 const COLLECTIONS = ["Daily English", "Difficult Words", "Interview Vocabulary", "New Discoveries"];
 const LEARNING_FOCI = [
@@ -370,6 +391,7 @@ function Index() {
   const authUserId = authUser?.uid ?? null;
   const [todayKey, setTodayKey] = useState(() => getLocalDateKey());
   const [splashDone, setSplashDone] = useState(false);
+  const [enteredAuthFromSplash, setEnteredAuthFromSplash] = useState(false);
   const [systemDark, setSystemDark] = useState(false);
   const [tab, setTab] = useState<MainTab>("Home");
   const [onboarded, setOnboarded] = useState(false);
@@ -407,7 +429,23 @@ function Index() {
   const [modalWord, setModalWord] = useState<VocabularyWord | null>(null);
   const [modal, setModal] = useState<"share" | "collection" | "reset" | "reset-onboarding" | "clear-saved" | "about" | "interests" | "rename-collection" | "delete-collection" | null>(null);
   const [shareWord, setShareWord] = useState<VocabularyWord | null>(null);
-  const [toast, setToast] = useState("");
+  const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
+  const showToast = useCallback((text: string, kind?: "success" | "error" | "info") => {
+    if (!text) { setToastNotice(null); return; }
+    let resolvedKind = kind;
+    if (!resolvedKind) {
+      const lower = text.toLowerCase();
+      if (/(couldn't|could not|failed|isn't|not available|does not|error|denied|invalid|enter a |already exists|allow |issue|no internet)/.test(lower)) {
+        resolvedKind = "error";
+      } else if (/(saved|added|created|updated|complete|done|nice|cleared|signed in|copied|scheduled|renamed|recognised|all set|fresh start|removed)/.test(lower)) {
+        resolvedKind = "success";
+      } else {
+        resolvedKind = "info";
+      }
+    }
+    setToastNotice({ text, kind: resolvedKind });
+  }, []);
+  const setToast = useCallback((text: string) => showToast(text), [showToast]);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [goalCounterVisible, setGoalCounterVisible] = useState(true);
   const [dailyGoalCompleteOpen, setDailyGoalCompleteOpen] = useState(false);
@@ -875,27 +913,40 @@ function Index() {
   useEffect(() => {
     if (!ready || splashDone) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Independent failsafe: animation callbacks must not be able to trap startup.
-    const fallbackTimer = window.setTimeout(() => setSplashDone(true), reducedMotion ? 650 : 3000);
+    const finishSplash = () => {
+      setEnteredAuthFromSplash(true);
+      setSplashDone(true);
+    };
+    // Keep splash to ~2 seconds with a safe fallback timer.
+    const fallbackTimer = window.setTimeout(finishSplash, reducedMotion ? 800 : 2100);
     if (reducedMotion) {
-      gsap.set(".worldly-splash-letter", { autoAlpha: 1, y: 0, rotateX: 0, filter: "blur(0px)" });
+      gsap.set(".worldly-splash-letter", { autoAlpha: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" });
       return () => window.clearTimeout(fallbackTimer);
     }
     const context = gsap.context(() => {
-      const timeline = gsap.timeline({ onComplete: () => setSplashDone(true) });
+      const timeline = gsap.timeline({ onComplete: finishSplash });
       timeline.fromTo(".worldly-splash-letter", {
-        autoAlpha: 0, y: 30, rotateX: -55, filter: "blur(9px)",
+        autoAlpha: 0, y: 38, scale: 0.84, rotateX: -50, filter: "blur(8px)",
       }, {
-        autoAlpha: 1, y: 0, rotateX: 0, filter: "blur(0px)",
-        duration: 0.72, stagger: 0.075, ease: "power4.out",
+        autoAlpha: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)",
+        duration: 0.68, stagger: 0.075, ease: "back.out(1.45)",
       });
       timeline.to(".worldly-splash-word", {
-        scale: 1.025, duration: 0.24, ease: "power2.out", yoyo: true, repeat: 1,
-      }, "-=0.12");
-      timeline.to({}, { duration: 0.34 });
+        scale: 1.055, duration: 0.26, ease: "power2.out", yoyo: true, repeat: 1,
+      }, "+=0.08");
+      timeline.to({}, { duration: 0.38 });
     });
     return () => { window.clearTimeout(fallbackTimer); context.revert(); };
   }, [ready, splashDone]);
+
+  // Smoothly glide the navigation pill to the active tab.
+  useIsomorphicLayoutEffect(() => {
+    const indicator = navIndicatorRef.current;
+    if (!indicator) return;
+    const tabs: MainTab[] = ["Home", "Explore", "Practice", "Profile"];
+    const activeIndex = Math.max(0, tabs.indexOf(tab));
+    indicator.style.transform = `translate3d(${activeIndex * 100}%, 0, 0)`;
+  }, [tab, ready, splashDone, onboarded]);
 
 
   // Nested screens open at the top. Returning to a parent restores the exact
@@ -1007,10 +1058,10 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 2200);
+    if (!toastNotice) return;
+    const timer = window.setTimeout(() => setToastNotice(null), toastNotice.kind === "error" ? 3200 : 2400);
     return () => window.clearTimeout(timer);
-  }, [toast]);
+  }, [toastNotice]);
 
   useEffect(() => {
     if (activeQuiz !== "challenge" || quizCompleted || quizSelected !== null) return;
@@ -1453,7 +1504,7 @@ function Index() {
     giveHaptic("light");
     const exists = app.saved.includes(word.id);
     updateApp({ saved: exists ? app.saved.filter((id) => id !== word.id) : [...app.saved, word.id] });
-    if (announce) setToast(exists ? `${word.word} removed from saved` : `Saved ${word.word} ✨`);
+    if (announce) showToast(exists ? `Removed ${word.word} from saved` : `Saved ${word.word}`, "success");
   }
 
   function startSmartReview(mode: Exclude<ReviewMode, null> = "due") {
@@ -2110,7 +2161,7 @@ function Index() {
           <div className="worldly-skeleton-copy"><span /><span /></div>
           <div className="worldly-skeleton-example"><span /><span /><span /></div>
           <div className="worldly-skeleton-relations"><span /><span /></div>
-        </div> : reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><p className="worldly-kicker">FRESH VOCABULARY</p><h2 className="worldly-page-heading">You’ve explored all words currently available in this category.</h2><p className="worldly-definition">Wordly won’t repeat an already-discovered word. Try adding more learning interests or come back when the online word source has more fresh matches.</p></div></div> : reelWords.map((word, index) => {
+        </div> : reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or explore other categories.</p></div></div> : reelWords.map((word, index) => {
           const isSaved = app.saved.includes(word.id);
           const isKnownToday = todayKnownIds.has(word.id);
           return <section className="worldly-feed-slide" key={word.id} data-word-index={index} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
@@ -2119,18 +2170,23 @@ function Index() {
               <button className="worldly-word-open" onClick={() => showWord(word)} aria-label={`Open details for ${word.word}`}>
                 <h2 className="worldly-word">{word.word}</h2>
               </button>
-              <div className="worldly-pronunciation-row">
-                {app.preferences.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
-                {app.preferences.pronunciation && <button className="worldly-audio-button" title="Play pronunciation" aria-label={`Play pronunciation for ${word.word}`} onClick={() => speakWord(word)}><Volume2 size={21} strokeWidth={1.9} /></button>}
-              </div>
+              {app.preferences.pronunciation && <div className="worldly-pronunciation-row">
+                <span className="worldly-pronounce">{word.pronunciation}</span>
+              </div>}
               <div className="worldly-word-copy">
                 <p className="worldly-definition">{word.english}</p>
-                {app.preferences.hindi && <p className="worldly-translation" lang="hi">{word.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}
-                {app.preferences.examples && <div className="worldly-example-block"><span className="worldly-example-label">EXAMPLE</span><p className="worldly-example">{word.example ? `“${word.example}”` : "No example is available for this word yet."}</p></div>}
-                <div className="worldly-word-relations">
+                {app.preferences.hindi && <p className="worldly-translation" lang="hi">{word.hindi || "हिंदी अर्थ उपलब्ध नहीं है।"}</p>}
+                {app.preferences.examples && <div className="worldly-example-block"><span className="worldly-example-label">EXAMPLE</span><p className="worldly-example">{word.example ? `“${word.example}”` : "No example yet."}</p></div>}
+                {(app.preferences.synonyms || app.preferences.antonyms) && <div className="worldly-word-relations">
                   {app.preferences.synonyms && <div className="worldly-word-relation"><span>SIMILAR</span><p>{word.synonyms.join(" · ")}</p></div>}
                   {app.preferences.antonyms && <div className="worldly-word-relation"><span>OPPOSITE</span><p>{word.antonyms.join(" · ")}</p></div>}
-                </div>
+                </div>}
+                {app.preferences.pronunciation && <div className="worldly-word-audio-row">
+                  <button type="button" className="worldly-audio-button" title="Listen" aria-label={`Play pronunciation for ${word.word}`} onClick={() => speakWord(word)}>
+                    <Volume2 size={19} strokeWidth={2} />
+                    <span>Listen</span>
+                  </button>
+                </div>}
               </div>
             </div>
             <div className="worldly-home-actions" aria-label="Word actions">
@@ -2169,9 +2225,8 @@ function Index() {
       <section className="worldly-streak-sheet" role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
         <button className="worldly-streak-close" aria-label="Close streak details" onClick={() => setStreakSheetOpen(false)}><X size={19} /></button>
         <div className="worldly-streak-hero-icon"><Flame size={28} fill="currentColor" /></div>
-        <p className="worldly-kicker">YOUR LEARNING RHYTHM</p>
-        <h2 id="worldly-streak-title">{learningStreak} day{learningStreak === 1 ? "" : "s"} in a row</h2>
-        <p className="worldly-streak-subtitle">A little vocabulary, every day. Your last seven days are here.</p>
+        <h2 id="worldly-streak-title">{learningStreak}-day streak</h2>
+        <p className="worldly-streak-subtitle">Last 7 days</p>
         <div className="worldly-streak-week">
           {days.map(({ date, key, active }) => <div className="worldly-streak-day" key={key}>
             <span className={`worldly-streak-day-box ${active ? "is-active" : ""}`} aria-label={active ? "Learning activity recorded" : "No learning activity recorded"}>{active ? <Flame size={19} fill="currentColor" /> : <span className="worldly-streak-day-empty">·</span>}</span>
@@ -2196,7 +2251,7 @@ function Index() {
           <div><h1 className="worldly-page-heading">{exploreCategory}</h1></div>
           <span className="worldly-tag">{words.length} words</span>
         </div>
-        <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label={`Search ${exploreCategory}`} placeholder="Search all vocabulary, meanings or ideas" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
+        <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
         <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}</div>
         {words.map((word) => renderWordRow(word))}{!words.length && <div className="worldly-empty">No words found for this path yet.</div>}
       </div>;
@@ -2206,16 +2261,16 @@ function Index() {
     const paths = [...pickedCategories, ...VOCABULARY_CATEGORIES.filter((category) => !app.interests.includes(category.name))];
     const showResults = Boolean(exploreQuery.trim()) || exploreDifficulty !== "All levels" || recentOnly;
     return <div className="worldly-section worldly-explore-page">
-      <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label="Search vocabulary" placeholder="Search words, meanings or ideas" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
+      <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label="Search vocabulary" placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
       {exploreQuery.trim() && filteredExplore.length > 0 && <section className="worldly-search-suggestions"><span className="worldly-kicker">TOP SUGGESTIONS</span>{filteredExplore.slice(0, 4).map((word) => <button key={word.id} onClick={() => showWord(word)}><span><strong>{word.word}</strong><small>{word.english}</small></span><ChevronRight size={17} /></button>)}</section>}
       {!exploreQuery.trim() && <button className="worldly-featured-word" onClick={() => showWord(wordOfTheDay)}>
-        <span className="worldly-featured-word-kicker"><Sparkles size={14} /> WORD OF THE DAY</span>
+        <span className="worldly-featured-word-kicker">WORD OF THE DAY</span>
         <strong>{wordOfTheDay.word}</strong>
         <span>{wordOfTheDay.english}</span>
-        <small>{dailyExploreWords.length} words selected for you today · Open word <ArrowRight size={13} /></small>
+        <small>Open word <ArrowRight size={13} /></small>
       </button>}
       {!showResults && app.interests.length > 0 && <section className="worldly-recommendation-strip">
-        <div className="worldly-section-heading"><div><span className="worldly-kicker">TODAY’S PERSONAL WORD SET</span><h2>Fresh words for you</h2></div><span className="worldly-tag">{adaptiveDifficulty}</span></div>
+        <div className="worldly-section-heading"><div><h2>For you today</h2></div><span className="worldly-tag">{adaptiveDifficulty}</span></div>
         <div className="worldly-recommended-word-list">{dailyExploreWords.filter((word) => getMasteryLevel(app.recallStats?.[word.id]) !== "Mastered")
           .slice(0, 4).map((word, index) => <button type="button" key={word.id} className="worldly-recommended-word-card" onClick={() => showWord(word)}>
             <span className="worldly-recommended-word-top"><span className="worldly-recommended-word-index">{String(index + 1).padStart(2, "0")}</span><span className="worldly-recommended-word-category">{word.category}</span><span className="worldly-recommended-word-arrow"><ChevronRight size={19} /></span></span>
@@ -2225,12 +2280,12 @@ function Index() {
           </button>)}</div>
       </section>}
       {showResults ? <>
-        <div className="worldly-explore-results-head"><span className="worldly-kicker">MATCHING WORDS</span><span className="worldly-tag">{filteredExplore.length} found</span></div>
-        <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}<button className="worldly-filter-pill" aria-pressed={recentOnly} onClick={() => setRecentOnly((value) => !value)}>New words</button></div>
-        {filteredExplore.map((word) => renderWordRow(word))}{!filteredExplore.length && <div className="worldly-empty">No words match that search. Try another phrase or topic.</div>}
+        <div className="worldly-explore-results-head"><span className="worldly-kicker">RESULTS</span><span className="worldly-tag">{filteredExplore.length}</span></div>
+        <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}<button className="worldly-filter-pill" aria-pressed={recentOnly} onClick={() => setRecentOnly((value) => !value)}>New</button></div>
+        {filteredExplore.map((word) => renderWordRow(word))}{!filteredExplore.length && <div className="worldly-empty">No matching words.</div>}
       </> : <>
         <section className="worldly-explore-block">
-          <div className="worldly-explore-section-title"><div><p className="worldly-kicker">EXPLORE BY INTENTION</p><h2 className="worldly-section-title-text">Choose a direction</h2></div><span className="worldly-section-count">{paths.length} paths</span></div>
+          <div className="worldly-explore-section-title"><div><h2 className="worldly-section-title-text">Categories</h2></div><span className="worldly-section-count">{paths.length}</span></div>
           <div className="worldly-explore-paths">{paths.map((category, index) => {
             const Icon = CATEGORY_ICONS[category.icon] ?? Sparkles;
             const count = wordCatalogue.filter((word) => word.category === category.name).length;
@@ -2360,56 +2415,55 @@ function Index() {
     const weakIds = weakWords.length;
     const latestDailyTest = todaysQuiz.find((item) => item.kind === "daily");
     const dailyTestDone = Boolean(latestDailyTest);
-    const accuracyLabel = recallSummary.attempts ? `${recallSummary.accuracy}% recall accuracy` : "Your recall insights will appear after practice";
+    const accuracyLabel = recallSummary.attempts ? `${recallSummary.accuracy}% accuracy` : "No quizzes yet";
     const recommendedPath = [...(app.interests ?? []), ...(app.learningFocus ?? []).flatMap((focus) => FOCUS_CATEGORY_MAP[focus] ?? [])].find((category) => wordCatalogue.some((word) => word.category === category)) ?? "Everyday English";
     return <div className="worldly-section worldly-practice-hub">
       <div className="worldly-practice-streak">
         <span className="worldly-category-mark worldly-tint-yellow"><Flame size={19} /></span>
-        <div><p className="worldly-card-title">{learningStreak > 0 ? `${learningStreak}-day learning streak` : "Start your learning streak"}</p><p className="worldly-card-copy">A little practice makes new words stay.</p></div>
+        <div><p className="worldly-card-title">{learningStreak > 0 ? `${learningStreak}-day streak` : "Start a streak"}</p><p className="worldly-card-copy">Daily practice</p></div>
       </div>
 
       <section className="worldly-daily-recap-card">
-        <div className="worldly-daily-recap-head"><div><span className="worldly-kicker">TODAY'S RECAP</span><h2>Your learning so far</h2></div><span className="worldly-tag">{todayKey}</span></div>
+        <div className="worldly-daily-recap-head"><div><h2>Today</h2></div><span className="worldly-tag">{todayKey}</span></div>
         <div className="worldly-daily-recap-stats">
-          <div><strong>{todaySeenWords.length}</strong><span>Words seen</span></div>
-          <div><strong>{todayKnownIds.size}</strong><span>Remembered</span></div>
+          <div><strong>{todaySeenWords.length}</strong><span>Seen</span></div>
+          <div><strong>{todayKnownIds.size}</strong><span>Known</span></div>
           <div><strong>{latestDailyTest ? `${latestDailyTest.score}/${latestDailyTest.total}` : "—"}</strong><span>Daily test</span></div>
         </div>
-        <p>{todaySeenWords.length ? `${todaySeenWords.length} unique words have appeared in your reel today.` : "Open Home and discover your first word to start today's recap."}</p>
-        {dailyTestDone && <span className="worldly-daily-test-complete"><CheckCircle2 size={15} /> Today's vocabulary test completed</span>}
+        {dailyTestDone && <span className="worldly-daily-test-complete"><CheckCircle2 size={15} /> Daily test done</span>}
       </section>
 
       <section className="worldly-practice-actions-grid">
         <button className="worldly-practice-feature worldly-feature-conversation" onClick={() => setConversationPracticeOpen(true)}>
-          <span className="worldly-practice-feature-icon"><MessageCircle size={20} /></span><strong>Real-life conversation</strong><small>Practise everyday English</small>
+          <span className="worldly-practice-feature-icon"><MessageCircle size={20} /></span><strong>Conversation</strong><small>Short dialogues</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-sentence" onClick={() => setSentenceBuilderOpen(true)}>
-          <span className="worldly-practice-feature-icon"><BookOpenCheck size={20} /></span><strong>Sentence builder</strong><small>Arrange words into natural sentences</small>
+          <span className="worldly-practice-feature-icon"><BookOpenCheck size={20} /></span><strong>Sentence builder</strong><small>Order the words</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-mastery" onClick={() => setWordMasteryOpen(true)}>
-          <span className="worldly-practice-feature-icon"><Brain size={20} /></span><strong>Word mastery studio</strong><small>Compare confusing words and test your knowledge</small>
+          <span className="worldly-practice-feature-icon"><Brain size={20} /></span><strong>Word mastery</strong><small>Compare & quiz</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-journal" onClick={() => setVocabularyJournalOpen(true)}>
-          <span className="worldly-practice-feature-icon"><BookMarked size={20} /></span><strong>Vocabulary journal</strong><small>Save your own meanings, sentences and notes</small>
+          <span className="worldly-practice-feature-icon"><BookMarked size={20} /></span><strong>Word journal</strong><small>Your notes</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-revision" onClick={() => startSmartReview("due")}>
-          <span className="worldly-practice-feature-icon"><RotateCcw size={20} /></span><strong>Smart revision</strong><small>{dueIds} due now · spaced review</small>
+          <span className="worldly-practice-feature-icon"><RotateCcw size={20} /></span><strong>Revision</strong><small>{dueIds} due now</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-weak" onClick={() => startSmartReview("weak")}>
-          <span className="worldly-practice-feature-icon"><Target size={20} /></span><strong>Weak words</strong><small>{weakIds} words to strengthen</small>
+          <span className="worldly-practice-feature-icon"><Target size={20} /></span><strong>Weak words</strong><small>{weakIds} to review</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-pronunciation" onClick={() => startPronunciationPractice(dailyPracticeWords[0] ?? wordOfTheDay)}>
-          <span className="worldly-practice-feature-icon"><Mic2 size={20} /></span><strong>Pronunciation</strong><small>Listen, speak and check</small>
+          <span className="worldly-practice-feature-icon"><Mic2 size={20} /></span><strong>Speaking</strong><small>Listen & say</small>
         </button>
         <button className="worldly-practice-feature worldly-feature-wordday" onClick={() => showWord(wordOfTheDay)}>
-          <span className="worldly-practice-feature-icon"><Sparkles size={20} /></span><strong>Word of the day</strong><small>{wordOfTheDay.word}</small>
+          <span className="worldly-practice-feature-icon"><BookOpen size={20} /></span><strong>Word of the day</strong><small>{wordOfTheDay.word}</small>
         </button>
       </section>
 
-      <section className="worldly-practice-insight-line"><Brain size={17} /><span>{accuracyLabel}</span><span className="worldly-practice-level-chip">Suggested level: {adaptiveDifficulty}</span></section>
+      <section className="worldly-practice-insight-line"><Brain size={17} /><span>{accuracyLabel}</span><span className="worldly-practice-level-chip">{adaptiveDifficulty}</span></section>
       <div className="worldly-practice-list">{activities.map(({ id, title, subtitle, icon: Icon }) => <button key={id} className="worldly-practice-row" onClick={() => id === "revision" ? startSmartReview("due") : beginQuiz(id)}><span className="worldly-practice-row-icon"><Icon size={22} strokeWidth={1.9} /></span><span className="worldly-practice-row-copy"><span className="worldly-card-title">{title}</span><span className="worldly-card-copy">{subtitle}</span></span>{id === "daily" && dailyTestDone ? <Check size={18} /> : <ChevronRight size={20} />}</button>)}</div>
-      <div className="worldly-practice-saved-row"><span className="worldly-category-mark worldly-tint-mint"><Bookmark size={17} /></span><div><p className="worldly-card-title">Your saved words</p><p className="worldly-card-copy">{app.saved.length} ready when you are</p></div><button className="worldly-text-button" onClick={() => { setTab("Profile"); setProfileView("saved"); }}>Review <ArrowRight size={13} /></button></div>
-      <section className="worldly-learning-path-card"><span className="worldly-kicker">YOUR PERSONAL LEARNING PATH</span><h2>{recommendedPath}</h2><p>Word suggestions follow your interests, learning purpose, recall results and recommended challenge level.</p><Button variant="outline" className="rounded-full" onClick={() => { setTab("Explore"); setExploreCategory(recommendedPath); }}>Continue this path <ArrowRight size={15} className="ml-1" /></Button></section>
+      <div className="worldly-practice-saved-row"><span className="worldly-category-mark worldly-tint-mint"><Bookmark size={17} /></span><div><p className="worldly-card-title">Saved words</p><p className="worldly-card-copy">{app.saved.length} saved</p></div><button className="worldly-text-button" onClick={() => { setTab("Profile"); setProfileView("saved"); }}>Open <ArrowRight size={13} /></button></div>
+      <section className="worldly-learning-path-card"><span className="worldly-kicker">NEXT UP</span><h2>{recommendedPath}</h2><Button variant="outline" className="rounded-full" onClick={() => { setTab("Explore"); setExploreCategory(recommendedPath); }}>Continue <ArrowRight size={15} className="ml-1" /></Button></section>
     </div>;
   }
 
@@ -2495,41 +2549,40 @@ function Index() {
         </div>
       </section>
 
-      <section className="worldly-xp-panel" aria-label="Experience and level">
+      <button type="button" className="worldly-xp-panel worldly-xp-panel-button" aria-label="View all levels and XP" onClick={() => { setSettingsQuery(""); setSettingsDocument(null); setSettingsCategory("levels"); setProfileView("settings"); }}>
         <div className="worldly-xp-top">
-          <div><p className="worldly-kicker">YOUR JOURNEY</p><h2>{getXpRank(app.xp ?? 0).title}</h2><span>Level {getXpRank(app.xp ?? 0).level}</span></div>
+          <div><h2>{getXpRank(app.xp ?? 0).title}</h2><span>Level {getXpRank(app.xp ?? 0).level} · View all levels</span></div>
           <div className="worldly-xp-total"><strong>{app.xp ?? 0}</strong><small>XP</small></div>
         </div>
         <div className="worldly-xp-track"><span style={{ width: `${getXpProgress(app.xp ?? 0).percent}%` }} /></div>
-        <div className="worldly-xp-bottom"><span>{getXpProgress(app.xp ?? 0).current} / {getXpProgress(app.xp ?? 0).needed || "—"} XP</span><span>{getXpProgress(app.xp ?? 0).needed ? `${getXpProgress(app.xp ?? 0).remaining} XP to next level` : "Top level reached"}</span></div>
-        <p>Discover new words and complete practice to earn XP.</p>
-      </section>
+        <div className="worldly-xp-bottom"><span>{getXpProgress(app.xp ?? 0).current} / {getXpProgress(app.xp ?? 0).needed || "—"} XP</span><span>{getXpProgress(app.xp ?? 0).needed ? `${getXpProgress(app.xp ?? 0).remaining} XP to next` : "Max level"}</span></div>
+      </button>
 
       <section className="worldly-profile-progress-section">
-        <div className="worldly-profile-section-head"><div><p className="worldly-kicker">SHOWING UP ADDS UP</p><h2>Your progress</h2></div><span className="worldly-profile-streak"><Flame size={15} />{learningStreak} day streak</span></div>
+        <div className="worldly-profile-section-head"><div><h2>Progress</h2></div><span className="worldly-profile-streak"><Flame size={15} />{learningStreak}d streak</span></div>
         <div className="worldly-profile-goal-grid">
           <div className="worldly-goal-card worldly-profile-daily-goal">
-            <div className="worldly-goal-card-top"><div><span className="worldly-goal-eyebrow">WORDS DISCOVERED TODAY</span><strong>{todayGoalCount}<small> / {app.dailyGoal}</small></strong></div><span className="worldly-goal-percent">{dailyPercent}%</span></div>
+            <div className="worldly-goal-card-top"><div><span className="worldly-goal-eyebrow">TODAY</span><strong>{todayGoalCount}<small> / {app.dailyGoal}</small></strong></div><span className="worldly-goal-percent">{dailyPercent}%</span></div>
             <div className="worldly-profile-progress"><span style={{ width: `${dailyPercent}%` }} /></div>
-            <p>{dailyPercent >= 100 ? "Today's target is complete." : `${Math.max(0, app.dailyGoal - todayGoalCount)} more words to discover today.`}</p>
+            <p>{dailyPercent >= 100 ? "Daily target reached." : `${Math.max(0, app.dailyGoal - todayGoalCount)} left today.`}</p>
           </div>
           <div className="worldly-goal-card worldly-profile-weekly-goal worldly-weekly-summary">
-            <div className="worldly-goal-card-top"><div><span className="worldly-goal-eyebrow">THIS WEEK</span><strong>{weeklyTotal}</strong></div><span className="worldly-goal-percent">7 days</span></div>
-            <p>Words marked as known over the last seven days.</p>
+            <div className="worldly-goal-card-top"><div><span className="worldly-goal-eyebrow">THIS WEEK</span><strong>{weeklyTotal}</strong></div><span className="worldly-goal-percent">7d</span></div>
+            <p>Words marked known</p>
           </div>
         </div>
         <div className="worldly-week-card worldly-profile-week-card">
-          <div className="worldly-week-card-heading"><div><strong>Your learning rhythm</strong><span>{weeklyTotal} words learned in seven days</span></div><span className="worldly-week-target">7 days</span></div>
+          <div className="worldly-week-card-heading"><div><strong>Last 7 days</strong><span>{weeklyTotal} learned</span></div></div>
           <div className="worldly-week-chart">{week.map((day, index) => <div key={index} className="worldly-week-day"><span className="worldly-week-bar-wrap"><span className={index === 6 ? "is-today" : ""} style={{ height: `${weeklyProgress[index] ? Math.max(8, (weeklyProgress[index] / maxWeeklyProgress) * 48) : 3}px` }} /></span><small>{day}</small></div>)}</div>
         </div>
       </section>
 
       <section className="worldly-profile-insights">
-        <div className="worldly-profile-section-head"><div><p className="worldly-kicker">LEARNING INTELLIGENCE</p><h2>Your learning insights</h2></div><span className="worldly-tag">{recallSummary.attempts} recalls</span></div>
+        <div className="worldly-profile-section-head"><div><h2>Stats</h2></div><span className="worldly-tag">{recallSummary.attempts} checks</span></div>
         <div className="worldly-insight-metrics">
-          <div><strong>{recallSummary.attempts ? `${recallSummary.accuracy}%` : "—"}</strong><span>Recall accuracy</span></div>
+          <div><strong>{recallSummary.attempts ? `${recallSummary.accuracy}%` : "—"}</strong><span>Accuracy</span></div>
           <div><strong>{masteryCounts.Mastered}</strong><span>Mastered</span></div>
-          <div><strong>{weakWords.length}</strong><span>Weak words</span></div>
+          <div><strong>{weakWords.length}</strong><span>Weak</span></div>
         </div>
         <div className="worldly-mastery-breakdown">
           {(["New", "Learning", "Familiar", "Mastered"] as const).map((level) => <div className="worldly-mastery-row" key={level}>
@@ -2537,45 +2590,42 @@ function Index() {
           </div>)}
         </div>
         <div className="worldly-category-insights">
-          <div><span>Strongest category</span><strong>{strongestCategory ? `${strongestCategory.name} · ${strongestCategory.accuracy}%` : "Not enough practice yet"}</strong></div>
-          <div><span>Needs more practice</span><strong>{growthCategory ? `${growthCategory.name} · ${growthCategory.accuracy}%` : "Not enough practice yet"}</strong></div>
+          <div><span>Strongest</span><strong>{strongestCategory ? `${strongestCategory.name} · ${strongestCategory.accuracy}%` : "—"}</strong></div>
+          <div><span>Needs work</span><strong>{growthCategory ? `${growthCategory.name} · ${growthCategory.accuracy}%` : "—"}</strong></div>
         </div>
-        <p className="worldly-profile-insight-note">{recallSummary.attempts >= 8 ? `Your recent recall suggests ${adaptiveDifficulty.toLowerCase()} vocabulary is a suitable next challenge. The app adjusts recommendations; your selected level is not changed automatically.` : "Complete a few quizzes and revision rounds. Wordly will use your actual recall results to estimate a useful challenge level."}</p>
-        <Button variant="outline" className="rounded-full" onClick={() => selectTab("Practice")}>Open practice insights <ArrowRight size={15} className="ml-1" /></Button>
+        <Button variant="outline" className="rounded-full" onClick={() => selectTab("Practice")}>Practice <ArrowRight size={15} className="ml-1" /></Button>
       </section>
 
       <section className="worldly-profile-library">
-        <div className="worldly-profile-section-head"><div><p className="worldly-kicker">KEEP WHAT YOU DISCOVER</p><h2>Your word library</h2></div><span className="worldly-section-count">{app.saved.length} saved</span></div>
+        <div className="worldly-profile-section-head"><div><h2>Library</h2></div><span className="worldly-section-count">{app.saved.length} saved</span></div>
         <div className="worldly-profile-shortcuts">
           <button className="worldly-profile-shortcut" onClick={() => setProfileView("saved")}>
             <span className="worldly-profile-shortcut-icon"><Bookmark size={20} /></span>
-            <span className="worldly-profile-shortcut-copy"><strong>Saved words</strong><small>{app.saved.length} words you have kept</small></span>
+            <span className="worldly-profile-shortcut-copy"><strong>Saved words</strong><small>{app.saved.length} words</small></span>
             <ChevronRight size={18} />
           </button>
           <button className="worldly-profile-shortcut" onClick={() => { const first = Object.keys(app.collections)[0] ?? "Daily English"; setCollectionName(first); setProfileView("collection"); }}>
             <span className="worldly-profile-shortcut-icon"><FolderHeart size={20} /></span>
-            <span className="worldly-profile-shortcut-copy"><strong>Collections</strong><small>{Object.keys(app.collections).length} personal word shelves</small></span>
+            <span className="worldly-profile-shortcut-copy"><strong>Collections</strong><small>{Object.keys(app.collections).length} lists</small></span>
             <ChevronRight size={18} />
           </button>
         </div>
         <div className="worldly-collection-grid">{Object.entries(app.collections).map(([name, ids]) => <button className="worldly-collection-chip" key={name} onClick={() => { setCollectionName(name); setProfileView("collection"); }}><span><strong>{name}</strong><small>{ids.length} {ids.length === 1 ? "word" : "words"}</small></span><ChevronRight size={17} /></button>)}</div>
-        <Button variant="outline" className="worldly-create-collection" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={17} />Create a collection</Button>
+        <Button variant="outline" className="worldly-create-collection" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={17} />New collection</Button>
       </section>
 
       <section className="worldly-profile-interests">
-        <div className="worldly-profile-section-head"><div><p className="worldly-kicker">MADE AROUND YOU</p><h2>Your learning direction</h2></div></div>
-        {(app.interests ?? []).length > 0 ? <div className="worldly-tag-row">{app.interests.map((interest) => <span className="worldly-tag" key={interest}>{interest}</span>)}</div> : <p className="worldly-profile-empty-note">Your interests will appear here as you shape your learning path.</p>}
-        {(app.struggles ?? []).length > 0 && <p className="worldly-profile-note">Your word feed also pays attention to: {(app.struggles ?? []).slice(0, 2).join(" · ").toLowerCase()}.</p>}
-        {(app.learningStyle ?? []).length > 0 && <div className="worldly-profile-learning-style"><span className="worldly-kicker">HOW YOU LIKE TO LEARN</span><div className="worldly-tag-row">{app.learningStyle.map((style) => <span className="worldly-tag" key={style}>{style}</span>)}</div></div>}
-        <div className="worldly-profile-path-card"><div><span className="worldly-kicker">YOUR NEXT LEARNING PATH</span><strong>{personalPathCategory}</strong><small>{personalPathMastered} of {personalPathWords.length} words in this path mastered · suggested challenge: {adaptiveDifficulty}.</small><div className="worldly-path-progress"><span style={{ width: `${(personalPathMastered / Math.max(1, personalPathWords.length)) * 100}%` }} /></div></div><Button variant="outline" className="rounded-full" onClick={() => { setTab("Explore"); setExploreCategory(personalPathCategory); }}>Continue <ArrowRight size={15} className="ml-1" /></Button></div>
-        <button className="worldly-profile-edit-interests" onClick={() => { setSelectedCategories(app.interests ?? []); setSelectedFocus(app.learningFocus ?? []); setModal("interests"); }}>Edit learning preferences <ArrowRight size={15} /></button>
+        <div className="worldly-profile-section-head"><div><h2>Topics</h2></div></div>
+        {(app.interests ?? []).length > 0 ? <div className="worldly-tag-row">{app.interests.map((interest) => <span className="worldly-tag" key={interest}>{interest}</span>)}</div> : <p className="worldly-profile-empty-note">No topics picked yet.</p>}
+        <div className="worldly-profile-path-card"><div><span className="worldly-kicker">NEXT TOPIC</span><strong>{personalPathCategory}</strong><small>{personalPathMastered}/{personalPathWords.length} mastered</small><div className="worldly-path-progress"><span style={{ width: `${(personalPathMastered / Math.max(1, personalPathWords.length)) * 100}%` }} /></div></div><Button variant="outline" className="rounded-full" onClick={() => { setTab("Explore"); setExploreCategory(personalPathCategory); }}>Open <ArrowRight size={15} className="ml-1" /></Button></div>
+        <button className="worldly-profile-edit-interests" onClick={() => { setSelectedCategories(app.interests ?? []); setSelectedFocus(app.learningFocus ?? []); setModal("interests"); }}>Edit topics <ArrowRight size={15} /></button>
       </section>
     </div>;
   }
 
   function renderSavedWords() {
     const categories = ["All categories", ...Array.from(new Set(savedWords.map((word) => word.category)))];
-    return <div className="worldly-section"><Button variant="ghost" className="-ml-3 h-9 text-xs" onClick={() => setProfileView("main")}><ArrowLeft size={15} className="mr-2" />Profile</Button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><p className="worldly-kicker">KEEP THE GOOD ONES CLOSE</p><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
+    return <div className="worldly-section"><Button variant="ghost" className="-ml-3 h-9 text-xs" onClick={() => setProfileView("main")}><ArrowLeft size={15} className="mr-2" />Profile</Button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
       <label className="worldly-search"><Search size={17} /><input aria-label="Search saved words" placeholder="Search your words…" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} /></label>
       <div className="worldly-pill-row" style={{ margin: "13px 0 14px" }}>{categories.map((category) => <FilterPill label={category === "All categories" ? category : category.replace(" & Speaking", "")} value={category} current={savedFilter} onChange={setSavedFilter} key={category} />)}</div>
       {filteredSaved.length ? filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 5 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={19} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => toggleSaved(word)}><X size={18} /></button></span>)) : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "Your saved words will feel right at home here."}</div>}
@@ -2585,34 +2635,42 @@ function Index() {
 
   function renderCollection() {
     const collectionWords = wordCatalogue.filter((word) => (app.collections[collectionName] ?? []).includes(word.id));
-    return <div className="worldly-section"><Button variant="ghost" className="-ml-3 h-9 text-xs" onClick={() => setProfileView("main")}><ArrowLeft size={18} className="mr-2" />Profile</Button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><p className="worldly-kicker">YOUR PERSONAL WORD SHELF</p><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>{collectionName}</h1></div><FolderHeart size={24} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note" style={{ marginBottom: 12 }}>{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); setToast(`Removed ${word.word} from ${collectionName}`); }}><X size={20} /></button>)) : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="mt-5 w-full rounded-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
+    return <div className="worldly-section"><Button variant="ghost" className="-ml-3 h-9 text-xs" onClick={() => setProfileView("main")}><ArrowLeft size={18} className="mr-2" />Profile</Button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>{collectionName}</h1></div><FolderHeart size={24} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note" style={{ marginBottom: 12 }}>{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); setToast(`Removed ${word.word} from ${collectionName}`); }}><X size={20} /></button>)) : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="mt-5 w-full rounded-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
   }
 
   async function updateAccountEmail() {
     setAccountMessage("");
-    if (!authUser) { setAccountMessage("Sign in with a connected account to change your email."); return; }
+    if (!authUser) { const m = "Sign in to change email."; setAccountMessage(m); showToast(m, "error"); return; }
     const email = accountEmailDraft.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAccountMessage("Enter a valid email address."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { const m = "Enter a valid email address."; setAccountMessage(m); showToast(m, "error"); return; }
     setAccountActionBusy(true);
     try {
       await verifyBeforeUpdateEmail(authUser, email);
-      setAccountMessage("Email change verification sent. Check your new inbox to confirm the address.");
+      const m = "Verification link sent to new email.";
+      setAccountMessage(m);
+      showToast(m, "success");
     } catch (error) {
-      setAccountMessage(error instanceof Error ? error.message : "Email could not be updated.");
+      const m = error instanceof Error ? error.message : "Could not update email.";
+      setAccountMessage(m);
+      showToast(m, "error");
     } finally { setAccountActionBusy(false); }
   }
 
   async function updateAccountPassword() {
     setAccountMessage("");
-    if (!authUser) { setAccountMessage("Sign in with a connected account to change your password."); return; }
-    if (accountPasswordDraft.length < 8) { setAccountMessage("Use at least 8 characters for your new password."); return; }
+    if (!authUser) { const m = "Sign in to change password."; setAccountMessage(m); showToast(m, "error"); return; }
+    if (accountPasswordDraft.length < 6) { const m = "Use at least 6 characters."; setAccountMessage(m); showToast(m, "error"); return; }
     setAccountActionBusy(true);
     try {
       await updatePassword(authUser, accountPasswordDraft);
       setAccountPasswordDraft("");
-      setAccountMessage("Your password has been updated.");
+      const m = "Password updated.";
+      setAccountMessage(m);
+      showToast(m, "success");
     } catch (error) {
-      setAccountMessage(error instanceof Error ? error.message : "Password could not be updated.");
+      const m = error instanceof Error ? error.message : "Could not update password.";
+      setAccountMessage(m);
+      showToast(m, "error");
     } finally { setAccountActionBusy(false); }
   }
 
@@ -2620,11 +2678,19 @@ function Index() {
     if (!auth || !authUser) {
       setGuestMode(false);
       try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ }
+      showToast("Signed out", "success");
       return;
     }
     setAccountActionBusy(true);
     try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ }
-    try { await signOut(auth); } catch (error) { setAccountMessage(error instanceof Error ? error.message : "Sign out failed."); }
+    try {
+      await signOut(auth);
+      showToast("Signed out", "success");
+    } catch (error) {
+      const m = error instanceof Error ? error.message : "Sign out failed.";
+      setAccountMessage(m);
+      showToast(m, "error");
+    }
     setAccountActionBusy(false);
   }
 
@@ -2731,12 +2797,12 @@ function Index() {
 
   function renderSettings() {
     const preferenceLabels: [keyof Preferences, string, string][] = [
-      ["hindi", "Hindi meanings", "Show a Hindi translation under each definition."],
-      ["pronunciation", "Pronunciation", "Show phonetic spelling and the audio control."],
-      ["examples", "Example sentences", "See how each word is used in context."],
-      ["synonyms", "Synonyms", "Include words with a similar meaning."],
-      ["antonyms", "Antonyms", "Include words with an opposite meaning."],
-      ["haptics", "Allow haptics in app", "Use subtle touch feedback across Wordly interactions. This setting applies to the whole app."],
+      ["hindi", "Hindi meaning", "Show Hindi translation"],
+      ["pronunciation", "Pronunciation", "Phonetics and audio"],
+      ["examples", "Examples", "Sample sentences"],
+      ["synonyms", "Similar words", "Show synonyms"],
+      ["antonyms", "Opposite words", "Show antonyms"],
+      ["haptics", "Haptics", "Touch feedback"],
     ];
     const query = settingsQuery.trim().toLowerCase();
     const categoryInfo = SETTINGS_CATEGORIES.find((item) => item.id === settingsCategory);
@@ -2787,7 +2853,7 @@ function Index() {
     }
 
     return <div className="worldly-section worldly-settings-page">
-      <div className="worldly-settings-heading"><button className="worldly-settings-back" aria-label={settingsCategory ? "Back to settings categories" : "Back to profile"} onClick={pageBack}><ArrowLeft size={20} /></button><div><h1 className="worldly-page-heading">{pageTitle}</h1>{settingsCategory && <p className="worldly-kicker">SETTINGS CATEGORY</p>}</div></div>
+      <div className="worldly-settings-heading"><button className="worldly-settings-back" aria-label={settingsCategory ? "Back to settings" : "Back to profile"} onClick={pageBack}><ArrowLeft size={20} /></button><div><h1 className="worldly-page-heading">{pageTitle}</h1></div></div>
       <label className="worldly-settings-search"><Search size={19} strokeWidth={1.9} aria-hidden="true" /><input aria-label="Search settings" placeholder="Search settings" value={settingsQuery} onChange={(event) => setSettingsQuery(event.target.value)} /></label>
 
       {!settingsCategory && <>
@@ -2807,109 +2873,153 @@ function Index() {
 
       {settingsCategory === "account" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel">
-          {settingMatches("profile photo", "avatar", "display name", "profile") && <div className="worldly-settings-account-row"><label className="worldly-avatar worldly-settings-avatar" style={{ cursor: "pointer" }} aria-label="Change profile picture">{avatarPreview || app.avatar ? <img src={avatarPreview || app.avatar} alt="Profile preview" /> : (app.name || "W").slice(0, 1).toUpperCase()}<input type="file" accept="image/*" style={{ display: "none" }} onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const preview = typeof reader.result === "string" ? reader.result : ""; setAvatarPreview(preview); updateApp({ avatar: preview }); }; reader.readAsDataURL(file); }} /></label><div className="worldly-settings-account-copy"><strong>{app.name || "Word lover"}</strong><span>{authUser ? authUser.email : "Guest profile · This device"}</span></div></div>}
-          {settingMatches("display name", "name") && <label className="worldly-settings-field worldly-account-input">Display name<input aria-label="Edit your name" maxLength={30} value={app.name} onChange={(event) => updateApp({ name: event.target.value })} /></label>}
-          {settingMatches("learning level", "beginner", "intermediate", "advanced") && <div className="worldly-settings-row"><div><strong>Learning level</strong><span>Used to shape your word recommendations.</span></div><select aria-label="Learning level" value={app.level} onChange={(event) => updateApp({ level: event.target.value as Difficulty })}>{DIFFICULTIES.map((level) => <option key={level}>{level}</option>)}</select></div>}
-          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Account access</div>
+          {settingMatches("profile photo", "avatar", "display name", "profile") && <div className="worldly-settings-account-row"><label className="worldly-avatar worldly-settings-avatar" style={{ cursor: "pointer" }} aria-label="Change profile picture">{avatarPreview || app.avatar ? <img src={avatarPreview || app.avatar} alt="Profile preview" /> : (app.name || "W").slice(0, 1).toUpperCase()}<input type="file" accept="image/*" style={{ display: "none" }} onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const preview = typeof reader.result === "string" ? reader.result : ""; setAvatarPreview(preview); updateApp({ avatar: preview }); showToast("Profile photo updated", "success"); }; reader.readAsDataURL(file); }} /></label><div className="worldly-settings-account-copy"><strong>{app.name || "Learner"}</strong><span>{authUser ? authUser.email : "Guest · This device"}</span></div></div>}
+          {settingMatches("display name", "name") && <label className="worldly-settings-field worldly-account-input">Name<input aria-label="Edit your name" maxLength={30} value={app.name} onChange={(event) => updateApp({ name: event.target.value })} /></label>}
+          {settingMatches("level", "xp", "rank") && <SettingRow title={`Level ${getXpRank(app.xp ?? 0).level} · ${getXpRank(app.xp ?? 0).title}`} note={`${app.xp ?? 0} XP · Tap to view all levels`} onClick={() => setSettingsCategory("levels")} trailing={<ChevronRight size={17} />} />}
+          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Account</div>
           {authUser ? <>
-            <div className="worldly-account-status-row"><span className="worldly-account-status-dot" /><span><strong>Signed in</strong><small>{authUser.emailVerified ? "Email verified" : "Email confirmation may be pending"}</small></span></div>
-            {settingMatches("email", "change email", "address") && <label className="worldly-settings-field worldly-account-input">Email address<input aria-label="Account email address" type="email" autoComplete="email" value={accountEmailDraft} onChange={(event) => setAccountEmailDraft(event.target.value)} /></label>}
+            <div className="worldly-account-status-row"><span className="worldly-account-status-dot" /><span><strong>Signed in</strong><small>{authUser.emailVerified ? "Verified" : "Verification pending"}</small></span></div>
+            {settingMatches("email", "change email", "address") && <label className="worldly-settings-field worldly-account-input">Email<input aria-label="Account email address" type="email" autoComplete="email" value={accountEmailDraft} onChange={(event) => setAccountEmailDraft(event.target.value)} /></label>}
             {settingMatches("email", "change email", "address") && <button type="button" className="worldly-settings-text-action worldly-settings-action-row" disabled={accountActionBusy || accountEmailDraft.trim().toLowerCase() === (authUser.email ?? "").toLowerCase()} onClick={() => void updateAccountEmail()}><span>Update email</span><ChevronRight size={18} /></button>}
-            {settingMatches("password", "change password", "security") && <><label className="worldly-settings-field worldly-account-input">New password<input aria-label="New account password" type="password" autoComplete="new-password" minLength={8} placeholder="At least 8 characters" value={accountPasswordDraft} onChange={(event) => setAccountPasswordDraft(event.target.value)} /></label><button type="button" className="worldly-settings-text-action worldly-settings-action-row" disabled={accountActionBusy || accountPasswordDraft.length < 8} onClick={() => void updateAccountPassword()}><span>Change password</span><ChevronRight size={18} /></button></>}
-            <div className="worldly-account-sync-card"><span><strong>Learning data sync</strong><small>{cloudSyncStatus === "saving" ? "Saving your latest progress…" : cloudSyncStatus === "synced" ? "Your latest progress is saved to your account" : cloudSyncStatus === "loading" ? "Loading your account data…" : cloudSyncStatus === "error" ? "Cloud connection needs attention" : "Cloud sync is not configured"}</small></span><span className={`worldly-account-sync-pill is-${cloudSyncStatus}`}>{cloudSyncStatus === "synced" ? "Synced" : cloudSyncStatus === "saving" ? "Saving" : cloudSyncStatus === "error" ? "Issue" : cloudSyncStatus === "loading" ? "Loading" : "Local"}</span></div>
-            <button type="button" className="worldly-settings-text-action worldly-settings-action-row" disabled={accountActionBusy} onClick={() => void signOutAccount()}><span>Sign out of this account</span><ArrowRight size={18} /></button>
-            <button type="button" className="worldly-settings-text-action worldly-settings-action-row worldly-account-danger" disabled={accountActionBusy} onClick={() => { setAccountMessage(""); setDeleteAccountDialogOpen(true); }}><span>Delete account and cloud data</span><X size={18} /></button>
+            {settingMatches("password", "change password", "security") && <><label className="worldly-settings-field worldly-account-input">New password<input aria-label="New account password" type="password" autoComplete="new-password" minLength={6} placeholder="Min 6 characters" value={accountPasswordDraft} onChange={(event) => setAccountPasswordDraft(event.target.value)} /></label><button type="button" className="worldly-settings-text-action worldly-settings-action-row" disabled={accountActionBusy || accountPasswordDraft.length < 6} onClick={() => void updateAccountPassword()}><span>Change password</span><ChevronRight size={18} /></button></>}
+            <div className="worldly-account-sync-card"><span><strong>Cloud sync</strong><small>{cloudSyncStatus === "saving" ? "Saving…" : cloudSyncStatus === "synced" ? "Up to date" : cloudSyncStatus === "loading" ? "Loading…" : cloudSyncStatus === "error" ? "Sync error" : "Local only"}</small></span><span className={`worldly-account-sync-pill is-${cloudSyncStatus}`}>{cloudSyncStatus === "synced" ? "Synced" : cloudSyncStatus === "saving" ? "Saving" : cloudSyncStatus === "error" ? "Error" : cloudSyncStatus === "loading" ? "Loading" : "Local"}</span></div>
+            <button type="button" className="worldly-settings-text-action worldly-settings-action-row" disabled={accountActionBusy} onClick={() => void signOutAccount()}><span>Sign out</span><ArrowRight size={18} /></button>
+            <button type="button" className="worldly-settings-text-action worldly-settings-action-row worldly-account-danger" disabled={accountActionBusy} onClick={() => { setAccountMessage(""); setDeleteAccountDialogOpen(true); }}><span>Delete account</span><X size={18} /></button>
           </> : <>
-            <div className="worldly-account-sync-card"><span><strong>Guest mode</strong><small>Your current progress is saved only in this browser on this device.</small></span><span className="worldly-account-sync-pill is-disabled">Guest</span></div>
-            <p className="worldly-settings-help-note">Connect Firebase to enable private accounts, cloud backups and cross-device learning sync. Your existing introduction questions remain part of the first account setup.</p>
-            <button type="button" className="worldly-settings-text-action" onClick={() => { setGuestMode(false); try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ } }}>Open sign in / sign up <ArrowRight size={16} /></button>
+            <div className="worldly-account-sync-card"><span><strong>Guest mode</strong><small>Saved on this device only</small></span><span className="worldly-account-sync-pill is-disabled">Guest</span></div>
+            <button type="button" className="worldly-settings-text-action" onClick={() => { setGuestMode(false); try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ } }}>Sign in or create account <ArrowRight size={16} /></button>
           </>}
           {accountMessage && <p className="worldly-auth-message is-notice" role="status">{accountMessage}</p>}
         </div>
       </section>}
 
+      {settingsCategory === "levels" && (() => {
+        const currentXp = Math.max(0, Math.trunc(app.xp ?? 0));
+        const currentRank = getXpRank(currentXp);
+        const progress = getXpProgress(currentXp);
+        return <section className="worldly-settings-group">
+          <div className="worldly-settings-panel worldly-levels-panel">
+            <div className="worldly-levels-hero">
+              <div className="worldly-levels-hero-top">
+                <div>
+                  <span className="worldly-kicker">CURRENT LEVEL</span>
+                  <h2>Level {currentRank.level} · {currentRank.title}</h2>
+                </div>
+                <div className="worldly-xp-total"><strong>{currentXp}</strong><small>XP</small></div>
+              </div>
+              <div className="worldly-xp-track"><span style={{ width: `${progress.percent}%` }} /></div>
+              <div className="worldly-xp-bottom">
+                <span>{currentXp} XP earned</span>
+                <span>{progress.needed ? `${progress.remaining} XP to Level ${currentRank.level + 1}` : "Max level reached"}</span>
+              </div>
+            </div>
+
+            <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">All levels</div>
+            <div className="worldly-levels-list">
+              {XP_RANKS.map((rank) => {
+                const isCurrent = rank.level === currentRank.level;
+                const isUnlocked = currentXp >= rank.minXp;
+                const xpNeeded = Math.max(0, rank.minXp - currentXp);
+                return <div key={rank.level} className={`worldly-level-item ${isCurrent ? "is-current" : isUnlocked ? "is-unlocked" : "is-locked"}`}>
+                  <span className="worldly-level-badge">L{rank.level}</span>
+                  <div className="worldly-level-copy">
+                    <strong>{rank.title}</strong>
+                    <small>{rank.nextXp !== null ? `${rank.minXp} – ${rank.nextXp} XP` : `${rank.minXp}+ XP`}</small>
+                  </div>
+                  <span className="worldly-level-status">
+                    {isCurrent ? "Current" : isUnlocked ? "Unlocked" : `${xpNeeded} XP left`}
+                  </span>
+                </div>;
+              })}
+            </div>
+
+            <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Word difficulty</div>
+            <div className="worldly-text-size-options">
+              {DIFFICULTIES.map((lvl) => <button type="button" key={lvl} className="worldly-text-size-option" aria-pressed={app.level === lvl} onClick={() => { giveHaptic("selection"); updateApp({ level: lvl }); showToast(`Difficulty set to ${lvl}`, "success"); }}>
+                <strong>{lvl}</strong>
+              </button>)}
+            </div>
+          </div>
+        </section>;
+      })()}
+
       {settingsCategory === "learning" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel">
-          {settingMatches("daily goal", "daily words", "remembered", "goal", "known") && <><div className="worldly-settings-subtitle">Daily goal</div><div className="worldly-settings-row"><div><strong>Words to discover each day</strong><span>Choose how many different Home words you want to discover each day.</span></div><input aria-label="Daily word goal" type="number" inputMode="numeric" min={1} max={40} step={1} value={Math.min(40, app.dailyGoal)} onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) { updateApp({ dailyGoal: Math.max(1, Math.min(40, Math.trunc(value))) }); goalCompletionShownFor.current = null; setDailyGoalCompleteOpen(false); } }} /></div><p className="worldly-settings-help-note"><strong>How the counter works:</strong> Each different Home word counts once when it becomes the active word on your screen. Scrolling forward or back to a word you already viewed does not add another point. The Known button is separate from this goal.</p></>}
-          {settingMatches("word display", "hindi", "pronunciation", "examples", "synonyms", "antonyms", "haptics", "vibration") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Word display & feedback</div>{preferenceLabels.filter(([key, label, note]) => settingMatches(label, note, key)).map(([key, label, note]) => <SettingRow key={key} title={label} note={note} toggle={app.preferences[key]} onToggle={() => { giveHaptic("selection"); updateApp({ preferences: { ...app.preferences, [key]: !app.preferences[key] } }); }} />)}</>}
-          {settingMatches("interests", "learning purpose", "focus", "topics") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Interests & learning purpose</div><div className="worldly-tag-row worldly-settings-tags">{app.interests.map((interest) => <span className="worldly-tag" key={interest}>{interest}</span>)}{(app.learningFocus ?? []).map((focus) => <span className="worldly-tag worldly-tag-muted" key={focus}>{focus}</span>)}</div><button className="worldly-settings-text-action" onClick={() => { setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? []); setModal("interests"); }}>Edit interests and learning purpose <ChevronRight size={16} /></button></>}
+          {settingMatches("daily goal", "daily words", "remembered", "goal", "known") && <><div className="worldly-settings-subtitle">Daily goal</div><div className="worldly-settings-row"><div><strong>Words per day</strong><span>Target unique words on Home</span></div><input aria-label="Daily word goal" type="number" inputMode="numeric" min={1} max={40} step={1} value={Math.min(40, app.dailyGoal)} onChange={(event) => { const value = Number(event.target.value); if (Number.isFinite(value)) { updateApp({ dailyGoal: Math.max(1, Math.min(40, Math.trunc(value))) }); goalCompletionShownFor.current = ""; setDailyGoalCompleteOpen(false); } }} /></div></>}
+          {settingMatches("word display", "hindi", "pronunciation", "examples", "synonyms", "antonyms", "haptics", "vibration") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Display & feedback</div>{preferenceLabels.filter(([key, label, note]) => settingMatches(label, note, key)).map(([key, label, note]) => <SettingRow key={key} title={label} note={note} toggle={app.preferences[key]} onToggle={() => { giveHaptic("selection"); updateApp({ preferences: { ...app.preferences, [key]: !app.preferences[key] } }); }} />)}</>}
+          {settingMatches("interests", "learning purpose", "focus", "topics") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Topics</div><div className="worldly-tag-row worldly-settings-tags">{app.interests.map((interest) => <span className="worldly-tag" key={interest}>{interest}</span>)}{(app.learningFocus ?? []).map((focus) => <span className="worldly-tag worldly-tag-muted" key={focus}>{focus}</span>)}</div><button className="worldly-settings-text-action" onClick={() => { setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? []); setModal("interests"); }}>Edit topics <ChevronRight size={16} /></button></>}
         </div>
       </section>}
 
       {settingsCategory === "widget" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel worldly-widget-settings">
-          <div className="worldly-settings-subtitle">Add to your home screen</div>
-          <p className="worldly-setting-note">Keep one calm vocabulary discovery outside the app. Android refreshes the widget from the word data stored on this device.</p>
+          <div className="worldly-settings-subtitle">Home-screen widget</div>
           <button type="button" className="worldly-widget-add-button" onClick={() => { giveHaptic("light"); void addWidgetToHomeScreen(); }} disabled={widgetPinBusy}>
             <span className="worldly-widget-add-icon"><Smartphone size={19} /></span>
-            <span><strong>{widgetPinBusy ? "Opening Android…" : widgetAlreadyAdded ? "Add another Wordly widget" : "Add Wordly to home screen"}</strong><small>{widgetAlreadyAdded ? "A Wordly widget is already installed." : "Android will ask you to confirm placement."}</small></span>
+            <span><strong>{widgetPinBusy ? "Opening…" : widgetAlreadyAdded ? "Add another widget" : "Add to home screen"}</strong><small>{widgetAlreadyAdded ? "Widget active" : "Place daily word on home screen"}</small></span>
             <ChevronRight size={18} />
           </button>
           {widgetStatus && <p className="worldly-settings-help-note" role="status">{widgetStatus}</p>}
-          <div className={`worldly-widget-preview is-${app.widgetBackground} is-${app.widgetTheme}`}>
-            <div className="worldly-widget-preview-top"><span>WORDLY · WORD OF THE DAY</span>{app.widgetShowDate && <small>{new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })}</small>}</div>
+          <div className={`worldly-widget-preview worldly-widget-centered is-${app.widgetBackground} is-${app.widgetTheme}`}>
+            {app.widgetShowDate && <span className="worldly-widget-preview-date">{new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>}
             <strong className={`size-${app.widgetTextSize}`}>{wordOfTheDay.word}</strong>
             {app.widgetContent !== "word" && <p>{wordOfTheDay.english}</p>}
-            {app.widgetContent === "example" && <small className="worldly-widget-preview-example">“{wordOfTheDay.example || "A new word, ready for your day."}”</small>}
-            <div className="worldly-widget-preview-footer"><span>one word at a time</span><span>↗</span></div>
+            {app.widgetContent === "example" && <small className="worldly-widget-preview-example">“{wordOfTheDay.example || "A new word today."}”</small>}
           </div>
-          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Widget appearance</div>
-          <div className="worldly-settings-row"><div><strong>Card background</strong><span>Choose a quiet colour for the launcher card.</span></div><select aria-label="Widget card background" value={app.widgetBackground} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetBackground: event.target.value as AppState["widgetBackground"] }); }}><option value="paper">Warm paper</option><option value="midnight">Midnight</option><option value="lavender">Lavender</option><option value="sage">Soft sage</option><option value="blush">Blush</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Content to show</strong><span>Keep it minimal or include an example.</span></div><select aria-label="Widget content" value={app.widgetContent} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetContent: event.target.value as AppState["widgetContent"] }); }}><option value="word">Word only</option><option value="meaning">Word + meaning</option><option value="example">Word + meaning + example</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Text size</strong><span>Adjust the word size on your widget.</span></div><select aria-label="Widget text size" value={app.widgetTextSize} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetTextSize: event.target.value as AppState["widgetTextSize"] }); }}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Widget theme</strong><span>Follow your phone or force light or dark.</span></div><select aria-label="Widget theme" value={app.widgetTheme} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetTheme: event.target.value as AppState["widgetTheme"] }); }}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
-          <SettingRow title="Show date label" note="Show today's date in the top corner of the widget." toggle={app.widgetShowDate} onToggle={() => { giveHaptic("selection"); updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
-          <p className="worldly-settings-help-note">Changes are saved to this profile and pushed to every Wordly widget on this device.</p>
+          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Style</div>
+          <div className="worldly-settings-row"><div><strong>Background</strong></div><select aria-label="Widget card background" value={app.widgetBackground} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetBackground: event.target.value as AppState["widgetBackground"] }); showToast("Widget updated", "success"); }}><option value="paper">Warm paper</option><option value="midnight">Midnight</option><option value="lavender">Lavender</option><option value="sage">Soft sage</option><option value="blush">Blush</option></select></div>
+          <div className="worldly-settings-row"><div><strong>Content</strong></div><select aria-label="Widget content" value={app.widgetContent} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetContent: event.target.value as AppState["widgetContent"] }); showToast("Widget updated", "success"); }}><option value="word">Word only</option><option value="meaning">Word + meaning</option><option value="example">Word + meaning + example</option></select></div>
+          <div className="worldly-settings-row"><div><strong>Text size</strong></div><select aria-label="Widget text size" value={app.widgetTextSize} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetTextSize: event.target.value as AppState["widgetTextSize"] }); showToast("Widget updated", "success"); }}><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
+          <div className="worldly-settings-row"><div><strong>Theme</strong></div><select aria-label="Widget theme" value={app.widgetTheme} onChange={(event) => { giveHaptic("selection"); updateApp({ widgetTheme: event.target.value as AppState["widgetTheme"] }); showToast("Widget updated", "success"); }}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+          <SettingRow title="Show date" toggle={app.widgetShowDate} onToggle={() => { giveHaptic("selection"); updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
         </div>
       </section>}
 
       {settingsCategory === "notification" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel worldly-notification-settings">
-          <div className="worldly-settings-subtitle">Daily word notification</div>
-          <SettingRow title="Daily word notifications" note="Receive one minimal curiosity prompt on this device each scheduled day." toggle={app.notificationEnabled} onToggle={() => { giveHaptic("selection"); updateApp({ notificationEnabled: !app.notificationEnabled }); notificationScheduleKey.current = ""; }} />
-          <div className="worldly-settings-row"><div><strong>Notification time</strong><span>Choose when Wordly should send the prompt.</span></div><input aria-label="Daily notification time" type="time" value={app.notificationTime} onChange={(event) => { updateApp({ notificationTime: event.target.value || "08:00" }); notificationScheduleKey.current = ""; }} /></div>
-          <div className="worldly-settings-row"><div><strong>Question style</strong><span>Choose the curiosity prompt shown above the word.</span></div><select aria-label="Notification question style" value={app.notificationType} onChange={(event) => { giveHaptic("selection"); updateApp({ notificationType: event.target.value as NotificationType }); notificationScheduleKey.current = ""; }}><option value="mixed">A mix of question types</option><option value="meaning">Word meaning</option><option value="usage">Real-life usage</option><option value="comparison">Word comparison</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Frequency</strong><span>Pick the days when Wordly can notify you.</span></div><select aria-label="Notification frequency" value={app.notificationFrequency} onChange={(event) => { giveHaptic("selection"); updateApp({ notificationFrequency: event.target.value as NotificationFrequency }); notificationScheduleKey.current = ""; }}><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
-          <SettingRow title="Include the meaning" note="Off by default so the notification stays clean and curious." toggle={app.notificationShowMeaning} onToggle={() => { giveHaptic("selection"); updateApp({ notificationShowMeaning: !app.notificationShowMeaning }); notificationScheduleKey.current = ""; }} />
-          <button type="button" className="worldly-settings-text-action worldly-notification-apply" onClick={() => { notificationScheduleKey.current = ""; const candidates = [wordOfTheDay, ...wordCatalogue.filter((word) => !(app.discovered ?? []).includes(word.id))].filter((word, index, list) => list.findIndex((candidate) => candidate.id === word.id) === index).slice(0, 300).map((word) => ({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms })); void scheduleDailyCuriosityNotifications({ enabled: app.notificationEnabled, time: app.notificationTime, type: app.notificationType, frequency: app.notificationFrequency, showMeaning: app.notificationShowMeaning }, candidates, learnerProfileId || "guest").then((result) => { const message = result.ok ? (app.notificationEnabled ? `${result.count} daily notifications scheduled.` : "Notifications are off.") : result.reason ?? "Notification setup failed."; setNotificationStatus(message); setToast(message); }); }}>Apply notification settings <CalendarClock size={16} /></button>
+          <SettingRow title="Daily reminders" note="One daily word prompt" toggle={app.notificationEnabled} onToggle={() => { giveHaptic("selection"); updateApp({ notificationEnabled: !app.notificationEnabled }); notificationScheduleKey.current = ""; }} />
+          <div className="worldly-settings-row"><div><strong>Time</strong></div><input aria-label="Daily notification time" type="time" value={app.notificationTime} onChange={(event) => { updateApp({ notificationTime: event.target.value || "08:00" }); notificationScheduleKey.current = ""; }} /></div>
+          <div className="worldly-settings-row"><div><strong>Prompt style</strong></div><select aria-label="Notification question style" value={app.notificationType} onChange={(event) => { giveHaptic("selection"); updateApp({ notificationType: event.target.value as NotificationType }); notificationScheduleKey.current = ""; }}><option value="mixed">Mixed</option><option value="meaning">Meaning</option><option value="usage">Usage</option><option value="comparison">Comparison</option></select></div>
+          <div className="worldly-settings-row"><div><strong>Days</strong></div><select aria-label="Notification frequency" value={app.notificationFrequency} onChange={(event) => { giveHaptic("selection"); updateApp({ notificationFrequency: event.target.value as NotificationFrequency }); notificationScheduleKey.current = ""; }}><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
+          <SettingRow title="Show meaning" toggle={app.notificationShowMeaning} onToggle={() => { giveHaptic("selection"); updateApp({ notificationShowMeaning: !app.notificationShowMeaning }); notificationScheduleKey.current = ""; }} />
+          <button type="button" className="worldly-settings-text-action worldly-notification-apply" onClick={() => { notificationScheduleKey.current = ""; const candidates = [wordOfTheDay, ...wordCatalogue.filter((word) => !(app.discovered ?? []).includes(word.id))].filter((word, index, list) => list.findIndex((candidate) => candidate.id === word.id) === index).slice(0, 300).map((word) => ({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms })); void scheduleDailyCuriosityNotifications({ enabled: app.notificationEnabled, time: app.notificationTime, type: app.notificationType, frequency: app.notificationFrequency, showMeaning: app.notificationShowMeaning }, candidates, learnerProfileId || "guest").then((result) => { const message = result.ok ? (app.notificationEnabled ? `${result.count} reminders scheduled.` : "Reminders off.") : result.reason ?? "Could not update reminders."; setNotificationStatus(message); showToast(message, result.ok ? "success" : "error"); }); }}>Save schedule <CalendarClock size={16} /></button>
           {notificationStatus && <p className="worldly-settings-help-note" role="status">{notificationStatus}</p>}
-          <p className="worldly-settings-help-note">Android controls the notification shade's final card styling. Wordly keeps its own notification content to a short question and one word, without images or clutter. Notifications need device permission and scheduled delivery may be delayed by battery restrictions.</p>
         </div>
       </section>}
 
       {settingsCategory === "appearance" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel worldly-customisation-panel">
-          {settingMatches("theme mode", "system", "light mode", "dark mode") && <><div className="worldly-settings-subtitle">App mode</div><p className="worldly-setting-note">System follows your phone's light or dark setting.</p><div className="worldly-theme-options"><button className="worldly-theme-option" aria-pressed={app.theme === "system"} onClick={() => updateApp({ theme: "system" })}><Monitor size={22} /><span>System</span></button><button className="worldly-theme-option" aria-pressed={app.theme === "light"} onClick={() => updateApp({ theme: "light" })}><Sun size={22} /><span>Light</span></button><button className="worldly-theme-option" aria-pressed={app.theme === "dark"} onClick={() => updateApp({ theme: "dark" })}><Moon size={22} /><span>Dark</span></button></div></>}
-          {settingMatches("reel background", "background", "reel", ...REEL_BACKGROUNDS.map((item) => item.terms)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Reel background</div><p className="worldly-setting-note">Choose a calm reading surface for the Home word feed.</p><div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "paper") === item.id} key={item.id} onClick={() => updateApp({ reelBackground: item.id })}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong>{app.reelBackground === item.id && <Check size={15} />}</button>)}</div></>}
-          {settingMatches("accent colour", "accent color", "colour theme", "color theme", "theme colour", "theme color", ...ACCENT_THEMES.map((item) => item.terms)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Accent colour</div><p className="worldly-setting-note">A single accent colour is used across buttons, highlights and navigation.</p><div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "violet") === item.id} key={item.id} onClick={() => updateApp({ accentTheme: item.id })}><span className="worldly-accent-dot" style={{ background: item.swatch }} />{item.label}{app.accentTheme === item.id && <Check size={14} />}</button>)}</div></>}
-          {settingMatches("font", "fonts", "typography", ...FONT_STYLES.map((item) => item.label)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Font style</div><div className="worldly-font-choice-list">{FONT_STYLES.map((item) => <button type="button" className="worldly-font-choice" aria-pressed={(app.fontStyle ?? "editorial") === item.id} key={item.id} onClick={() => updateApp({ fontStyle: item.id })}><span style={{ fontFamily: item.word }}>{item.sample}</span><strong>{item.label}</strong>{app.fontStyle === item.id && <Check size={16} />}</button>)}</div></>}
-          {settingMatches("text size", "small", "medium", "large", "reading size") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Text size</div><div className="worldly-text-size-options">{TEXT_SIZE_OPTIONS.map((item) => <button type="button" className="worldly-text-size-option" aria-pressed={(app.textSize ?? "medium") === item.id} key={item.id} onClick={() => updateApp({ textSize: item.id })}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></>}
+          {settingMatches("theme mode", "system", "light mode", "dark mode") && <><div className="worldly-settings-subtitle">Mode</div><div className="worldly-theme-options"><button type="button" className="worldly-theme-option" aria-pressed={app.theme === "system"} onClick={() => { giveHaptic("selection"); updateApp({ theme: "system" }); }}><Monitor size={20} /><span>System</span></button><button type="button" className="worldly-theme-option" aria-pressed={app.theme === "light"} onClick={() => { giveHaptic("selection"); updateApp({ theme: "light" }); }}><Sun size={20} /><span>Light</span></button><button type="button" className="worldly-theme-option" aria-pressed={app.theme === "dark"} onClick={() => { giveHaptic("selection"); updateApp({ theme: "dark" }); }}><Moon size={20} /><span>Dark</span></button></div></>}
+          {settingMatches("combo", "preset", "pair", "theme", "background", "colour", "color") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Colour combos</div><div className="worldly-combo-grid">{THEME_COMBOS.map((combo) => { const active = (app.reelBackground ?? "paper") === combo.bg && (app.accentTheme ?? "violet") === combo.accent; return <button type="button" className="worldly-combo-option" aria-pressed={active} key={combo.id} onClick={() => { giveHaptic("selection"); updateApp({ reelBackground: combo.bg, accentTheme: combo.accent }); showToast(`Applied ${combo.label}`, "success"); }}><span className="worldly-combo-preview" style={{ background: combo.bgSwatch }}><span className="worldly-combo-dot" style={{ background: combo.accentSwatch }} /></span><strong>{combo.label}</strong></button>; })}</div></>}
+          {settingMatches("reel background", "background", "reel", ...REEL_BACKGROUNDS.map((item) => item.terms)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Reel background</div><div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "paper") === item.id} key={item.id} onClick={() => { giveHaptic("selection"); updateApp({ reelBackground: item.id }); }}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong></button>)}</div></>}
+          {settingMatches("accent colour", "accent color", "colour theme", "color theme", "theme colour", "theme color", ...ACCENT_THEMES.map((item) => item.terms)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Accent colour</div><div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "violet") === item.id} key={item.id} onClick={() => { giveHaptic("selection"); updateApp({ accentTheme: item.id }); }}><span className="worldly-accent-dot" style={{ background: item.swatch }} /><span>{item.label}</span></button>)}</div></>}
+          {settingMatches("font", "fonts", "typography", ...FONT_STYLES.map((item) => item.label)) && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Font style</div><div className="worldly-font-choice-list">{FONT_STYLES.map((item) => <button type="button" className="worldly-font-choice" aria-pressed={(app.fontStyle ?? "editorial") === item.id} key={item.id} onClick={() => { giveHaptic("selection"); updateApp({ fontStyle: item.id }); }}><span style={{ fontFamily: item.word }}>{item.sample}</span><strong>{item.label}</strong></button>)}</div></>}
+          {settingMatches("text size", "small", "medium", "large", "reading size") && <><div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Text size</div><div className="worldly-text-size-options">{TEXT_SIZE_OPTIONS.map((item) => <button type="button" className="worldly-text-size-option" aria-pressed={(app.textSize ?? "medium") === item.id} key={item.id} onClick={() => { giveHaptic("selection"); updateApp({ textSize: item.id }); }}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div></>}
         </div>
       </section>}
 
       {settingsCategory === "offline" && <section className="worldly-settings-group"><div className="worldly-settings-panel">
-        <p className="worldly-setting-note worldly-settings-intro">Save the app shell and vocabulary packs on this device. Offline availability depends on browser storage and service-worker support.</p>
         <div className="worldly-offline-pack-list">{VOCABULARY_CATEGORIES.map((category) => { const selected = offlineCategories.includes(category.name); const saved = (app.offlinePacks ?? []).includes(category.name); return <label className="worldly-offline-pack" key={category.name}><input type="checkbox" checked={selected} onChange={() => setOfflineCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])} /><span><strong>{category.name}</strong><small>{wordCatalogue.filter((word) => word.category === category.name).length} words {saved ? "· saved" : ""}</small></span></label>; })}</div>
-        <Button className="w-full rounded-full" disabled={offlineSaving} onClick={() => void saveOfflineLearning()}>{offlineSaving ? "Saving offline packs…" : <><Download size={16} className="mr-2" />Save selected packs offline</>}</Button>
-        <p className="worldly-kicker">{(app.offlinePacks ?? []).length} of {VOCABULARY_CATEGORIES.length} packs saved on this device</p>
-        <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Storage maintenance</div>
-        <SettingRow title="Clear app cache" note="Remove cached app files only. Your account and learning progress stay safe." onClick={() => void clearAppCache()} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
+        <Button className="w-full rounded-full" disabled={offlineSaving} onClick={() => void saveOfflineLearning()}>{offlineSaving ? "Saving…" : <><Download size={16} className="mr-2" />Save offline</>}</Button>
+        <p className="worldly-kicker">{(app.offlinePacks ?? []).length}/{VOCABULARY_CATEGORIES.length} saved</p>
+        <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Storage</div>
+        <SettingRow title="Clear cache" note="Progress stays safe" onClick={() => void clearAppCache()} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
       </div></section>}
 
       {settingsCategory === "privacy" && <section className="worldly-settings-group"><div className="worldly-settings-panel">
-        {settingMatches("data safety", "microphone", "speech", "sharing", "local storage", "device") && <SettingRow title="Data safety" note="See what stays on your device and how browser features work." onClick={() => setSettingsDocument("data-safety")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("privacy policy", "privacy", "stored data") && <SettingRow title="Privacy policy" note="What Wordly stores and how it is used." onClick={() => setSettingsDocument("privacy-policy")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("terms", "conditions", "use") && <SettingRow title="Terms & conditions" note="The rules for using Wordly and its learning content." onClick={() => setSettingsDocument("terms")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("clear saved words", "bookmarks", "saved") && <SettingRow title="Clear saved words" note="Remove your bookmarks from this device." onClick={() => setModal("clear-saved")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("reset learning progress", "reset", "progress", "history") && <SettingRow title="Reset learning progress" note="Clear learned words and learning history." onClick={() => setModal("reset")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("reset introduction", "onboarding", "tour") && <SettingRow title="Reset introduction answers" note="Choose your learning path again." onClick={() => setModal("reset-onboarding")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("data safety", "microphone", "speech", "sharing", "local storage", "device") && <SettingRow title="Data safety" note="How device storage works" onClick={() => setSettingsDocument("data-safety")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("privacy policy", "privacy", "stored data") && <SettingRow title="Privacy policy" note="What is stored" onClick={() => setSettingsDocument("privacy-policy")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("terms", "conditions", "use") && <SettingRow title="Terms" note="Usage terms" onClick={() => setSettingsDocument("terms")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("clear saved words", "bookmarks", "saved") && <SettingRow title="Clear saved words" note="Remove bookmarks" onClick={() => setModal("clear-saved")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("reset learning progress", "reset", "progress", "history") && <SettingRow title="Reset progress" note="Clear learning history" onClick={() => setModal("reset")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("reset introduction", "onboarding", "tour") && <SettingRow title="Reset setup" note="Redo setup choices" onClick={() => setModal("reset-onboarding")} trailing={<ChevronRight size={17} />} />}
       </div></section>}
 
       {settingsCategory === "about" && <section className="worldly-settings-group"><div className="worldly-settings-panel worldly-about-panel">
-        <div className="worldly-about-mark"><Sparkles size={24} /></div><strong className="worldly-about-name">worldly</strong><span className="worldly-about-version">Version {SETTINGS_VERSION}</span>
-        {settingMatches("about", "version", "app information") && <SettingRow title="About Wordly" note="One word at a time · A personal vocabulary companion." onClick={() => setModal("about")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("contact", "support", "gmail", "email") && <a className="worldly-settings-contact" href="https://mail.google.com/mail/?view=cm&fs=1&to=contactus.sunyy%40gmail.com&su=Wordly%20Support" target="_blank" rel="noreferrer"><span className="worldly-settings-contact-icon"><Mail size={18} /></span><span><strong>Contact us</strong><small>Write to contactus.sunyy@gmail.com</small></span><ChevronRight size={18} /></a>}
-        {settingMatches("replay introduction", "tour", "how it works") && <SettingRow title="Replay the introduction" note="Review how the word feed works." onClick={startTutorial} trailing={<ChevronRight size={17} />} />}
+        <div className="worldly-about-mark"><span>w</span></div><strong className="worldly-about-name">wordly</strong><span className="worldly-about-version">Version {SETTINGS_VERSION}</span>
+        {settingMatches("about", "version", "app information") && <SettingRow title="About Wordly" note="One word at a time" onClick={() => setModal("about")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("contact", "support", "gmail", "email") && <a className="worldly-settings-contact" href="https://mail.google.com/mail/?view=cm&fs=1&to=contactus.sunyy%40gmail.com&su=Wordly%20Support" target="_blank" rel="noreferrer"><span className="worldly-settings-contact-icon"><Mail size={18} /></span><span><strong>Contact support</strong><small>contactus.sunyy@gmail.com</small></span><ChevronRight size={18} /></a>}
+        {settingMatches("replay introduction", "tour", "how it works") && <SettingRow title="Replay guide" note="Quick walkthrough" onClick={startTutorial} trailing={<ChevronRight size={17} />} />}
       </div></section>}
 
       {settingsCategory && <p className="worldly-settings-version">WORDLY · VERSION {SETTINGS_VERSION}</p>}
@@ -2932,18 +3042,18 @@ function Index() {
       <div className="worldly-word-action-row"><Button className={`worldly-word-action-icon ${app.saved.includes(modalWord.id) ? "is-active" : ""}`} aria-label={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} title={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} onClick={() => toggleSaved(modalWord)}><Bookmark size={21} fill={app.saved.includes(modalWord.id) ? "currentColor" : "none"} /></Button><Button variant="outline" aria-label="Hear pronunciation" title="Hear pronunciation" className="worldly-word-action-icon" onClick={() => speakWord(modalWord)}><Volume2 size={21} /></Button><Button variant="outline" aria-label={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} title={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} className={`worldly-word-action-icon ${app.learned.includes(modalWord.id) ? "is-active" : ""}`} onClick={() => app.learned.includes(modalWord.id) ? unmarkLearned(modalWord) : recordLearned(modalWord)}><Check size={21} /></Button><Button variant="outline" aria-label="Share this word" title="Share this word" className="worldly-word-action-icon" onClick={() => { setShareWord(modalWord); setModalWord(null); setModal("share"); }}><Share2 size={21} /></Button></div><Button variant="outline" className="worldly-word-collection-button" onClick={() => { setCollectionWordId(modalWord.id); setCollectionName(""); setModalWord(null); setModal("collection"); }}><FolderHeart size={19} />Add to collection</Button>
     </Modal>;
     if (!modal) return null;
-    if (modal === "share" && shareWord) return <Modal title="A word worth sharing" onClose={() => setModal(null)}><div className="worldly-daily-word"><p className="worldly-kicker">TODAY'S LITTLE DISCOVERY</p><p className="worldly-word-row-name" style={{ marginTop: 5 }}>{shareWord.word}</p><p className="worldly-word-row-meaning">{shareWord.english}</p><p className="worldly-kicker" style={{ marginTop: 8 }}>{shareWord.pronunciation}</p></div><p className="worldly-modal-body" style={{ marginTop: 13 }}>“{shareWord.example}”</p><Button className="mt-3 w-full rounded-full" onClick={() => { const text = `${shareWord.word} ${shareWord.pronunciation} — ${shareWord.english} | worldly`; if (navigator.share) void navigator.share({ title: `A worldly word: ${shareWord.word}`, text }).catch(() => undefined); else void navigator.clipboard?.writeText(text).then(() => setToast("Word copied to your clipboard"), () => setToast("Here's a word to share: " + shareWord.word)); setModal(null); }}><Share2 size={16} className="mr-2" />Share this word</Button><Button variant="outline" className="mt-2 w-full rounded-full" onClick={() => { void createShareCard(shareWord); setModal(null); }}><Sparkles size={16} className="mr-2" />Create shareable image card</Button></Modal>;
-    if (modal === "rename-collection") return <Modal title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save name</Button></Modal>;
-    if (modal === "delete-collection") return <Modal title="Delete this collection?" onClose={() => setModal(null)}><p className="worldly-modal-body">Only the collection and its grouping will be deleted. Your saved words and learning history will remain untouched.</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Keep collection</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => deleteCollection(collectionName)}>Delete</Button></div></Modal>;
-    if (modal === "interests") return <Modal title="Personalise your word feed" onClose={() => setModal(null)}><p className="worldly-modal-body">Choose the reasons and topics Wordly should prioritise.</p><p className="worldly-kicker" style={{ marginTop: 18 }}>YOUR PURPOSE</p><div className="worldly-onboard-choice-list worldly-modal-choice-list">{LEARNING_FOCI.map((focus) => <button key={focus} className="worldly-option-card" aria-pressed={selectedFocus.includes(focus)} onClick={() => setSelectedFocus((current) => current.includes(focus) ? current.filter((item) => item !== focus) : [...current, focus])}><span className="worldly-option-label">{focus}</span><span className="worldly-choice-dot" /></button>)}</div><p className="worldly-kicker" style={{ marginTop: 18 }}>TOPICS</p><div className="worldly-onboard-category-grid worldly-modal-category-grid">{VOCABULARY_CATEGORIES.map((category) => { const selected = selectedCategories.includes(category.name); const Icon = CATEGORY_ICONS[category.icon] ?? Sparkles; return <button key={category.name} className="worldly-option-card worldly-onboard-category" aria-pressed={selected} onClick={() => setSelectedCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])}><span className="worldly-category-mark"><Icon size={18} /></span><span className="worldly-onboard-category-copy"><strong>{category.name}</strong><small>{category.count}</small></span><span className="worldly-choice-dot" /></button>; })}</div><Button className="mt-5 w-full rounded-full" onClick={() => { updateApp({ interests: selectedCategories.length ? selectedCategories : app.interests, learningFocus: selectedFocus.length ? selectedFocus : app.learningFocus }); setModal(null); setToast("Your learning path is updated"); }}>Save changes</Button></Modal>;
-    if (modal === "collection") return <Modal title={collectionWordId ? "Add to a collection" : "Create a collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}><p className="worldly-modal-body">{collectionWordId ? `Choose where “${wordCatalogue.find((word) => word.id === collectionWordId)?.word ?? "this word"}” should live.` : "Make a small, personal shelf for words you want to keep together."}</p>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 15 }}>{Object.entries(app.collections).map(([name, ids]) => <button key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "18px 0 7px", fontSize: 14, fontWeight: 550 }}>New collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create and add word" : "Create collection"}</Button></Modal>;
-    if (modal === "about") return <Modal title="A little about worldly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}><span className="worldly-brand-mark"><Sparkles size={17} /></span>worldly</div><p className="worldly-modal-body" style={{ marginTop: 13 }}>Scroll Less. Know More. Tiny, lovely discoveries to make English feel more like yours.</p><p className="worldly-modal-body" style={{ marginTop: 10 }}>Guest learning stays on this device; signed-in progress syncs to your private account. worldly · version {SETTINGS_VERSION}</p><Button className="mt-5 w-full rounded-full" onClick={() => setModal(null)}>Lovely</Button></Modal>;
-    return <Modal title={modal === "clear-saved" ? "Clear all saved words?" : modal === "reset-onboarding" ? "Reset onboarding?" : "Reset your progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "This removes your bookmarks from this device. Your learning progress stays as it is." : modal === "reset-onboarding" ? "You'll go through the setup questions again. Your saved words and learning history will stay on this device." : "This will clear your saved words, learning progress, collections and preferences on this device, then take you back to the start."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Keep everything</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
-      if (modal === "clear-saved") { updateApp({ saved: [] }); setToast("Saved words cleared"); }
-      else if (modal === "reset-onboarding") { setOnboarded(false); setOnboardStep(0); setNameInput(app.name); setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? DEFAULT_STATE.learningFocus); setSelectedStruggles(app.struggles ?? []); setSelectedLearningStyle(app.learningStyle ?? []); setSelectedWordNeeds(app.wordNeeds ?? []); setLevelAnswers({ reluctant: "", meticulous: "" }); setDailyGoal(app.dailyGoal); setOnboardPrefs(app.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } setToast("Let's update your learning setup"); }
-      else { updateApp({ ...DEFAULT_STATE, theme: app.theme }); setOnboarded(false); setOnboardStep(0); setNameInput(""); setSelectedCategories([]); setSelectedFocus([]); setSelectedStruggles([]); setSelectedLearningStyle([]); setSelectedWordNeeds([]); setLevelAnswers({ reluctant: "", meticulous: "" }); setDailyGoal(DEFAULT_STATE.dailyGoal); setOnboardPrefs(DEFAULT_STATE.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); window.localStorage.removeItem(getTutorialStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } setToast("Back to a fresh start"); }
+    if (modal === "share" && shareWord) return <Modal title="Share word" onClose={() => setModal(null)}><div className="worldly-daily-word"><p className="worldly-word-row-name" style={{ marginTop: 5 }}>{shareWord.word}</p><p className="worldly-word-row-meaning">{shareWord.english}</p><p className="worldly-kicker" style={{ marginTop: 8 }}>{shareWord.pronunciation}</p></div><p className="worldly-modal-body" style={{ marginTop: 13 }}>“{shareWord.example}”</p><Button className="mt-3 w-full rounded-full" onClick={() => { const text = `${shareWord.word} ${shareWord.pronunciation} — ${shareWord.english} | wordly`; if (navigator.share) void navigator.share({ title: shareWord.word, text }).catch(() => undefined); else void navigator.clipboard?.writeText(text).then(() => showToast("Copied to clipboard", "success"), () => showToast("Could not copy", "error")); setModal(null); }}><Share2 size={16} className="mr-2" />Share text</Button><Button variant="outline" className="mt-2 w-full rounded-full" onClick={() => { void createShareCard(shareWord); setModal(null); }}><Download size={16} className="mr-2" />Save image card</Button></Modal>;
+    if (modal === "rename-collection") return <Modal title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save</Button></Modal>;
+    if (modal === "delete-collection") return <Modal title="Delete collection?" onClose={() => setModal(null)}><p className="worldly-modal-body">Your saved words stay safe.</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => deleteCollection(collectionName)}>Delete</Button></div></Modal>;
+    if (modal === "interests") return <Modal title="Topics" onClose={() => setModal(null)}><p className="worldly-kicker" style={{ marginTop: 6 }}>GOALS</p><div className="worldly-onboard-choice-list worldly-modal-choice-list">{LEARNING_FOCI.map((focus) => <button type="button" key={focus} className="worldly-option-card" aria-pressed={selectedFocus.includes(focus)} onClick={() => setSelectedFocus((current) => current.includes(focus) ? current.filter((item) => item !== focus) : [...current, focus])}><span className="worldly-option-label">{focus}</span></button>)}</div><p className="worldly-kicker" style={{ marginTop: 18 }}>CATEGORIES</p><div className="worldly-onboard-category-grid worldly-modal-category-grid">{VOCABULARY_CATEGORIES.map((category) => { const selected = selectedCategories.includes(category.name); const Icon = CATEGORY_ICONS[category.icon] ?? BookOpen; return <button type="button" key={category.name} className="worldly-option-card worldly-onboard-category" aria-pressed={selected} onClick={() => setSelectedCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])}><span className="worldly-category-mark"><Icon size={18} /></span><span className="worldly-onboard-category-copy"><strong>{category.name}</strong><small>{category.count}</small></span></button>; })}</div><Button className="mt-5 w-full rounded-full" onClick={() => { updateApp({ interests: selectedCategories.length ? selectedCategories : app.interests, learningFocus: selectedFocus.length ? selectedFocus : app.learningFocus }); setModal(null); showToast("Topics updated", "success"); }}>Save</Button></Modal>;
+    if (modal === "collection") return <Modal title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
+    if (modal === "about") return <Modal title="About Wordly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}>wordly</div><p className="worldly-modal-body" style={{ marginTop: 12 }}>Daily English vocabulary, one word at a time.</p><p className="worldly-modal-body" style={{ marginTop: 8 }}>Version {SETTINGS_VERSION}</p><Button className="mt-5 w-full rounded-full" onClick={() => setModal(null)}>Close</Button></Modal>;
+    return <Modal title={modal === "clear-saved" ? "Clear saved words?" : modal === "reset-onboarding" ? "Reset setup?" : "Reset progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "Removes your saved bookmarks." : modal === "reset-onboarding" ? "Re-opens setup questions. Saved words stay safe." : "Clears saved words, history and settings on this device."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
+      if (modal === "clear-saved") { updateApp({ saved: [] }); showToast("Saved words cleared", "success"); }
+      else if (modal === "reset-onboarding") { setOnboarded(false); setOnboardStep(0); setNameInput(app.name); setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? DEFAULT_STATE.learningFocus); setSelectedStruggles(app.struggles ?? []); setSelectedLearningStyle(app.learningStyle ?? []); setSelectedWordNeeds(app.wordNeeds ?? []); setSelectedWordLevel(app.level); setDailyGoal(app.dailyGoal); setOnboardPrefs(app.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } showToast("Setup reset", "success"); }
+      else { updateApp({ ...DEFAULT_STATE, theme: app.theme }); setOnboarded(false); setOnboardStep(0); setNameInput(""); setSelectedCategories([]); setSelectedFocus([]); setSelectedStruggles([]); setSelectedLearningStyle([]); setSelectedWordNeeds([]); setSelectedWordLevel("Beginner"); setDailyGoal(DEFAULT_STATE.dailyGoal); setOnboardPrefs(DEFAULT_STATE.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); window.localStorage.removeItem(getTutorialStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } showToast("Progress reset", "success"); }
       setModal(null);
-    }}>Yes, reset</Button></div></Modal>;
+    }}>Reset</Button></div></Modal>;
   }
 
   const isDarkAppearance = app.theme === "dark" || (app.theme === "system" && systemDark);
@@ -3006,8 +3116,15 @@ function Index() {
   if (!splashDone || !ready || !authReady || (authUser && !accountDataLoaded)) return <SplashScreen />;
 
   if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "violet"}>
-    <AuthScreen onGuest={() => { try { window.localStorage.setItem(GUEST_MODE_KEY, "yes"); } catch { /* in-memory guest mode still works */ } setGuestMode(true); setAccountDataLoaded(true); setLearnerProfileId(getOrCreateLearnerId()); }} />
-    {accountMessage && <p className="worldly-auth-message is-notice" role="status">{accountMessage}</p>}
+    <AuthScreen
+      animateFromSplash={enteredAuthFromSplash}
+      onNotify={(message, kind) => showToast(message, kind)}
+      onGuest={() => { try { window.localStorage.setItem(GUEST_MODE_KEY, "yes"); } catch { /* in-memory guest mode still works */ } setGuestMode(true); setAccountDataLoaded(true); setLearnerProfileId(getOrCreateLearnerId()); showToast("Continuing as guest", "info"); }}
+    />
+    {toastNotice && <div className={`worldly-toast is-${toastNotice.kind}`} role={toastNotice.kind === "error" ? "alert" : "status"}>
+      {toastNotice.kind === "success" ? <CheckCircle2 size={16} /> : toastNotice.kind === "error" ? <AlertCircle size={16} /> : null}
+      <span>{toastNotice.text}</span>
+    </div>}
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
@@ -3044,15 +3161,15 @@ function Index() {
         onTouchStart={tab === "Home" ? undefined : handlePageTouchStart}
         onTouchEnd={tab === "Home" ? undefined : handlePageTouchEnd}
       >
-        {refreshingPage === tab && tab !== "Home" && (
-          <div className="worldly-page-refresh-indicator" role="status" aria-live="polite">
-            <span className="worldly-refresh-spinner" aria-hidden="true" />
-            <span>Refreshing</span>
-          </div>
-        )}
         {tab === "Home" ? renderHome() : tab === "Explore" ? renderExplore() : tab === "Practice" ? renderPracticeSafely() : renderProfile()}
       </main>
     </div>
+    {refreshingPage === tab && tab !== "Home" && (
+      <div className="worldly-page-refresh-indicator" role="status" aria-live="polite">
+        <span className="worldly-refresh-spinner" aria-hidden="true" />
+        <span>Refreshing</span>
+      </div>
+    )}
     <nav className="worldly-nav" aria-label="Main navigation">
       <div className="worldly-nav-track" ref={navTrackRef}>
         <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
@@ -3069,12 +3186,11 @@ function Index() {
     {widgetWelcomeOpen && <div className="worldly-widget-welcome-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setWidgetWelcomeOpen(false); }}>
       <section className="worldly-widget-welcome-card" role="dialog" aria-modal="true" aria-labelledby="worldly-widget-welcome-title">
         <div className="worldly-widget-welcome-mark"><Smartphone size={23} /></div>
-        <p className="worldly-kicker">A LITTLE WORD, RIGHT ON YOUR HOME SCREEN</p>
-        <h2 id="worldly-widget-welcome-title">Meet your Wordly widget.</h2>
-        <p>See today's word at a glance. Choose its look and content in Settings → Widget, and every change will sync to the widget on this phone.</p>
-        <div className="worldly-widget-welcome-preview"><span>WORDLY · WORD OF THE DAY</span><strong>{wordOfTheDay.word}</strong><small>{wordOfTheDay.english}</small></div>
+        <h2 id="worldly-widget-welcome-title">Add the Wordly widget</h2>
+        <p>See today's word right on your home screen.</p>
+        <div className="worldly-widget-welcome-preview worldly-widget-centered"><strong>{wordOfTheDay.word}</strong><small>{wordOfTheDay.english}</small></div>
         <button type="button" className="worldly-widget-welcome-primary" onClick={() => { setWidgetWelcomeOpen(false); void addWidgetToHomeScreen(); }}>Add to home screen <ArrowRight size={16} /></button>
-        <button type="button" className="worldly-widget-welcome-secondary" onClick={() => setWidgetWelcomeOpen(false)}>Maybe later</button>
+        <button type="button" className="worldly-widget-welcome-secondary" onClick={() => setWidgetWelcomeOpen(false)}>Not now</button>
       </section>
     </div>}
     {networkNotice && <div className={`worldly-network-notice is-${networkNotice}`} role="status" aria-live="polite">
@@ -3087,7 +3203,7 @@ function Index() {
     {dailyGoalCompleteOpen && <div className="worldly-goal-complete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDailyGoalCompleteOpen(false); }}>
       <section className="worldly-goal-complete-dialog" role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
         <div className="worldly-goal-complete-icon"><Trophy size={25} /></div>
-        <p className="worldly-kicker">A LITTLE WIN, EVERY DAY</p>
+        
         <h2 id="worldly-goal-complete-title">Today's goal is complete!</h2>
         <p>You discovered <strong>{todayGoalCount} different words</strong> today. That completes your {app.dailyGoal}-word goal. Each word counts once when it appears on your Home feed.</p>
         <button type="button" className="worldly-goal-complete-primary" onClick={() => { setDailyGoalCompleteOpen(false); setExploreQuery(""); setExploreCategory(null); selectTab("Explore"); }}>Explore more words <ArrowRight size={17} /></button>
@@ -3095,7 +3211,7 @@ function Index() {
         <button type="button" className="worldly-goal-complete-dismiss" onClick={() => setDailyGoalCompleteOpen(false)}>Maybe later</button>
       </section>
     </div>}
-    {tutorial && <div className="worldly-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title"><div className="worldly-tutorial-card"><div className="worldly-tutorial-progress">{TUTORIAL_STEPS.map((_, index) => <span key={index} className={index <= tutorialStep ? "is-current" : ""} />)}</div><div className="worldly-category-mark worldly-tint-lavender" style={{ marginBottom: 14 }}><TutorialIcon step={tutorialStep} /></div><p className="worldly-kicker">A QUICK LITTLE TOUR · {tutorialStep + 1} OF {TUTORIAL_STEPS.length}</p><h2 id="tutorial-title" className="worldly-page-heading" style={{ fontSize: 21, marginTop: 5 }}>{tutorialContent.title}</h2><p className="worldly-modal-body" style={{ marginTop: 7 }}>{tutorialStep === 0 && "Welcome to your learning feed! "}{tutorialStep === 1 && "Swipe up to discover your next word. Swipe down to revisit the previous one. "}{tutorialContent.body}</p>{tutorialStep === 1 && <div style={{ display: "flex", justifyContent: "center", gap: 24, padding: 14, color: "var(--primary)" }}><ArrowUp size={19} className="animate-bounce" /><ArrowDown size={19} className="animate-bounce" /></div>}<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 19 }}><button className="worldly-text-button" onClick={finishTutorial}>Skip</button><div style={{ display: "flex", gap: 8 }}>{tutorialStep > 0 && <Button variant="outline" className="rounded-full" aria-label="Previous tip" onClick={() => setTutorialStep((step) => step - 1)}><ChevronLeft size={16} /></Button>}<Button className="rounded-full" onClick={() => tutorialStep === TUTORIAL_STEPS.length - 1 ? finishTutorial() : setTutorialStep((step) => step + 1)}>{tutorialStep === TUTORIAL_STEPS.length - 1 ? "Finish" : "Next"}<ChevronRight size={15} className="ml-1" /></Button></div></div></div></div>}
+    {tutorial && <div className="worldly-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-title"><div className="worldly-tutorial-card"><div className="worldly-tutorial-progress">{TUTORIAL_STEPS.map((_, index) => <span key={index} className={index <= tutorialStep ? "is-current" : ""} />)}</div><div className="worldly-category-mark worldly-tint-lavender" style={{ marginBottom: 14 }}><TutorialIcon step={tutorialStep} /></div><p className="worldly-kicker">{tutorialStep + 1} / {TUTORIAL_STEPS.length}</p><h2 id="tutorial-title" className="worldly-page-heading" style={{ fontSize: 21, marginTop: 5 }}>{tutorialContent.title}</h2><p className="worldly-modal-body" style={{ marginTop: 7 }}>{tutorialStep === 0 && "Welcome to your learning feed! "}{tutorialStep === 1 && "Swipe up to discover your next word. Swipe down to revisit the previous one. "}{tutorialContent.body}</p>{tutorialStep === 1 && <div style={{ display: "flex", justifyContent: "center", gap: 24, padding: 14, color: "var(--primary)" }}><ArrowUp size={19} className="animate-bounce" /><ArrowDown size={19} className="animate-bounce" /></div>}<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 19 }}><button className="worldly-text-button" onClick={finishTutorial}>Skip</button><div style={{ display: "flex", gap: 8 }}>{tutorialStep > 0 && <Button variant="outline" className="rounded-full" aria-label="Previous tip" onClick={() => setTutorialStep((step) => step - 1)}><ChevronLeft size={16} /></Button>}<Button className="rounded-full" onClick={() => tutorialStep === TUTORIAL_STEPS.length - 1 ? finishTutorial() : setTutorialStep((step) => step + 1)}>{tutorialStep === TUTORIAL_STEPS.length - 1 ? "Finish" : "Next"}<ChevronRight size={15} className="ml-1" /></Button></div></div></div></div>}
     {deleteAccountDialogOpen && <div className="worldly-account-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !accountActionBusy) { setDeleteAccountDialogOpen(false); } }}>
       <section className="worldly-account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-description">
         <div className="worldly-account-delete-icon"><X size={22} /></div>
@@ -3110,7 +3226,10 @@ function Index() {
       </section>
     </div>}
     {renderModals()}
-    {toast && <div className="worldly-toast" role="status">{toast}</div>}
+    {toastNotice && <div className={`worldly-toast is-${toastNotice.kind}`} role={toastNotice.kind === "error" ? "alert" : "status"}>
+      {toastNotice.kind === "success" ? <CheckCircle2 size={16} /> : toastNotice.kind === "error" ? <AlertCircle size={16} /> : null}
+      <span>{toastNotice.text}</span>
+    </div>}
   </div>;
 }
 
@@ -3119,7 +3238,7 @@ function AppUpdatePrompt({ updating, nativeUpdate, onUpdate, onLater }: { updati
   return <div className="worldly-update-backdrop" role="presentation">
     <section className="worldly-update-dialog" role="dialog" aria-modal="true" aria-labelledby="worldly-update-title" aria-describedby="worldly-update-description">
       <div className="worldly-update-icon"><Download size={25} strokeWidth={2.1} /></div>
-      <p className="worldly-kicker">A FRESH LITTLE IMPROVEMENT</p>
+      
       <h2 id="worldly-update-title">A Wordly update is available</h2>
       <p id="worldly-update-description">{native
         ? `Version ${nativeUpdate?.versionName} is ready. Wordly will download the signed APK and open Android's installer. Your learning progress stays on this device. ${nativeUpdate?.releaseNotes ?? ""}`
@@ -3139,7 +3258,7 @@ function Button({ children, onClick, variant = "default", className = "", ...res
 }
 
 function FilterPill({ label, value, current, onChange }: { label: string; value: string; current: string; onChange: (value: string) => void }) {
-  return <button className="worldly-filter-pill" aria-pressed={current === value} onClick={() => onChange(value)}>{label}{current === value && <span className="worldly-filter-dot" aria-hidden="true" />}</button>;
+  return <button type="button" className="worldly-filter-pill" aria-pressed={current === value} onClick={() => onChange(value)}>{label}</button>;
 }
 
 function SectionTitle({ title, aside }: { title: string; aside?: string }) {
@@ -3243,26 +3362,25 @@ function Onboarding({ step, setStep, selectedFocus, onToggleFocus, selectedWordL
         <p className="worldly-onboard-copy">{stageCopy.note}</p>
 
         {step === 0 && <div className="worldly-onboard-choice-grid">
-          {focusOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedFocus.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}><span>{label}</span><span className="worldly-onboard-choice-dot" aria-hidden="true" /></button>)}
+          {focusOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedFocus.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}><span>{label}</span></button>)}
         </div>}
 
         {step === 1 && <div className="worldly-onboard-level-list">
           {([
-            { value: "Beginner" as Difficulty, title: "Beginner", note: "Easy, common words" },
-            { value: "Intermediate" as Difficulty, title: "Intermediate", note: "Useful, richer words" },
-            { value: "Advanced" as Difficulty, title: "Advanced", note: "Rare, challenging words" },
+            { value: "Beginner" as Difficulty, title: "Beginner", note: "Common words" },
+            { value: "Intermediate" as Difficulty, title: "Intermediate", note: "Everyday & richer words" },
+            { value: "Advanced" as Difficulty, title: "Advanced", note: "Rare & sharp words" },
           ]).map((option) => <button key={option.value} type="button" className="worldly-option-card" aria-pressed={selectedWordLevel === option.value} onClick={(event) => select(event.currentTarget, () => onSelectWordLevel(option.value))}>
             <span className="worldly-onboard-level-copy"><strong>{option.title}</strong><small>{option.note}</small></span>
-            <span className="worldly-choice-dot" aria-hidden="true" />
           </button>)}
         </div>}
 
         {step === 2 && <div className="worldly-onboard-choice-grid">
-          {styleOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedLearningStyle.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}><span>{label}</span><span className="worldly-onboard-choice-dot" aria-hidden="true" /></button>)}
+          {styleOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedLearningStyle.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}><span>{label}</span></button>)}
         </div>}
 
         {step === 3 && <div className="worldly-onboard-choice-grid">
-          {wordNeedOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedWordNeeds.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}><span>{label}</span><span className="worldly-onboard-choice-dot" aria-hidden="true" /></button>)}
+          {wordNeedOptions.map((label) => <button key={label} type="button" className="worldly-onboard-choice" aria-pressed={selectedWordNeeds.includes(label)} onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}><span>{label}</span></button>)}
         </div>}
         {step === 4 && <GoalMeter title="Words each day" value={dailyGoal} min={1} max={40} step={1} unit="words / day" onChange={setDailyGoal} haptics={haptics} />}
 

@@ -10,6 +10,8 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -39,7 +41,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
     }
 
     @Override
-    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, android.os.Bundle newOptions) {
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, Bundle newOptions) {
         updateOne(context, manager, appWidgetId);
         super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions);
     }
@@ -57,26 +59,35 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         int drawable = backgroundDrawable(background, dark);
         views.setInt(R.id.widget_card, "setBackgroundResource", drawable);
 
-        int mainText = dark ? Color.rgb(246, 242, 250) : Color.rgb(43, 38, 47);
-        int secondaryText = dark ? Color.rgb(199, 190, 209) : Color.rgb(100, 91, 107);
-        views.setTextColor(R.id.widget_brand, secondaryText);
+        int mainText = dark ? Color.rgb(248, 245, 252) : Color.rgb(36, 31, 42);
+        int secondaryText = dark ? Color.rgb(198, 190, 210) : Color.rgb(98, 89, 107);
         views.setTextColor(R.id.widget_date, secondaryText);
         views.setTextColor(R.id.widget_word, mainText);
-        views.setTextColor(R.id.widget_meaning, mainText);
+        views.setTextColor(R.id.widget_meaning, secondaryText);
         views.setTextColor(R.id.widget_example, secondaryText);
-        views.setTextColor(R.id.widget_footer, secondaryText);
-        views.setTextViewText(R.id.widget_word, prefs.getString("word", "Wordly"));
-        views.setTextViewText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
-        views.setTextViewText(R.id.widget_example, prefs.getString("example", ""));
-        views.setTextViewText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
-        views.setViewVisibility(R.id.widget_date, prefs.getBoolean("showDate", true) ? android.view.View.VISIBLE : android.view.View.GONE);
+
+        String wordText = prefs.getString("word", "Wordly");
+        views.setText(R.id.widget_word, wordText);
+        views.setText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
+        views.setText(R.id.widget_example, prefs.getString("example", ""));
+        views.setText(R.id.widget_date, prefs.getString("dateLabel", todayKey()));
+        views.setViewVisibility(R.id.widget_date, prefs.getBoolean("showDate", false) ? android.view.View.VISIBLE : android.view.View.GONE);
 
         String content = prefs.getString("content", "meaning");
         views.setViewVisibility(R.id.widget_meaning, "word".equals(content) ? android.view.View.GONE : android.view.View.VISIBLE);
         views.setViewVisibility(R.id.widget_example, "example".equals(content) ? android.view.View.VISIBLE : android.view.View.GONE);
-        float size = "small".equals(prefs.getString("textSize", "medium")) ? 23f
-                : "large".equals(prefs.getString("textSize", "medium")) ? 34f : 29f;
-        views.setTextViewTextSize(R.id.widget_word, 1, size);
+
+        // Scale word size generously based on box dimensions, word length, and user size choice.
+        Bundle options = manager.getAppWidgetOptions(appWidgetId);
+        int minWidth = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) : 250;
+        int minHeight = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 130) : 130;
+        String sizePref = prefs.getString("textSize", "medium");
+        float baseSize = "small".equals(sizePref) ? 28f : "large".equals(sizePref) ? 44f : 36f;
+        if (minWidth >= 300 && minHeight >= 150) baseSize += 4f;
+        else if (minWidth < 200 || minHeight < 100) baseSize -= 6f;
+        if (wordText.length() >= 12) baseSize = Math.min(baseSize, 28f);
+        else if (wordText.length() >= 9) baseSize = Math.min(baseSize, 34f);
+        views.setTextViewTextSize(R.id.widget_word, TypedValue.COMPLEX_UNIT_SP, Math.max(22f, baseSize));
 
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launch != null) {

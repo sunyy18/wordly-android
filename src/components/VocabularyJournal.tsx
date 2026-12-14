@@ -56,30 +56,34 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
   };
   const remove = (id: string) => { if (typeof window !== "undefined" && window.confirm("Delete this journal entry? This cannot be undone.")) persist(entries.filter((entry) => entry.id !== id)); };
 
+  const autoGrow = (element: HTMLTextAreaElement) => {
+    element.style.height = "auto";
+    element.style.height = `${Math.max(84, element.scrollHeight)}px`;
+  };
+
   return <div className="worldly-section worldly-journal">
-    <button type="button" className="worldly-mastery-back" onClick={formOpen ? resetForm : onBack}><ArrowLeft size={16} /> {formOpen ? "Back to journal" : "Back to Practice"}</button>
+    <button type="button" className="worldly-mastery-back" onClick={formOpen ? resetForm : onBack}><ArrowLeft size={16} /> {formOpen ? "Journal" : "Practice"}</button>
     {!formOpen ? <>
-      <p className="worldly-kicker">YOUR PERSONAL WORDSPACE</p>
-      <div className="worldly-journal-heading-row"><div><h1 className="worldly-page-heading">Vocabulary journal.</h1><p className="worldly-mastery-lead">Keep your own meanings, example sentences and notes. Make every word personal.</p></div><span className="worldly-journal-mark"><BookMarked size={23}/></span></div>
-      <div className="worldly-journal-summary"><strong>{entries.length}</strong><span>{entries.length === 1 ? "personal entry" : "personal entries"}</span><span className="worldly-journal-private">Saved on this device</span></div>
-      <button type="button" className="worldly-journal-add" onClick={openNew}><Plus size={17}/> Add a word to your journal</button>
-      <label className="worldly-journal-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your journal" aria-label="Search your journal"/>{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={15}/></button>}</label>
+      <div className="worldly-journal-heading-row"><div><h1 className="worldly-page-heading">Word journal</h1><p className="worldly-mastery-lead">Your own notes and sentences.</p></div><span className="worldly-journal-mark"><BookMarked size={23}/></span></div>
+      <div className="worldly-journal-summary"><strong>{entries.length}</strong><span>{entries.length === 1 ? "entry" : "entries"}</span><span className="worldly-journal-private">On device</span></div>
+      <button type="button" className="worldly-journal-add" onClick={openNew}><Plus size={17}/> Add entry</button>
+      <label className="worldly-journal-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search journal" aria-label="Search your journal"/>{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search"><X size={15}/></button>}</label>
       {filtered.length ? <div className="worldly-journal-list">{filtered.map((entry) => <article className="worldly-journal-entry" key={entry.id}>
-        <div className="worldly-journal-entry-head"><div><span className="worldly-kicker">YOUR WORD</span><h2>{entry.word}</h2></div><div className="worldly-journal-entry-actions"><button type="button" onClick={() => openEdit(entry)} aria-label={`Edit ${entry.word}`}><Pencil size={15}/></button><button type="button" onClick={() => remove(entry.id)} aria-label={`Delete ${entry.word}`}><Trash2 size={15}/></button></div></div>
-        <p className="worldly-journal-label">My meaning</p><p className="worldly-journal-copy">{entry.personalMeaning}</p>
-        {entry.mySentence && <><p className="worldly-journal-label">My sentence</p><p className="worldly-journal-sentence">“{entry.mySentence}”</p></>}
-        {entry.notes && <><p className="worldly-journal-label">My notes</p><p className="worldly-journal-copy">{entry.notes}</p></>}
-        <small className="worldly-journal-date">Updated {new Date(entry.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</small>
-      </article>)}</div> : <div className="worldly-journal-empty"><BookMarked size={25}/><strong>{query ? "No matching entries" : "Your journal starts here"}</strong><p>{query ? "Try another word or search term." : "Add a word and write what it means to you, then use it in your own sentence."}</p>{!query && <button type="button" onClick={openNew}>Create your first entry <Plus size={15}/></button>}</div>}
+        <div className="worldly-journal-entry-head"><div><h2>{entry.word}</h2></div><div className="worldly-journal-entry-actions"><button type="button" onClick={() => openEdit(entry)} aria-label={`Edit ${entry.word}`}><Pencil size={15}/></button><button type="button" onClick={() => remove(entry.id)} aria-label={`Delete ${entry.word}`}><Trash2 size={15}/></button></div></div>
+        <p className="worldly-journal-label">Meaning</p><p className="worldly-journal-copy">{entry.personalMeaning}</p>
+        {entry.mySentence && <><p className="worldly-journal-label">Sentence</p><p className="worldly-journal-sentence">“{entry.mySentence}”</p></>}
+        {entry.notes && <><p className="worldly-journal-label">Notes</p><p className="worldly-journal-copy">{entry.notes}</p></>}
+        <small className="worldly-journal-date">{new Date(entry.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</small>
+      </article>)}</div> : <div className="worldly-journal-empty"><BookMarked size={25}/><strong>{query ? "No matches" : "No entries yet"}</strong><p>{query ? "Try another word." : "Save a word with your own meaning."}</p>{!query && <button type="button" onClick={openNew}>Add first entry <Plus size={15}/></button>}</div>}
     </> : <>
-      <p className="worldly-kicker">{editingId ? "EDIT YOUR ENTRY" : "NEW JOURNAL ENTRY"}</p><h1 className="worldly-page-heading">Make the word yours.</h1><p className="worldly-mastery-lead">The app's definition stays separate. Write what the word means to you.</p>
-      <div className="worldly-journal-form"><label>Choose a vocabulary word<select value={wordId} onChange={(event) => setWordId(event.target.value)}>{words.map((word) => <option key={word.id} value={word.id}>{word.word}</option>)}</select></label>
-        {words.find((word) => word.id === wordId) && <div className="worldly-journal-official"><span>WORLDLY DEFINITION</span><p>{words.find((word) => word.id === wordId)?.english}</p><small lang="hi">{words.find((word) => word.id === wordId)?.hindi}</small></div>}
-        <label>My meaning <textarea value={personalMeaning} onChange={(event) => setPersonalMeaning(event.target.value)} placeholder="Explain this word in your own simple words…" rows={3} maxLength={500}/></label>
-        <label>My example sentence <textarea value={mySentence} onChange={(event) => setMySentence(event.target.value)} placeholder="Write a sentence from your own life…" rows={3} maxLength={500}/></label>
-        <label>Notes & useful expressions <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Add a memory trick, phrase or anything you want to remember…" rows={2} maxLength={500}/></label>
+      <h1 className="worldly-page-heading">{editingId ? "Edit entry" : "New entry"}</h1>
+      <div className="worldly-journal-form"><label>Word<select value={wordId} onChange={(event) => setWordId(event.target.value)}>{words.map((word) => <option key={word.id} value={word.id}>{word.word}</option>)}</select></label>
+        {words.find((word) => word.id === wordId) && <div className="worldly-journal-official"><span>DEFINITION</span><p>{words.find((word) => word.id === wordId)?.english}</p><small lang="hi">{words.find((word) => word.id === wordId)?.hindi}</small></div>}
+        <label>Your meaning <textarea value={personalMeaning} onChange={(event) => { setPersonalMeaning(event.target.value); autoGrow(event.currentTarget); }} placeholder="Write it in your own words…" rows={3} maxLength={500}/></label>
+        <label>Your sentence <textarea value={mySentence} onChange={(event) => { setMySentence(event.target.value); autoGrow(event.currentTarget); }} placeholder="Use it in a sentence…" rows={3} maxLength={500}/></label>
+        <label>Notes <textarea value={notes} onChange={(event) => { setNotes(event.target.value); autoGrow(event.currentTarget); }} placeholder="Memory tip or phrase…" rows={3} maxLength={500}/></label>
         {saveError && <p className="worldly-journal-error" role="alert">{saveError}</p>}
-        <div className="worldly-journal-form-actions"><button type="button" className="worldly-journal-cancel" onClick={resetForm}><X size={15}/> Cancel</button><button type="button" className="worldly-journal-save" onClick={save}><Check size={16}/> Save entry</button></div>
+        <div className="worldly-journal-form-actions"><button type="button" className="worldly-journal-cancel" onClick={resetForm}><X size={15}/> Cancel</button><button type="button" className="worldly-journal-save" onClick={save}><Check size={16}/> Save</button></div>
       </div>
     </>}
   </div>;

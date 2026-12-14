@@ -134,6 +134,32 @@ manifest = manifest.replace(/<activity\b([^>]*android:name="\.MainActivity"[^>]*
 });
 await writeFile(manifestPath, manifest);
 
+// Replace Capacitor's default boxed launch splash screen with a plain brand background
+// so the app opens straight into Wordly's smooth animated splash screen.
+const stylesPath = path.join(androidRoot, "app", "src", "main", "res", "values", "styles.xml");
+if (await exists(stylesPath)) {
+  let stylesXml = await readFile(stylesPath, "utf8");
+  stylesXml = stylesXml.replace(/@drawable\/splash/g, "@drawable/wordly_splash_plain");
+  await writeFile(stylesPath, stylesXml);
+}
+const stylesV31Dir = path.join(androidRoot, "app", "src", "main", "res", "values-v31");
+await mkdir(stylesV31Dir, { recursive: true });
+await writeFile(
+  path.join(stylesV31Dir, "styles.xml"),
+  `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/wordly_splash_plain</item>
+        <item name="android:windowSplashScreenBackground">#7F03F8</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/wordly_splash_empty_icon</item>
+        <item name="windowSplashScreenBackground">#7F03F8</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/wordly_splash_empty_icon</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
+`
+);
+
 if (await exists(gradlePath)) {
   let gradle = await readFile(gradlePath, "utf8");
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);

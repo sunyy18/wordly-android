@@ -9,7 +9,7 @@ export const XP_AWARDS = {
 
 export type XpRank = { level: number; title: string; minXp: number; nextXp: number | null };
 
-const RANKS: XpRank[] = [
+export const XP_RANKS: XpRank[] = [
   { level: 1, title: "Word Starter", minXp: 0, nextXp: 100 },
   { level: 2, title: "Word Explorer", minXp: 100, nextXp: 250 },
   { level: 3, title: "Word Builder", minXp: 250, nextXp: 500 },
@@ -20,7 +20,7 @@ const RANKS: XpRank[] = [
 
 export function getXpRank(xp: number): XpRank {
   const safeXp = Math.max(0, Math.trunc(Number(xp) || 0));
-  return [...RANKS].reverse().find((rank) => safeXp >= rank.minXp) ?? RANKS[0]!;
+  return [...XP_RANKS].reverse().find((rank) => safeXp >= rank.minXp) ?? XP_RANKS[0]!;
 }
 
 export function getXpProgress(xp: number) {
