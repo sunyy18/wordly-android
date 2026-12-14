@@ -7761,3 +7761,831 @@ textarea,
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   WORDLY V6.0.0 — Modern Gemini-Style Rounded Surfaces, Zero-Overlap Reel,
+   Scroll Edge Fades, Spring Micro-Interactions, & Full Responsiveness
+   ========================================================================== */
+
+/* 1) Zero-flash startup background */
+html.worldly-booting,
+html.worldly-booting body,
+html.worldly-booting #root {
+  background: #7F03F8 !important;
+}
+
+/* 13) Remove fixed top/bottom frosted bars & add smooth Gemini-style scroll edge fade */
+.worldly-app::before,
+.worldly-app::after,
+.worldly-onboarding-app::before,
+.worldly-onboarding-app::after {
+  display: none !important;
+  content: none !important;
+}
+.worldly-app .worldly-main:not(.worldly-main-feed) {
+  padding-top: calc(18px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px)) !important;
+  padding-bottom: calc(118px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.25) calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) * 0.65),
+    #000 calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) + 22px),
+    #000 calc(100% - 92px - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))),
+    rgba(0, 0, 0, 0.35) calc(100% - 42px - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    rgba(0, 0, 0, 0.25) calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) * 0.65),
+    #000 calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) + 22px),
+    #000 calc(100% - 92px - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))),
+    rgba(0, 0, 0, 0.35) calc(100% - 42px - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))),
+    transparent 100%
+  );
+}
+.worldly-onboarding-app .worldly-onboard-scroll {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 18px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0px,
+    #000 18px,
+    #000 calc(100% - 24px),
+    transparent 100%
+  );
+}
+
+/* 3) DEFINITIVE HOME REEL LAYOUT (Overrides all legacy !important specificity) */
+.worldly-app .worldly-main-feed {
+  padding: 0 !important;
+}
+.worldly-app .worldly-main-feed .worldly-home-frame {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.worldly-app .worldly-main-feed .worldly-home-streak {
+  position: absolute !important;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 12px) !important;
+  right: 16px !important;
+  left: auto !important;
+  z-index: 35 !important;
+  width: auto !important;
+  min-width: 56px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 14px !important;
+  border-radius: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent) !important;
+  background: color-mix(in oklab, var(--card) 92%, transparent) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+}
+.worldly-app .worldly-main-feed .worldly-home-streak:active {
+  transform: scale(0.93) !important;
+}
+.worldly-app .worldly-main-feed .worldly-goal-counter {
+  position: absolute !important;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 14px) !important;
+  left: 16px !important;
+  right: auto !important;
+  transform: none !important;
+  z-index: 35 !important;
+  height: 36px !important;
+  padding: 0 13px !important;
+  border-radius: 14px !important;
+}
+.worldly-app .worldly-main-feed .worldly-feed-slide {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 64px) !important;
+  padding-right: 22px !important;
+  padding-bottom: calc(108px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  padding-left: 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.worldly-app .worldly-main-feed .worldly-feed-slide .worldly-word-stage {
+  position: relative !important;
+  top: 0 !important;
+  transform: none !important;
+  width: min(100%, 540px) !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+  margin: auto !important;
+  padding: 4px 2px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  animation: wordly-slide-settle 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes wordly-slide-settle {
+  from { opacity: 0.72; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.worldly-app .worldly-main-feed .worldly-word-stage > * {
+  flex: 0 0 auto !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-meta {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin: 0 0 14px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-meta > span {
+  padding: 6px 13px !important;
+  border-radius: 14px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-open {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  display: block !important;
+  line-height: normal !important;
+}
+.worldly-app .worldly-main-feed .worldly-word {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: clamp(36px, 10vw, 56px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.03em !important;
+  text-align: center !important;
+}
+.worldly-app .worldly-main-feed .worldly-pronunciation-row {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 6px 0 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.worldly-app .worldly-main-feed .worldly-pronounce {
+  display: inline-block !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.015em !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-copy {
+  width: 100% !important;
+  margin-top: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.worldly-app .worldly-main-feed .worldly-definition {
+  margin: 0 auto !important;
+  max-width: 34ch !important;
+  font-size: clamp(16.5px, 4.3vw, 19.5px) !important;
+  line-height: 1.46 !important;
+}
+.worldly-app .worldly-main-feed .worldly-translation {
+  margin: 0 auto !important;
+  max-width: 36ch !important;
+  font-size: clamp(14.5px, 3.8vw, 16.5px) !important;
+  line-height: 1.5 !important;
+}
+.worldly-app .worldly-main-feed .worldly-example-block {
+  width: 100% !important;
+  margin: 4px 0 0 !important;
+  padding: 14px 18px !important;
+  border-radius: 18px !important;
+  border-left: 3.5px solid var(--worldly-accent, var(--primary)) !important;
+  text-align: left !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-relations {
+  width: 100% !important;
+  margin: 4px 0 0 !important;
+  padding-top: 12px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row {
+  width: 100% !important;
+  margin-top: 8px !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row .worldly-audio-button {
+  position: static !important;
+  width: auto !important;
+  min-width: 122px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  border-radius: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.2s ease !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row .worldly-audio-button:active {
+  transform: scale(0.94) !important;
+}
+
+/* Rounded-corner square Save & Known buttons on bottom-right (defeating legacy 50% circle rule) */
+.worldly-app .worldly-main-feed .worldly-home-actions {
+  position: absolute !important;
+  right: 16px !important;
+  bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  top: auto !important;
+  left: auto !important;
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  gap: 10px !important;
+  z-index: 30 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+.worldly-app .worldly-main-feed .worldly-home-actions .worldly-primary-word-action,
+.worldly-app .worldly-main-feed .worldly-home-actions .worldly-learned-action {
+  width: 48px !important;
+  min-width: 48px !important;
+  max-width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  border-radius: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent) !important;
+  background: color-mix(in oklab, var(--card) 94%, transparent) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 8%) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease !important;
+}
+.worldly-app .worldly-main-feed .worldly-home-actions .worldly-primary-word-action:active,
+.worldly-app .worldly-main-feed .worldly-home-actions .worldly-learned-action:active {
+  transform: scale(0.9) !important;
+}
+
+/* 4 + MODERN GEMINI-STYLE ROUNDED CORNER BOXES EVERYWHERE */
+.worldly-app .worldly-settings-panel,
+html.dark .worldly-app .worldly-settings-panel {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.worldly-app .worldly-settings-category-list {
+  display: grid !important;
+  gap: 10px !important;
+}
+.worldly-app .worldly-settings-category-card,
+.worldly-app .worldly-setting-row,
+.worldly-app .worldly-setting-row-clickable,
+.worldly-app .worldly-settings-row,
+.worldly-app .worldly-settings-contact,
+.worldly-app .worldly-widget-add-button,
+.worldly-app .worldly-account-sync-card,
+.worldly-app .worldly-account-status-row,
+.worldly-app .worldly-settings-account-row,
+.worldly-app .worldly-settings-action-row {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 16px 20px !important;
+  border-radius: 22px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent) !important;
+  background: var(--card) !important;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 3%) !important;
+  margin: 0 !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease !important;
+}
+.worldly-app .worldly-setting-row.is-toggle-row {
+  cursor: pointer;
+}
+.worldly-app .worldly-settings-category-card:active,
+.worldly-app .worldly-setting-row-clickable:active,
+.worldly-app .worldly-setting-row.is-toggle-row:active,
+.worldly-app .worldly-settings-contact:active,
+.worldly-app .worldly-widget-add-button:active,
+.worldly-app .worldly-settings-action-row:active {
+  transform: scale(0.985) !important;
+  background: color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 42%, var(--card)) !important;
+}
+.worldly-app .worldly-setting-row-copy,
+.worldly-app .worldly-setting-row-label,
+.worldly-app .worldly-settings-category-copy {
+  padding-left: 2px !important;
+}
+.worldly-app .worldly-settings-subtitle {
+  padding: 4px 6px 2px !important;
+  margin-top: 6px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--muted-foreground) !important;
+}
+.worldly-app .worldly-settings-field {
+  padding: 14px 18px !important;
+  border-radius: 22px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent) !important;
+  background: var(--card) !important;
+}
+.worldly-app .worldly-settings-field input {
+  border-radius: 16px !important;
+  padding: 0 16px !important;
+}
+.worldly-app .worldly-settings-row select,
+.worldly-app .worldly-settings-row input[type="number"],
+.worldly-app .worldly-settings-row input[type="time"] {
+  border-radius: 14px !important;
+  padding-inline: 12px !important;
+}
+.worldly-app .worldly-settings-text-action:not(.worldly-settings-action-row) {
+  padding: 14px 18px !important;
+  border-radius: 20px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent) !important;
+  background: var(--card) !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+
+/* Gemini-style generous rounded surfaces across Auth, Explore, Practice, Profile, Modals & Inputs */
+.worldly-auth-panel,
+.worldly-modal,
+.worldly-goal-complete-dialog,
+.worldly-widget-welcome-card,
+.worldly-account-delete-dialog,
+.worldly-update-dialog,
+.worldly-streak-sheet,
+.worldly-tutorial-card,
+.worldly-levelup-dialog {
+  border-radius: 28px !important;
+  padding: 24px 22px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent) !important;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 14%) !important;
+}
+.worldly-auth-input-wrap,
+.worldly-auth-submit,
+.worldly-auth-google,
+.worldly-auth-guest,
+.worldly-search input,
+.worldly-settings-search input,
+.worldly-journal-search input {
+  border-radius: 18px !important;
+}
+.worldly-search input,
+.worldly-settings-search input,
+.worldly-journal-search input {
+  padding-left: 46px !important;
+  padding-right: 18px !important;
+  background: color-mix(in oklab, var(--muted) 55%, var(--card)) !important;
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent) !important;
+  transition: background-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.worldly-search input:focus,
+.worldly-settings-search input:focus,
+.worldly-journal-search input:focus {
+  background: var(--card) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: color-mix(in oklab, var(--border) 90%, transparent) !important;
+}
+.worldly-featured-word,
+.worldly-recommended-word-card,
+.worldly-explore-path,
+.worldly-daily-recap-card,
+.worldly-practice-streak,
+.worldly-practice-feature,
+.worldly-practice-row,
+.worldly-practice-saved-row,
+.worldly-practice-insight-line,
+.worldly-learning-path-card,
+.worldly-profile-overview,
+.worldly-xp-panel,
+.worldly-goal-card,
+.worldly-week-card,
+.worldly-profile-shortcut,
+.worldly-collection-chip,
+.worldly-profile-path-card,
+.worldly-levels-hero,
+.worldly-level-item,
+.worldly-combo-option,
+.worldly-swatch-option,
+.worldly-accent-option,
+.worldly-font-choice,
+.worldly-text-size-option,
+.worldly-theme-option,
+.worldly-option-card,
+.worldly-onboard-choice,
+.worldly-offline-pack,
+.worldly-conversation-scenario,
+.worldly-conversation-bubble,
+.worldly-conversation-compose textarea,
+.worldly-journal-entry,
+.worldly-journal-form textarea,
+.worldly-mastery-action,
+.worldly-sentence-word {
+  border-radius: 22px !important;
+}
+.worldly-practice-feature,
+.worldly-practice-row,
+.worldly-practice-streak,
+.worldly-daily-recap-card,
+.worldly-explore-path,
+.worldly-recommended-word-card,
+.worldly-featured-word,
+.worldly-profile-overview,
+.worldly-profile-shortcut,
+.worldly-collection-chip,
+.worldly-levels-hero,
+.worldly-level-item,
+.worldly-option-card,
+.worldly-onboard-choice {
+  padding: 16px 18px !important;
+}
+.worldly-xp-panel {
+  padding: 18px 20px !important;
+  margin: 14px 0 16px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent) !important;
+  background: var(--card) !important;
+}
+
+/* 5) Aesthetic Widget Preview (Wordly violet gradient + editorial serif + pronunciation) */
+.worldly-widget-preview.is-wordly {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #5A18D9 0%, #7B28F8 52%, #9950FF 100%) !important;
+  border-color: rgb(255 255 255 / 16%) !important;
+  box-shadow: 0 12px 28px rgb(123 40 248 / 28%) !important;
+}
+.worldly-widget-preview.is-wordly.is-dark {
+  background: linear-gradient(135deg, #241342 0%, #351A63 52%, #4E248C 100%) !important;
+}
+.worldly-widget-preview.worldly-widget-centered {
+  border-radius: 26px !important;
+  padding: 22px 20px !important;
+}
+.worldly-widget-preview-pron {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  opacity: 0.82;
+  margin-top: 2px;
+}
+
+/* 7 & 9) Modern Spring Micro-Interactions across Nav, Onboarding, Cards, Modals & Options */
+.worldly-nav {
+  border-radius: 26px !important;
+  box-shadow: 0 12px 32px rgb(18 14 28 / 12%) !important;
+}
+.worldly-nav-track {
+  border-radius: 26px !important;
+}
+.worldly-nav-indicator {
+  border-radius: 19px !important;
+  transition: transform 0.36s cubic-bezier(0.32, 1.18, 0.42, 1) !important;
+}
+.worldly-nav-item:active {
+  transform: scale(0.9) !important;
+}
+.worldly-nav-item[aria-current="page"] .worldly-nav-icon {
+  animation: wordly-nav-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes wordly-nav-pop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.worldly-onboard-back,
+.worldly-onboard-next {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 50px !important;
+  padding: 0 22px !important;
+  border-radius: 18px !important;
+  font-weight: 650 !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.5, 0.64, 1), background-color 0.2s ease, opacity 0.2s ease !important;
+}
+.worldly-onboard-back {
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent) !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+}
+.worldly-onboard-next {
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--primary) 26%, transparent) !important;
+}
+.worldly-onboard-back:active,
+.worldly-onboard-next:active {
+  transform: scale(0.93) !important;
+}
+.worldly-onboard-content {
+  animation: wordly-step-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes wordly-step-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tactile card & option animations */
+.worldly-practice-feature,
+.worldly-practice-row,
+.worldly-explore-path,
+.worldly-recommended-word-card,
+.worldly-combo-option,
+.worldly-swatch-option,
+.worldly-accent-option,
+.worldly-font-choice,
+.worldly-text-size-option,
+.worldly-theme-option,
+.worldly-option-card,
+.worldly-onboard-choice,
+.worldly-filter-pill {
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease !important;
+}
+.worldly-practice-feature:active,
+.worldly-practice-row:active,
+.worldly-explore-path:active,
+.worldly-recommended-word-card:active,
+.worldly-combo-option:active,
+.worldly-swatch-option:active,
+.worldly-accent-option:active,
+.worldly-font-choice:active,
+.worldly-text-size-option:active,
+.worldly-theme-option:active,
+.worldly-option-card:active,
+.worldly-onboard-choice:active,
+.worldly-filter-pill:active {
+  transform: scale(0.96) !important;
+}
+.worldly-section {
+  animation: wordly-page-enter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wordly-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.worldly-modal,
+.worldly-goal-complete-dialog,
+.worldly-widget-welcome-card,
+.worldly-levelup-dialog {
+  animation: wordly-dialog-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes wordly-dialog-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 10) Level-Up Congratulations Modal & Animated Network Banner */
+.worldly-levelup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgb(16 12 24 / 62%);
+  backdrop-filter: blur(10px);
+}
+.worldly-levelup-dialog {
+  width: min(100%, 360px);
+  background: var(--card);
+  color: var(--foreground);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.worldly-levelup-badge {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6222E6, #964BFF);
+  box-shadow: 0 10px 26px rgb(118 40 245 / 32%);
+  animation: wordly-nav-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.worldly-levelup-dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.worldly-levelup-dialog p {
+  margin: 0 0 10px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.worldly-levelup-primary {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.worldly-levelup-primary:active {
+  transform: scale(0.96);
+}
+.worldly-network-notice {
+  animation: wordly-banner-drop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes wordly-banner-drop {
+  from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* 11) Clean Stacked Profile Accordion Cards */
+.worldly-profile-stack {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+.worldly-profile-accordion {
+  border-radius: 24px;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 3%);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.worldly-profile-accordion.is-open {
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 32%, var(--border));
+}
+.worldly-profile-accordion-head {
+  width: 100%;
+  min-height: 68px;
+  padding: 15px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 0.18s ease;
+}
+.worldly-profile-accordion-head:active {
+  background: color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 45%, transparent);
+}
+.worldly-profile-accordion-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: var(--worldly-accent, var(--primary));
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+}
+.worldly-profile-accordion-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.worldly-profile-accordion-copy strong {
+  font-size: 15px;
+  font-weight: 660;
+  line-height: 1.25;
+}
+.worldly-profile-accordion-copy small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-profile-accordion-chevron {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-profile-accordion.is-open .worldly-profile-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--worldly-accent, var(--primary));
+}
+.worldly-profile-accordion-body {
+  padding: 4px 18px 18px;
+  display: grid;
+  gap: 14px;
+  animation: wordly-accordion-open 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wordly-accordion-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 8) Comprehensive Responsive Rules for Every Device Size */
+@media (max-width: 375px) {
+  .worldly-app .worldly-main-feed .worldly-feed-slide {
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 24px) + 56px) !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    padding-bottom: calc(98px + max(env(safe-area-inset-bottom, 0px), 0px)) !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-word {
+    font-size: clamp(32px, 9.5vw, 44px) !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-word-copy {
+    margin-top: 12px !important;
+    gap: 9px !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-home-actions {
+    right: 12px !important;
+    bottom: calc(90px + max(env(safe-area-inset-bottom, 0px), 0px)) !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-home-actions .worldly-primary-word-action,
+  .worldly-app .worldly-main-feed .worldly-home-actions .worldly-learned-action {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+}
+@media (max-height: 700px) {
+  .worldly-app .worldly-main-feed .worldly-feed-slide {
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 20px) + 50px) !important;
+    padding-bottom: calc(94px + max(env(safe-area-inset-bottom, 0px), 0px)) !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-word-meta {
+    margin-bottom: 8px !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-word-copy {
+    margin-top: 10px !important;
+    gap: 8px !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-example-block {
+    padding: 10px 14px !important;
+  }
+}
+@media (min-width: 720px) {
+  .worldly-app .worldly-main-feed .worldly-feed-slide .worldly-word-stage {
+    width: min(100%, 600px) !important;
+  }
+  .worldly-app .worldly-main-feed .worldly-home-actions {
+    right: max(24px, calc((100% - 720px) / 2)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-section,
+  .worldly-onboard-content,
+  .worldly-modal,
+  .worldly-levelup-dialog,
+  .worldly-profile-accordion-body,
+  .worldly-network-notice,
+  .worldly-app .worldly-main-feed .worldly-feed-slide .worldly-word-stage {
+    animation: none !important;
+    transition: none !important;
+  }
+}

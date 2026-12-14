@@ -140,6 +140,12 @@ const stylesPath = path.join(androidRoot, "app", "src", "main", "res", "values",
 if (await exists(stylesPath)) {
   let stylesXml = await readFile(stylesPath, "utf8");
   stylesXml = stylesXml.replace(/@drawable\/splash/g, "@drawable/wordly_splash_plain");
+  if (!stylesXml.includes("android:windowBackground")) {
+    stylesXml = stylesXml.replace(
+      /(<style[^>]*name="AppTheme\.NoActionBar"[^>]*>)/,
+      `$1\n        <item name="android:windowBackground">@drawable/wordly_splash_plain</item>\n        <item name="android:statusBarColor">@android:color/transparent</item>\n        <item name="android:navigationBarColor">@android:color/transparent</item>`
+    );
+  }
   await writeFile(stylesPath, stylesXml);
 }
 const stylesV31Dir = path.join(androidRoot, "app", "src", "main", "res", "values-v31");
@@ -150,6 +156,7 @@ await writeFile(
 <resources>
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/wordly_splash_plain</item>
+        <item name="android:windowBackground">@drawable/wordly_splash_plain</item>
         <item name="android:windowSplashScreenBackground">#7F03F8</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/wordly_splash_empty_icon</item>
         <item name="windowSplashScreenBackground">#7F03F8</item>

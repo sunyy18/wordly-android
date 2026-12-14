@@ -56,12 +56,12 @@ jobs:
       - name: Build bundled web app
         run: npm run build
         env:
-          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY || vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN || vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID || vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET || vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID || vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID || vars.VITE_FIREBASE_APP_ID }}
           VITE_WORDLY_UPDATE_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/android-update.json
 
       - name: Generate Android project and install native features
@@ -102,12 +102,15 @@ jobs:
             apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/wordly-release.apk`,
             releaseNotes: `Wordly ${pkg.version} includes the latest app improvements.`
           };
-          fs.writeFileSync('android-update.json', JSON.stringify(manifest, null, 2) + '\n');
+          fs.writeFileSync('android-update.json', JSON.stringify(manifest, null, 2) + '
+');
           if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${pkg.version}`) {
             console.error(`The git tag must match package.json version (v${pkg.version}).`);
             process.exit(1);
           }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\nversion_code=${versionCode}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}
+version_code=${versionCode}
+`);
           NODE
 
       - name: Publish GitHub release and update manifest

@@ -6,6 +6,8 @@ export type HapticStyle = "light" | "medium" | "success" | "selection";
 
 export interface NativeWidgetUpdate {
   word: string;
+  pronunciation?: string;
+  category?: string;
   english: string;
   hindi: string;
   example: string;
@@ -16,7 +18,7 @@ export interface NativeWidgetUpdate {
   theme: "system" | "light" | "dark";
   showDate: boolean;
   accent: string;
-  candidates: Array<{ word: string; english: string; hindi: string; example: string }>;
+  candidates: Array<{ word: string; pronunciation?: string; category?: string; english: string; hindi: string; example: string }>;
   learnerKey: string;
 }
 
@@ -43,13 +45,31 @@ export async function performHaptic(enabled: boolean, style: HapticStyle = "ligh
   if (!enabled || typeof window === "undefined") return;
   try {
     if (Capacitor.isNativePlatform()) {
-      if (style === "selection") await Haptics.selectionChanged();
-      else if (style === "success") await Haptics.notification({ type: HapticNotificationType.Success });
-      else await Haptics.impact({ style: style === "medium" ? ImpactStyle.Medium : ImpactStyle.Light });
+      if (style === "success") {
+        try {
+          await Haptics.notification({ type: HapticNotificationType.Success });
+        } catch {
+          await Haptics.vibrate({ duration: 24 });
+        }
+      } else if (style === "medium") {
+        try {
+          await Haptics.impact({ style: ImpactStyle.Medium });
+        } catch {
+          await Haptics.vibrate({ duration: 18 });
+        }
+      } else {
+        // On Android (e.g. ColorOS/Realme UI), selectionChanged() is often silent unless
+        // selectionStart() was paired; ImpactStyle.Light delivers crisp tactile feedback reliably.
+        try {
+          await Haptics.impact({ style: ImpactStyle.Light });
+        } catch {
+          await Haptics.vibrate({ duration: 10 });
+        }
+      }
       return;
     }
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-      navigator.vibrate(style === "success" ? [12, 22, 12] : style === "medium" ? 16 : 8);
+      navigator.vibrate(style === "success" ? [12, 24, 12] : style === "medium" ? 18 : 10);
     }
   } catch {
     // Haptics are optional; unsupported devices must keep working normally.

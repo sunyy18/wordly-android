@@ -86,7 +86,6 @@ export function AuthScreen({
   function reportError(message: string) {
     setNotice("");
     setError(message);
-    onNotify?.(message, "error");
   }
 
   function reportSuccess(message: string) {

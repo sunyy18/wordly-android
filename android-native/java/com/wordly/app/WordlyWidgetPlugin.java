@@ -2,8 +2,8 @@ package com.wordly.app;
 
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
-import android.os.Build;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -46,15 +46,17 @@ public class WordlyWidgetPlugin extends Plugin {
     public void updateWidget(PluginCall call) {
         SharedPreferences.Editor editor = preferences().edit();
         putString(editor, call, "word", "");
+        putString(editor, call, "pronunciation", "");
+        putString(editor, call, "category", "");
         putString(editor, call, "english", "");
         putString(editor, call, "hindi", "");
         putString(editor, call, "example", "");
         putString(editor, call, "dateLabel", "");
-        putString(editor, call, "background", "paper");
+        putString(editor, call, "background", "wordly");
         putString(editor, call, "content", "meaning");
         putString(editor, call, "textSize", "medium");
         putString(editor, call, "theme", "system");
-        putString(editor, call, "accent", "#7838C8");
+        putString(editor, call, "accent", "#7F03F8");
         putString(editor, call, "learnerKey", "guest");
         editor.putBoolean("showDate", call.getBoolean("showDate", true));
         JSArray candidates = call.getArray("candidates");
