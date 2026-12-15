@@ -1,3 +1,5 @@
+import { VOCABULARY, type VocabularyCategory } from "@/lib/worldly-data";
+
 export type WordUsageDetails = {
   collocations: string[];
   forms: string[];
@@ -35,6 +37,39 @@ export const WORD_USAGE_DETAILS: Record<string, WordUsageDetails> = {
   resonance: { collocations: ["emotional resonance", "resonance with an audience", "a sense of resonance"], forms: ["resonance — noun", "resonate — verb", "resonant — adjective", "resonantly — adverb"], register: "Neutral to formal; common in art, communication, science and emotional contexts.", commonMistake: "Say “resonate with someone”; the idea or story resonates, rather than “resonates to” someone." },
 };
 
+
+const REGISTER_BY_CATEGORY: Record<VocabularyCategory, string> = {
+  "Everyday English": "Natural and versatile in everyday conversations, messages, and daily writing.",
+  "Advanced English": "Refined and precise; fits thoughtful essays, articles, and articulate discussions.",
+  "Communication & Speaking": "Clear and expressive; works especially well in talks, discussions, and interviews.",
+  "Personality & Emotions": "Reflective and personal; useful when describing feelings, character, and relationships.",
+  "Professional English": "Polished and workplace-ready; suited for meetings, emails, and career conversations.",
+  "Academic Vocabulary": "Formal and structured; ideal for essays, research papers, and study notes.",
+  "IELTS Vocabulary": "Formal to neutral; strengthens IELTS writing tasks and Band 7+ speaking answers.",
+  "Competitive Exams": "High-value formal vocabulary frequently tested in reading comprehension and verbal exams.",
+  "Modern Slang & Expressions": "Casual, contemporary English best suited for informal chats rather than formal reports.",
+  "Creative & Literary Words": "Evocative and expressive; adds vivid imagery to stories, journals, and creative writing.",
+};
+
 export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
-  return WORD_USAGE_DETAILS[wordId] ?? null;
+  const explicit = WORD_USAGE_DETAILS[wordId];
+  if (explicit) return explicit;
+  const entry = VOCABULARY.find((item) => item.id === wordId);
+  if (!entry) return null;
+  const lower = entry.word.toLowerCase();
+  const syn0 = entry.synonyms[0]?.toLowerCase() ?? "clear";
+  const ant0 = entry.antonyms[0]?.toLowerCase() ?? "opposite";
+  return {
+    collocations: [
+      `use "${lower}" naturally`,
+      `${lower} in context`,
+      `truly ${lower}`,
+    ],
+    forms: [
+      `${entry.word} — ${entry.difficulty.toLowerCase()} core word`,
+      `Similar: ${entry.synonyms.slice(0, 2).join(", ") || syn0}`,
+    ],
+    register: REGISTER_BY_CATEGORY[entry.category] ?? "Neutral and useful across everyday and written English.",
+    commonMistake: `Keep "${lower}" close to its core sense (${syn0}) and avoid mixing it up with its opposite (${ant0}).`,
+  };
 }

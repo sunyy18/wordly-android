@@ -353,3 +353,100 @@ export function mergeVocabularyWords(...groups: readonly VocabularyWord[][]): Vo
   }
   return [...words.values()];
 }
+
+const audioUrlCache = new Map<string, string | null>();
+
+function normaliseAudioUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  return null;
+}
+
+/**
+ * Look up a real human pronunciation audio clip URL from Free Dictionary API.
+ * Returns null gracefully when offline or when no clip exists for the word.
+ */
+export async function fetchPronunciationAudioUrl(word: string): Promise<string | null> {
+  const key = cleanText(word).toLowerCase();
+  if (!key || /\s/.test(key)) return null;
+  if (audioUrlCache.has(key)) return audioUrlCache.get(key) ?? null;
+  if (typeof navigator !== "undefined" && !navigator.onLine) return null;
+  try {
+    const entry = await getDictionaryEntry(key);
+    const candidates = (entry?.phonetics ?? [])
+      .map((item) => normaliseAudioUrl(item.audio))
+      .filter((url): url is string => Boolean(url));
+    const preferred =
+      candidates.find((url) => /-us\.(mp3|ogg|wav)/i.test(url)) ??
+      candidates.find((url) => /-uk\.(mp3|ogg|wav)/i.test(url)) ??
+      candidates[0] ??
+      null;
+    audioUrlCache.set(key, preferred);
+    return preferred;
+  } catch {
+    return null;
+  }
+}
+
+export interface CustomWordAutofill {
+  word: string;
+  pronunciation: string;
+  english: string;
+  hindi: string;
+  example: string;
+  synonyms: string[];
+  antonyms: string[];
+}
+
+/**
+ * Fetch definition, phonetic, Hindi meaning, example, and synonyms for a custom user-entered word.
+ */
+export async function lookupCustomWordDetails(rawWord: string): Promise<CustomWordAutofill | null> {
+  const cleaned = cleanText(rawWord);
+  if (!cleaned) return null;
+  const entry = await getDictionaryEntry(cleaned);
+  const meanings = entry?.meanings ?? [];
+  const definitions = meanings.flatMap((meaning) => meaning.definitions ?? []);
+  const firstDef = definitions.find((item) => Boolean(item.definition?.trim()));
+  const english = cleanText(firstDef?.definition ?? "");
+  if (!english) return null;
+
+  const phonetic =
+    cleanText(entry?.phonetic ?? "") ||
+    cleanText(entry?.phonetics?.find((item) => Boolean(item.text?.trim()))?.text ?? "");
+  const example = cleanText(
+    definitions.find((item) => Boolean(item.example?.trim()))?.example ?? "",
+  );
+  const synonyms = Array.from(
+    new Set(
+      definitions
+        .flatMap((item) => item.synonyms ?? [])
+        .map((s) => cleanText(s))
+        .filter(Boolean)
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+    ),
+  ).slice(0, 4);
+  const antonyms = Array.from(
+    new Set(
+      definitions
+        .flatMap((item) => item.antonyms ?? [])
+        .map((s) => cleanText(s))
+        .filter(Boolean)
+        .map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
+    ),
+  ).slice(0, 3);
+  const hindi = await translateDefinitionToHindi(english);
+  const displayWord = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return {
+    word: displayWord,
+    pronunciation: phonetic,
+    english,
+    hindi,
+    example,
+    synonyms,
+    antonyms,
+  };
+}

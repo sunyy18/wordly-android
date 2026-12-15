@@ -9168,97 +9168,116 @@ html.dark .worldly-app .worldly-journal-form select {
   color: var(--foreground);
 }
 
-/* 17) Interactive Full-Screen Spotlight Walkthrough Guide */
-.worldly-spotlight-overlay {
+/* ==========================================================================
+   WORDLY V6.1.1 — Clean App Guide, Clear Search Cross, Clean About Card,
+   Aesthetic Widget Previews, Time Chevron Spacing, & Reel Box Polish
+   ========================================================================== */
+
+/* 1) Clean Full-Screen App Guide (zero horizontal transform conflict!) */
+.worldly-guide-root {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 320;
   pointer-events: auto;
 }
-.worldly-spotlight-blur-pane {
+.worldly-guide-blur {
   position: fixed;
-  background: rgb(14 10 22 / 54%);
+  background: rgb(14 10 22 / 58%);
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
-  transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.worldly-spotlight-ring {
+.worldly-guide-highlight {
   position: fixed;
   border-radius: 22px;
-  border: 2.5px solid color-mix(in oklab, var(--worldly-accent, #7F03F8) 85%, #ffffff);
-  box-shadow: 0 0 0 4px rgb(127 3 248 / 22%), 0 12px 34px rgb(0 0 0 / 24%);
+  border: 2.5px solid color-mix(in oklab, var(--worldly-accent, #7F03F8) 88%, #ffffff);
+  box-shadow: 0 0 0 4px rgb(127 3 248 / 22%), 0 12px 32px rgb(0 0 0 / 22%);
   pointer-events: none;
-  transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: wordly-spotlight-pulse 1.9s ease-in-out infinite;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes wordly-spotlight-pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgb(127 3 248 / 22%), 0 12px 34px rgb(0 0 0 / 24%); }
-  50% { box-shadow: 0 0 0 8px rgb(127 3 248 / 32%), 0 12px 34px rgb(0 0 0 / 24%); }
-}
-.worldly-spotlight-swipe-arrows {
+.worldly-guide-swipe-pill {
   position: fixed;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 18px;
+  top: 44%;
+  padding: 10px 10px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--worldly-accent, #7F03F8) 94%, #ffffff);
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  z-index: 305;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 28%);
+  z-index: 325;
   pointer-events: none;
 }
-.worldly-swipe-arrow {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: color-mix(in oklab, var(--worldly-accent, #7F03F8) 92%, #ffffff);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 28%);
+.worldly-guide-arrow-up {
+  animation: wordly-guide-up 1.15s ease-in-out infinite;
 }
-.worldly-swipe-arrow.is-up {
-  animation: wordly-arrow-up 1.2s ease-in-out infinite;
+.worldly-guide-arrow-down {
+  animation: wordly-guide-down 1.15s ease-in-out infinite;
 }
-.worldly-swipe-arrow.is-down {
-  animation: wordly-arrow-down 1.2s ease-in-out infinite;
-}
-@keyframes wordly-arrow-up {
+@keyframes wordly-guide-up {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+  50% { transform: translateY(-4px); }
 }
-@keyframes wordly-arrow-down {
+@keyframes wordly-guide-down {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(7px); }
+  50% { transform: translateY(4px); }
 }
-.worldly-spotlight-card {
+.worldly-guide-card {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(calc(100% - 32px), 390px);
+  left: 16px;
+  right: 16px;
+  width: auto;
+  max-width: 390px;
+  margin-inline: auto;
   padding: 20px 20px 18px;
   border-radius: 26px;
   border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 22px 60px rgb(0 0 0 / 32%);
-  z-index: 310;
+  box-shadow: 0 22px 58px rgb(0 0 0 / 32%);
+  z-index: 330;
   display: grid;
   gap: 12px;
-  animation: wordly-card-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-sizing: border-box;
+  animation: wordly-guide-card-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.worldly-spotlight-card.is-bottom {
-  bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+.worldly-guide-card.is-bottom {
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
 }
-.worldly-spotlight-card.is-top {
-  top: calc(24px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+.worldly-guide-card.is-top {
+  top: calc(20px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
 }
-.worldly-spotlight-card-head {
+@keyframes wordly-guide-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.worldly-guide-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.worldly-guide-bars span {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--secondary);
+  transition: background-color 0.24s ease;
+}
+.worldly-guide-bars span.is-active {
+  background: var(--worldly-accent, var(--primary));
+}
+.worldly-guide-head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.worldly-spotlight-icon {
+.worldly-guide-icon {
   width: 42px;
   height: 42px;
   flex: 0 0 42px;
@@ -9268,31 +9287,55 @@ html.dark .worldly-app .worldly-journal-form select {
   display: grid;
   place-items: center;
 }
-.worldly-spotlight-card-head h2 {
-  margin: 2px 0 0;
+.worldly-guide-titles {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.worldly-guide-step {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.worldly-guide-titles h2 {
+  margin: 0;
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 700;
+  line-height: 1.2;
 }
-.worldly-spotlight-card > p {
+.worldly-guide-body {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted-foreground);
 }
-.worldly-spotlight-actions {
+.worldly-guide-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
-.worldly-spotlight-nav-btns {
+.worldly-guide-skip {
+  min-height: 40px !important;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.worldly-guide-controls {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.worldly-spotlight-back {
+.worldly-guide-prev {
   width: 42px;
   height: 42px;
   min-height: 42px !important;
@@ -9304,7 +9347,7 @@ html.dark .worldly-app .worldly-journal-form select {
   place-items: center;
   cursor: pointer;
 }
-.worldly-spotlight-next {
+.worldly-guide-next {
   min-height: 42px !important;
   padding: 0 18px;
   border: 0;
@@ -9312,10 +9355,1231 @@ html.dark .worldly-app .worldly-journal-form select {
   background: var(--worldly-accent, var(--primary));
   color: #ffffff;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   cursor: pointer;
+}
+
+/* 2) Search bar clear cross: ONLY the cross icon, zero circle/pill background */
+.worldly-app .worldly-search-clear-btn,
+.worldly-app .worldly-journal-search button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: var(--muted-foreground) !important;
+}
+.worldly-app .worldly-search-clear-btn:active {
+  color: var(--foreground) !important;
+  transform: translateY(-50%) scale(0.9);
+}
+
+/* 3) About Section: Coloured Rounded Hero Box + Clean Contact Developer row */
+.worldly-about-hero-box {
+  width: 100%;
+  padding: 32px 20px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #5A18D9 0%, #7F03F8 55%, #9B54FF 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  box-shadow: 0 12px 30px rgb(127 3 248 / 24%);
+  margin-bottom: 4px;
+}
+html.dark .worldly-about-hero-box {
+  background: linear-gradient(135deg, #321666 0%, #571EC4 55%, #7633E0 100%);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 35%);
+}
+.worldly-about-hero-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: #ffffff;
+}
+.worldly-about-hero-version {
+  font-size: 13px;
+  font-weight: 550;
+  color: rgb(255 255 255 / 84%);
+  letter-spacing: 0.02em;
+}
+.worldly-app .worldly-settings-contact.worldly-contact-simple {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 62px !important;
+  padding: 16px 20px !important;
+  text-decoration: none !important;
+  color: var(--foreground) !important;
+}
+.worldly-app .worldly-settings-contact.worldly-contact-simple strong {
+  font-size: 15px !important;
+  font-weight: 650 !important;
+  color: var(--foreground) !important;
+}
+.worldly-app .worldly-settings-contact.worldly-contact-simple svg {
+  color: var(--worldly-accent, var(--primary)) !important;
+}
+
+/* 6) New Aesthetic Widget Preview Themes + Refined Balanced Word Size */
+.worldly-widget-preview.is-aurora {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 52%, #6D28D9 100%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+.worldly-widget-preview.is-ocean {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #0F2942 0%, #164E63 52%, #0E7490 100%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+.worldly-widget-preview.is-forest {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #132A23 0%, #1B4332 52%, #2D6A4F 100%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+.worldly-widget-preview.is-sunset {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #4A1D3D 0%, #832B52 52%, #B5495B 100%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+.worldly-widget-preview.is-obsidian {
+  color: #FFFFFF !important;
+  background: #111115 !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+.worldly-widget-preview.worldly-widget-centered > strong {
+  font-size: 27px !important;
+  line-height: 1.15 !important;
+}
+.worldly-widget-preview.worldly-widget-centered > strong.size-small {
+  font-size: 23px !important;
+}
+.worldly-widget-preview.worldly-widget-centered > strong.size-large {
+  font-size: 31px !important;
+}
+
+/* 7) Notifications Time Box: Symmetric right chevron matching Prompt style & Days */
+.worldly-app .worldly-settings-row input[type="time"] {
+  position: relative !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  min-width: 132px !important;
+  min-height: 44px !important;
+  padding: 0 38px 0 14px !important;
+  border-radius: 15px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent) !important;
+  background-color: var(--background) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23686174' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 13px center !important;
+  background-size: 15px 15px !important;
+  color: var(--foreground) !important;
+  font-size: 13.5px !important;
+  font-weight: 550 !important;
+}
+html.dark .worldly-app .worldly-settings-row input[type="time"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23C9BED4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+.worldly-app .worldly-settings-row input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0 !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: pointer !important;
+}
+
+/* 8) Home Reel: ONLY remove left purple bar from EXAMPLE box & make SIMILAR/OPPOSITE equal size */
+.worldly-app .worldly-main-feed .worldly-example-block {
+  border: 1px solid color-mix(in oklab, var(--border) 62%, transparent) !important;
+  border-left: 1px solid color-mix(in oklab, var(--border) 62%, transparent) !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-relations {
+  align-items: stretch !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-relation {
+  height: 100% !important;
+  min-height: 84px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+
+
+/* ==========================================================================
+   WORDLY V6.2.0 (PHASE 1) — Double-Tap Save Burst, Vertical Reel Progress Rail,
+   True OLED Black Mode, Swipe-Down Bottom Sheets, Streak Freeze & Milestones
+   ========================================================================== */
+
+/* 1) Double-Tap to Save Bookmark Burst on Home Reel */
+.worldly-doubletap-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 45;
+  pointer-events: none;
+  padding: 18px 24px;
+  border-radius: 26px;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, var(--primary)) 32%, var(--border));
+  color: var(--worldly-accent, var(--primary));
+  box-shadow: 0 18px 44px rgb(0 0 0 / 22%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: wordly-burst-pop 0.74s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.worldly-doubletap-burst.is-removed {
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+.worldly-doubletap-burst span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+@keyframes wordly-burst-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  42% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -54%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62%) scale(0.92);
+  }
+}
+
+/* 2) Subtle Vertical Reel Progress Rail on Home */
+.worldly-reel-progress-rail {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 112px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  overflow: hidden;
+  z-index: 24;
+  pointer-events: none;
+}
+.worldly-reel-progress-rail span {
+  display: block;
+  width: 100%;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--worldly-accent, var(--primary)) 72%, transparent);
+  transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3) True OLED Black Dark Mode (html.dark.oled) */
+.worldly-theme-options.worldly-theme-options-4 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+html.dark.oled,
+html.dark.oled body,
+html.dark.oled .worldly-app,
+html.dark.oled .worldly-onboarding-app,
+html.dark.oled .worldly-auth-app,
+html.dark.oled .worldly-app .worldly-main,
+html.dark.oled .worldly-app .worldly-main-feed {
+  --background: #000000 !important;
+  --surface: #0A0A0E !important;
+  --card: #0E0E13 !important;
+  --secondary: #17171F !important;
+  --muted: #14141B !important;
+  --border: #22222C !important;
+  --input: #22222C !important;
+  --foreground: #F6F4FA !important;
+  --muted-foreground: #A6A1B2 !important;
+  background: #000000 !important;
+}
+html.dark.oled .worldly-app .worldly-main-feed .worldly-example-block,
+html.dark.oled .worldly-app .worldly-main-feed .worldly-word-relation,
+html.dark.oled .worldly-app .worldly-main-feed .worldly-home-streak,
+html.dark.oled .worldly-app .worldly-main-feed .worldly-goal-counter,
+html.dark.oled .worldly-app .worldly-main-feed .worldly-home-actions .worldly-primary-word-action,
+html.dark.oled .worldly-app .worldly-main-feed .worldly-home-actions .worldly-learned-action {
+  background: #101016 !important;
+  border-color: #23232E !important;
+}
+html.dark.oled .worldly-nav,
+html.dark.oled .worldly-nav-track {
+  background: rgb(12 12 16 / 94%) !important;
+  border-color: #24242F !important;
+}
+html.dark.oled .worldly-bottom-sheet {
+  background: #0E0E13 !important;
+  border-color: #242430 !important;
+}
+
+/* 4) Swipe-Down Bottom Sheets */
+.worldly-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 275;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgb(12 10 18 / 56%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: wordly-sheet-fade 0.22s ease both;
+}
+@keyframes wordly-sheet-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.worldly-bottom-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 30px 30px 0 0 !important;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  border-bottom: 0;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 -16px 48px rgb(0 0 0 / 24%);
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: wordly-sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-bottom-sheet.is-dragging {
+  transition: none !important;
+}
+@keyframes wordly-sheet-up {
+  from {
+    opacity: 0.7;
+    transform: translate3d(0, 42px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.worldly-sheet-handle-zone {
+  width: 100%;
+  padding: 12px 0 6px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  cursor: grab;
+  touch-action: none;
+}
+.worldly-sheet-handle {
+  width: 42px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted-foreground) 38%, transparent);
+}
+.worldly-sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 22px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+}
+.worldly-bottom-sheet.worldly-streak-sheet {
+  padding: 0 !important;
+  border-radius: 30px 30px 0 0 !important;
+  box-shadow: 0 -16px 48px rgb(0 0 0 / 24%) !important;
+}
+.worldly-bottom-sheet.worldly-streak-sheet .worldly-streak-close {
+  top: 16px;
+  right: 18px;
+}
+.worldly-bottom-sheet.worldly-filter-popup {
+  padding: 0 !important;
+  max-height: 86dvh !important;
+  gap: 0 !important;
+}
+.worldly-bottom-sheet.worldly-filter-popup .worldly-sheet-scroll {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 720px) {
+  .worldly-sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+  .worldly-bottom-sheet {
+    border-radius: 28px !important;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+    max-width: 460px;
+  }
+}
+
+/* 5) Streak Freeze UI & Profile Milestone Badges */
+.worldly-streak-day-box.is-frozen {
+  color: #2B8AC6 !important;
+  background: color-mix(in oklab, #2B8AC6 15%, var(--card)) !important;
+  border-color: color-mix(in oklab, #2B8AC6 38%, var(--border)) !important;
+}
+html.dark .worldly-streak-day-box.is-frozen {
+  color: #7CC9F8 !important;
+}
+.worldly-streak-freeze-bar {
+  margin: 14px 0 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, #2B8AC6 26%, var(--border));
+  background: color-mix(in oklab, #2B8AC6 9%, var(--background));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.worldly-streak-freeze-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #2B8AC6;
+  background: color-mix(in oklab, #2B8AC6 16%, transparent);
+}
+html.dark .worldly-streak-freeze-icon {
+  color: #7CC9F8;
+}
+.worldly-streak-freeze-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.worldly-streak-freeze-copy strong {
+  font-size: 13px;
+  font-weight: 660;
+  color: var(--foreground);
+}
+.worldly-streak-freeze-copy small {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+.worldly-milestones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-milestone-card {
+  padding: 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.worldly-milestone-card.is-unlocked {
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 40%, var(--border));
+  background: color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 56%, var(--card));
+}
+.worldly-milestone-card.is-locked {
+  opacity: 0.64;
+}
+.worldly-milestone-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  background: var(--secondary);
+}
+.worldly-milestone-card.is-unlocked .worldly-milestone-icon {
+  color: #ffffff;
+  background: var(--worldly-accent, var(--primary));
+}
+.worldly-milestone-card strong {
+  font-size: 13px;
+  font-weight: 660;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+.worldly-milestone-card small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.worldly-milestone-card.is-unlocked small {
+  color: var(--worldly-accent, var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-doubletap-burst,
+  .worldly-sheet-backdrop,
+  .worldly-bottom-sheet {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   WORDLY V6.3.0 (PHASE 2) — Real Audio + 0.7x Slow Speed, Rapid Flashcards
+   3D Flip & Swipe Deck, & Add Your Own Custom Words Bottom Sheet
+   ========================================================================== */
+
+/* 1) Home Reel & Modal: Listen + 0.7x Slow Speed Audio Controls */
+.worldly-app .worldly-main-feed .worldly-word-audio-row {
+  gap: 9px !important;
+  align-items: center !important;
+}
+.worldly-audio-button.is-playing {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--worldly-accent, var(--primary)) 22%, transparent) !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row .worldly-audio-slow-button {
+  min-width: 56px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 16px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent) !important;
+  background: color-mix(in oklab, var(--card) 92%, transparent) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-display) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.2s ease !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row .worldly-audio-slow-button:active {
+  transform: scale(0.93) !important;
+}
+.worldly-word-action-row .worldly-word-slow-icon {
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+html.dark.oled .worldly-app .worldly-main-feed .worldly-word-audio-row .worldly-audio-slow-button {
+  background: #101016 !important;
+  border-color: #23232E !important;
+}
+
+/* 2) Explore Header "+" Add Word Button */
+.worldly-explore-add-btn {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px !important;
+  flex: 0 0 50px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, var(--primary)) 34%, var(--border));
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.worldly-explore-add-btn:active {
+  transform: scale(0.93);
+}
+
+/* 3) Practice Rapid Flashcards Banner & Saved Footer Actions */
+.worldly-flashcards-banner {
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, var(--primary)) 34%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 88%, var(--card)) 0%,
+    var(--card) 100%
+  );
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 5%);
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+  animation: wordly-card-reveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-flashcards-banner:active {
+  transform: scale(0.975);
+}
+.worldly-flashcards-banner-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 16px;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+.worldly-flashcards-banner-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.worldly-flashcards-banner-copy strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+.worldly-flashcards-banner-copy small {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.worldly-saved-footer-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+/* 4) FlashcardSwipeDeck 3D Flip & Tinder-Style Drag UI */
+.worldly-flashcards-page {
+  display: grid;
+  gap: 14px;
+}
+.worldly-flashcards-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.worldly-flashcards-pools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.worldly-flashcards-pools button {
+  min-height: 40px !important;
+  padding: 0 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.worldly-flashcards-pools button.is-active {
+  color: var(--worldly-accent, var(--primary));
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 44%, var(--border));
+}
+.worldly-flashcards-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--secondary);
+  overflow: hidden;
+}
+.worldly-flashcards-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--worldly-accent, var(--primary));
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-flashcard-stage {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  perspective: 1100px;
+  display: grid;
+  place-items: center;
+  margin: 4px 0;
+}
+.worldly-flashcard-under {
+  position: absolute;
+  inset: 10px 10px 0 10px;
+  border-radius: 26px;
+  border: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
+  background: color-mix(in oklab, var(--card) 72%, var(--background));
+  transform: scale(0.95) translateY(10px);
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.worldly-flashcard-under span {
+  font-family: var(--worldly-word-font, Georgia, serif);
+  font-size: 24px;
+  color: var(--muted-foreground);
+  opacity: 0.45;
+}
+.worldly-flashcard {
+  position: relative;
+  width: 100%;
+  min-height: 356px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+.worldly-flashcard.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.worldly-flashcard.is-exit-right {
+  transform: translate3d(125%, -14px, 0) rotate(18deg) !important;
+  opacity: 0;
+}
+.worldly-flashcard.is-exit-left {
+  transform: translate3d(-125%, -14px, 0) rotate(-18deg) !important;
+  opacity: 0;
+}
+.worldly-flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 356px;
+  transform-style: preserve-3d;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-flashcard.is-flipped .worldly-flashcard-inner {
+  transform: rotateY(180deg);
+}
+.worldly-flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 24px 22px 20px;
+  border-radius: 28px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--card);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 10%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+.worldly-flashcard-face.is-back {
+  transform: rotateY(180deg);
+  background: color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 30%, var(--card));
+}
+.worldly-flashcard-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+.worldly-flashcard-tags span {
+  padding: 4px 11px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+.worldly-flashcard-tags span:first-child {
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+}
+.worldly-flashcard-word {
+  margin: 6px 0 0;
+  font-family: var(--worldly-word-font, Georgia, serif);
+  font-size: clamp(32px, 9.5vw, 46px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.worldly-flashcard-phonetic {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.worldly-flashcard-audio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.worldly-flashcard-audio button {
+  min-height: 38px !important;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.worldly-flashcard-audio button:first-child {
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 28%, var(--border));
+}
+.worldly-flashcard-meaning {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.48;
+  font-weight: 550;
+  color: var(--foreground);
+  max-width: 30ch;
+}
+.worldly-flashcard-hindi {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.worldly-flashcard-example {
+  margin: 4px 0 0;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 68%, transparent);
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--foreground);
+}
+.worldly-flashcard-syns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.worldly-flashcard-syns span {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.worldly-flashcard-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  right: 16px;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  opacity: 0.78;
+}
+.worldly-flashcard-stamp {
+  position: absolute;
+  top: 20px;
+  z-index: 10;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.worldly-flashcard-stamp.is-right {
+  left: 18px;
+  color: #167a4b;
+  border: 2px solid #1f9d63;
+  background: color-mix(in oklab, #e8f8f0 92%, var(--card));
+  transform: rotate(-8deg);
+}
+.worldly-flashcard-stamp.is-left {
+  right: 18px;
+  color: #a45b10;
+  border: 2px solid #d48324;
+  background: color-mix(in oklab, #fdf3e6 92%, var(--card));
+  transform: rotate(8deg);
+}
+.worldly-flashcard-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-fc-btn {
+  min-height: 52px !important;
+  border-radius: 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 680;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.worldly-fc-btn:active {
+  transform: scale(0.95);
+}
+.worldly-fc-btn.is-learning {
+  border: 1px solid color-mix(in oklab, #d48324 38%, var(--border));
+  background: color-mix(in oklab, #d48324 12%, var(--card));
+  color: #a45b10;
+}
+html.dark .worldly-fc-btn.is-learning {
+  color: #f3ba6d;
+}
+.worldly-fc-btn.is-gotit {
+  border: 0;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+}
+.worldly-flashcards-empty,
+.worldly-flashcards-done {
+  padding: 32px 20px;
+  border-radius: 26px;
+  border: 1px solid color-mix(in oklab, var(--border) 74%, transparent);
+  background: var(--card);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.worldly-flashcards-empty-icon,
+.worldly-flashcards-trophy {
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  display: grid;
+  place-items: center;
+}
+.worldly-flashcards-empty h2,
+.worldly-flashcards-done h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 720;
+}
+.worldly-flashcards-empty p,
+.worldly-flashcards-done p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 30ch;
+}
+.worldly-flashcards-summary {
+  width: 100%;
+  margin: 6px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-flashcards-summary > div {
+  padding: 14px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: grid;
+  gap: 2px;
+}
+.worldly-flashcards-summary strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 750;
+}
+.worldly-flashcards-summary .is-good strong { color: #167a4b; }
+.worldly-flashcards-summary .is-review strong { color: #a45b10; }
+html.dark .worldly-flashcards-summary .is-good strong { color: #7ee2b0; }
+html.dark .worldly-flashcards-summary .is-review strong { color: #f3ba6d; }
+.worldly-flashcards-summary span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.worldly-flashcards-done-actions {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.worldly-flashcards-primary,
+.worldly-flashcards-secondary {
+  width: 100%;
+  min-height: 48px !important;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.worldly-flashcards-primary {
+  border: 0;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+}
+.worldly-flashcards-secondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+/* 5) Add Custom Word Bottom Sheet Form */
+.worldly-add-word-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.worldly-add-word-top-row {
+  display: flex;
+  gap: 8px;
+}
+.worldly-add-word-top-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+.worldly-autofill-btn {
+  flex: 0 0 auto;
+  min-height: 48px !important;
+  padding: 0 16px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, var(--primary)) 34%, var(--border));
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.worldly-autofill-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.worldly-add-word-field {
+  display: grid;
+  gap: 6px;
+}
+.worldly-add-word-field > span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  padding-left: 2px;
+}
+.worldly-add-word-field input,
+.worldly-add-word-field select,
+.worldly-add-word-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.worldly-add-word-field input,
+.worldly-add-word-field select {
+  min-height: 44px;
+  padding: 0 13px;
+}
+.worldly-add-word-field textarea {
+  min-height: 68px !important;
+  padding: 10px 13px;
+  line-height: 1.45;
+}
+.worldly-add-word-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-add-word-submit {
+  margin-top: 4px;
+  width: 100%;
+  min-height: 50px !important;
+  border: 0;
+  border-radius: 17px;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 680;
+  cursor: pointer;
+}
+.worldly-add-word-submit:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================================
+   WORDLY V6.4.0 (PHASE 3) — Story Share Preview & Native WebView Touch Lock
+   ========================================================================== */
+
+/* Native Android WebView polish: disable accidental browser text selection & callouts on chrome */
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.worldly-app button,
+.worldly-app nav,
+.worldly-app header,
+.worldly-nav,
+.worldly-home-streak,
+.worldly-home-actions,
+.worldly-practice-feature,
+.worldly-practice-row,
+.worldly-settings-category-card,
+.worldly-profile-accordion-head,
+.worldly-custom-accordion-head {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.worldly-app input,
+.worldly-app textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* 9:16 Story & 4:5 Card Share Bottom Sheet Preview */
+.worldly-share-format-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.worldly-share-format-tabs button {
+  min-height: 40px !important;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.worldly-share-format-tabs button.is-active {
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 42%, var(--border));
+  color: var(--worldly-accent, var(--primary));
+}
+.worldly-share-preview {
+  width: 100%;
+  margin: 0 auto 4px;
+  padding: 22px 20px 18px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--worldly-reel-bg, var(--background));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+  transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-share-preview.is-story {
+  padding: 28px 20px 22px;
+}
+.worldly-share-preview-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.worldly-share-preview > strong {
+  font-family: var(--worldly-word-font, Georgia, serif);
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-top: 4px;
+}
+.worldly-share-preview-pron {
+  font-family: Georgia, serif;
+  font-size: 13px;
+  color: var(--worldly-accent, var(--primary));
+}
+.worldly-share-preview > p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--foreground);
+  max-width: 30ch;
+}
+.worldly-share-preview > small {
+  display: block;
+  margin-top: 4px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.worldly-share-preview-brand {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--worldly-accent, var(--primary));
 }

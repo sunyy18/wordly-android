@@ -64,21 +64,31 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         paint.setTextSize(textPx);
 
         float measured = paint.measureText(text);
-        float targetWidth = maxWidthPx * 0.92f;
+        float targetWidth = maxWidthPx * 0.90f;
         if (measured > targetWidth && measured > 0f) {
-            textPx = Math.max(18f * scaledDensity, textPx * (targetWidth / measured));
+            textPx = Math.max(17f * scaledDensity, textPx * (targetWidth / measured));
             paint.setTextSize(textPx);
         }
 
         Paint.FontMetrics fm = paint.getFontMetrics();
-        int width = Math.max(120, Math.min(maxWidthPx, (int) Math.ceil(paint.measureText(text)) + Math.round(14 * density)));
-        int height = Math.max(36, (int) Math.ceil(fm.descent - fm.ascent) + Math.round(4 * density));
+        int width = Math.max(80, Math.min(maxWidthPx, (int) Math.ceil(paint.measureText(text)) + Math.round(12 * density)));
+        int height = Math.max(28, (int) Math.ceil(fm.descent - fm.ascent) + Math.round(4 * density));
 
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         float baseline = -fm.ascent + Math.round(1 * density);
         canvas.drawText(text, width / 2f, baseline, paint);
         return bitmap;
+    }
+
+    private static boolean isRichDarkCard(String background) {
+        return "wordly".equals(background)
+                || "aurora".equals(background)
+                || "ocean".equals(background)
+                || "forest".equals(background)
+                || "sunset".equals(background)
+                || "obsidian".equals(background)
+                || "midnight".equals(background);
     }
 
     private static void updateOne(Context context, AppWidgetManager manager, int appWidgetId) {
@@ -90,8 +100,8 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 == Configuration.UI_MODE_NIGHT_YES;
         String theme = prefs.getString("theme", "system");
         String background = prefs.getString("background", "wordly");
-        boolean dark = "dark".equals(theme) || ("system".equals(theme) && systemDark) || "midnight".equals(background);
-        boolean isWordlyGradient = "wordly".equals(background);
+        boolean dark = "dark".equals(theme) || ("system".equals(theme) && systemDark) || isRichDarkCard(background);
+        boolean richCard = isRichDarkCard(background);
 
         int drawable = backgroundDrawable(background, dark);
         views.setInt(R.id.widget_card, "setBackgroundResource", drawable);
@@ -99,10 +109,10 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         int mainText;
         int secondaryText;
         int metaText;
-        if (isWordlyGradient) {
+        if (richCard) {
             mainText = Color.WHITE;
-            secondaryText = Color.rgb(245, 240, 255);
-            metaText = Color.rgb(223, 206, 255);
+            secondaryText = Color.rgb(240, 236, 250);
+            metaText = Color.rgb(214, 204, 236);
         } else if (dark) {
             mainText = Color.rgb(248, 245, 252);
             secondaryText = Color.rgb(212, 204, 224);
@@ -134,16 +144,13 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_meta, metaLine);
         views.setViewVisibility(R.id.widget_meta, metaLine.isEmpty() ? View.GONE : View.VISIBLE);
 
-        // Keep word bold and well-proportioned so meaning never clips on compact widget boxes.
+        // Fixed, clean, balanced editorial size so the word is prominent while meaning sits comfortably below.
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
-        int minWidthDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 260) : 260;
-        int minHeightDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 130) : 130;
+        int minWidthDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) : 250;
         String sizePref = prefs.getString("textSize", "medium");
-        float spSize = "small".equals(sizePref) ? 26f : "large".equals(sizePref) ? 38f : 32f;
-        if (minWidthDp >= 310 && minHeightDp >= 155) spSize += 2f;
-        else if (minWidthDp < 200 || minHeightDp < 105) spSize -= 4f;
+        float spSize = "small".equals(sizePref) ? 22f : "large".equals(sizePref) ? 30f : 26f;
 
-        Bitmap wordBitmap = renderEditorialWordBitmap(context, wordText, Math.max(22f, spSize), mainText, Math.max(160, minWidthDp - 40));
+        Bitmap wordBitmap = renderEditorialWordBitmap(context, wordText, spSize, mainText, Math.max(150, minWidthDp - 36));
         views.setImageViewBitmap(R.id.widget_word_image, wordBitmap);
         views.setContentDescription(R.id.widget_word_image, wordText);
 
@@ -195,21 +202,18 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
     }
 
     private static int backgroundDrawable(String name, boolean dark) {
-        if ("midnight".equals(name)) return R.drawable.widget_bg_midnight;
-        if ("wordly".equals(name)) return dark ? R.drawable.widget_bg_wordly_dark : R.drawable.widget_bg_wordly;
-        if (dark) {
-            switch (name) {
-                case "lavender": return R.drawable.widget_bg_lavender_dark;
-                case "sage": return R.drawable.widget_bg_sage_dark;
-                case "blush": return R.drawable.widget_bg_blush_dark;
-                default: return R.drawable.widget_bg_paper_dark;
-            }
-        }
         switch (name) {
-            case "lavender": return R.drawable.widget_bg_lavender;
-            case "sage": return R.drawable.widget_bg_sage;
-            case "blush": return R.drawable.widget_bg_blush;
-            default: return R.drawable.widget_bg_paper;
+            case "wordly": return dark ? R.drawable.widget_bg_wordly_dark : R.drawable.widget_bg_wordly;
+            case "aurora": return R.drawable.widget_bg_aurora;
+            case "ocean": return R.drawable.widget_bg_ocean;
+            case "forest": return R.drawable.widget_bg_forest;
+            case "sunset": return R.drawable.widget_bg_sunset;
+            case "obsidian": return R.drawable.widget_bg_obsidian;
+            case "midnight": return R.drawable.widget_bg_midnight;
+            case "lavender": return dark ? R.drawable.widget_bg_lavender_dark : R.drawable.widget_bg_lavender;
+            case "sage": return dark ? R.drawable.widget_bg_sage_dark : R.drawable.widget_bg_sage;
+            case "blush": return dark ? R.drawable.widget_bg_blush_dark : R.drawable.widget_bg_blush;
+            default: return dark ? R.drawable.widget_bg_paper_dark : R.drawable.widget_bg_paper;
         }
     }
 }
