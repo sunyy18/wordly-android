@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType as HapticNotificationType } from "@capacitor/haptics";
-import { LocalNotifications } from "@capacitor/local-notifications";
+import { LocalNotifications, type ActionPerformed } from "@capacitor/local-notifications";
+import { PRELOADED_COMPARISONS } from "@/lib/word-comparisons";
 
 export type HapticStyle = "light" | "medium" | "success" | "selection";
 
@@ -262,11 +263,27 @@ export async function scheduleDailyCuriosityNotifications(
     await LocalNotifications.createChannel({
       id: "wordly-daily-word",
       name: "Wordly reminders",
-      description: "Streak nudges, vocabulary quizzes, and discovery prompts.",
+      description: "Streak nudges, vocabulary quizzes, comparisons, and discovery prompts.",
       importance: 3 as never,
       vibration: false,
       lights: false,
     });
+
+    try {
+      await LocalNotifications.registerActionTypes({
+        types: [
+          {
+            id: "WORDLY_WORD_ACTIONS",
+            actions: [
+              { id: "save", title: "Save" },
+              { id: "known", title: "Mark Known" },
+            ],
+          },
+        ],
+      });
+    } catch {
+      // Action buttons are best-effort across Android OEMs.
+    }
 
     const [hourValue, minuteValue] = settings.time.split(":").map(Number);
     const baseHour = Math.max(0, Math.min(23, Number.isFinite(hourValue) ? hourValue : 8));
@@ -285,8 +302,9 @@ export async function scheduleDailyCuriosityNotifications(
       smallIcon: string;
       color: string;
       autoCancel: boolean;
+      actionTypeId?: string;
       schedule: { at: Date; allowWhileIdle: boolean };
-      extra: { wordId: string; dateKey: string; kind: string };
+      extra: { wordId: string; dateKey: string; kind: string; compareLeft?: string; compareRight?: string };
       isExactNotification: boolean;
     }> = [];
 
@@ -298,6 +316,7 @@ export async function scheduleDailyCuriosityNotifications(
       wordId: string,
       dateKey: string,
       kind: string,
+      extraMeta?: { actionTypeId?: string; compareLeft?: string; compareRight?: string },
     ) => {
       if (at.getTime() <= now.getTime() + 15_000) return;
       if (notifications.length >= MAX_SCHEDULED_NOTIFICATIONS) return;
@@ -311,8 +330,15 @@ export async function scheduleDailyCuriosityNotifications(
         smallIcon: "ic_stat_wordly",
         color: "#19181D",
         autoCancel: true,
+        ...(extraMeta?.actionTypeId ? { actionTypeId: extraMeta.actionTypeId } : {}),
         schedule: { at, allowWhileIdle: false },
-        extra: { wordId, dateKey, kind },
+        extra: {
+          wordId,
+          dateKey,
+          kind,
+          ...(extraMeta?.compareLeft ? { compareLeft: extraMeta.compareLeft } : {}),
+          ...(extraMeta?.compareRight ? { compareRight: extraMeta.compareRight } : {}),
+        },
         isExactNotification: false,
       });
     };
@@ -349,6 +375,7 @@ export async function scheduleDailyCuriosityNotifications(
               word.id,
               dateKey,
               "word_drop",
+              { actionTypeId: "WORDLY_WORD_ACTIONS" },
             );
           } else {
             const hook = makeEngagingHook(settings.type, word, dayOffset + slotIdx, settings.showMeaning);
@@ -372,12 +399,35 @@ export async function scheduleDailyCuriosityNotifications(
         pushNotif(scheduledAt, hook.title, hook.body, "wordly-daily-word", word.id, dateKey, "prompt");
       }
 
-      // 2) Afternoon Quiz & Vocab Challenge reminder (17:15)
-      if (quizReminder) {
-        const quizWord = words[(dayOffset === 0 ? 0 : (learnerSeed + dayNumber + 3)) % words.length]!;
-        const quizAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), 17, 15, 0, 0);
-        const quizCopy = makeQuizNudge(quizWord, dayNumber + dayOffset);
-        pushNotif(quizAt, quizCopy.title, quizCopy.body, "wordly-daily-word", quizWord.id, dateKey, "quiz");
+      // 2) Afternoon slot (17:15): Alternate between engaging "Difference between X & Y" comparisons and Quiz nudges!
+      if (quizReminder || settings.type === "comparison" || settings.type === "mixed") {
+        const isComparisonDay =
+          settings.type === "comparison" ||
+          (PRELOADED_COMPARISONS.length > 0 && (dayNumber + dayOffset) % 2 === 0);
+        const afternoonAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), 17, 15, 0, 0);
+        if (isComparisonDay && PRELOADED_COMPARISONS.length > 0) {
+          const pair = PRELOADED_COMPARISONS[(learnerSeed + dayNumber + dayOffset) % PRELOADED_COMPARISONS.length]!;
+          const compareTitles = [
+            `Difference between ${pair.left} & ${pair.right}?`,
+            `${pair.left} vs ${pair.right} — know the difference?`,
+            `Don't mix up ${pair.left} and ${pair.right}`,
+          ];
+          const title = compareTitles[(dayNumber + dayOffset) % compareTitles.length]!;
+          pushNotif(
+            afternoonAt,
+            title,
+            pair.keyDifference,
+            "wordly-daily-word",
+            pair.id,
+            dateKey,
+            "compare",
+            { compareLeft: pair.left, compareRight: pair.right },
+          );
+        } else if (quizReminder) {
+          const quizWord = words[(dayOffset === 0 ? 0 : (learnerSeed + dayNumber + 3)) % words.length]!;
+          const quizCopy = makeQuizNudge(quizWord, dayNumber + dayOffset);
+          pushNotif(afternoonAt, quizCopy.title, quizCopy.body, "wordly-daily-word", quizWord.id, dateKey, "quiz");
+        }
       }
 
       // 3) Evening Streak Protection nudge (20:45)
@@ -396,5 +446,62 @@ export async function scheduleDailyCuriosityNotifications(
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Could not schedule daily notifications.";
     return { ok: false, count: 0, reason };
+  }
+}
+
+export interface NotificationActionHandlers {
+  onOpenWord: (wordId: string) => void;
+  onSaveWord: (wordId: string) => void;
+  onMarkKnown: (wordId: string) => void;
+  onOpenCompare: (left: string, right: string) => void;
+  onOpenQuiz: () => void;
+  onOpenStreak: () => void;
+}
+
+export async function registerNotificationListeners(
+  handlers: NotificationActionHandlers,
+): Promise<() => void> {
+  if (!Capacitor.isNativePlatform()) return () => undefined;
+  try {
+    const handle = await LocalNotifications.addListener(
+      "localNotificationActionPerformed",
+      (event: ActionPerformed) => {
+        const extra = (event.notification?.extra ?? {}) as {
+          wordId?: string;
+          kind?: string;
+          compareLeft?: string;
+          compareRight?: string;
+        };
+        const actionId = event.actionId;
+        if (actionId === "save" && extra.wordId) {
+          handlers.onSaveWord(extra.wordId);
+          return;
+        }
+        if (actionId === "known" && extra.wordId) {
+          handlers.onMarkKnown(extra.wordId);
+          return;
+        }
+        if (extra.kind === "compare" && extra.compareLeft && extra.compareRight) {
+          handlers.onOpenCompare(extra.compareLeft, extra.compareRight);
+          return;
+        }
+        if (extra.kind === "quiz") {
+          handlers.onOpenQuiz();
+          return;
+        }
+        if (extra.kind === "streak") {
+          handlers.onOpenStreak();
+          return;
+        }
+        if (extra.wordId) {
+          handlers.onOpenWord(extra.wordId);
+        }
+      },
+    );
+    return () => {
+      void handle.remove();
+    };
+  } catch {
+    return () => undefined;
   }
 }

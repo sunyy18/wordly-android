@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, Trophy } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
+import { PRELOADED_COMPARISONS } from "@/lib/word-comparisons";
 
 type Pair = { id: string; left: string; right: string; leftMeaning: string; rightMeaning: string; leftHindi: string; rightHindi: string; leftExample: string; rightExample: string; note: string };
 const PAIRS: Pair[] = [
@@ -32,7 +33,7 @@ function buildQuestions(words: VocabularyWord[], seed: string): Question[] {
 
 export function WordMasteryStudio({ words, dailySeed, onBack, onEarnXp }: { words: VocabularyWord[]; dailySeed: string; onBack: () => void; onEarnXp?: (eventId: string, amount: number) => void }) {
   const questions = useMemo(() => buildQuestions(words, dailySeed), [words, dailySeed]);
-  const comparisonPairs = useMemo(() => seededShuffle(PAIRS, `${dailySeed}:comparisons`).slice(0, Math.min(3, PAIRS.length)), [dailySeed]);
+  const comparisonPairs = useMemo(() => seededShuffle(PRELOADED_COMPARISONS, `${dailySeed}:comparisons`).slice(0, Math.min(5, PRELOADED_COMPARISONS.length)), [dailySeed]);
   const [mode, setMode] = useState<"home" | "compare" | "test" | "result">("home");
   const [pairIndex, setPairIndex] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -72,7 +73,8 @@ export function WordMasteryStudio({ words, dailySeed, onBack, onEarnXp }: { word
     {mode === "compare" && pair && <>
       <p className="worldly-kicker">WORD COMPARISON · {pairIndex + 1} OF {comparisonPairs.length}</p><h1 className="worldly-page-heading">{pair.left} <span>vs.</span> {pair.right}</h1>
       <div className="worldly-mastery-pair-grid"><article><h2>{pair.left}</h2><p>{pair.leftMeaning}</p><small lang="hi">{pair.leftHindi}</small><blockquote>“{pair.leftExample}”</blockquote></article><article><h2>{pair.right}</h2><p>{pair.rightMeaning}</p><small lang="hi">{pair.rightHindi}</small><blockquote>“{pair.rightExample}”</blockquote></article></div>
-      <div className="worldly-mastery-tip"><strong>Remember this</strong><p>{pair.note}</p></div>
+      <div className="worldly-mastery-tip"><strong>Key difference</strong><p>{pair.keyDifference}</p></div>
+      <div className="worldly-mastery-tip"><strong>Easy common example</strong><p>{pair.easyCommonExample}</p></div>
       <div className="worldly-mastery-controls"><button type="button" onClick={() => setPairIndex((value) => (value - 1 + comparisonPairs.length) % comparisonPairs.length)}>Previous</button><span>{pairIndex + 1} / {comparisonPairs.length}</span><button type="button" onClick={() => setPairIndex((value) => (value + 1) % comparisonPairs.length)}>Next <ArrowRight size={14} /></button></div>
     </>}
     {mode === "test" && question && <>

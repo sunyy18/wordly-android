@@ -5,6 +5,7 @@ export type WordUsageDetails = {
   forms: string[];
   register: string;
   commonMistake: string;
+  memoryHook?: string;
 };
 
 export const WORD_USAGE_DETAILS: Record<string, WordUsageDetails> = {
@@ -51,10 +52,76 @@ const REGISTER_BY_CATEGORY: Record<VocabularyCategory, string> = {
   "Creative & Literary Words": "Evocative and expressive; adds vivid imagery to stories, journals, and creative writing.",
 };
 
+const EXPLICIT_MEMORY_HOOKS: Record<string, string> = {
+  ephemeral: "Greek 'epi' (on) + 'hemera' (day) — literally 'lasting only a single day'.",
+  serendipity: "Coined from the fairy tale 'The Three Princes of Serendip', who constantly made lucky discoveries by accident.",
+  resilient: "Latin 're-' (back) + 'salire' (to leap) — like a spring that leaps right back after pressure.",
+  articulate: "Latin 'articulus' (joint) — ideas joined together cleanly and distinctly.",
+  solitude: "Latin 'solus' (alone) — same root as 'solo'; peaceful solo time by choice.",
+  eloquence: "Latin 'e-' (out) + 'loqui' (to speak) — speech that flows out gracefully.",
+  prudent: "Shortened from Latin 'providens' (seeing ahead) — think 'looking forward before acting'.",
+  mellifluous: "Latin 'mel' (honey) + 'fluere' (to flow) — literally 'flowing like honey' to the ears.",
+  ubiquitous: "Latin 'ubique' (everywhere) — picture something popping up in every corner you look.",
+  empathy: "Greek 'em-' (in) + 'pathos' (feeling) — stepping right inside another person's feeling.",
+  pragmatic: "Greek 'pragma' (deed / practical action) — focused on deeds that actually work.",
+  ambivalent: "Latin 'ambi-' (both) + 'valere' (strength) — pulled with equal strength in both directions.",
+  meticulous: "Originally from Latin 'metus' (careful fear of making a mistake) — checking every tiny detail.",
+  perspicacious: "Latin 'per-' (through) + 'specere' (to look) — seeing right through a complicated puzzle.",
+  magnanimous: "Latin 'magnus' (great) + 'animus' (spirit/soul) — literally 'great-souled' and forgiving.",
+  equanimity: "Latin 'aequus' (even) + 'animus' (mind) — keeping an even, steady mind under stress.",
+  petrichor: "Greek 'petra' (stone) + 'ichor' (ethereal fluid) — the earthy scent rising from warm stones after rain.",
+  lucid: "Latin 'lux' (light) — an explanation so clear it feels lit up with light.",
+  alleviate: "Latin 'ad-' + 'levis' (light) — making a heavy burden feel lighter.",
+  benevolent: "Latin 'bene' (well/good) + 'volens' (wishing) — genuinely wishing others well.",
+  coherent: "Latin 'co-' (together) + 'haerere' (to stick) — ideas sticking together logically.",
+  candid: "Latin 'candidus' (pure white / bright) — completely open and honest with nothing hidden.",
+  tenacious: "Latin 'tenere' (to hold) — holding onto your goal tightly and refusing to let go.",
+  catalyst: "Greek 'katalysis' (sparking a reaction) — one small spark that accelerates big change.",
+  epiphany: "Greek 'epiphainein' (to reveal suddenly) — a sudden flash of clarity.",
+  voracious: "Latin 'vorare' (to devour) — devouring books or knowledge eagerly.",
+  taciturn: "Latin 'tacere' (to be silent) — naturally quiet and sparing with words.",
+  cacophony: "Greek 'kakos' (bad) + 'phone' (sound) — harsh, clashing sounds.",
+  ineffable: "Latin 'in-' (not) + 'effabilis' (speakable) — too wonderful to put into words.",
+  halcyon: "From the mythic kingfisher bird ('halcyon') said to calm the ocean waves — peaceful golden days.",
+  zenith: "From Arabic 'samt' (path overhead) — the very highest point directly above you.",
+};
+
+function buildSmartMemoryHook(word: string, english: string, synonyms: string[], antonyms: string[]): string {
+  const lower = word.toLowerCase();
+  if (EXPLICIT_MEMORY_HOOKS[lower]) return EXPLICIT_MEMORY_HOOKS[lower]!;
+  if (lower.startsWith("re") && lower.length > 5) {
+    return `Notice the prefix 're-' (again / back) in "${word}" — link it to "${synonyms[0] ?? "its core action"}" to remember it fast.`;
+  }
+  if (lower.startsWith("co") || lower.startsWith("con") || lower.startsWith("com")) {
+    return `Prefix 'co-/con-' means 'together' — pair "${word}" with "${synonyms[0] ?? "connection"}" as a quick cue.`;
+  }
+  if (lower.startsWith("un") || lower.startsWith("in") || lower.startsWith("im") || lower.startsWith("dis")) {
+    return `The negative prefix flips the root — contrast "${word}" with its opposite "${antonyms[0] ?? "the reverse"}" to lock it in.`;
+  }
+  const syn = synonyms[0];
+  const ant = antonyms[0];
+  if (syn && ant) {
+    return `Anchor "${word}" between "${syn}" (similar) and "${ant}" (opposite), then picture one real situation where you'd say it.`;
+  }
+  return `Link "${word}" to "${english.replace(/\.$/, "").slice(0, 56)}" and try using it once in a message today.`;
+}
+
 export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
-  const explicit = WORD_USAGE_DETAILS[wordId];
-  if (explicit) return explicit;
   const entry = VOCABULARY.find((item) => item.id === wordId);
+  const explicit = WORD_USAGE_DETAILS[wordId];
+  if (explicit) {
+    return {
+      ...explicit,
+      memoryHook:
+        explicit.memoryHook ??
+        buildSmartMemoryHook(
+          entry?.word ?? wordId,
+          entry?.english ?? "",
+          entry?.synonyms ?? [],
+          entry?.antonyms ?? [],
+        ),
+    };
+  }
   if (!entry) return null;
   const lower = entry.word.toLowerCase();
   const syn0 = entry.synonyms[0]?.toLowerCase() ?? "clear";
@@ -71,5 +138,6 @@ export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
     ],
     register: REGISTER_BY_CATEGORY[entry.category] ?? "Neutral and useful across everyday and written English.",
     commonMistake: `Keep "${lower}" close to its core sense (${syn0}) and avoid mixing it up with its opposite (${ant0}).`,
+    memoryHook: buildSmartMemoryHook(entry.word, entry.english, entry.synonyms, entry.antonyms),
   };
 }

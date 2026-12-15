@@ -66,6 +66,7 @@ if (!manifest.includes(widgetReceiver)) {
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.wordly.app.ACTION_WIDGET_NEXT_WORD" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

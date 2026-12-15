@@ -12814,3 +12814,470 @@ html.dark .worldly-app .worldly-about-hero-box {
   display: grid;
   gap: 12px;
 }
+
+
+/* ==========================================================================
+   WORDLY V6.7.2 — Bolder Intro Progress Bar, Boxless Save Burst Animation,
+   & Bottom-Positioned Saved/Known Word Popups
+   ========================================================================== */
+
+/* 1) Bolder top progress bar during onboarding questions */
+.worldly-onboarding-app .worldly-onboard-progress {
+  height: 7px !important;
+  border-radius: 999px !important;
+  margin: 16px 0 22px !important;
+  background: color-mix(in oklab, #7838C8 14%, var(--secondary)) !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-progress {
+  background: color-mix(in oklab, #C5A0F4 18%, var(--secondary)) !important;
+}
+
+/* 2) Boxless double-tap Save animation (ONLY icon + text, zero outer card/border/blur) */
+.worldly-doubletap-burst {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  gap: 6px !important;
+  filter: drop-shadow(0 6px 18px rgb(0 0 0 / 22%));
+}
+html.dark .worldly-doubletap-burst {
+  filter: drop-shadow(0 6px 20px rgb(0 0 0 / 65%));
+}
+.worldly-doubletap-burst span {
+  font-family: var(--font-display) !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.01em !important;
+  text-shadow: 0 2px 10px color-mix(in oklab, var(--background) 85%, transparent);
+}
+
+/* 2b) Bottom-aligned HUD popup strictly for Saved word & Known word messages */
+.worldly-hud-toast.is-bottom {
+  top: auto !important;
+  bottom: calc(86px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  animation: wordly-hud-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes wordly-hud-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+
+/* ==========================================================================
+   WORDLY V6.8.0 — Word Compare Studio, Daily Micro-Story Reading Challenge,
+   & Memory Hook / Etymology Card
+   ========================================================================== */
+
+.worldly-memory-hook-box {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--wl-surface);
+  display: grid;
+  gap: 4px;
+}
+.worldly-memory-hook-box strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--worldly-accent, var(--foreground));
+}
+.worldly-memory-hook-box p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--foreground);
+}
+
+.worldly-compare-page,
+.worldly-story-page {
+  display: grid;
+  gap: 16px;
+}
+.worldly-compare-head {
+  display: grid;
+  gap: 4px;
+}
+.worldly-compare-form {
+  display: grid;
+  gap: 10px;
+}
+.worldly-compare-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.worldly-compare-inputs input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--wl-r-sm);
+  background: var(--wl-surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+.worldly-compare-inputs input:focus {
+  background: var(--wl-surface-hover);
+}
+.worldly-compare-vs-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--wl-surface);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+}
+.worldly-compare-submit {
+  width: 100%;
+  min-height: 48px !important;
+}
+.worldly-compare-result {
+  display: grid;
+  gap: 12px;
+  animation: wordly-card-reveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-compare-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.worldly-compare-result-head h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.worldly-compare-result-head h2 span {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  margin-inline: 4px;
+}
+.worldly-compare-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+@media (max-width: 350px) {
+  .worldly-compare-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.worldly-compare-card {
+  padding: 15px 14px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.worldly-compare-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.worldly-compare-card-top strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.worldly-compare-audio {
+  width: 30px;
+  height: 30px;
+  min-height: 30px !important;
+  flex: 0 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.worldly-compare-phonetic {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.worldly-compare-meaning {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+.worldly-compare-hindi {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.worldly-compare-ex {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--wl-hairline);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.42;
+  color: var(--muted-foreground);
+}
+.worldly-compare-insight,
+.worldly-compare-common {
+  padding: 15px 16px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 6px;
+}
+.worldly-compare-common {
+  background: color-mix(in oklab, var(--worldly-accent-soft, var(--lavender-soft)) 42%, var(--wl-surface));
+}
+.worldly-compare-insight-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.worldly-compare-insight p,
+.worldly-compare-common p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.worldly-compare-library {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+.worldly-compare-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.worldly-compare-chip {
+  min-height: 36px !important;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wl-surface);
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+.worldly-compare-chip:active {
+  transform: scale(0.95);
+}
+.worldly-compare-chip.is-active {
+  background: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+.worldly-compare-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.worldly-compare-pager > span {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+}
+
+.worldly-story-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--wl-surface);
+}
+.worldly-story-mode-tabs button {
+  min-height: 40px !important;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.worldly-story-mode-tabs button.is-active {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 7%);
+}
+.worldly-story-card {
+  padding: 20px 18px 16px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 14px;
+}
+.worldly-story-passage {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.72;
+  color: var(--foreground);
+}
+.worldly-story-token {
+  display: inline;
+  padding: 1px 8px;
+  margin: 0 1px;
+  min-height: 0 !important;
+  border: 0;
+  border-radius: 8px;
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.worldly-story-token.is-active {
+  background: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+.worldly-story-hint {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.worldly-story-peek {
+  padding: 16px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 6px;
+  animation: wordly-card-reveal 0.22s ease both;
+}
+.worldly-story-peek-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.worldly-story-peek-top strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 22px;
+  font-weight: 650;
+  margin-right: 8px;
+}
+.worldly-story-peek-top span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.worldly-story-peek p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.48;
+  color: var(--foreground);
+}
+.worldly-story-peek small {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.worldly-story-blank {
+  display: inline-block;
+  min-height: 0 !important;
+  padding: 1px 10px;
+  margin: 0 2px;
+  border: 1.5px dashed color-mix(in oklab, var(--foreground) 32%, transparent);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.worldly-story-blank.is-focused {
+  border-style: solid;
+  border-color: var(--wl-ink);
+  color: var(--foreground);
+}
+.worldly-story-blank.is-filled {
+  border-style: solid;
+  background: var(--wl-ink);
+  border-color: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+.worldly-story-blank.is-correct {
+  background: #167a4b;
+  border-color: #167a4b;
+  color: #ffffff;
+}
+.worldly-story-blank.is-wrong {
+  background: #b42334;
+  border-color: #b42334;
+  color: #ffffff;
+}
+.worldly-story-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.worldly-story-bank-chip {
+  min-height: 40px !important;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wl-surface);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 640;
+  cursor: pointer;
+}
+.worldly-story-bank-chip.is-used {
+  opacity: 0.42;
+}
+.worldly-story-result {
+  padding: 18px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 8px;
+}
+.worldly-story-result-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.worldly-story-result p {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}

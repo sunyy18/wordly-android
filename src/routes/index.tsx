@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowLeft,
+  ArrowLeftRight,
   Award,
   ArrowRight,
   ArrowUp,
@@ -91,6 +92,8 @@ const SentenceBuilder = lazy(() => import("@/components/SentenceBuilder").then((
 const WordMasteryStudio = lazy(() => import("@/components/WordMasteryStudio").then((m) => ({ default: m.WordMasteryStudio })));
 const VocabularyJournal = lazy(() => import("@/components/VocabularyJournal").then((m) => ({ default: m.VocabularyJournal })));
 const FlashcardSwipeDeck = lazy(() => import("@/components/FlashcardSwipeDeck").then((m) => ({ default: m.FlashcardSwipeDeck })));
+const WordCompareStudio = lazy(() => import("@/components/WordCompareStudio").then((m) => ({ default: m.WordCompareStudio })));
+const DailyMicroStory = lazy(() => import("@/components/DailyMicroStory").then((m) => ({ default: m.DailyMicroStory })));
 import { Onboarding } from "@/components/OnboardingFlow";
 import { generateAndShareWordCard, type ShareCardFormat } from "@/lib/share-card";
 import { buildWordlyBackup, downloadOrShareBackupFile, parseWordlyBackup, readStoredJournalEntries, writeStoredJournalEntries } from "@/lib/backup";
@@ -111,7 +114,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { isNativeWordly, performHaptic, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
+import { isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -142,7 +145,7 @@ export const Route = createFileRoute("/")({
 type MainTab = "Home" | "Explore" | "Practice" | "Profile";
 type ProfileView = "main" | "saved" | "settings" | "collection";
 type SettingsCategory = "account" | "levels" | "learning" | "widget" | "notification" | "appearance" | "offline" | "privacy" | "about";
-type ToastNotice = { text: string; kind: "success" | "error" | "info" };
+type ToastNotice = { text: string; kind: "success" | "error" | "info"; position?: "top" | "bottom" };
 type SettingsDocument = "about-wordly" | "data-safety" | "privacy-policy" | "terms";
 type QuizKind = "meaning" | "hindi" | "fill" | "match" | "challenge" | "revision" | "daily";
 type ReviewMode = "due" | "weak" | "saved" | null;
@@ -177,7 +180,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.7.1";
+const SETTINGS_VERSION = "6.8.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -502,7 +505,7 @@ function Index() {
   const [backupBusy, setBackupBusy] = useState(false);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
-  const showToast = useCallback((text: string, kind?: "success" | "error" | "info") => {
+  const showToast = useCallback((text: string, kind?: "success" | "error" | "info", position: "top" | "bottom" = "top") => {
     if (!text) { setToastNotice(null); return; }
     let resolvedKind = kind;
     if (!resolvedKind) {
@@ -515,7 +518,7 @@ function Index() {
         resolvedKind = "info";
       }
     }
-    setToastNotice({ text, kind: resolvedKind });
+    setToastNotice({ text, kind: resolvedKind, position });
   }, []);
   const setToast = useCallback((text: string) => showToast(text), [showToast]);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -549,6 +552,19 @@ function Index() {
   const [vocabularyJournalOpen, setVocabularyJournalOpen] = useState(false);
   const [flashcardsOpen, setFlashcardsOpen] = useState(false);
   const [flashcardsPool, setFlashcardsPool] = useState<FlashcardPoolKind>("today");
+  const [wordCompareOpen, setWordCompareOpen] = useState(false);
+  const [wordCompareInitialPair, setWordCompareInitialPair] = useState<{ left: string; right: string } | null>(null);
+  const [microStoryOpen, setMicroStoryOpen] = useState(false);
+  const [reelRefreshNonce, setReelRefreshNonce] = useState(0);
+  const [quizRunNonce, setQuizRunNonce] = useState(0);
+  const notifActionsRef = useRef<{
+    onOpenWord: (wordId: string) => void;
+    onSaveWord: (wordId: string) => void;
+    onMarkKnown: (wordId: string) => void;
+    onOpenCompare: (left: string, right: string) => void;
+    onOpenQuiz: () => void;
+    onOpenStreak: () => void;
+  } | null>(null);
   const [addWordOpen, setAddWordOpen] = useState(false);
   const [customWordDraft, setCustomWordDraft] = useState("");
   const [customPronDraft, setCustomPronDraft] = useState("");
@@ -864,18 +880,62 @@ function Index() {
     };
   }, []);
 
+  // Mandatory midnight / new-day detection: fires immediately on resume, focus, or 30s tick.
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const checkDate = () => {
       const nextDate = getLocalDateKey();
-      setTodayKey((current) => current === nextDate ? current : nextDate);
-    }, 60_000);
-    return () => window.clearInterval(timer);
+      setTodayKey((current) => (current === nextDate ? current : nextDate));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") checkDate();
+    };
+    const timer = window.setInterval(checkDate, 30_000);
+    window.addEventListener("focus", checkDate);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkDate);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
+  // When a new calendar day starts, refresh Reel, Explore, and Practice sessions cleanly.
   useEffect(() => {
     setFeedIndex(0);
+    setReelRefreshNonce(0);
+    setQuizRunNonce(0);
+    setActiveQuiz(null);
+    setQuizCompleted(false);
+    setReviewMode(null);
+    setDailyGoalCompleteOpen(false);
+    reelRestoredForKeyRef.current = "";
+    goalCompletionShownFor.current = "";
+    dailySourceRequestRef.current = "";
+    categorySourceRequestRef.current = "";
     if (feedScroll.current) feedScroll.current.scrollTo({ top: 0, behavior: "auto" });
   }, [todayKey]);
+
+  // Register Android notification tap deep-linking and Save/Known action buttons.
+  useEffect(() => {
+    if (!ready || !isNativeWordly()) return;
+    let cleanup: (() => void) | null = null;
+    let cancelled = false;
+    void registerNotificationListeners({
+      onOpenWord: (id) => notifActionsRef.current?.onOpenWord(id),
+      onSaveWord: (id) => notifActionsRef.current?.onSaveWord(id),
+      onMarkKnown: (id) => notifActionsRef.current?.onMarkKnown(id),
+      onOpenCompare: (l, r) => notifActionsRef.current?.onOpenCompare(l, r),
+      onOpenQuiz: () => notifActionsRef.current?.onOpenQuiz(),
+      onOpenStreak: () => notifActionsRef.current?.onOpenStreak(),
+    }).then((remove) => {
+      if (cancelled) remove();
+      else cleanup = remove;
+    });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [ready]);
 
   useEffect(() => {
     if (!ready || !isNativeWordly() || !nativeUpdatesConfigured()) return;
@@ -1102,7 +1162,7 @@ function Index() {
 
   // Nested screens open at the top. Returning to a parent restores the exact
   // scroll position where the user opened the child screen.
-  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", wordMasteryOpen ? "mastery" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : ""].join("|");
+  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", wordMasteryOpen ? "mastery" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
   useIsomorphicLayoutEffect(() => {
     const main = mainContentRef.current;
     if (!main) return;
@@ -1403,7 +1463,14 @@ function Index() {
     assignedIds: (app.dailyAssignedLog ?? []).filter((entry) => entry.endsWith(`@${todayKey}`)).map((entry) => entry.split("@")[0] ?? ""),
     extraPracticeCount: 8,
   }), [feedWords, learnerProfileId, todayKey, app.dailyGoal, dailyInterestCategories, app.level, app.dailyAssignedLog, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog]);
-  const reelWords = dailyLearningSet.reelWords;
+  const reelWords = useMemo(() => {
+    if (reelRefreshNonce > 0) {
+      return seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:reel-refresh:${reelRefreshNonce}`).slice(0, Math.max(1, app.dailyGoal));
+    }
+    if (dailyLearningSet.reelWords.length > 0) return dailyLearningSet.reelWords;
+    // Guarantee the daily reel is NEVER empty even if every bundled word has been discovered offline.
+    return seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:daily-cycle`).slice(0, Math.max(1, app.dailyGoal));
+  }, [dailyLearningSet.reelWords, feedWords, learnerProfileId, todayKey, app.dailyGoal, reelRefreshNonce]);
   useEffect(() => {
     if (!ready || !learnerProfileId) return;
     const assignmentEntries = dailyLearningSet.exploreWords.map((word) => `${word.id}@${todayKey}`);
@@ -1498,7 +1565,11 @@ function Index() {
   const todaySeenIdSet = useMemo(() => new Set(todaySeenIds), [todaySeenIds]);
   const todaySeenWords = useMemo(() => wordCatalogue.filter((word) => todaySeenIdSet.has(word.id)), [wordCatalogue, todaySeenIdSet]);
   const dailyPracticeWords = useMemo(() => Array.from(new Map([...todaySeenWords, ...dailyLearningSet.extraPracticeWords].map((word) => [word.id, word])).values()), [todaySeenWords, dailyLearningSet.extraPracticeWords]);
-  const dailyExploreWords = dailyLearningSet.exploreWords;
+  const dailyExploreWords = useMemo(() => {
+    if (dailyLearningSet.exploreWords.length >= 8) return dailyLearningSet.exploreWords;
+    const extra = seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:explore-daily`);
+    return mergeVocabularyWords(dailyLearningSet.exploreWords, extra).slice(0, Math.max(14, app.dailyGoal + 6));
+  }, [dailyLearningSet.exploreWords, feedWords, learnerProfileId, todayKey, app.dailyGoal]);
   const todayKnownIds = useMemo(() => new Set(getDailyKnownWordIds(app.knownTodayLog ?? [], todayKey)), [app.knownTodayLog, todayKey]);
   const todayGoalCount = Math.min(app.dailyGoal, todaySeenIdSet.size);
   const dailyGoalReached = todayGoalCount >= app.dailyGoal;
@@ -1632,8 +1703,8 @@ function Index() {
     const candidates = query && !exploreCustomOnly ? mergeVocabularyWords(localMatches, onlineSearchResults) : localMatches;
     if (query) return candidates.sort((a, b) => getWordSearchScore(b, query) - getWordSearchScore(a, query));
     if (exploreCustomOnly) return candidates;
-    return seededShuffle(candidates, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}`);
-  }, [exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey]);
+    return seededShuffle(candidates, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
+  }, [exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
 
   useEffect(() => {
     const query = exploreQuery.trim();
@@ -1863,15 +1934,15 @@ function Index() {
     setIsRefreshing(true);
     setGlobalLoading(true);
     setFeedIndex(0);
+    setReelRefreshNonce((n) => n + 1);
+    dailySourceRequestRef.current = "";
     feedScroll.current?.scrollTo({ top: 0, behavior: "auto" });
-    const firstWord = reelWords[0];
-    if (firstWord) recordReelWordView(firstWord);
     if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
     refreshTimer.current = window.setTimeout(() => {
       setIsRefreshing(false);
       setGlobalLoading(false);
       refreshTimer.current = null;
-    }, 780);
+    }, 680);
   }
 
   function handlePageTouchStart(event: React.TouchEvent<HTMLElement>) {
@@ -1893,19 +1964,25 @@ function Index() {
     if (tab === "Home" || refreshingPage) return;
     giveHaptic("light");
     setRefreshingPage(tab);
+    if (tab === "Explore") {
+      setReelRefreshNonce((n) => n + 1);
+      categorySourceRequestRef.current = "";
+    } else if (tab === "Practice") {
+      setQuizRunNonce((n) => n + 1);
+    }
     mainContentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     if (pageRefreshTimer.current !== null) window.clearTimeout(pageRefreshTimer.current);
     pageRefreshTimer.current = window.setTimeout(() => {
       setRefreshingPage(null);
       pageRefreshTimer.current = null;
-    }, 720);
+    }, 640);
   }
 
   function toggleSaved(word: VocabularyWord, announce = true) {
     giveHaptic("light");
     const exists = app.saved.includes(word.id);
     updateApp({ saved: exists ? app.saved.filter((id) => id !== word.id) : [...app.saved, word.id] });
-    if (announce) showToast(exists ? `Removed ${word.word} from saved` : `Saved ${word.word}`, "success");
+    if (announce) showToast(exists ? `Removed ${word.word} from saved` : `Saved ${word.word}`, "success", "bottom");
   }
 
   function startSmartReview(mode: Exclude<ReviewMode, null> = "due") {
@@ -2122,7 +2199,7 @@ function Index() {
         [word.id]: { intervalDays: 1, ease: 2.35, repetitions: 0, dueDate: addDaysToLocalKey(1), lastGrade: "known" },
       },
     }));
-    if (announce) setToast(`${word.word} added to your learned words`);
+    if (announce) showToast(`${word.word} marked as known`, "success", "bottom");
   }
 
   function unmarkLearned(word: VocabularyWord) {
@@ -2136,7 +2213,7 @@ function Index() {
       knownTodayLog: (previous.knownTodayLog ?? []).filter((entry) => entry !== `${word.id}@${today}`),
       needsPractice: previous.needsPractice.includes(word.id) ? previous.needsPractice : [...previous.needsPractice, word.id],
     }));
-    setToast(`${word.word} moved to your revision list`);
+    showToast(`${word.word} moved to revision`, "info", "bottom");
   }
 
   function addWordToCollection(collection: string, wordId: string) {
@@ -2552,6 +2629,9 @@ function Index() {
     setWordMasteryOpen(false);
     setVocabularyJournalOpen(false);
     setFlashcardsOpen(false);
+    setWordCompareOpen(false);
+    setWordCompareInitialPair(null);
+    setMicroStoryOpen(false);
     setPronunciationListening(false);
     setPronunciationWord(null);
     setPronunciationTranscript("");
@@ -2633,6 +2713,8 @@ function Index() {
       if (conversationPracticeOpen) { giveHaptic("light"); setConversationPracticeOpen(false); return true; }
       if (sentenceBuilderOpen) { giveHaptic("light"); setSentenceBuilderOpen(false); return true; }
       if (wordMasteryOpen) { giveHaptic("light"); setWordMasteryOpen(false); return true; }
+      if (wordCompareOpen) { giveHaptic("light"); setWordCompareOpen(false); setWordCompareInitialPair(null); return true; }
+      if (microStoryOpen) { giveHaptic("light"); setMicroStoryOpen(false); return true; }
       if (flashcardsOpen) { giveHaptic("light"); setFlashcardsOpen(false); return true; }
       if (vocabularyJournalOpen) { giveHaptic("light"); setVocabularyJournalOpen(false); return true; }
       if (pronunciationWord) { giveHaptic("light"); stopSpeechRecognitionSafely(); setPronunciationListening(false); setPronunciationWord(null); setPronunciationTranscript(""); return true; }
@@ -2663,7 +2745,7 @@ function Index() {
     widgetWelcomeOpen, streakSheetOpen, exploreFilterOpen, modalWord, modal,
     tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
-    wordMasteryOpen, vocabularyJournalOpen, flashcardsOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
+    wordMasteryOpen, vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
   ]);
 
@@ -2803,9 +2885,13 @@ function Index() {
       setToast("You've completed today's vocabulary test. Come back tomorrow.");
       return;
     }
-    const todayLearningPool = dailyPracticeWords.length >= 4 ? dailyPracticeWords : dailyLearningSet.reelWords;
+    const nextNonce = quizRunNonce + 1;
+    setQuizRunNonce(nextNonce);
+    const quizSeed = `${learnerProfileId}:${todayKey}:${kind}:${nextNonce}`;
+    const dailyFallback = seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:quiz-fallback`).slice(0, 16);
+    const todayLearningPool = mergeVocabularyWords(dailyPracticeWords, reelWords, dailyFallback);
     let pool = kind === "daily"
-      ? todayLearningPool
+      ? todayLearningPool.slice(0, 14)
       : kind === "revision" && dueReviewWords.length
         ? dueReviewWords
         : kind === "revision" && (app.needsPractice.length || app.saved.length)
@@ -2813,21 +2899,94 @@ function Index() {
           : todayLearningPool;
     if (kind === "hindi" || kind === "match") pool = pool.filter((word) => Boolean(word.hindi.trim()));
     if (kind === "fill") pool = pool.filter((word) => Boolean(word.example.trim()));
+    if (pool.length < 4) {
+      const backupPool = wordCatalogue.filter((word) =>
+        (kind !== "hindi" && kind !== "match" || Boolean(word.hindi.trim())) &&
+        (kind !== "fill" || Boolean(word.example.trim()))
+      );
+      pool = mergeVocabularyWords(pool, seededShuffle(backupPool, `${quizSeed}:backup`)).slice(0, 12);
+    }
     if (!pool.length) {
-      setToast(kind === "hindi" || kind === "match"
-        ? "Hindi meanings are not available for today's practice words yet. Try another practice mode."
-        : kind === "fill"
-          ? "Example sentences are not available for today's practice words yet. Try another practice mode."
-          : "Today's word set is still being prepared. Please reopen Practice.");
+      setToast("Today's word set is still being prepared. Please reopen Practice.");
       return;
     }
-    if (pool.length < 4) pool = Array.from(new Map([...pool, ...dailyLearningSet.reelWords].map((word) => [word.id, word])).values());
-    const questions = shuffleItems(pool).slice(0, Math.min(5, pool.length));
+    const questions = seededShuffle(pool, `${quizSeed}:questions`).slice(0, Math.min(5, pool.length));
     setQuizQuestions(questions);
-    setQuizChoices(questions.map((question) => buildQuizChoices(kind, question, pool)));
+    setQuizChoices(questions.map((question, qIdx) => {
+      const answer = getQuizAnswer(kind, question);
+      const distractors = seededShuffle(
+        pool.filter((word) => word.id !== question.id),
+        `${quizSeed}:q${qIdx}:distractors`,
+      )
+        .slice(0, 3)
+        .map((word) => kind === "hindi" || kind === "fill" ? word.word : kind === "match" ? word.hindi : word.english);
+      return seededShuffle([answer, ...distractors], `${quizSeed}:q${qIdx}:order`);
+    }));
     setQuizIndex(0); setQuizScore(0);
     setQuizSelected(null); setQuizCompleted(false); setQuizTime(30); setActiveQuiz(kind);
   }
+
+  function speakPlainWord(wordText: string) {
+    const clean = wordText.trim();
+    if (!clean) return;
+    const match = wordCatalogue.find((w) => w.word.toLowerCase() === clean.toLowerCase());
+    if (match) {
+      speakWord(match, 1);
+      return;
+    }
+    speakWord({
+      id: `plain-${clean.toLowerCase()}`,
+      word: clean,
+      pronunciation: "",
+      english: "",
+      hindi: "",
+      example: "",
+      synonyms: [],
+      antonyms: [],
+      category: "Everyday English",
+      difficulty: "Intermediate",
+      daysAgo: 0,
+      popularity: 50,
+    }, 1);
+  }
+
+  // Keep notification deep-link & action handlers pointing to the latest state/functions.
+  notifActionsRef.current = {
+    onOpenWord: (wordId: string) => {
+      const found = wordCatalogue.find((w) => w.id === wordId);
+      if (found) {
+        setTab("Home");
+        showWord(found);
+      }
+    },
+    onSaveWord: (wordId: string) => {
+      const found = wordCatalogue.find((w) => w.id === wordId);
+      if (found && !app.saved.includes(found.id)) {
+        toggleSaved(found, true);
+      }
+    },
+    onMarkKnown: (wordId: string) => {
+      const found = wordCatalogue.find((w) => w.id === wordId);
+      if (found && !app.learned.includes(found.id)) {
+        recordLearned(found, true);
+      }
+    },
+    onOpenCompare: (left: string, right: string) => {
+      clearPracticeSubViews();
+      setTab("Practice");
+      setWordCompareInitialPair({ left, right });
+      setWordCompareOpen(true);
+    },
+    onOpenQuiz: () => {
+      clearPracticeSubViews();
+      setTab("Practice");
+      setPracticeSheet("quiz");
+    },
+    onOpenStreak: () => {
+      setTab("Home");
+      setStreakSheetOpen(true);
+    },
+  };
 
   function answerQuiz(option: string) {
     if (quizSelected || quizCompleted) return;
@@ -2937,7 +3096,7 @@ function Index() {
           return <section className="worldly-feed-slide" key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
             {showBurst && saveBurst && (
               <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-                <Bookmark size={34} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
+                <Bookmark size={44} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
                 <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
               </div>
             )}
@@ -3229,12 +3388,35 @@ function Index() {
   }
 
   function renderPractice() {
+    const practiceSeed = `${dailyLearningSet.seed}:${quizRunNonce}`;
+    const practicePool = dailyPracticeWords.length >= 5
+      ? dailyPracticeWords
+      : mergeVocabularyWords(dailyPracticeWords, reelWords, seededShuffle(feedWords, `${practiceSeed}:pool`).slice(0, 12));
     const lazyFallback = <div className="worldly-section worldly-lazy-loading"><div className="worldly-three-dot-loader"><span /><span /><span /></div></div>;
-    if (conversationPracticeOpen) return <Suspense fallback={lazyFallback}><ConversationPractice words={dailyPracticeWords} dailySeed={dailyLearningSet.seed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setConversationPracticeOpen(false); }} /></Suspense>;
-    if (sentenceBuilderOpen) return <Suspense fallback={lazyFallback}><SentenceBuilder words={dailyPracticeWords} dailySeed={dailyLearningSet.seed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setSentenceBuilderOpen(false); }} /></Suspense>;
-    if (wordMasteryOpen) return <Suspense fallback={lazyFallback}><WordMasteryStudio words={dailyPracticeWords} dailySeed={dailyLearningSet.seed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setWordMasteryOpen(false); }} /></Suspense>;
+    if (wordCompareOpen) return <Suspense fallback={lazyFallback}><WordCompareStudio
+      key={`${practiceSeed}:${wordCompareInitialPair?.left ?? ""}:${wordCompareInitialPair?.right ?? ""}`}
+      catalogue={wordCatalogue}
+      dailySeed={practiceSeed}
+      initialPair={wordCompareInitialPair}
+      showHindi={app.preferences.hindi}
+      onSpeakWordText={speakPlainWord}
+      onBack={() => { giveHaptic("light"); setWordCompareOpen(false); setWordCompareInitialPair(null); }}
+    /></Suspense>;
+    if (microStoryOpen) return <Suspense fallback={lazyFallback}><DailyMicroStory
+      key={practiceSeed}
+      words={practicePool}
+      dailySeed={practiceSeed}
+      showHindi={app.preferences.hindi}
+      onSpeak={speakWord}
+      onEarnXp={awardExperience}
+      onBack={() => { giveHaptic("light"); setMicroStoryOpen(false); }}
+    /></Suspense>;
+    if (conversationPracticeOpen) return <Suspense fallback={lazyFallback}><ConversationPractice key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setConversationPracticeOpen(false); }} /></Suspense>;
+    if (sentenceBuilderOpen) return <Suspense fallback={lazyFallback}><SentenceBuilder key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setSentenceBuilderOpen(false); }} /></Suspense>;
+    if (wordMasteryOpen) return <Suspense fallback={lazyFallback}><WordMasteryStudio key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setWordMasteryOpen(false); }} /></Suspense>;
     if (flashcardsOpen) return <Suspense fallback={lazyFallback}><FlashcardSwipeDeck
-      todayWords={dailyPracticeWords}
+      key={`${practiceSeed}:${flashcardsPool}`}
+      todayWords={practicePool}
       savedWords={savedWords}
       weakWords={weakWords}
       initialPool={flashcardsPool}
@@ -3401,6 +3583,16 @@ function Index() {
       </section>
 
       <section className="worldly-tonal-group" aria-label="Study tools">
+        <button type="button" className="worldly-grouped-row" onClick={() => { setWordCompareInitialPair(null); setWordCompareOpen(true); }}>
+          <span className="worldly-mono-icon"><ArrowLeftRight size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Type any 2 words or explore 12 pairs</small></span>
+          <ChevronRight size={18} className="worldly-row-chev" />
+        </button>
+        <button type="button" className="worldly-grouped-row" onClick={() => setMicroStoryOpen(true)}>
+          <span className="worldly-mono-icon"><BookOpen size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-grouped-row-copy"><strong>Daily reading</strong><small>5 fresh words in one short story</small></span>
+          <ChevronRight size={18} className="worldly-row-chev" />
+        </button>
         <button type="button" className="worldly-grouped-row" onClick={() => setVocabularyJournalOpen(true)}>
           <span className="worldly-mono-icon"><BookMarked size={19} strokeWidth={1.85} /></span>
           <span className="worldly-grouped-row-copy"><strong>Word journal</strong><small>Personal notes & sentences</small></span>
@@ -4329,6 +4521,12 @@ function Index() {
       </div>}
       {usageDetails && <section className="worldly-usage-details">
         <h3>Real-life usage</h3>
+        {usageDetails.memoryHook && (
+          <div className="worldly-memory-hook-box">
+            <strong>Memory hook & root</strong>
+            <p>{usageDetails.memoryHook}</p>
+          </div>
+        )}
         <div><strong>Common combinations</strong><div className="worldly-tag-row">{usageDetails.collocations.map((item) => <span className="worldly-tag" key={item}>{item}</span>)}</div></div>
         <div><strong>Word forms</strong><p>{usageDetails.forms.join(" · ")}</p></div>
         <div><strong>Where it fits</strong><p>{usageDetails.register}</p></div>
@@ -4440,7 +4638,7 @@ function Index() {
     {networkNotice && <div className={`worldly-network-notice is-${networkNotice}`} role="status" aria-live="polite">
       {networkNotice === "disconnected" ? <><WifiOff size={16} strokeWidth={2.2} /><span>Connection lost</span></> : <><Wifi size={16} strokeWidth={2.2} /><span>Connection restored</span></>}
     </div>}
-    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
+    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
         {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
       </span>
@@ -4640,9 +4838,19 @@ function Index() {
           <span className="worldly-grouped-row-copy"><strong>Sentence builder</strong><small>Arrange words in context</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
+        <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setMicroStoryOpen(true); }}>
+          <span className="worldly-mono-icon"><BookOpen size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-grouped-row-copy"><strong>Daily reading</strong><small>5 today's words in a short passage</small></span>
+          <ChevronRight size={18} className="worldly-row-chev" />
+        </button>
+        <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setWordCompareInitialPair(null); setWordCompareOpen(true); }}>
+          <span className="worldly-mono-icon"><ArrowLeftRight size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Side-by-side meanings & easy examples</small></span>
+          <ChevronRight size={18} className="worldly-row-chev" />
+        </button>
         <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setWordMasteryOpen(true); }}>
           <span className="worldly-mono-icon"><Brain size={19} strokeWidth={1.85} /></span>
-          <span className="worldly-grouped-row-copy"><strong>Word mastery</strong><small>Compare similar words & shades</small></span>
+          <span className="worldly-grouped-row-copy"><strong>Word mastery</strong><small>Daily mastery quiz & checks</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
       </div>
@@ -4805,7 +5013,7 @@ function Index() {
       </section>
     </div>}
     {renderModals()}
-    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
+    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
         {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
       </span>

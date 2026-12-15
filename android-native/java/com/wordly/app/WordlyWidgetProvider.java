@@ -29,6 +29,7 @@ import java.util.Locale;
 
 public class WordlyWidgetProvider extends AppWidgetProvider {
     private static final String PREFS = "wordly_widget";
+    public static final String ACTION_NEXT_WORD = "com.wordly.app.ACTION_WIDGET_NEXT_WORD";
 
     public static String todayKey() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -39,6 +40,16 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         ComponentName provider = new ComponentName(context, WordlyWidgetProvider.class);
         int[] ids = manager.getAppWidgetIds(provider);
         for (int id : ids) updateOne(context, manager, id);
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        super.onReceive(context, intent);
+        if (intent != null && ACTION_NEXT_WORD.equals(intent.getAction())) {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            cycleNextWord(prefs);
+            updateAll(context);
+        }
     }
 
     @Override
@@ -123,6 +134,8 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 useLightSurfaceStyle ? R.drawable.widget_meta_pill_light : R.drawable.widget_meta_pill_dark);
         views.setImageViewResource(R.id.widget_divider,
                 useLightSurfaceStyle ? R.drawable.widget_accent_line_light : R.drawable.widget_accent_line_dark);
+        views.setImageViewResource(R.id.widget_refresh_btn,
+                useLightSurfaceStyle ? R.drawable.ic_widget_refresh_light : R.drawable.ic_widget_refresh_dark);
 
         int mainText;
         int secondaryText;
@@ -162,7 +175,6 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_meta, metaLine);
         views.setViewVisibility(R.id.widget_meta, metaLine.isEmpty() ? View.GONE : View.VISIBLE);
 
-        // Medium-bigger editorial serif word centered cleanly inside the card.
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
         int minWidthDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 260) : 260;
         String content = prefs.getString("content", "meaning");
@@ -182,14 +194,44 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.widget_meaning, showMeaning ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.widget_example, "example".equals(content) ? View.VISIBLE : View.GONE);
 
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
+
+        // Tapping the subtle top-right refresh button cycles to the next word directly on the home screen.
+        Intent nextIntent = new Intent(context, WordlyWidgetProvider.class);
+        nextIntent.setAction(ACTION_NEXT_WORD);
+        PendingIntent nextPending = PendingIntent.getBroadcast(context, 4041, nextIntent, piFlags);
+        views.setOnClickPendingIntent(R.id.widget_refresh_btn, nextPending);
+
+        // Tapping anywhere else on the widget opens Wordly.
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launch != null) {
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-            PendingIntent pending = PendingIntent.getActivity(context, 0, launch, flags);
+            PendingIntent pending = PendingIntent.getActivity(context, 0, launch, piFlags);
             views.setOnClickPendingIntent(R.id.widget_card, pending);
         }
         manager.updateAppWidget(appWidgetId, views);
+    }
+
+    private static void cycleNextWord(SharedPreferences prefs) {
+        try {
+            JSONArray candidates = new JSONArray(prefs.getString("candidates", "[]"));
+            int len = candidates.length();
+            if (len <= 0) return;
+            int currentIdx = prefs.getInt("wordCursor", 0);
+            int nextIdx = (currentIdx + 1) % len;
+            JSONObject selected = candidates.getJSONObject(nextIdx);
+            prefs.edit()
+                .putInt("wordCursor", nextIdx)
+                .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
+                .putString("category", selected.optString("category", ""))
+                .putString("english", selected.optString("english", ""))
+                .putString("hindi", selected.optString("hindi", ""))
+                .putString("example", selected.optString("example", ""))
+                .putString("wordDate", todayKey())
+                .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
+                .apply();
+        } catch (Exception ignored) {
+        }
     }
 
     private static void refreshWordForNewDay(SharedPreferences prefs) {
@@ -206,6 +248,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 int index = (int) ((((long) learner.hashCode() + dayNumber) % len + len) % len);
                 JSONObject selected = candidates.getJSONObject(index);
                 prefs.edit()
+                    .putInt("wordCursor", index)
                     .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
                     .putString("category", selected.optString("category", ""))
                     .putString("english", selected.optString("english", ""))

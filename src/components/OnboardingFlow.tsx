@@ -47,13 +47,13 @@ export function Onboarding({
   }, [step]);
 
   const stageCopy = [
-    { kicker: "YOUR GOALS", title: "Where do you use English?", note: "Pick what matters to you." },
-    { kicker: "YOUR WORD LEVEL", title: "How difficult should words be?", note: "You can change this later." },
-    { kicker: "YOUR LEARNING STYLE", title: "What helps you learn?", note: "Pick what you like." },
-    { kicker: "YOUR WORDS", title: "Which words do you want?", note: "Choose your interests." },
-    { kicker: "DAILY GOAL", title: "How many words a day?", note: "Start small. Change it anytime." },
-    { kicker: "YOUR PROFILE", title: "What should we call you?", note: "Your first name is fine." },
-  ][step] ?? { kicker: "WORDLY", title: "Let's begin.", note: "Your learning space is ready." };
+    { title: "Where do you use English?", note: "Pick what matters to you." },
+    { title: "How difficult should words be?", note: "You can change this later." },
+    { title: "What helps you learn?", note: "Pick what you like." },
+    { title: "Which words do you want?", note: "Choose your interests." },
+    { title: "How many words a day?", note: "Start small. Change it anytime." },
+    { title: "What should we call you?", note: "Your first name is fine." },
+  ][step] ?? { title: "Let's begin.", note: "Your learning space is ready." };
 
   const focusOptions = ["Daily talk", "College", "Jobs & interviews", "Reading", "Speaking", "Writing"];
   const styleOptions = ["Examples", "Hindi meaning", "Audio", "Similar words", "Quick quizzes"];
@@ -78,7 +78,6 @@ export function Onboarding({
       </div>
       <div className="worldly-onboard-scroll" ref={onboardScrollRef}>
         <section className="worldly-onboard-content" key={step}>
-          <p className="worldly-kicker">{stageCopy.kicker}</p>
           <h1 className="worldly-onboard-title">{stageCopy.title}</h1>
           <p className="worldly-onboard-copy">{stageCopy.note}</p>
 
