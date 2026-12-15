@@ -168,7 +168,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         String content = prefs.getString("content", "meaning");
         boolean showMeaning = !"word".equals(content);
         String sizePref = prefs.getString("textSize", "medium");
-        float spSize = "small".equals(sizePref) ? 27f : "large".equals(sizePref) ? 37f : 32f;
+        float spSize = "small".equals(sizePref) ? 31f : "large".equals(sizePref) ? 43f : 37f;
         if (!showMeaning) spSize += 3f;
 
         Bitmap wordBitmap = renderEditorialWordBitmap(context, wordText, spSize, mainText, Math.max(160, minWidthDp - 36));

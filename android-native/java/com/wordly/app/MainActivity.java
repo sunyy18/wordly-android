@@ -53,7 +53,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WordlyUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
 
-        int brandPurple = Color.parseColor("#7F03F8");
+        int brandPurple = Color.parseColor("#111015");
         getWindow().setBackgroundDrawable(new ColorDrawable(brandPurple));
 
         if (getBridge() != null && getBridge().getWebView() != null) {

@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "com.wordly.app",
   appName: "Wordly",
   webDir: "www",
-  backgroundColor: "#7F03F8",
+  backgroundColor: "#111015",
   server: {
     androidScheme: "https",
     allowNavigation: [
@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
-    backgroundColor: "#7F03F8",
+    backgroundColor: "#111015",
   },
   plugins: {
     SystemBars: {

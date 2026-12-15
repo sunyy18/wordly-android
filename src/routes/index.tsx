@@ -111,7 +111,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { isNativeWordly, performHaptic, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType } from "@/lib/native-engagement";
+import { isNativeWordly, performHaptic, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -160,6 +160,7 @@ type AppState = {
   knownTodayLog: string[]; reelBackground: string; accentTheme: string; fontStyle: string; textSize: "small" | "medium" | "large";
   widgetBackground: "frosted" | "wordly" | "aurora" | "ocean" | "forest" | "sunset" | "obsidian" | "paper" | "midnight" | "lavender" | "sage" | "blush"; widgetContent: "word" | "meaning" | "example"; widgetTextSize: "small" | "medium" | "large"; widgetTheme: "system" | "light" | "dark"; widgetShowDate: boolean;
   notificationEnabled: boolean; notificationTime: string; notificationType: NotificationType; notificationFrequency: NotificationFrequency; notificationShowMeaning: boolean;
+  notificationWordsPerDay: number; notificationStreakReminder: boolean; notificationQuizReminder: boolean;
   streakFreezes: number; streakFrozenDates: string[]; lastFreezeWeek: string;
 };
 
@@ -172,10 +173,11 @@ const DEFAULT_STATE: AppState = {
   recallStats: {}, reviewSchedule: {}, quizHistory: [], offlinePacks: [], xp: 0, xpAwardLog: [], knownTodayLog: [],
   reelBackground: "paper", accentTheme: "violet", fontStyle: "editorial", textSize: "medium",
   widgetBackground: "wordly", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
-  notificationEnabled: false, notificationTime: "08:00", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: false,
+  notificationEnabled: false, notificationTime: "08:30", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: true,
+  notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.6.0";
+const SETTINGS_VERSION = "6.7.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -383,9 +385,12 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         widgetShowDate: parsed.widgetShowDate !== false,
         notificationEnabled: parsed.notificationEnabled === true,
         notificationTime: typeof parsed.notificationTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(parsed.notificationTime) ? parsed.notificationTime : "08:00",
-        notificationType: parsed.notificationType === "meaning" || parsed.notificationType === "usage" || parsed.notificationType === "comparison" ? parsed.notificationType : "mixed",
+        notificationType: parsed.notificationType === "meaning" || parsed.notificationType === "usage" || parsed.notificationType === "comparison" || parsed.notificationType === "quiz" || parsed.notificationType === "word_drop" ? parsed.notificationType : "mixed",
         notificationFrequency: parsed.notificationFrequency === "weekdays" || parsed.notificationFrequency === "weekends" ? parsed.notificationFrequency : "daily",
-        notificationShowMeaning: parsed.notificationShowMeaning === true,
+        notificationShowMeaning: parsed.notificationShowMeaning !== false,
+        notificationWordsPerDay: Number.isFinite(Number(parsed.notificationWordsPerDay)) ? Math.max(0, Math.min(5, Math.trunc(Number(parsed.notificationWordsPerDay)))) : 3,
+        notificationStreakReminder: parsed.notificationStreakReminder !== false,
+        notificationQuizReminder: parsed.notificationQuizReminder !== false,
         theme: parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "oled" || parsed.theme === "system" ? parsed.theme : "system",
         streakFreezes: Number.isFinite(Number(parsed.streakFreezes)) ? Math.max(0, Math.min(2, Math.trunc(Number(parsed.streakFreezes)))) : 1,
         streakFrozenDates: asList<string>(parsed.streakFrozenDates).slice(-60),
@@ -461,6 +466,7 @@ function Index() {
   const [exploreFilterOpen, setExploreFilterOpen] = useState(false);
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
+  const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
   const [synonymLookup, setSynonymLookup] = useState<{ term: string; loading: boolean; word: VocabularyWord | null; note?: string } | null>(null);
   const [exploreSearchFocused, setExploreSearchFocused] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
@@ -1017,25 +1023,34 @@ function Index() {
       setEnteredAuthFromSplash(true);
       setSplashDone(true);
     };
-    // Snappy ~1.15s splash with safe fallback timer so startup feels instant and fluid.
-    const fallbackTimer = window.setTimeout(finishSplash, reducedMotion ? 450 : 1450);
+    // Editorial ~1.2s splash: masked serif word rise + expanding hairline + calm subtitle fade.
+    const fallbackTimer = window.setTimeout(finishSplash, reducedMotion ? 400 : 1500);
     if (reducedMotion) {
-      gsap.set(".worldly-splash-letter", { autoAlpha: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" });
+      gsap.set(".worldly-splash-letter", { autoAlpha: 1, yPercent: 0 });
+      gsap.set(".worldly-splash-rule", { autoAlpha: 1, scaleX: 1 });
+      gsap.set(".worldly-splash-tagline", { autoAlpha: 1, y: 0 });
       return () => window.clearTimeout(fallbackTimer);
     }
     const context = gsap.context(() => {
       const timeline = gsap.timeline({ onComplete: finishSplash });
       timeline.fromTo(".worldly-splash-letter", {
-        autoAlpha: 0, y: 28, scale: 0.88,
+        autoAlpha: 0, yPercent: 105,
       }, {
-        autoAlpha: 1, y: 0, scale: 1,
-        duration: 0.44, stagger: 0.048, ease: "back.out(1.5)",
+        autoAlpha: 1, yPercent: 0,
+        duration: 0.52, stagger: 0.042, ease: "power4.out",
       });
-      timeline.fromTo(".worldly-splash-tagline", {
-        autoAlpha: 0, y: 10,
+      timeline.fromTo(".worldly-splash-rule", {
+        autoAlpha: 0, scaleX: 0,
       }, {
-        autoAlpha: 1, y: 0, duration: 0.34, ease: "power3.out",
-      }, "-=0.18");
+        autoAlpha: 1, scaleX: 1,
+        duration: 0.42, ease: "power3.out",
+      }, "-=0.22");
+      timeline.fromTo(".worldly-splash-tagline", {
+        autoAlpha: 0, y: 8,
+      }, {
+        autoAlpha: 1, y: 0,
+        duration: 0.36, ease: "power2.out",
+      }, "-=0.24");
       timeline.to({}, { duration: 0.28 });
     });
     return () => { window.clearTimeout(fallbackTimer); context.revert(); };
@@ -1412,17 +1427,23 @@ function Index() {
     void WordlyWidget.hasWidget().then(({ added }) => setWidgetAlreadyAdded(added)).catch(() => undefined);
   }, [ready, onboarded, wordOfTheDay, wordCatalogue, app.discovered, app.widgetBackground, app.widgetContent, app.widgetTextSize, app.widgetTheme, app.widgetShowDate, app.accentTheme, learnerProfileId]);
 
-  // Local notifications are scheduled on-device in a rolling 30-day window.
+  // Local notifications are scheduled on-device using today's daily-goal reel words first.
   useEffect(() => {
     if (!ready || !onboarded || !isNativeWordly()) return;
-    const availableWords = [wordOfTheDay, ...wordCatalogue.filter((word) => !(app.discovered ?? []).includes(word.id))]
-      .filter((word, index, list) => list.findIndex((candidate) => candidate.id === word.id) === index)
-      .slice(0, 300)
-      .map((word) => ({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms }));
+    const seen = new Set<string>();
+    const combined: NotificationWord[] = [];
+    for (const word of [...reelWords, wordOfTheDay, ...wordCatalogue.filter((w) => !(app.discovered ?? []).includes(w.id))]) {
+      if (!word || seen.has(word.id)) continue;
+      seen.add(word.id);
+      combined.push({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms });
+      if (combined.length >= 240) break;
+    }
     const scheduleKey = JSON.stringify([
       app.notificationEnabled, app.notificationTime, app.notificationType,
-      app.notificationFrequency, app.notificationShowMeaning, todayKey,
-      learnerProfileId, availableWords.slice(0, 60).map((word) => word.id),
+      app.notificationFrequency, app.notificationShowMeaning,
+      app.notificationWordsPerDay ?? 3, app.notificationStreakReminder !== false,
+      app.notificationQuizReminder !== false, learningStreak, todayKey,
+      learnerProfileId, combined.slice(0, 30).map((word) => word.id),
     ]);
     if (notificationScheduleKey.current === scheduleKey) return;
     notificationScheduleKey.current = scheduleKey;
@@ -1432,27 +1453,138 @@ function Index() {
       type: app.notificationType,
       frequency: app.notificationFrequency,
       showMeaning: app.notificationShowMeaning,
-    }, availableWords, learnerProfileId || "guest").then((result) => {
-      if (result.ok && app.notificationEnabled) setNotificationStatus(`${result.count} daily word notifications are scheduled on this device.`);
+      wordsPerDay: app.notificationWordsPerDay ?? 3,
+      streakReminder: app.notificationStreakReminder !== false,
+      quizReminder: app.notificationQuizReminder !== false,
+      currentStreak: learningStreak,
+    }, combined, learnerProfileId || "guest").then((result) => {
+      if (result.ok && app.notificationEnabled) setNotificationStatus(`${result.count} smart notifications scheduled across the next 14 days.`);
       else if (!result.ok && app.notificationEnabled) setNotificationStatus(result.reason ?? "Notifications could not be scheduled.");
-      else if (!app.notificationEnabled) setNotificationStatus("Daily word notifications are off.");
+      else if (!app.notificationEnabled) setNotificationStatus("Notifications are off.");
     });
-  }, [ready, onboarded, app.notificationEnabled, app.notificationTime, app.notificationType, app.notificationFrequency, app.notificationShowMeaning, wordOfTheDay, wordCatalogue, app.discovered, learnerProfileId, todayKey]);
-  const adaptiveDifficulty = getAdaptiveDifficulty(app.recallStats ?? {}, app.level);
-  const masteryCounts = wordCatalogue.reduce((counts, word) => {
+  }, [ready, onboarded, app.notificationEnabled, app.notificationTime, app.notificationType, app.notificationFrequency, app.notificationShowMeaning, app.notificationWordsPerDay, app.notificationStreakReminder, app.notificationQuizReminder, learningStreak, reelWords, wordOfTheDay, wordCatalogue, app.discovered, learnerProfileId, todayKey]);
+
+  const adaptiveDifficulty = useMemo(() => getAdaptiveDifficulty(app.recallStats ?? {}, app.level), [app.recallStats, app.level]);
+  const masteryCounts = useMemo(() => wordCatalogue.reduce((counts, word) => {
     const level = getMasteryLevel(app.recallStats?.[word.id]);
     counts[level] = (counts[level] ?? 0) + 1;
     return counts;
-  }, { New: 0, Learning: 0, Familiar: 0, Mastered: 0 } as Record<"New" | "Learning" | "Familiar" | "Mastered", number>);
-  const todaySeenIds = getDailyViewedWordIds(app.dailyFeedLog ?? [], todayKey);
-  const todaySeenIdSet = new Set(todaySeenIds);
-  const todaySeenWords = wordCatalogue.filter((word) => todaySeenIdSet.has(word.id));
-  const dailyPracticeWords = Array.from(new Map([...todaySeenWords, ...dailyLearningSet.extraPracticeWords].map((word) => [word.id, word])).values());
+  }, { New: 0, Learning: 0, Familiar: 0, Mastered: 0 } as Record<"New" | "Learning" | "Familiar" | "Mastered", number>), [wordCatalogue, app.recallStats]);
+  const todaySeenIds = useMemo(() => getDailyViewedWordIds(app.dailyFeedLog ?? [], todayKey), [app.dailyFeedLog, todayKey]);
+  const todaySeenIdSet = useMemo(() => new Set(todaySeenIds), [todaySeenIds]);
+  const todaySeenWords = useMemo(() => wordCatalogue.filter((word) => todaySeenIdSet.has(word.id)), [wordCatalogue, todaySeenIdSet]);
+  const dailyPracticeWords = useMemo(() => Array.from(new Map([...todaySeenWords, ...dailyLearningSet.extraPracticeWords].map((word) => [word.id, word])).values()), [todaySeenWords, dailyLearningSet.extraPracticeWords]);
   const dailyExploreWords = dailyLearningSet.exploreWords;
-  const todayKnownIds = new Set(getDailyKnownWordIds(app.knownTodayLog ?? [], todayKey));
+  const todayKnownIds = useMemo(() => new Set(getDailyKnownWordIds(app.knownTodayLog ?? [], todayKey)), [app.knownTodayLog, todayKey]);
   const todayGoalCount = Math.min(app.dailyGoal, todaySeenIdSet.size);
   const dailyGoalReached = todayGoalCount >= app.dailyGoal;
-  const todaysQuiz = (app.quizHistory ?? []).filter((item) => item.date === todayKey);
+  const todaysQuiz = useMemo(() => (app.quizHistory ?? []).filter((item) => item.date === todayKey), [app.quizHistory, todayKey]);
+  const milestonesList = useMemo(() => {
+    const disc = Math.max(app.totalDiscovered, app.discovered.length);
+    const quizzes = (app.quizHistory ?? []).length;
+    const savedLen = app.saved.length;
+    const customLen = (app.customWords ?? []).length;
+    return [
+      {
+        id: "first-word",
+        title: "First Word",
+        summary: "Discover your very first word",
+        howTo: "Swipe through your daily reel on Home or open any word in Explore.",
+        tip: "Every new word you view counts once toward your discovered total.",
+        current: Math.min(1, disc),
+        target: 1,
+        unlocked: disc >= 1,
+        progress: `${Math.min(1, disc)}/1`,
+        actionTab: "Home" as MainTab,
+        actionLabel: "Open Home reel",
+        icon: BookOpen,
+      },
+      {
+        id: "rhythm-7",
+        title: "7-Day Rhythm",
+        summary: "Keep an active streak for 7 days",
+        howTo: "Mark at least one word as Known or complete a quiz/flashcard round on 7 consecutive days.",
+        tip: "Your weekly Streak Freeze automatically protects 1 missed day so your streak stays safe.",
+        current: Math.min(7, learningStreak),
+        target: 7,
+        unlocked: learningStreak >= 7,
+        progress: `${Math.min(7, learningStreak)}/7`,
+        actionTab: "Home" as MainTab,
+        actionLabel: "Build today's streak",
+        icon: Flame,
+      },
+      {
+        id: "words-25",
+        title: "25 Words",
+        summary: "Discover 25 unique words",
+        howTo: "Scroll through your daily reel each day or browse categories in Explore to discover 25 unique words.",
+        tip: "At 10 words/day, you unlock this in just 3 days.",
+        current: Math.min(25, disc),
+        target: 25,
+        unlocked: disc >= 25,
+        progress: `${Math.min(25, disc)}/25`,
+        actionTab: "Explore" as MainTab,
+        actionLabel: "Explore words",
+        icon: Compass,
+      },
+      {
+        id: "words-100",
+        title: "Century Club",
+        summary: "Discover 100 unique words",
+        howTo: "Stay consistent with your daily word reel and explore new topics until you reach 100 discovered words.",
+        tip: "Try adding a new topic in Profile → Topics & focus to keep fresh words flowing.",
+        current: Math.min(100, disc),
+        target: 100,
+        unlocked: disc >= 100,
+        progress: `${Math.min(100, disc)}/100`,
+        actionTab: "Explore" as MainTab,
+        actionLabel: "Explore topics",
+        icon: Award,
+      },
+      {
+        id: "quiz-5",
+        title: "Sharp Recall",
+        summary: "Finish 5 practice quizzes",
+        howTo: "Open Practice → Quick quiz (Meaning, Hindi, Fill in the blanks, Timed sprint, or Daily test) and complete 5 rounds.",
+        tip: "Quizzes also award bonus XP and update your spaced-repetition schedule.",
+        current: Math.min(5, quizzes),
+        target: 5,
+        unlocked: quizzes >= 5,
+        progress: `${Math.min(5, quizzes)}/5`,
+        actionTab: "Practice" as MainTab,
+        actionLabel: "Start a quiz",
+        icon: Target,
+      },
+      {
+        id: "master-10",
+        title: "Word Keeper",
+        summary: "Save 10 favourite words",
+        howTo: "Double-tap any word slide on Home, or tap the bookmark button on words you want to keep.",
+        tip: "You can drill all your saved words anytime inside Practice → Flashcards.",
+        current: Math.min(10, savedLen),
+        target: 10,
+        unlocked: savedLen >= 10,
+        progress: `${Math.min(10, savedLen)}/10`,
+        actionTab: "Home" as MainTab,
+        actionLabel: "Browse & save words",
+        icon: Bookmark,
+      },
+      {
+        id: "creator-3",
+        title: "Word Collector",
+        summary: "Add 3 custom words of your own",
+        howTo: "Tap the + button in Explore (or Saved words), type any word you spotted in real life, and tap Auto-fill + Save.",
+        tip: "Your custom words automatically appear in Explore → My words and Flashcards.",
+        current: Math.min(3, customLen),
+        target: 3,
+        unlocked: customLen >= 3,
+        progress: `${Math.min(3, customLen)}/3`,
+        actionTab: "Explore" as MainTab,
+        actionLabel: "Add a custom word",
+        icon: Plus,
+      },
+    ];
+  }, [app.totalDiscovered, app.discovered.length, app.quizHistory, app.saved.length, app.customWords, learningStreak]);
   const dueReviewWords = wordCatalogue.filter((word) => {
     const due = app.reviewSchedule?.[word.id]?.dueDate;
     return Boolean(due && due <= todayKey);
@@ -2449,6 +2581,7 @@ function Index() {
     if (widgetWelcomeOpen) { giveHaptic("light"); setWidgetWelcomeOpen(false); return true; }
     if (streakSheetOpen) { giveHaptic("light"); setStreakSheetOpen(false); return true; }
     if (synonymLookup) { giveHaptic("light"); setSynonymLookup(null); return true; }
+    if (milestoneSheet) { giveHaptic("light"); setMilestoneSheet(null); return true; }
     if (practiceSheet) { giveHaptic("light"); setPracticeSheet(null); return true; }
     if (addWordOpen) { giveHaptic("light"); setAddWordOpen(false); return true; }
     if (exploreFilterOpen) { giveHaptic("light"); setExploreFilterOpen(false); return true; }
@@ -2506,7 +2639,7 @@ function Index() {
     widgetWelcomeOpen, streakSheetOpen, exploreFilterOpen, modalWord, modal,
     tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
-    wordMasteryOpen, vocabularyJournalOpen, flashcardsOpen, addWordOpen, synonymLookup, practiceSheet, pronunciationWord, reviewMode, activeQuiz,
+    wordMasteryOpen, vocabularyJournalOpen, flashcardsOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
   ]);
 
@@ -2757,11 +2890,7 @@ function Index() {
   }
 
   function renderHome() {
-    const railPercent = Math.max(4, Math.min(100, Math.round((todayGoalCount / Math.max(1, app.dailyGoal)) * 100)));
     return <div className="worldly-home-frame">
-      <div className="worldly-reel-top-progress" aria-hidden="true">
-        <span style={{ width: `${railPercent}%` }} />
-      </div>
       <button type="button" className="worldly-home-streak" aria-label={`${learningStreak} day learning streak. Open streak details.`} onClick={() => setStreakSheetOpen(true)}>
         <Flame size={18} strokeWidth={2} fill={learningStreak > 0 ? "currentColor" : "none"} />
         <span className="worldly-home-streak-count">{learningStreak}</span>
@@ -3322,17 +3451,8 @@ function Index() {
     const personalPathWords = wordCatalogue.filter((word) => word.category === personalPathCategory);
     const personalPathMastered = personalPathWords.filter((word) => getMasteryLevel(app.recallStats?.[word.id]) === "Mastered").length;
     const discoveredCount = Math.max(app.totalDiscovered, app.discovered.length);
-    const quizCount = (app.quizHistory ?? []).length;
     const rank = getXpRank(app.xp ?? 0);
     const xpProg = getXpProgress(app.xp ?? 0);
-    const milestones = [
-      { id: "first-word", title: "First Word", unlocked: discoveredCount >= 1, progress: `${Math.min(1, discoveredCount)}/1`, icon: BookOpen },
-      { id: "rhythm-7", title: "7-Day Rhythm", unlocked: learningStreak >= 7, progress: `${Math.min(7, learningStreak)}/7`, icon: Flame },
-      { id: "words-25", title: "25 Words", unlocked: discoveredCount >= 25, progress: `${Math.min(25, discoveredCount)}/25`, icon: Compass },
-      { id: "words-100", title: "Century Club", unlocked: discoveredCount >= 100, progress: `${Math.min(100, discoveredCount)}/100`, icon: Award },
-      { id: "quiz-5", title: "Sharp Recall", unlocked: quizCount >= 5, progress: `${Math.min(5, quizCount)}/5`, icon: Target },
-      { id: "master-10", title: "Word Keeper", unlocked: app.saved.length >= 10, progress: `${Math.min(10, app.saved.length)}/10`, icon: Bookmark },
-    ];
     return <div className="worldly-section worldly-profile-page worldly-profile-v2">
       <header className="worldly-clean-page-head">
         <h1 className="worldly-page-heading">Profile</h1>
@@ -3405,16 +3525,18 @@ function Index() {
       <section className="worldly-milestones-strip-section">
         <div className="worldly-editorial-list-head">
           <h2>Milestones</h2>
-          <span>{milestones.filter((m) => m.unlocked).length}/{milestones.length}</span>
+          <button type="button" className="worldly-inline-link-btn" onClick={() => setMilestoneSheet("all")}>
+            {milestonesList.filter((m) => m.unlocked).length}/{milestonesList.length} · How to unlock
+          </button>
         </div>
         <div className="worldly-milestones-scroll">
-          {milestones.map((badge) => {
+          {milestonesList.map((badge) => {
             const BadgeIcon = badge.icon;
-            return <div key={badge.id} className={`worldly-milestone-pill ${badge.unlocked ? "is-unlocked" : "is-locked"}`}>
+            return <button type="button" key={badge.id} className={`worldly-milestone-pill ${badge.unlocked ? "is-unlocked" : "is-locked"}`} onClick={() => setMilestoneSheet(badge.id)}>
               <span className="worldly-milestone-icon"><BadgeIcon size={17} /></span>
               <strong>{badge.title}</strong>
               <small>{badge.unlocked ? "Unlocked" : badge.progress}</small>
-            </div>;
+            </button>;
           })}
         </div>
       </section>
@@ -3928,12 +4050,85 @@ function Index() {
 
       {settingsCategory === "notification" && <section className="worldly-settings-group">
         <div className="worldly-settings-panel worldly-notification-settings">
-          <SettingRow title="Daily reminders" note="One daily word prompt" toggle={app.notificationEnabled} onToggle={() => { updateApp({ notificationEnabled: !app.notificationEnabled }); notificationScheduleKey.current = ""; }} />
-          <div className="worldly-settings-row"><div><strong>Time</strong></div><input aria-label="Daily notification time" type="time" value={app.notificationTime} onChange={(event) => { updateApp({ notificationTime: event.target.value || "08:00" }); notificationScheduleKey.current = ""; }} /></div>
-          <div className="worldly-settings-row"><div><strong>Prompt style</strong></div><select aria-label="Notification question style" value={app.notificationType} onChange={(event) => { updateApp({ notificationType: event.target.value as NotificationType }); notificationScheduleKey.current = ""; }}><option value="mixed">Mixed</option><option value="meaning">Meaning</option><option value="usage">Usage</option><option value="comparison">Comparison</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Days</strong></div><select aria-label="Notification frequency" value={app.notificationFrequency} onChange={(event) => { updateApp({ notificationFrequency: event.target.value as NotificationFrequency }); notificationScheduleKey.current = ""; }}><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekends">Weekends</option></select></div>
-          <SettingRow title="Show meaning" toggle={app.notificationShowMeaning} onToggle={() => { updateApp({ notificationShowMeaning: !app.notificationShowMeaning }); notificationScheduleKey.current = ""; }} />
-          <button type="button" className="worldly-settings-text-action worldly-notification-apply" onClick={() => { notificationScheduleKey.current = ""; const candidates = [wordOfTheDay, ...wordCatalogue.filter((word) => !(app.discovered ?? []).includes(word.id))].filter((word, index, list) => list.findIndex((candidate) => candidate.id === word.id) === index).slice(0, 300).map((word) => ({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms })); void scheduleDailyCuriosityNotifications({ enabled: app.notificationEnabled, time: app.notificationTime, type: app.notificationType, frequency: app.notificationFrequency, showMeaning: app.notificationShowMeaning }, candidates, learnerProfileId || "guest").then((result) => { const message = result.ok ? (app.notificationEnabled ? `${result.count} reminders scheduled.` : "Reminders off.") : result.reason ?? "Could not update reminders."; setNotificationStatus(message); showToast(message, result.ok ? "success" : "error"); }); }}>Save schedule <CalendarClock size={16} /></button>
+          <SettingRow title="Notifications" note="Word drops, streak & quiz alerts" toggle={app.notificationEnabled} onToggle={() => { updateApp({ notificationEnabled: !app.notificationEnabled }); notificationScheduleKey.current = ""; }} />
+
+          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Daily word drops</div>
+          <div className="worldly-settings-row">
+            <div>
+              <strong>Words per day</strong>
+              <span>Sends daily-goal words with meaning only</span>
+            </div>
+            <select aria-label="Words sent per day via notification" value={String(app.notificationWordsPerDay ?? 3)} onChange={(event) => { updateApp({ notificationWordsPerDay: Number(event.target.value) }); notificationScheduleKey.current = ""; }}>
+              <option value="0">Off</option>
+              <option value="1">1 word</option>
+              <option value="2">2 words</option>
+              <option value="3">3 words</option>
+              <option value="4">4 words</option>
+              <option value="5">5 words</option>
+            </select>
+          </div>
+          <div className="worldly-settings-row">
+            <div>
+              <strong>First alert time</strong>
+              <span>Remaining words space out through the day</span>
+            </div>
+            <input aria-label="First notification time" type="time" value={app.notificationTime} onChange={(event) => { updateApp({ notificationTime: event.target.value || "08:30" }); notificationScheduleKey.current = ""; }} />
+          </div>
+          <div className="worldly-settings-row">
+            <div><strong>Active days</strong></div>
+            <select aria-label="Notification frequency" value={app.notificationFrequency} onChange={(event) => { updateApp({ notificationFrequency: event.target.value as NotificationFrequency }); notificationScheduleKey.current = ""; }}>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekends">Weekends</option>
+            </select>
+          </div>
+
+          <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Smart reminders</div>
+          <SettingRow title="Streak nudge" note="Evening reminder to protect your streak" toggle={app.notificationStreakReminder !== false} onToggle={() => { updateApp({ notificationStreakReminder: !(app.notificationStreakReminder !== false) }); notificationScheduleKey.current = ""; }} />
+          <SettingRow title="Quiz & recall challenge" note="Afternoon quick test & flashcard nudge" toggle={app.notificationQuizReminder !== false} onToggle={() => { updateApp({ notificationQuizReminder: !(app.notificationQuizReminder !== false) }); notificationScheduleKey.current = ""; }} />
+          <div className="worldly-settings-row">
+            <div>
+              <strong>Prompt style</strong>
+              <span>Fresh hooks so alerts never repeat</span>
+            </div>
+            <select aria-label="Notification style" value={app.notificationType} onChange={(event) => { updateApp({ notificationType: event.target.value as NotificationType }); notificationScheduleKey.current = ""; }}>
+              <option value="mixed">Exciting mix</option>
+              <option value="word_drop">Word + meaning only</option>
+              <option value="meaning">Curiosity hooks</option>
+              <option value="quiz">Quiz challenges</option>
+              <option value="usage">Real-life usage</option>
+              <option value="comparison">Word comparisons</option>
+            </select>
+          </div>
+
+          <button type="button" className="worldly-ink-cta worldly-full-cta" onClick={() => {
+            notificationScheduleKey.current = "";
+            const seen = new Set<string>();
+            const candidates: NotificationWord[] = [];
+            for (const word of [...reelWords, wordOfTheDay, ...wordCatalogue.filter((w) => !(app.discovered ?? []).includes(w.id))]) {
+              if (!word || seen.has(word.id)) continue;
+              seen.add(word.id);
+              candidates.push({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms });
+              if (candidates.length >= 240) break;
+            }
+            void scheduleDailyCuriosityNotifications({
+              enabled: app.notificationEnabled,
+              time: app.notificationTime,
+              type: app.notificationType,
+              frequency: app.notificationFrequency,
+              showMeaning: app.notificationShowMeaning,
+              wordsPerDay: app.notificationWordsPerDay ?? 3,
+              streakReminder: app.notificationStreakReminder !== false,
+              quizReminder: app.notificationQuizReminder !== false,
+              currentStreak: learningStreak,
+            }, candidates, learnerProfileId || "guest").then((result) => {
+              const message = result.ok ? (app.notificationEnabled ? `${result.count} notifications scheduled` : "Notifications turned off") : result.reason ?? "Could not update schedule";
+              setNotificationStatus(message);
+              showToast(message, result.ok ? "success" : "error");
+            });
+          }}>
+            <CalendarClock size={17} /> Save schedule
+          </button>
           {notificationStatus && <p className="worldly-settings-help-note" role="status">{notificationStatus}</p>}
         </div>
       </section>}
@@ -4018,11 +4213,37 @@ function Index() {
       })()}
 
       {settingsCategory === "offline" && <section className="worldly-settings-group"><div className="worldly-settings-panel">
-        <div className="worldly-offline-pack-list">{VOCABULARY_CATEGORIES.map((category) => { const selected = offlineCategories.includes(category.name); const saved = (app.offlinePacks ?? []).includes(category.name); return <label className="worldly-offline-pack" key={category.name}><input type="checkbox" checked={selected} onChange={() => setOfflineCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])} /><span><strong>{category.name}</strong><small>{wordCatalogue.filter((word) => word.category === category.name).length} words {saved ? "· saved" : ""}</small></span></label>; })}</div>
-        <Button className="w-full rounded-full" disabled={offlineSaving} onClick={() => void saveOfflineLearning()}>{offlineSaving ? "Saving…" : <><Download size={16} className="mr-2" />Save offline</>}</Button>
-        <p className="worldly-kicker">{(app.offlinePacks ?? []).length}/{VOCABULARY_CATEGORIES.length} saved</p>
-        <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Storage</div>
-        <SettingRow title="Clear cache" note="Progress stays safe" onClick={() => void clearAppCache()} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
+        <div className="worldly-offline-head-row">
+          <span className="worldly-settings-group-label">Categories</span>
+          <span className="worldly-subtle-label">{(app.offlinePacks ?? []).length}/{VOCABULARY_CATEGORIES.length} saved</span>
+        </div>
+        <div className="worldly-tonal-group worldly-offline-group">
+          {VOCABULARY_CATEGORIES.map((category) => {
+            const selected = offlineCategories.includes(category.name);
+            const saved = (app.offlinePacks ?? []).includes(category.name);
+            const count = wordCatalogue.filter((word) => word.category === category.name).length;
+            return <button
+              type="button"
+              key={category.name}
+              className={`worldly-grouped-row worldly-offline-row ${selected ? "is-selected" : ""}`}
+              aria-pressed={selected}
+              onClick={() => setOfflineCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])}
+            >
+              <span className={`worldly-offline-check ${selected ? "is-checked" : ""}`} aria-hidden="true">
+                {selected && <Check size={14} strokeWidth={2.8} />}
+              </span>
+              <span className="worldly-grouped-row-copy">
+                <strong>{category.name}</strong>
+                <small>{count} words{saved ? " · saved offline" : ""}</small>
+              </span>
+            </button>;
+          })}
+        </div>
+        <button type="button" className="worldly-ink-cta worldly-full-cta" disabled={offlineSaving} onClick={() => void saveOfflineLearning()}>
+          <Download size={17} /> {offlineSaving ? "Saving…" : "Save selected offline"}
+        </button>
+        <div className="worldly-settings-group-label worldly-settings-subtitle-spaced">Storage</div>
+        <SettingRow title="Clear cache" note="Progress and saved words stay safe" onClick={() => void clearAppCache()} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
       </div></section>}
 
       {settingsCategory === "privacy" && <section className="worldly-settings-group"><div className="worldly-settings-panel">
@@ -4294,6 +4515,73 @@ function Index() {
         <button type="button" className="worldly-goal-complete-dismiss" onClick={() => setDailyGoalCompleteOpen(false)}>Maybe later</button>
       </section>
     </div>}
+    {milestoneSheet && (() => {
+      const selected = milestoneSheet === "all" ? null : milestonesList.find((m) => m.id === milestoneSheet) ?? null;
+      return <SwipeSheet onClose={() => { giveHaptic("light"); setMilestoneSheet(null); }} ariaLabel={selected ? selected.title : "Milestones"}>
+        <div className="worldly-modal-top">
+          <h2 className="worldly-modal-title">{selected ? selected.title : "Milestones"}</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setMilestoneSheet(null); }}><X size={20} /></button>
+        </div>
+        {selected ? (() => {
+          const Icon = selected.icon;
+          const pct = Math.round((selected.current / Math.max(1, selected.target)) * 100);
+          return <div className="worldly-ms-detail">
+            <div className={`worldly-ms-detail-hero ${selected.unlocked ? "is-unlocked" : ""}`}>
+              <span className="worldly-ms-detail-icon"><Icon size={24} /></span>
+              <div>
+                <strong>{selected.summary}</strong>
+                <small>{selected.unlocked ? "Milestone unlocked" : `${selected.progress} completed`}</small>
+              </div>
+            </div>
+            <div className="worldly-ms-progress-wrap">
+              <div className="worldly-xp-track"><span style={{ width: `${pct}%` }} /></div>
+              <div className="worldly-ms-progress-meta"><span>Progress</span><strong>{selected.progress} ({pct}%)</strong></div>
+            </div>
+            <div className="worldly-ms-howto-box">
+              <span className="worldly-subtle-label">How to achieve</span>
+              <p>{selected.howTo}</p>
+              <small>{selected.tip}</small>
+            </div>
+            <div className="worldly-ms-actions">
+              {!selected.unlocked && (
+                <button type="button" className="worldly-ink-cta" onClick={() => {
+                  const targetTab = selected.actionTab;
+                  setMilestoneSheet(null);
+                  if (selected.id === "creator-3") {
+                    openAddCustomWord();
+                  } else {
+                    selectTab(targetTab);
+                  }
+                }}>
+                  {selected.actionLabel} <ArrowRight size={16} />
+                </button>
+              )}
+              <button type="button" className="worldly-tonal-btn" onClick={() => setMilestoneSheet("all")}>
+                View all milestones
+              </button>
+            </div>
+          </div>;
+        })() : (
+          <div className="worldly-ms-all-list">
+            {milestonesList.map((m) => {
+              const Icon = m.icon;
+              const pct = Math.round((m.current / Math.max(1, m.target)) * 100);
+              return <button type="button" key={m.id} className={`worldly-ms-all-row ${m.unlocked ? "is-unlocked" : ""}`} onClick={() => setMilestoneSheet(m.id)}>
+                <div className="worldly-ms-all-top">
+                  <span className="worldly-milestone-icon"><Icon size={17} /></span>
+                  <div className="worldly-ms-all-copy">
+                    <strong>{m.title}</strong>
+                    <small>{m.howTo}</small>
+                  </div>
+                  <span className="worldly-ms-status-chip">{m.unlocked ? "Done" : m.progress}</span>
+                </div>
+                <div className="worldly-xp-track"><span style={{ width: `${pct}%` }} /></div>
+              </button>;
+            })}
+          </div>
+        )}
+      </SwipeSheet>;
+    })()}
     {practiceSheet === "quiz" && <SwipeSheet onClose={() => { giveHaptic("light"); setPracticeSheet(null); }} ariaLabel="Choose a quiz">
       <div className="worldly-modal-top">
         <h2 className="worldly-modal-title">Quick quiz</h2>

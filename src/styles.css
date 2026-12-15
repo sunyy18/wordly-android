@@ -7043,7 +7043,7 @@ body { min-height: 100dvh; overflow-x: hidden; }
 
 /* 1 & 2) Full plain splash screen & smooth lift-to-login animation */
 .worldly-splash-screen {
-  background: #7F03F8 !important;
+  background: #111015 !important;
   color: #ffffff;
 }
 .worldly-splash-word {
@@ -7772,7 +7772,7 @@ textarea,
 html.worldly-booting,
 html.worldly-booting body,
 html.worldly-booting #root {
-  background: #7F03F8 !important;
+  background: #111015 !important;
 }
 
 /* 13) Remove fixed top/bottom frosted bars & add smooth Gemini-style scroll edge fade */
@@ -8979,7 +8979,7 @@ html.dark .worldly-app .worldly-journal-form select {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  background: #7F03F8 !important;
+  background: #111015 !important;
 }
 .worldly-splash-word {
   font-size: clamp(68px, 19.5vw, 114px) !important;
@@ -9446,11 +9446,7 @@ html.dark.oled .worldly-app .worldly-main-feed .worldly-home-actions .worldly-le
   background: #101016 !important;
   border-color: #23232E !important;
 }
-html.dark.oled .worldly-nav,
-html.dark.oled .worldly-nav-track {
-  background: rgb(12 12 16 / 94%) !important;
-  border-color: #24242F !important;
-}
+
 html.dark.oled .worldly-bottom-sheet {
   background: #0E0E13 !important;
   border-color: #242430 !important;
@@ -12116,35 +12112,541 @@ html.dark .worldly-done-dot {
   border-color: rgb(255 255 255 / 16%) !important;
 }
 
-/* --------------------------------------------------------------------------
-   9) SLEEK COMPACT BOTTOM NAVIGATION BAR
-   -------------------------------------------------------------------------- */
-.worldly-app .worldly-nav {
-  width: min(calc(100% - 36px), 312px) !important;
-  height: 60px !important;
-  border-radius: var(--wl-r-lg) !important;
-  border: 1px solid var(--wl-hairline) !important;
-  background: color-mix(in oklab, var(--card) 86%, transparent) !important;
-  backdrop-filter: blur(20px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 10%) !important;
+
+/* ==========================================================================
+   WORDLY V6.7.0 — Perfectly Centered Single-Capsule Nav (Light/Dark/OLED),
+   App-Wide Editorial Tonal Unification, Elongated HUD Toasts, Editorial Splash,
+   Milestones Guide Sheet, & Smoother 60fps WebView Performance
+   ========================================================================== */
+
+/* 1) FIX SAFE-AREA TOP PADDING ON ALL SCROLLABLE PAGES (Never clips under Dynamic Island / status bar) */
+.worldly-app .worldly-main:not(.worldly-main-feed) {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 36px) + 18px) !important;
+  padding-bottom: calc(114px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  /* Remove heavy per-frame mask-image repaints on Android WebView for noticeably smoother scrolling */
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
-.worldly-app .worldly-nav-track {
-  border-radius: var(--wl-r-lg) !important;
-  padding: 5px !important;
+
+/* 2 & 3) PERFECTLY CENTERED SINGLE-CAPSULE NAVIGATION BAR (Light, Dark & OLED) */
+.worldly-app .worldly-nav,
+html:not(.dark) .worldly-app .worldly-nav,
+html.dark .worldly-app .worldly-nav,
+html.dark.oled .worldly-app .worldly-nav {
+  position: fixed !important;
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  z-index: 65 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
   background: transparent !important;
   border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
 }
-.worldly-app .worldly-nav-indicator {
+.worldly-app .worldly-nav-track,
+html:not(.dark) .worldly-app .worldly-nav-track,
+html.dark .worldly-app .worldly-nav-track,
+html.dark.oled .worldly-app .worldly-nav-track {
+  position: relative !important;
+  width: min(100%, 304px) !important;
+  max-width: 304px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  margin: 0 auto !important;
+  padding: 5px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--wl-hairline) !important;
+  background: color-mix(in oklab, var(--card) 92%, transparent) !important;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 12%) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  pointer-events: auto !important;
+}
+html.dark .worldly-app .worldly-nav-track {
+  background: rgb(28 26 35 / 94%) !important;
+  border-color: rgb(255 255 255 / 10%) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 42%) !important;
+}
+html.dark.oled .worldly-app .worldly-nav-track {
+  background: rgb(16 16 22 / 96%) !important;
+  border-color: rgb(255 255 255 / 12%) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 65%) !important;
+}
+.worldly-app .worldly-nav-indicator,
+html.dark .worldly-app .worldly-nav-indicator,
+html.dark.oled .worldly-app .worldly-nav-indicator {
+  position: absolute !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  left: 5px !important;
+  width: calc((100% - 10px) / 4) !important;
+  height: calc(100% - 10px) !important;
   border-radius: 22px !important;
   background: var(--wl-surface) !important;
+  box-shadow: none !important;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  pointer-events: none !important;
+}
+html.dark.oled .worldly-app .worldly-nav-indicator {
+  background: #23232E !important;
 }
 .worldly-app .worldly-nav-item {
+  position: relative !important;
+  z-index: 1 !important;
   color: var(--muted-foreground) !important;
+  min-height: 0 !important;
+  height: 100% !important;
 }
 .worldly-app .worldly-nav-item[aria-current="page"] {
   color: var(--foreground) !important;
 }
 .worldly-app .worldly-nav-icon.is-active svg {
   fill: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+/* 1) APP-WIDE EDITORIAL TONAL UNIFICATION (Every Sub-Page Matches v6.6 Design!) */
+.worldly-full-cta {
+  width: 100% !important;
+  margin-top: 6px !important;
+  min-height: 50px !important;
+  border-radius: var(--wl-r-sm) !important;
+}
+.worldly-offline-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+.worldly-offline-group .worldly-offline-row {
+  min-height: 58px !important;
+  padding: 12px 16px !important;
+}
+.worldly-offline-check {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 26%, transparent);
+  background: transparent;
+  color: var(--wl-ink-fg);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.worldly-offline-check.is-checked {
+  background: var(--wl-ink);
+  border-color: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+
+/* Unify Saved Words, Collections, Levels, About, Policy, Quizzes, Speaking, Revision, Flashcards, Journal, & Practice Sub-Views */
+.worldly-app .worldly-levels-hero,
+.worldly-app .worldly-level-item,
+.worldly-app .worldly-about-doc-hero,
+.worldly-app .worldly-about-doc-card,
+.worldly-app .worldly-policy-content,
+.worldly-app .worldly-speaking-card,
+.worldly-app .worldly-speaking-record,
+.worldly-app .worldly-review-card,
+.worldly-app .worldly-quiz-option,
+.worldly-app .worldly-stat,
+.worldly-app .worldly-conversation-scenario,
+.worldly-app .worldly-conversation-bubble,
+.worldly-app .worldly-conversation-feedback,
+.worldly-app .worldly-sentence-word,
+.worldly-app .worldly-mastery-card,
+.worldly-app .worldly-mastery-action,
+.worldly-app .worldly-journal-entry,
+.worldly-app .worldly-journal-form,
+.worldly-app .worldly-flashcard-face,
+.worldly-app .worldly-flashcards-empty,
+.worldly-app .worldly-flashcards-done,
+.worldly-app .worldly-combo-option,
+.worldly-app .worldly-swatch-option,
+.worldly-app .worldly-accent-option,
+.worldly-app .worldly-font-choice,
+.worldly-app .worldly-text-size-option,
+.worldly-app .worldly-theme-option,
+.worldly-app .worldly-option-card,
+.worldly-app .worldly-onboard-choice,
+.worldly-app .worldly-goal-meter,
+.worldly-app .worldly-collection-chip,
+.worldly-app .worldly-empty {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--wl-surface) !important;
+  border-radius: var(--wl-r-md) !important;
+}
+.worldly-app .worldly-level-item.is-current,
+.worldly-app .worldly-theme-option[aria-pressed="true"],
+.worldly-app .worldly-combo-option[aria-pressed="true"],
+.worldly-app .worldly-swatch-option[aria-pressed="true"],
+.worldly-app .worldly-accent-option[aria-pressed="true"],
+.worldly-app .worldly-font-choice[aria-pressed="true"],
+.worldly-app .worldly-text-size-option[aria-pressed="true"],
+.worldly-app .worldly-option-card[aria-pressed="true"],
+.worldly-app .worldly-onboard-choice[aria-pressed="true"],
+.worldly-app .worldly-filter-pill[aria-pressed="true"] {
+  background: var(--wl-ink) !important;
+  color: var(--wl-ink-fg) !important;
+  border: 0 !important;
+}
+.worldly-app .worldly-theme-option[aria-pressed="true"] *,
+.worldly-app .worldly-text-size-option[aria-pressed="true"] *,
+.worldly-app .worldly-option-card[aria-pressed="true"] *,
+.worldly-app .worldly-onboard-choice[aria-pressed="true"] *,
+.worldly-app .worldly-combo-option[aria-pressed="true"] *,
+.worldly-app .worldly-swatch-option[aria-pressed="true"] *,
+.worldly-app .worldly-accent-option[aria-pressed="true"] *,
+.worldly-app .worldly-font-choice[aria-pressed="true"] * {
+  color: var(--wl-ink-fg) !important;
+}
+.worldly-app .worldly-level-item.is-current .worldly-level-status,
+.worldly-app .worldly-level-item.is-current .worldly-level-copy small {
+  color: var(--wl-ink-fg) !important;
+  opacity: 0.82;
+}
+.worldly-app .worldly-about-hero-box {
+  background: var(--wl-ink) !important;
+  color: var(--wl-ink-fg) !important;
+  box-shadow: none !important;
+  border-radius: var(--wl-r-md) !important;
+}
+.worldly-app .worldly-about-hero-title {
+  font-family: 'Newsreader', Georgia, serif !important;
+  color: var(--wl-ink-fg) !important;
+}
+.worldly-app .worldly-about-hero-version {
+  color: var(--wl-ink-fg) !important;
+  opacity: 0.72;
+}
+.worldly-app .worldly-search input,
+.worldly-app .worldly-journal-search {
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  border-radius: var(--wl-r-sm) !important;
+}
+.worldly-app .worldly-filter-pill {
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  color: var(--muted-foreground) !important;
+  border-radius: 999px !important;
+}
+.worldly-app .worldly-tag {
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  color: var(--muted-foreground) !important;
+  border-radius: 999px !important;
+}
+.worldly-app .worldly-onboard-next,
+.worldly-app .worldly-flashcards-primary,
+.worldly-app .worldly-fc-btn.is-gotit,
+.worldly-app .worldly-add-word-submit,
+.worldly-app .worldly-filter-apply,
+.worldly-app .worldly-streak-cta,
+.worldly-app .worldly-startguide-next,
+.worldly-app .worldly-levelup-primary,
+.worldly-app .worldly-goal-complete-primary {
+  background: var(--wl-ink) !important;
+  color: var(--wl-ink-fg) !important;
+  border: 0 !important;
+  border-radius: var(--wl-r-sm) !important;
+  box-shadow: none !important;
+}
+.worldly-app .worldly-onboard-back {
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  border-radius: var(--wl-r-sm) !important;
+}
+.worldly-app .worldly-switch[aria-checked="true"] {
+  background: var(--wl-ink) !important;
+}
+.worldly-app .worldly-switch[aria-checked="true"] span {
+  background: var(--wl-ink-fg) !important;
+}
+.worldly-app .worldly-xp-track span,
+.worldly-app .worldly-onboard-progress span,
+.worldly-app .worldly-flashcards-progress span,
+.worldly-app .worldly-quiz-progress span {
+  background: var(--wl-ink) !important;
+}
+.worldly-app .worldly-week-bar-wrap span.is-today {
+  background: var(--wl-ink) !important;
+}
+.worldly-app .worldly-settings-help-note {
+  padding: 12px 15px !important;
+  border-radius: var(--wl-r-sm) !important;
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  color: var(--muted-foreground) !important;
+}
+.worldly-app .worldly-saved-footer-actions button,
+.worldly-app .worldly-section > button.rounded-full {
+  border-radius: var(--wl-r-sm) !important;
+}
+
+/* 4) Widget Preview Slightly Bigger Word Size (Matches Android 31/37/43sp) */
+.worldly-widget-preview-body > strong {
+  font-family: 'Newsreader', Georgia, "Times New Roman", serif !important;
+  font-size: 37px !important;
+}
+.worldly-widget-preview-body > strong.size-small {
+  font-size: 31px !important;
+}
+.worldly-widget-preview-body > strong.size-large {
+  font-size: 43px !important;
+}
+
+/* 5) Interactive Milestones Pills & "How to Achieve" Sheet */
+.worldly-inline-link-btn {
+  min-height: 28px !important;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+}
+.worldly-inline-link-btn:active {
+  color: var(--foreground);
+}
+button.worldly-milestone-pill {
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+button.worldly-milestone-pill:active {
+  transform: scale(0.95);
+  background: var(--wl-surface-hover);
+}
+.worldly-ms-detail {
+  display: grid;
+  gap: 16px;
+}
+.worldly-ms-detail-hero {
+  padding: 16px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.worldly-ms-detail-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+}
+.worldly-ms-detail-hero.is-unlocked .worldly-ms-detail-icon {
+  background: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+.worldly-ms-detail-hero strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 680;
+}
+.worldly-ms-detail-hero small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  margin-top: 2px;
+}
+.worldly-ms-progress-wrap {
+  display: grid;
+  gap: 8px;
+}
+.worldly-ms-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.worldly-ms-progress-meta strong {
+  color: var(--foreground);
+}
+.worldly-ms-howto-box {
+  padding: 16px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 6px;
+}
+.worldly-ms-howto-box p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.worldly-ms-howto-box small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.worldly-ms-actions {
+  display: grid;
+  gap: 8px;
+}
+.worldly-ms-actions .worldly-ink-cta,
+.worldly-ms-actions .worldly-tonal-btn {
+  width: 100%;
+}
+.worldly-ms-all-list {
+  display: grid;
+  gap: 10px;
+}
+.worldly-ms-all-row {
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  color: var(--foreground);
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  cursor: pointer;
+}
+.worldly-ms-all-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.worldly-ms-all-row.is-unlocked .worldly-milestone-icon {
+  background: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+.worldly-ms-all-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.worldly-ms-all-copy strong {
+  font-size: 14.5px;
+  font-weight: 660;
+}
+.worldly-ms-all-copy small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.worldly-ms-status-chip {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 11.5px;
+  font-weight: 680;
+  color: var(--muted-foreground);
+}
+.worldly-ms-all-row.is-unlocked .worldly-ms-status-chip {
+  background: var(--wl-ink);
+  color: var(--wl-ink-fg);
+}
+
+/* 7) NEW EDITORIAL SPLASH SCREEN (Deep Obsidian Ink + Ivory Serif + Expanding Hairline) */
+.worldly-splash-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: #111015 !important;
+  overflow: hidden !important;
+}
+.worldly-splash-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.worldly-splash-word-mask {
+  overflow: hidden;
+  padding: 6px 4px 10px;
+}
+.worldly-splash-word {
+  margin: 0 !important;
+  font-family: 'Newsreader', Georgia, "Times New Roman", serif !important;
+  font-size: clamp(64px, 18vw, 98px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1 !important;
+  color: #F7F5F0 !important;
+  display: inline-flex;
+}
+.worldly-splash-letter {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.worldly-splash-rule {
+  display: block;
+  width: 44px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: rgb(247 245 240 / 38%);
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.worldly-splash-tagline {
+  position: static !important;
+  transform: none !important;
+  margin: 0 !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  color: rgb(247 245 240 / 68%) !important;
+  opacity: 0;
+}
+
+/* 9) ELONGATED NATIVE HUD ERROR/SUCCESS TOAST (Minimum Width Maintained!) */
+.worldly-hud-toast {
+  width: min(calc(100vw - 28px), 408px) !important;
+  min-width: min(calc(100vw - 28px), 312px) !important;
+  max-width: 408px !important;
+  min-height: 48px !important;
+  padding: 12px 18px 12px 14px !important;
+  border-radius: 18px !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+.worldly-hud-toast-badge {
+  width: 26px !important;
+  height: 26px !important;
+  flex: 0 0 26px !important;
+}
+.worldly-hud-toast-text {
+  flex: 1 1 auto !important;
+  font-size: 13.5px !important;
+  font-weight: 560 !important;
 }

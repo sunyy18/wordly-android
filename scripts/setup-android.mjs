@@ -157,9 +157,9 @@ await writeFile(
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/wordly_splash_plain</item>
         <item name="android:windowBackground">@drawable/wordly_splash_plain</item>
-        <item name="android:windowSplashScreenBackground">#7F03F8</item>
+        <item name="android:windowSplashScreenBackground">#111015</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/wordly_splash_empty_icon</item>
-        <item name="windowSplashScreenBackground">#7F03F8</item>
+        <item name="windowSplashScreenBackground">#111015</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/wordly_splash_empty_icon</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>

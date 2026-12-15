@@ -19,14 +19,19 @@ import type { NativeUpdateInfo } from "@/lib/native-updater";
 export function SplashScreen() {
   return (
     <div className="worldly-splash-screen" aria-label="Wordly loading">
-      <h1 className="worldly-splash-word" aria-label="wordly">
-        {"wordly".split("").map((letter, index) => (
-          <span className="worldly-splash-letter" key={`${letter}-${index}`}>
-            {letter}
-          </span>
-        ))}
-      </h1>
-      <p className="worldly-splash-tagline">Scroll smarter.</p>
+      <div className="worldly-splash-center">
+        <div className="worldly-splash-word-mask">
+          <h1 className="worldly-splash-word" aria-label="wordly">
+            {"wordly".split("").map((letter, index) => (
+              <span className="worldly-splash-letter" key={`${letter}-${index}`}>
+                {letter}
+              </span>
+            ))}
+          </h1>
+        </div>
+        <span className="worldly-splash-rule" aria-hidden="true" />
+        <p className="worldly-splash-tagline">Scroll smarter.</p>
+      </div>
     </div>
   );
 }

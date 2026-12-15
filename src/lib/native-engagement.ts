@@ -58,8 +58,6 @@ export async function performHaptic(enabled: boolean, style: HapticStyle = "ligh
           await Haptics.vibrate({ duration: 18 });
         }
       } else {
-        // On Android (e.g. ColorOS/Realme UI), selectionChanged() is often silent unless
-        // selectionStart() was paired; ImpactStyle.Light delivers crisp tactile feedback reliably.
         try {
           await Haptics.impact({ style: ImpactStyle.Light });
         } catch {
@@ -76,7 +74,7 @@ export async function performHaptic(enabled: boolean, style: HapticStyle = "ligh
   }
 }
 
-export type NotificationType = "mixed" | "meaning" | "usage" | "comparison";
+export type NotificationType = "mixed" | "meaning" | "usage" | "comparison" | "quiz" | "word_drop";
 export type NotificationFrequency = "daily" | "weekdays" | "weekends";
 
 export interface DailyNotificationSettings {
@@ -85,6 +83,14 @@ export interface DailyNotificationSettings {
   type: NotificationType;
   frequency: NotificationFrequency;
   showMeaning: boolean;
+  /** How many daily-goal words to send as quick Word + Meaning notifications per day (0-5). */
+  wordsPerDay?: number;
+  /** Send an engaging evening streak protection nudge. */
+  streakReminder?: boolean;
+  /** Send an afternoon vocabulary quiz / challenge prompt. */
+  quizReminder?: boolean;
+  /** Optional current streak count to personalise streak reminders. */
+  currentStreak?: number;
 }
 
 export interface NotificationWord {
@@ -95,7 +101,9 @@ export interface NotificationWord {
   synonyms?: string[];
 }
 
-const NOTIFICATION_IDS = Array.from({ length: 30 }, (_, index) => 73100 + index);
+// Reserve 140 notification IDs so multi-per-day schedules cancel and refresh cleanly.
+const NOTIFICATION_IDS = Array.from({ length: 140 }, (_, index) => 73100 + index);
+const MAX_SCHEDULED_NOTIFICATIONS = 110;
 
 function stableHash(value: string): number {
   let hash = 2166136261;
@@ -120,18 +128,106 @@ function shouldNotifyOn(date: Date, frequency: NotificationFrequency): boolean {
   return true;
 }
 
-function makePrompt(type: NotificationType, word: NotificationWord, dayIndex: number): string {
-  const types: Exclude<NotificationType, "mixed">[] = ["meaning", "usage", "comparison"];
-  const selected = type === "mixed" ? types[dayIndex % types.length] : type;
-  const prompts = {
-    meaning: ["Do you know what this word means?", "Have you heard this word before?", "Can you guess this word's meaning?"],
-    usage: ["Where would you use this word?", "Could you use this in a real conversation?", "Which situation fits this word best?"],
-    comparison: word.synonyms?.[0]
-      ? [`Can you tell it apart from “${word.synonyms[0]}”?`, `How is it different from “${word.synonyms[0]}”?`, `Would you use this instead of “${word.synonyms[0]}”?`]
-      : ["What makes this word different?", "Can you think of a similar word?", "When would this be the better word to use?"],
+function makeEngagingHook(
+  type: NotificationType,
+  word: NotificationWord,
+  seedIndex: number,
+  showMeaning: boolean,
+): { title: string; body: string } {
+  const syn = word.synonyms?.[0];
+  const hooks: Record<string, Array<{ title: string; body: string }>> = {
+    curiosity: [
+      { title: `Quick guess: "${word.word}"`, body: showMeaning ? word.english : "Tap to check if your guess matches the real meaning." },
+      { title: `Upgrade your vocabulary`, body: showMeaning ? `${word.word} — ${word.english}` : `One sharp word for today: ${word.word}. Tap to see how it's used.` },
+      { title: `Heard "${word.word}" lately?`, body: showMeaning ? word.english : "Learn its meaning and real-life example in 10 seconds." },
+      { title: `Sound sharper today`, body: showMeaning ? `${word.word}: ${word.english}` : `Try fitting "${word.word}" into one conversation today.` },
+      { title: `Word spotlight: ${word.word}`, body: showMeaning ? word.english : "Tap to hear the pronunciation and save it." },
+    ],
+    usage: [
+      { title: `Use "${word.word}" in a sentence`, body: showMeaning ? word.english : "Think of a real moment where this word fits naturally." },
+      { title: `Real-life English: ${word.word}`, body: showMeaning ? word.english : "See a crisp example sentence and pronunciation." },
+      { title: `Say it better with "${word.word}"`, body: showMeaning ? word.english : "Tap to open today's example and 0.7× audio." },
+    ],
+    comparison: [
+      {
+        title: syn ? `"${word.word}" vs "${syn}"` : `What sets "${word.word}" apart?`,
+        body: showMeaning ? word.english : "Spot the subtle difference in 10 seconds.",
+      },
+      {
+        title: syn ? `Swap "${syn}" for "${word.word}"` : `Precision word: ${word.word}`,
+        body: showMeaning ? word.english : "Tap to compare shades of meaning.",
+      },
+    ],
+    quiz: [
+      { title: `30-sec vocab check`, body: `Can you nail "${word.word}" in a quick 5-question round?` },
+      { title: `Test your recall`, body: `Flip through today's flashcards — takes less than a minute.` },
+      { title: `Beat your last quiz score`, body: `Today's words are ready for a quick meaning & Hindi check.` },
+      { title: `Memory check: "${word.word}"`, body: `Still remember what it means? Tap to test yourself.` },
+      { title: `Rapid flashcard sprint`, body: `Swipe right on words you know, left on ones to review.` },
+    ],
   };
-  const choices = prompts[selected];
-  return choices[Math.floor(dayIndex / types.length) % choices.length]!;
+
+  if (type === "word_drop") {
+    return { title: word.word, body: word.english };
+  }
+
+  let bucket: Array<{ title: string; body: string }>;
+  if (type === "meaning") bucket = hooks.curiosity!;
+  else if (type === "usage") bucket = hooks.usage!;
+  else if (type === "comparison") bucket = hooks.comparison!;
+  else if (type === "quiz") bucket = hooks.quiz!;
+  else {
+    // "mixed": rotate across curiosity, usage, comparison, and quiz hooks so no two days feel identical
+    const all = [...hooks.curiosity!, ...hooks.usage!, ...hooks.comparison!, ...hooks.quiz!];
+    return all[seedIndex % all.length]!;
+  }
+  return bucket[seedIndex % bucket.length]!;
+}
+
+function makeStreakNudge(streak: number, seedIndex: number): { title: string; body: string } {
+  const templates = streak > 0
+    ? [
+        { title: `Protect your ${streak}-day streak`, body: "Swipe through a few words now to keep your rhythm alive." },
+        { title: `${streak} days strong`, body: "Two minutes tonight locks in today's vocabulary goal." },
+        { title: `Don't let your streak cool down`, body: `Keep your ${streak}-day run going before midnight.` },
+        { title: `Quick evening check-in`, body: `One short word session extends your ${streak}-day streak.` },
+        { title: `Your streak is waiting`, body: `Spend 60 seconds on Wordly to hit day ${streak + 1}.` },
+      ]
+    : [
+        { title: "Start a fresh streak today", body: "Scroll 5 new words in under two minutes." },
+        { title: "Turn scrolling into progress", body: "Today's vocabulary reel is ready whenever you are." },
+        { title: "Evening 2-minute habit", body: "Read a couple of words before bed — it sticks better." },
+        { title: "Your daily words are waiting", body: "Open Wordly for a quick calm read." },
+      ];
+  return templates[seedIndex % templates.length]!;
+}
+
+function makeQuizNudge(word: NotificationWord, seedIndex: number): { title: string; body: string } {
+  const templates = [
+    { title: "Quick vocabulary test", body: `Ready to test "${word.word}" and today's reel words?` },
+    { title: "60-second flashcard drill", body: "Flip & swipe your words to lock them into memory." },
+    { title: `Can you recall "${word.word}"?`, body: "Take a fast quiz and earn bonus XP." },
+    { title: "Afternoon recall boost", body: "Active recall beats rereading — try a 5-word quiz." },
+    { title: "Sharpen your recall", body: `Check your accuracy on "${word.word}" and 4 more words.` },
+    { title: "Daily test unlocked", body: "Test today's vocabulary and level up your rank." },
+  ];
+  return templates[seedIndex % templates.length]!;
+}
+
+/**
+ * Compute evenly spaced hours across the waking day (capped between 07:00 and 21:30)
+ * starting from the user's chosen base time.
+ */
+function buildWordDropTimes(baseHour: number, baseMinute: number, count: number): Array<{ hour: number; minute: number }> {
+  if (count <= 0) return [];
+  if (count === 1) return [{ hour: baseHour, minute: baseMinute }];
+  const startMins = Math.max(7 * 60, Math.min(18 * 60, baseHour * 60 + baseMinute));
+  const endMins = Math.min(21 * 60 + 30, Math.max(startMins + (count - 1) * 90, 20 * 60 + 30));
+  const step = Math.floor((endMins - startMins) / (count - 1));
+  return Array.from({ length: count }, (_, idx) => {
+    const total = Math.min(22 * 60, startMins + idx * step);
+    return { hour: Math.floor(total / 60), minute: total % 60 };
+  });
 }
 
 export async function scheduleDailyCuriosityNotifications(
@@ -139,7 +235,9 @@ export async function scheduleDailyCuriosityNotifications(
   words: NotificationWord[],
   learnerKey: string,
 ): Promise<{ ok: boolean; count: number; reason?: string }> {
-  if (!Capacitor.isNativePlatform()) return { ok: false, count: 0, reason: "Notifications require the installed Android app." };
+  if (!Capacitor.isNativePlatform()) {
+    return { ok: false, count: 0, reason: "Notifications require the installed Android app." };
+  }
 
   try {
     await LocalNotifications.cancel({ notifications: NOTIFICATION_IDS.map((id) => ({ id })) });
@@ -148,20 +246,36 @@ export async function scheduleDailyCuriosityNotifications(
 
     let permissions = await LocalNotifications.checkPermissions();
     if (permissions.display !== "granted") permissions = await LocalNotifications.requestPermissions();
-    if (permissions.display !== "granted") return { ok: false, count: 0, reason: "Notification permission was not granted on this device." };
+    if (permissions.display !== "granted") {
+      return { ok: false, count: 0, reason: "Notification permission was not granted on this device." };
+    }
+
+    await LocalNotifications.createChannel({
+      id: "wordly-word-drops",
+      name: "Daily word drops",
+      description: "Quick word and meaning cards from your daily goal.",
+      importance: 3 as never,
+      vibration: false,
+      lights: false,
+    });
 
     await LocalNotifications.createChannel({
       id: "wordly-daily-word",
-      name: "Daily word",
-      description: "A quiet daily vocabulary prompt from Wordly.",
-      importance: 2 as never,
+      name: "Wordly reminders",
+      description: "Streak nudges, vocabulary quizzes, and discovery prompts.",
+      importance: 3 as never,
       vibration: false,
       lights: false,
     });
 
     const [hourValue, minuteValue] = settings.time.split(":").map(Number);
-    const hour = Math.max(0, Math.min(23, Number.isFinite(hourValue) ? hourValue : 8));
-    const minute = Math.max(0, Math.min(59, Number.isFinite(minuteValue) ? minuteValue : 0));
+    const baseHour = Math.max(0, Math.min(23, Number.isFinite(hourValue) ? hourValue : 8));
+    const baseMinute = Math.max(0, Math.min(59, Number.isFinite(minuteValue) ? minuteValue : 30));
+    const wordsPerDay = Math.max(0, Math.min(5, Math.trunc(settings.wordsPerDay ?? 3)));
+    const streakReminder = settings.streakReminder !== false;
+    const quizReminder = settings.quizReminder !== false;
+    const currentStreak = Math.max(0, Math.trunc(settings.currentStreak ?? 0));
+
     const now = new Date();
     const notifications: Array<{
       id: number;
@@ -172,43 +286,111 @@ export async function scheduleDailyCuriosityNotifications(
       color: string;
       autoCancel: boolean;
       schedule: { at: Date; allowWhileIdle: boolean };
-      extra: { wordId: string; dateKey: string };
+      extra: { wordId: string; dateKey: string; kind: string };
       isExactNotification: boolean;
     }> = [];
 
-    let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute, 0, 0);
-    if (cursor.getTime() <= now.getTime()) cursor.setDate(cursor.getDate() + 1);
-    let dayIndex = 0;
-    let attempts = 0;
-    while (notifications.length < NOTIFICATION_IDS.length && attempts < 90) {
-      const scheduledAt = new Date(cursor);
-      if (shouldNotifyOn(scheduledAt, settings.frequency)) {
-        const dateKey = localDateKey(scheduledAt);
-        const [year, month, day] = dateKey.split("-").map(Number);
-        const dayNumber = Math.floor(Date.UTC(year!, month! - 1, day!) / 86_400_000);
-        const wordIndex = (stableHash(learnerKey) + dayNumber) % words.length;
-        const word = words[wordIndex]!;
-        const title = makePrompt(settings.type, word, dayIndex);
-        const body = settings.showMeaning ? `${word.word} · ${word.english}` : word.word;
-        notifications.push({
-          id: NOTIFICATION_IDS[notifications.length]!,
-          title,
-          body,
-          channelId: "wordly-daily-word",
-          smallIcon: "ic_stat_wordly",
-          color: "#7650B8",
-          autoCancel: true,
-          schedule: { at: scheduledAt, allowWhileIdle: false },
-          extra: { wordId: word.id, dateKey },
-          isExactNotification: false,
+    const pushNotif = (
+      at: Date,
+      title: string,
+      body: string,
+      channelId: string,
+      wordId: string,
+      dateKey: string,
+      kind: string,
+    ) => {
+      if (at.getTime() <= now.getTime() + 15_000) return;
+      if (notifications.length >= MAX_SCHEDULED_NOTIFICATIONS) return;
+      const id = NOTIFICATION_IDS[notifications.length];
+      if (id === undefined) return;
+      notifications.push({
+        id,
+        title,
+        body,
+        channelId,
+        smallIcon: "ic_stat_wordly",
+        color: "#19181D",
+        autoCancel: true,
+        schedule: { at, allowWhileIdle: false },
+        extra: { wordId, dateKey, kind },
+        isExactNotification: false,
+      });
+    };
+
+    const wordDropSlots = buildWordDropTimes(baseHour, baseMinute, wordsPerDay);
+    const learnerSeed = stableHash(learnerKey);
+    const daysHorizon = 14;
+
+    for (let dayOffset = 0; dayOffset < daysHorizon && notifications.length < MAX_SCHEDULED_NOTIFICATIONS; dayOffset += 1) {
+      const dayCursor = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, 12, 0, 0, 0);
+      if (!shouldNotifyOn(dayCursor, settings.frequency)) continue;
+
+      const dateKey = localDateKey(dayCursor);
+      const [year, month, day] = dateKey.split("-").map(Number);
+      const dayNumber = Math.floor(Date.UTC(year!, month! - 1, day!) / 86_400_000);
+
+      // 1) Multiple daily-goal Word + Meaning Drops (pure word & meaning, super scannable!)
+      if (wordDropSlots.length > 0) {
+        wordDropSlots.forEach((slot, slotIdx) => {
+          // For today (dayOffset === 0), pull directly from the leading daily-goal words in order;
+          // for upcoming days, stride cleanly through the word pool with zero repeats.
+          const wordIdx = dayOffset === 0
+            ? slotIdx % words.length
+            : (learnerSeed + dayNumber * 7 + slotIdx) % words.length;
+          const word = words[wordIdx]!;
+          const scheduledAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), slot.hour, slot.minute, 0, 0);
+          if (settings.type === "word_drop" || slotIdx > 0 || wordsPerDay >= 2) {
+            // Clean Word + Meaning card right in the notification shade!
+            pushNotif(
+              scheduledAt,
+              word.word,
+              word.english,
+              "wordly-word-drops",
+              word.id,
+              dateKey,
+              "word_drop",
+            );
+          } else {
+            const hook = makeEngagingHook(settings.type, word, dayOffset + slotIdx, settings.showMeaning);
+            pushNotif(
+              scheduledAt,
+              hook.title,
+              hook.body,
+              "wordly-daily-word",
+              word.id,
+              dateKey,
+              "curiosity",
+            );
+          }
         });
-        dayIndex += 1;
+      } else {
+        // Fallback single engaging prompt at base time if wordsPerDay is 0
+        const wordIdx = (learnerSeed + dayNumber) % words.length;
+        const word = words[wordIdx]!;
+        const scheduledAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), baseHour, baseMinute, 0, 0);
+        const hook = makeEngagingHook(settings.type, word, dayOffset, settings.showMeaning);
+        pushNotif(scheduledAt, hook.title, hook.body, "wordly-daily-word", word.id, dateKey, "prompt");
       }
-      cursor.setDate(cursor.getDate() + 1);
-      attempts += 1;
+
+      // 2) Afternoon Quiz & Vocab Challenge reminder (17:15)
+      if (quizReminder) {
+        const quizWord = words[(dayOffset === 0 ? 0 : (learnerSeed + dayNumber + 3)) % words.length]!;
+        const quizAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), 17, 15, 0, 0);
+        const quizCopy = makeQuizNudge(quizWord, dayNumber + dayOffset);
+        pushNotif(quizAt, quizCopy.title, quizCopy.body, "wordly-daily-word", quizWord.id, dateKey, "quiz");
+      }
+
+      // 3) Evening Streak Protection nudge (20:45)
+      if (streakReminder) {
+        const streakAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), 20, 45, 0, 0);
+        const streakCopy = makeStreakNudge(currentStreak, dayNumber + dayOffset);
+        pushNotif(streakAt, streakCopy.title, streakCopy.body, "wordly-daily-word", words[0]!.id, dateKey, "streak");
+      }
     }
 
-    if (!notifications.length) return { ok: false, count: 0, reason: "No notification dates matched this schedule." };
+    if (!notifications.length) {
+      return { ok: false, count: 0, reason: "No upcoming notification slots matched this schedule." };
+    }
     await LocalNotifications.schedule({ notifications });
     return { ok: true, count: notifications.length };
   } catch (error) {
