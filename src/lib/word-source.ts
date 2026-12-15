@@ -29,6 +29,8 @@ interface DictionaryDefinition {
 
 interface DictionaryMeaning {
   definitions?: DictionaryDefinition[];
+  synonyms?: string[];
+  antonyms?: string[];
 }
 
 interface DictionaryPhonetic {
@@ -199,14 +201,23 @@ async function enrichCandidate(candidate: DatamuseWord, options: WordSearchOptio
   if (!english) return null;
 
   const category = getCategory(`${options.category ?? ""} ${word} ${english}`, options);
-  const synonyms = Array.from(new Set([
+  const meaningSyns = (dictionary?.meanings ?? []).flatMap((meaning) => meaning.synonyms ?? []);
+  const meaningAnts = (dictionary?.meanings ?? []).flatMap((meaning) => meaning.antonyms ?? []);
+  let synonyms = normaliseRelationWords([
+    ...meaningSyns,
     ...(firstDefinition?.synonyms ?? []),
     ...definitions.flatMap((item) => item.synonyms ?? []),
-  ].map(cleanText).filter(Boolean))).slice(0, 4);
-  const antonyms = Array.from(new Set([
+  ], word, 4);
+  let antonyms = normaliseRelationWords([
+    ...meaningAnts,
     ...(firstDefinition?.antonyms ?? []),
     ...definitions.flatMap((item) => item.antonyms ?? []),
-  ].map(cleanText).filter(Boolean))).slice(0, 4);
+  ], word, 4);
+  if (synonyms.length === 0 || antonyms.length === 0) {
+    const extra = await fetchWordRelations(word, synonyms.length === 0, antonyms.length === 0);
+    if (synonyms.length === 0) synonyms = extra.synonyms;
+    if (antonyms.length === 0) antonyms = extra.antonyms;
+  }
   const phonetic = dictionary?.phonetic
     ?? dictionary?.phonetics?.find((item) => item.text)?.text
     ?? candidate.tags?.find((tag) => tag.startsWith("pron:"))?.replace("pron:", "")
@@ -420,24 +431,19 @@ export async function lookupCustomWordDetails(rawWord: string): Promise<CustomWo
   const example = cleanText(
     definitions.find((item) => Boolean(item.example?.trim()))?.example ?? "",
   );
-  const synonyms = Array.from(
-    new Set(
-      definitions
-        .flatMap((item) => item.synonyms ?? [])
-        .map((s) => cleanText(s))
-        .filter(Boolean)
-        .map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
-    ),
-  ).slice(0, 4);
-  const antonyms = Array.from(
-    new Set(
-      definitions
-        .flatMap((item) => item.antonyms ?? [])
-        .map((s) => cleanText(s))
-        .filter(Boolean)
-        .map((s) => s.charAt(0).toUpperCase() + s.slice(1)),
-    ),
-  ).slice(0, 3);
+  let synonyms = normaliseRelationWords([
+    ...meanings.flatMap((m) => m.synonyms ?? []),
+    ...definitions.flatMap((item) => item.synonyms ?? []),
+  ], cleaned, 4);
+  let antonyms = normaliseRelationWords([
+    ...meanings.flatMap((m) => m.antonyms ?? []),
+    ...definitions.flatMap((item) => item.antonyms ?? []),
+  ], cleaned, 3);
+  if (synonyms.length === 0 || antonyms.length === 0) {
+    const extra = await fetchWordRelations(cleaned, synonyms.length === 0, antonyms.length === 0);
+    if (synonyms.length === 0) synonyms = extra.synonyms.slice(0, 4);
+    if (antonyms.length === 0) antonyms = extra.antonyms.slice(0, 3);
+  }
   const hindi = await translateDefinitionToHindi(english);
   const displayWord = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
   return {
@@ -449,4 +455,67 @@ export async function lookupCustomWordDetails(rawWord: string): Promise<CustomWo
     synonyms,
     antonyms,
   };
+}
+
+const relationsCache = new Map<string, { synonyms: string[]; antonyms: string[] }>();
+
+function normaliseRelationWords(rawList: string[], excludeWord: string, limit: number): string[] {
+  const excluded = cleanText(excludeWord).toLowerCase();
+  const seen = new Set<string>();
+  const output: string[] = [];
+  for (const raw of rawList) {
+    const item = cleanText(raw);
+    if (!item || item.length > 32) continue;
+    const key = item.toLowerCase();
+    if (key === excluded || seen.has(key)) continue;
+    seen.add(key);
+    output.push(item.charAt(0).toUpperCase() + item.slice(1));
+    if (output.length >= limit) break;
+  }
+  return output;
+}
+
+/**
+ * Fetch real synonyms & antonyms for a word via Datamuse (rel_syn / rel_ant + ml fallback).
+ */
+export async function fetchWordRelations(
+  rawWord: string,
+  needSynonyms = true,
+  needAntonyms = true,
+): Promise<{ synonyms: string[]; antonyms: string[] }> {
+  const key = cleanText(rawWord).toLowerCase();
+  if (!key || (typeof navigator !== "undefined" && !navigator.onLine)) {
+    return { synonyms: [], antonyms: [] };
+  }
+  const cached = relationsCache.get(key);
+  if (cached && (!needSynonyms || cached.synonyms.length > 0) && (!needAntonyms || cached.antonyms.length > 0)) {
+    return cached;
+  }
+
+  const [synRes, antRes] = await Promise.all([
+    needSynonyms
+      ? getJson<DatamuseWord[]>(`${DATAMUSE_BASE}/words?${new URLSearchParams({ rel_syn: key, max: "8" })}`).catch(() => [])
+      : Promise.resolve([]),
+    needAntonyms
+      ? getJson<DatamuseWord[]>(`${DATAMUSE_BASE}/words?${new URLSearchParams({ rel_ant: key, max: "8" })}`).catch(() => [])
+      : Promise.resolve([]),
+  ]);
+
+  let synonyms = normaliseRelationWords(synRes.map((item) => item.word ?? ""), key, 4);
+  const antonyms = normaliseRelationWords(antRes.map((item) => item.word ?? ""), key, 4);
+
+  // If rel_syn returned nothing (common for gerunds/derived words like "grouping"), fall back to Datamuse means-like (ml).
+  if (needSynonyms && synonyms.length === 0) {
+    const mlRes = await getJson<DatamuseWord[]>(
+      `${DATAMUSE_BASE}/words?${new URLSearchParams({ ml: key, max: "8" })}`,
+    ).catch(() => []);
+    synonyms = normaliseRelationWords(mlRes.map((item) => item.word ?? ""), key, 4);
+  }
+
+  const merged = {
+    synonyms: synonyms.length ? synonyms : (cached?.synonyms ?? []),
+    antonyms: antonyms.length ? antonyms : (cached?.antonyms ?? []),
+  };
+  relationsCache.set(key, merged);
+  return merged;
 }

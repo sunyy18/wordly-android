@@ -109,7 +109,7 @@ import {
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
 import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMasteryLevel, getRecallAccuracy, type RecallStat, type ReviewGrade, type ReviewScheduleEntry } from "@/lib/learning-engine";
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
-import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
+import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
 import { isNativeWordly, performHaptic, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
@@ -177,7 +177,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.7.0";
+const SETTINGS_VERSION = "6.7.1";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -1256,6 +1256,30 @@ function Index() {
     const timer = window.setTimeout(() => setToastNotice(null), toastNotice.kind === "error" ? 3200 : 2400);
     return () => window.clearTimeout(timer);
   }, [toastNotice]);
+
+  // If a word opened in details has empty synonyms or antonyms (e.g. online search result), fill them automatically.
+  useEffect(() => {
+    if (!modalWord) return;
+    const needSyn = !modalWord.synonyms || modalWord.synonyms.length === 0;
+    const needAnt = !modalWord.antonyms || modalWord.antonyms.length === 0;
+    if (!needSyn && !needAnt) return;
+    let cancelled = false;
+    void fetchWordRelations(modalWord.word, needSyn, needAnt).then((rels) => {
+      if (cancelled) return;
+      if (!rels.synonyms.length && !rels.antonyms.length) return;
+      const updatedWord: VocabularyWord = {
+        ...modalWord,
+        synonyms: needSyn && rels.synonyms.length ? rels.synonyms : modalWord.synonyms,
+        antonyms: needAnt && rels.antonyms.length ? rels.antonyms : modalWord.antonyms,
+      };
+      setModalWord((cur) => (cur && cur.id === modalWord.id ? updatedWord : cur));
+      setApp((prev) => ({
+        ...prev,
+        remoteWords: (prev.remoteWords ?? []).map((w) => (w.id === updatedWord.id ? updatedWord : w)),
+      }));
+    });
+    return () => { cancelled = true; };
+  }, [modalWord?.id]);
 
   // Congratulate the learner whenever earned XP promotes them to a new level.
   useEffect(() => {
@@ -4299,7 +4323,10 @@ function Index() {
     const usageDetails = modalWord ? getWordUsageDetails(modalWord.id) : null;
     const modalMastery = modalWord ? getMasteryLevel(app.recallStats?.[modalWord.id]) : "New";
     if (modalWord) return <Modal onClose={() => setModalWord(null)} title={modalWord.word}>
-      <div className="worldly-tag-row"><span className="worldly-tag">{modalWord.difficulty}</span><span className="worldly-tag">{modalWord.category}</span><span className="worldly-tag">Mastery · {modalMastery}</span></div>{app.preferences.pronunciation && <p className="worldly-pronounce" style={{ marginTop: 15 }}>{modalWord.pronunciation}</p>}<p style={{ margin: "10px 0", color: "var(--foreground)", fontSize: 16, lineHeight: 1.6 }}>{modalWord.english}</p>{app.preferences.hindi && <p lang="hi">{modalWord.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}{app.preferences.examples && (modalWord.example ? <blockquote className="worldly-example">“{modalWord.example}”</blockquote> : <p className="worldly-modal-body">No example is available yet.</p>)}{(app.preferences.synonyms || app.preferences.antonyms) && <div style={{ marginTop: 17 }}>{app.preferences.synonyms && <><p className="worldly-kicker" style={{ marginBottom: 8 }}>SIMILAR</p><div className="worldly-tag-row">{modalWord.synonyms.map((word) => <span key={word} className="worldly-tag">{word}</span>)}</div></>}{app.preferences.antonyms && <><p className="worldly-kicker" style={{ margin: "14px 0 8px" }}>OPPOSITE</p><div className="worldly-tag-row">{modalWord.antonyms.map((word) => <span key={word} className="worldly-tag">{word}</span>)}</div></>}</div>}
+      <div className="worldly-tag-row"><span className="worldly-tag">{modalWord.difficulty}</span><span className="worldly-tag">{modalWord.category}</span><span className="worldly-tag">Mastery · {modalMastery}</span></div>{app.preferences.pronunciation && <p className="worldly-pronounce" style={{ marginTop: 15 }}>{modalWord.pronunciation}</p>}<p style={{ margin: "10px 0", color: "var(--foreground)", fontSize: 16, lineHeight: 1.6 }}>{modalWord.english}</p>{app.preferences.hindi && <p lang="hi">{modalWord.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}{app.preferences.examples && (modalWord.example ? <blockquote className="worldly-example">“{modalWord.example}”</blockquote> : <p className="worldly-modal-body">No example is available yet.</p>)}{(app.preferences.synonyms || app.preferences.antonyms) && (modalWord.synonyms.length > 0 || modalWord.antonyms.length > 0) && <div className="worldly-modal-relations">
+        {app.preferences.synonyms && modalWord.synonyms.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label" style={{ marginBottom: 8 }}>Similar</p><div className="worldly-tag-row">{modalWord.synonyms.map((syn) => <button type="button" key={syn} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(syn); }}>{syn}</button>)}</div></div>}
+        {app.preferences.antonyms && modalWord.antonyms.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label" style={{ marginBottom: 8 }}>Opposite</p><div className="worldly-tag-row">{modalWord.antonyms.map((ant) => <button type="button" key={ant} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(ant); }}>{ant}</button>)}</div></div>}
+      </div>}
       {usageDetails && <section className="worldly-usage-details">
         <h3>Real-life usage</h3>
         <div><strong>Common combinations</strong><div className="worldly-tag-row">{usageDetails.collocations.map((item) => <span className="worldly-tag" key={item}>{item}</span>)}</div></div>

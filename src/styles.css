@@ -12650,3 +12650,167 @@ button.worldly-milestone-pill:active {
   font-size: 13.5px !important;
   font-weight: 560 !important;
 }
+
+
+/* ==========================================================================
+   WORDLY V6.7.1 — Restore Original Violet Theme ONLY for:
+   1) App Intro / Onboarding Question Flow
+   3) Settings -> Appearance Options (All 6 Option Groups)
+   4) Settings -> About Wordly Brand Card
+   ========================================================================== */
+
+/* 1) Restore Old Violet Theme ONLY in App Intro / Onboarding Section */
+.worldly-onboarding-app {
+  --primary: #7838C8 !important;
+  --primary-foreground: #FFFFFF !important;
+  --lavender-soft: #EFE5FB !important;
+}
+html.dark .worldly-onboarding-app {
+  --primary: #C5A0F4 !important;
+  --primary-foreground: #221730 !important;
+  --lavender-soft: #3D2E50 !important;
+}
+.worldly-onboarding-app .worldly-onboard-wordmark {
+  color: #7838C8 !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-wordmark {
+  color: #C5A0F4 !important;
+}
+.worldly-onboarding-app .worldly-onboard-progress span {
+  background: linear-gradient(90deg, #6E2ED0, #8F4BF4) !important;
+}
+.worldly-onboarding-app .worldly-onboard-choice,
+.worldly-onboarding-app .worldly-option-card,
+.worldly-onboarding-app .worldly-goal-meter {
+  background: var(--card) !important;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 2px 10px rgb(28 16 48 / 4%) !important;
+}
+.worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"],
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"] {
+  background: #EFE5FB !important;
+  border: 1.5px solid #7838C8 !important;
+  color: #5B24A8 !important;
+}
+.worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"] *,
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"] * {
+  color: #5B24A8 !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"],
+html.dark .worldly-onboarding-app .worldly-option-card[aria-pressed="true"] {
+  background: #3D2E50 !important;
+  border: 1.5px solid #C5A0F4 !important;
+  color: #EFE5FB !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"] *,
+html.dark .worldly-onboarding-app .worldly-option-card[aria-pressed="true"] * {
+  color: #EFE5FB !important;
+}
+.worldly-onboarding-app .worldly-onboard-back {
+  background: var(--card) !important;
+  border: 1px solid color-mix(in oklab, var(--border) 90%, transparent) !important;
+  color: var(--foreground) !important;
+  border-radius: 18px !important;
+}
+.worldly-onboarding-app .worldly-onboard-next {
+  background: linear-gradient(135deg, #6928CE, #853FF5) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 22px rgb(120 56 200 / 28%) !important;
+}
+.worldly-onboarding-app .worldly-meter-needle {
+  background: #7838C8 !important;
+}
+html.dark .worldly-onboarding-app .worldly-meter-needle {
+  background: #C5A0F4 !important;
+}
+
+/* 3) Restore Previous Theme in Appearance Category on ALL Options */
+.worldly-app .worldly-customisation-panel .worldly-theme-option,
+.worldly-app .worldly-customisation-panel .worldly-combo-option,
+.worldly-app .worldly-customisation-panel .worldly-swatch-option,
+.worldly-app .worldly-customisation-panel .worldly-accent-option,
+.worldly-app .worldly-customisation-panel .worldly-font-choice,
+.worldly-app .worldly-customisation-panel .worldly-text-size-option {
+  background: var(--card) !important;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent) !important;
+  color: var(--foreground) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 4%) !important;
+}
+html.dark .worldly-app .worldly-customisation-panel .worldly-theme-option,
+html.dark .worldly-app .worldly-customisation-panel .worldly-combo-option,
+html.dark .worldly-app .worldly-customisation-panel .worldly-swatch-option,
+html.dark .worldly-app .worldly-customisation-panel .worldly-accent-option,
+html.dark .worldly-app .worldly-customisation-panel .worldly-font-choice,
+html.dark .worldly-app .worldly-customisation-panel .worldly-text-size-option {
+  background: color-mix(in oklab, var(--card) 92%, #ffffff 4%) !important;
+  border-color: rgb(255 255 255 / 12%) !important;
+}
+.worldly-app .worldly-customisation-panel .worldly-theme-option[aria-pressed="true"],
+.worldly-app .worldly-customisation-panel .worldly-combo-option[aria-pressed="true"],
+.worldly-app .worldly-customisation-panel .worldly-swatch-option[aria-pressed="true"],
+.worldly-app .worldly-customisation-panel .worldly-accent-option[aria-pressed="true"],
+.worldly-app .worldly-customisation-panel .worldly-font-choice[aria-pressed="true"],
+.worldly-app .worldly-customisation-panel .worldly-text-size-option[aria-pressed="true"] {
+  background: var(--worldly-accent-soft, #EFE5FB) !important;
+  border: 1.5px solid var(--worldly-accent, #7838C8) !important;
+  color: var(--worldly-accent, #7838C8) !important;
+}
+.worldly-app .worldly-customisation-panel .worldly-theme-option[aria-pressed="true"] *,
+.worldly-app .worldly-customisation-panel .worldly-combo-option[aria-pressed="true"] *,
+.worldly-app .worldly-customisation-panel .worldly-swatch-option[aria-pressed="true"] *,
+.worldly-app .worldly-customisation-panel .worldly-accent-option[aria-pressed="true"] *,
+.worldly-app .worldly-customisation-panel .worldly-font-choice[aria-pressed="true"] *,
+.worldly-app .worldly-customisation-panel .worldly-text-size-option[aria-pressed="true"] * {
+  color: var(--worldly-accent, #7838C8) !important;
+}
+html.dark .worldly-app .worldly-customisation-panel .worldly-theme-option[aria-pressed="true"],
+html.dark .worldly-app .worldly-customisation-panel .worldly-combo-option[aria-pressed="true"],
+html.dark .worldly-app .worldly-customisation-panel .worldly-swatch-option[aria-pressed="true"],
+html.dark .worldly-app .worldly-customisation-panel .worldly-accent-option[aria-pressed="true"],
+html.dark .worldly-app .worldly-customisation-panel .worldly-font-choice[aria-pressed="true"],
+html.dark .worldly-app .worldly-customisation-panel .worldly-text-size-option[aria-pressed="true"] {
+  background: var(--worldly-accent-soft, #3D2E50) !important;
+  border: 1.5px solid var(--worldly-accent, #C5A0F4) !important;
+  color: var(--worldly-accent, #C5A0F4) !important;
+}
+html.dark .worldly-app .worldly-customisation-panel .worldly-theme-option[aria-pressed="true"] *,
+html.dark .worldly-app .worldly-customisation-panel .worldly-combo-option[aria-pressed="true"] *,
+html.dark .worldly-app .worldly-customisation-panel .worldly-swatch-option[aria-pressed="true"] *,
+html.dark .worldly-app .worldly-customisation-panel .worldly-accent-option[aria-pressed="true"] *,
+html.dark .worldly-app .worldly-customisation-panel .worldly-font-choice[aria-pressed="true"] *,
+html.dark .worldly-app .worldly-customisation-panel .worldly-text-size-option[aria-pressed="true"] * {
+  color: var(--worldly-accent, #C5A0F4) !important;
+}
+.worldly-app .worldly-customisation-panel .worldly-custom-accordion.is-open {
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, #7838C8) 34%, transparent) !important;
+}
+
+/* 4) Restore Original Purple Wordly Hero Card Colour in Settings -> About */
+.worldly-app .worldly-about-hero-box {
+  background: linear-gradient(135deg, #5A18D9 0%, #7F03F8 55%, #9B54FF 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 26px !important;
+  box-shadow: 0 12px 30px rgb(127 3 248 / 24%) !important;
+}
+html.dark .worldly-app .worldly-about-hero-box {
+  background: linear-gradient(135deg, #321666 0%, #571EC4 55%, #7633E0 100%) !important;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 35%) !important;
+}
+.worldly-app .worldly-about-hero-title {
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-about-hero-version {
+  color: rgb(255 255 255 / 84%) !important;
+  opacity: 1 !important;
+}
+
+/* 2) Word Details Modal Similar & Opposite spacing */
+.worldly-modal-relations {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
