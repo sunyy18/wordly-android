@@ -212,15 +212,15 @@ export function AuthScreen({
     }
   }
 
-  return <main className={`worldly-auth-screen ${animateFromSplash ? "is-from-splash" : ""}`}>
+  return <main className={`worldly-auth-screen worldly-auth-minimal ${animateFromSplash ? "is-from-splash" : ""}`}>
     <div className="worldly-auth-content">
       <header className="worldly-auth-brand worldly-auth-brand-lift"><span>wordly</span></header>
       <div className="worldly-auth-reveal">
         <section className="worldly-auth-intro">
-          <h1>{mode === "signin" ? "Sign in" : "Create account"}</h1>
-          <p>{mode === "signin" ? "Sync your words and progress." : "Save your progress across devices."}</p>
+          <h1>{mode === "signin" ? "Welcome back" : "Create account"}</h1>
+          <p>{mode === "signin" ? "Sign in to sync your words and streak." : "Keep your vocabulary synced across devices."}</p>
         </section>
-        <section className="worldly-auth-panel" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
+        <section className="worldly-auth-panel worldly-auth-borderless" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
           <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
             <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => { setMode("signin"); setError(""); setNotice(""); }}>Sign in</button>
             <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Sign up</button>
@@ -249,16 +249,16 @@ export function AuthScreen({
               </span>
             </label>}
             {mode === "signin" && <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}
-            {error && <p className="worldly-auth-message is-error" role="alert"><AlertCircle size={15} /><span>{error}</span></p>}
-            {notice && <p className="worldly-auth-message is-notice" role="status"><CheckCircle2 size={15} /><span>{notice}</span></p>}
-            <button className="worldly-auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}<ArrowRight size={18} /></button>
+            {error && <div className="worldly-inline-banner is-error" role="alert"><span className="worldly-inline-banner-icon"><AlertCircle size={15} /></span><span>{error}</span></div>}
+            {notice && <div className="worldly-inline-banner is-success" role="status"><span className="worldly-inline-banner-icon"><CheckCircle2 size={15} /></span><span>{notice}</span></div>}
+            <button className="worldly-auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}<ArrowRight size={17} /></button>
           </form>
-          <div className="worldly-auth-divider"><span>OR</span></div>
+          <div className="worldly-auth-divider"><span>or</span></div>
           <button type="button" className="worldly-auth-google" onClick={signInWithGoogle} disabled={busy}>
             <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.47-4.13 7.12-10.21 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.86-5.86l-7.65-5.94c-2.13 1.43-4.85 2.28-8.21 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
             Continue with Google
           </button>
-          <button type="button" className="worldly-auth-guest" onClick={onGuest}>Continue as guest <ArrowRight size={16} /></button>
+          <button type="button" className="worldly-auth-guest-link" onClick={onGuest}>Continue as guest</button>
         </section>
       </div>
     </div>

@@ -1,14 +1,20 @@
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Download, type LucideIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  Bookmark,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Flame,
+  Layers,
+  ShieldCheck,
+  Volume2,
+  X,
+} from "lucide-react";
 import type { NativeUpdateInfo } from "@/lib/native-updater";
-
-export interface TutorialStepItem {
-  title: string;
-  body: string;
-  selector: string;
-  showSwipeArrows: boolean;
-  icon: LucideIcon;
-}
 
 export function SplashScreen() {
   return (
@@ -20,7 +26,7 @@ export function SplashScreen() {
           </span>
         ))}
       </h1>
-      <p className="worldly-splash-tagline">turn scrolling into productive</p>
+      <p className="worldly-splash-tagline">Scroll smarter.</p>
     </div>
   );
 }
@@ -84,121 +90,195 @@ export function AppUpdatePrompt({
   );
 }
 
-export function AppGuide({
-  step,
-  total,
-  content,
-  onPrev,
-  onNext,
-  onSkip,
+const GUIDE_SLIDES = [
+  {
+    id: "swipe",
+    kicker: "DAILY REEL",
+    title: "Swipe to discover",
+    body: "Scroll up for a fresh word, or down to revisit the last one. One calm card at a time.",
+  },
+  {
+    id: "actions",
+    kicker: "QUICK GESTURES",
+    title: "Double-tap & listen",
+    body: "Double-tap anywhere to save a word, hear real pronunciation, or tap 0.7× for slow speed.",
+  },
+  {
+    id: "practice",
+    kicker: "RETAIN FASTER",
+    title: "Flashcards & practice",
+    body: "Flip cards, swipe right when you know a word, or add your own custom words in Explore.",
+  },
+  {
+    id: "streak",
+    kicker: "DAILY HABIT",
+    title: "Streak & home widget",
+    body: "Keep your streak alive with weekly Streak Freezes and pin today's word to your home screen.",
+  },
+] as const;
+
+export function StartingGuide({
+  onFinish,
+  onHaptic,
 }: {
-  step: number;
-  total: number;
-  content: TutorialStepItem;
-  onPrev: () => void;
-  onNext: () => void;
-  onSkip: () => void;
+  onFinish: () => void;
+  onHaptic?: () => void;
 }) {
-  const [box, setBox] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
+  const [step, setStep] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
+  const total = GUIDE_SLIDES.length;
+  const slide = GUIDE_SLIDES[step] ?? GUIDE_SLIDES[0];
 
-  useEffect(() => {
-    const measure = () => {
-      const target = document.querySelector<HTMLElement>(content.selector);
-      if (!target) {
-        setBox(null);
-        return;
-      }
-      const r = target.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) {
-        setBox(null);
-        return;
-      }
-      const isNav = content.selector.includes("data-nav-tab");
-      const pad = isNav ? 6 : 10;
-      const top = Math.max(8, r.top - pad);
-      const left = Math.max(8, r.left - pad);
-      const right = Math.min(window.innerWidth - 8, r.right + pad);
-      const bottom = Math.min(window.innerHeight - 8, r.bottom + pad);
-      setBox({
-        top,
-        left,
-        width: Math.max(32, right - left),
-        height: Math.max(32, bottom - top),
-      });
-    };
-    measure();
-    const raf = window.requestAnimationFrame(measure);
-    const timer = window.setTimeout(measure, 160);
-    window.addEventListener("resize", measure);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", measure);
-    };
-  }, [content.selector, step]);
+  const goNext = () => {
+    if (step >= total - 1) {
+      onFinish();
+    } else {
+      setStep((s) => Math.min(total - 1, s + 1));
+    }
+  };
 
-  const placeCardAtTop = Boolean(box && box.top + box.height / 2 > window.innerHeight * 0.56);
-  const Icon = content.icon;
+  const goPrev = () => {
+    if (step > 0) {
+      onHaptic?.();
+      setStep((s) => Math.max(0, s - 1));
+    }
+  };
 
   return (
-    <div className="worldly-guide-root" role="dialog" aria-modal="true" aria-labelledby="guide-step-title">
-      {box ? (
-        <>
-          <div className="worldly-guide-blur" style={{ top: 0, left: 0, right: 0, height: `${box.top}px` }} />
-          <div className="worldly-guide-blur" style={{ top: `${box.top + box.height}px`, left: 0, right: 0, bottom: 0 }} />
-          <div className="worldly-guide-blur" style={{ top: `${box.top}px`, left: 0, width: `${box.left}px`, height: `${box.height}px` }} />
-          <div className="worldly-guide-blur" style={{ top: `${box.top}px`, left: `${box.left + box.width}px`, right: 0, height: `${box.height}px` }} />
-          <div
-            className="worldly-guide-highlight"
-            style={{ top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px` }}
-            aria-hidden="true"
-          />
-        </>
-      ) : (
-        <div className="worldly-guide-blur" style={{ inset: 0 }} />
-      )}
-
-      {content.showSwipeArrows && (
-        <div className="worldly-guide-swipe-pill" aria-hidden="true">
-          <ArrowUp size={18} className="worldly-guide-arrow-up" />
-          <span>Swipe</span>
-          <ArrowDown size={18} className="worldly-guide-arrow-down" />
-        </div>
-      )}
-
-      <section className={`worldly-guide-card ${placeCardAtTop ? "is-top" : "is-bottom"}`} key={step}>
-        <div className="worldly-guide-bars" aria-hidden="true">
-          {Array.from({ length: total }).map((_, idx) => (
-            <span key={idx} className={idx <= step ? "is-active" : ""} />
-          ))}
-        </div>
-        <div className="worldly-guide-head">
-          <span className="worldly-guide-icon">
-            <Icon size={19} />
-          </span>
-          <div className="worldly-guide-titles">
-            <span className="worldly-guide-step">
-              {step + 1} of {total}
-            </span>
-            <h2 id="guide-step-title">{content.title}</h2>
-          </div>
-        </div>
-        <p className="worldly-guide-body">{content.body}</p>
-        <div className="worldly-guide-footer">
-          <button type="button" className="worldly-guide-skip" onClick={onSkip}>
+    <div
+      className="worldly-startguide-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="worldly-startguide-title"
+    >
+      <section
+        className="worldly-startguide-card"
+        onTouchStart={(event) => {
+          touchStartXRef.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          const startX = touchStartXRef.current;
+          touchStartXRef.current = null;
+          const endX = event.changedTouches[0]?.clientX;
+          if (startX === null || endX === undefined) return;
+          const delta = endX - startX;
+          if (delta < -46) goNext();
+          else if (delta > 46) goPrev();
+        }}
+      >
+        <div className="worldly-startguide-top">
+          <span className="worldly-startguide-brand">wordly</span>
+          <button
+            type="button"
+            className="worldly-startguide-skip"
+            onClick={() => {
+              onHaptic?.();
+              onFinish();
+            }}
+          >
             Skip
           </button>
-          <div className="worldly-guide-controls">
-            {step > 0 && (
-              <button type="button" className="worldly-guide-prev" aria-label="Previous step" onClick={onPrev}>
-                <ChevronLeft size={18} />
-              </button>
-            )}
-            <button type="button" className="worldly-guide-next" onClick={onNext}>
-              {step === total - 1 ? "Done" : "Next"}
-              <ChevronRight size={16} />
+        </div>
+
+        <div className="worldly-startguide-stage" key={slide.id} aria-hidden="true">
+          {slide.id === "swipe" && (
+            <div className="worldly-sg-scene is-swipe">
+              <div className="worldly-sg-mini-reel">
+                <span className="worldly-sg-mini-pill">EVERYDAY ENGLISH</span>
+                <strong>Serendipity</strong>
+                <small>Finding something lovely by chance.</small>
+              </div>
+              <div className="worldly-sg-swipe-cue">
+                <ArrowUp size={15} className="worldly-sg-up" />
+                <ArrowDown size={15} className="worldly-sg-down" />
+              </div>
+            </div>
+          )}
+
+          {slide.id === "actions" && (
+            <div className="worldly-sg-scene is-actions">
+              <div className="worldly-sg-bookmark-pop">
+                <Bookmark size={26} fill="currentColor" />
+                <span>Saved</span>
+              </div>
+              <div className="worldly-sg-audio-row">
+                <span className="worldly-sg-audio-pill">
+                  <Volume2 size={15} /> Listen
+                </span>
+                <span className="worldly-sg-slow-pill">0.7×</span>
+              </div>
+            </div>
+          )}
+
+          {slide.id === "practice" && (
+            <div className="worldly-sg-scene is-practice">
+              <div className="worldly-sg-fc-back" />
+              <div className="worldly-sg-fc-front">
+                <span className="worldly-sg-mini-pill">
+                  <Layers size={11} /> FLASHCARD
+                </span>
+                <strong>Lucid</strong>
+                <div className="worldly-sg-fc-chips">
+                  <span className="is-review">
+                    <X size={12} /> Review
+                  </span>
+                  <span className="is-gotit">
+                    <Check size={12} /> Got it
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {slide.id === "streak" && (
+            <div className="worldly-sg-scene is-streak">
+              <div className="worldly-sg-mini-widget">
+                <span>EVERYDAY · TODAY</span>
+                <strong>Eloquence</strong>
+                <small>Graceful, persuasive speech.</small>
+              </div>
+              <div className="worldly-sg-streak-chips">
+                <span className="is-flame">
+                  <Flame size={14} fill="currentColor" /> 7-day streak
+                </span>
+                <span className="is-freeze">
+                  <ShieldCheck size={14} /> Freeze ready
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="worldly-startguide-copy" key={`copy-${slide.id}`}>
+          <span className="worldly-startguide-kicker">{slide.kicker}</span>
+          <h2 id="worldly-startguide-title">{slide.title}</h2>
+          <p>{slide.body}</p>
+        </div>
+
+        <div className="worldly-startguide-dots" aria-label={`Step ${step + 1} of ${total}`}>
+          {GUIDE_SLIDES.map((item, idx) => (
+            <button
+              type="button"
+              key={item.id}
+              className={idx === step ? "is-active" : ""}
+              aria-label={`Go to step ${idx + 1}`}
+              onClick={() => setStep(idx)}
+            />
+          ))}
+        </div>
+
+        <div className="worldly-startguide-footer">
+          {step > 0 ? (
+            <button type="button" className="worldly-startguide-back" onClick={goPrev} aria-label="Previous slide">
+              <ChevronLeft size={19} />
             </button>
-          </div>
+          ) : (
+            <span className="worldly-startguide-spacer" />
+          )}
+          <button type="button" className="worldly-startguide-next" onClick={goNext}>
+            <span>{step === total - 1 ? "Start learning" : "Next"}</span>
+            <ChevronRight size={17} />
+          </button>
         </div>
       </section>
     </div>
