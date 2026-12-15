@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, CheckCircle2, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
   getRedirectResult,
@@ -61,12 +61,18 @@ export function AuthScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (!auth || !isFirebaseConfigured) return;
+    const handleOAuthClosed = () => setBusy(false);
+    window.addEventListener("wordly-oauth-closed", handleOAuthClosed);
+    if (!auth || !isFirebaseConfigured) {
+      return () => window.removeEventListener("wordly-oauth-closed", handleOAuthClosed);
+    }
     let cancelled = false;
     void getRedirectResult(auth)
       .then((result) => {
@@ -78,9 +84,11 @@ export function AuthScreen({
         if (cancelled) return;
         const msg = getAuthErrorMessage(caught, "Google sign-in failed. Please try again.");
         setError(msg);
-        onNotify?.(msg, "error");
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      window.removeEventListener("wordly-oauth-closed", handleOAuthClosed);
+    };
   }, [onNotify]);
 
   function reportError(message: string) {
@@ -165,11 +173,8 @@ export function AuthScreen({
       const code = caught && typeof caught === "object" && "code" in caught
         ? String((caught as { code?: unknown }).code ?? "")
         : "";
-      if (
-        code === "auth/popup-blocked" ||
-        code === "auth/operation-not-supported-in-this-environment" ||
-        code === "auth/internal-error"
-      ) {
+      const isCapacitorNative = typeof window !== "undefined" && Boolean((window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+      if (!isCapacitorNative && code === "auth/popup-blocked") {
         try {
           await signInWithRedirect(auth, googleProvider);
           return;
@@ -223,8 +228,26 @@ export function AuthScreen({
           <form className="worldly-auth-form" onSubmit={submit} noValidate>
             {mode === "signup" && <label className="worldly-auth-field"><span>Name</span><span className="worldly-auth-input-wrap"><UserRound size={17} /><input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" maxLength={30} /></span></label>}
             <label className="worldly-auth-field"><span>Email</span><span className="worldly-auth-input-wrap"><Mail size={17} /><input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></span></label>
-            <label className="worldly-auth-field"><span>Password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Min 6 characters" : "Your password"} /></span></label>
-            {mode === "signup" && <label className="worldly-auth-field"><span>Confirm password</span><span className="worldly-auth-input-wrap"><LockKeyhole size={17} /><input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat password" /></span></label>}
+            <label className="worldly-auth-field">
+              <span>Password</span>
+              <span className="worldly-auth-input-wrap">
+                <LockKeyhole size={17} />
+                <input type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Min 6 characters" : "Your password"} />
+                <button type="button" className="worldly-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((v) => !v)}>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>
+            {mode === "signup" && <label className="worldly-auth-field">
+              <span>Confirm password</span>
+              <span className="worldly-auth-input-wrap">
+                <LockKeyhole size={17} />
+                <input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat password" />
+                <button type="button" className="worldly-password-toggle" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} onClick={() => setShowConfirmPassword((v) => !v)}>
+                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>}
             {mode === "signin" && <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}
             {error && <p className="worldly-auth-message is-error" role="alert"><AlertCircle size={15} /><span>{error}</span></p>}
             {notice && <p className="worldly-auth-message is-notice" role="status"><CheckCircle2 size={15} /><span>{notice}</span></p>}

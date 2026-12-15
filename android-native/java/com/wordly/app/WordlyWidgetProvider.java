@@ -64,19 +64,19 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         paint.setTextSize(textPx);
 
         float measured = paint.measureText(text);
-        float targetWidth = maxWidthPx * 0.94f;
+        float targetWidth = maxWidthPx * 0.92f;
         if (measured > targetWidth && measured > 0f) {
             textPx = Math.max(18f * scaledDensity, textPx * (targetWidth / measured));
             paint.setTextSize(textPx);
         }
 
         Paint.FontMetrics fm = paint.getFontMetrics();
-        int width = Math.max(120, Math.min(maxWidthPx, (int) Math.ceil(paint.measureText(text)) + Math.round(16 * density)));
-        int height = Math.max(40, (int) Math.ceil(fm.descent - fm.ascent) + Math.round(6 * density));
+        int width = Math.max(120, Math.min(maxWidthPx, (int) Math.ceil(paint.measureText(text)) + Math.round(14 * density)));
+        int height = Math.max(36, (int) Math.ceil(fm.descent - fm.ascent) + Math.round(4 * density));
 
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
-        float baseline = -fm.ascent + Math.round(2 * density);
+        float baseline = -fm.ascent + Math.round(1 * density);
         canvas.drawText(text, width / 2f, baseline, paint);
         return bitmap;
     }
@@ -101,25 +101,23 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         int metaText;
         if (isWordlyGradient) {
             mainText = Color.WHITE;
-            secondaryText = Color.rgb(240, 232, 255);
+            secondaryText = Color.rgb(245, 240, 255);
             metaText = Color.rgb(223, 206, 255);
         } else if (dark) {
             mainText = Color.rgb(248, 245, 252);
-            secondaryText = Color.rgb(206, 198, 218);
+            secondaryText = Color.rgb(212, 204, 224);
             metaText = Color.rgb(184, 174, 200);
         } else {
             mainText = Color.rgb(34, 29, 42);
-            secondaryText = Color.rgb(92, 83, 104);
+            secondaryText = Color.rgb(88, 79, 100);
             metaText = Color.rgb(112, 92, 146);
         }
 
         views.setTextColor(R.id.widget_meta, metaText);
-        views.setTextColor(R.id.widget_pronunciation, secondaryText);
-        views.setTextColor(R.id.widget_meaning, isWordlyGradient ? Color.rgb(247, 242, 255) : secondaryText);
+        views.setTextColor(R.id.widget_meaning, secondaryText);
         views.setTextColor(R.id.widget_example, secondaryText);
 
         String wordText = prefs.getString("word", "Wordly");
-        String pronunciation = prefs.getString("pronunciation", "");
         String category = prefs.getString("category", "");
         String dateLabel = prefs.getString("dateLabel", "");
         boolean showDate = prefs.getBoolean("showDate", true);
@@ -136,25 +134,18 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_meta, metaLine);
         views.setViewVisibility(R.id.widget_meta, metaLine.isEmpty() ? View.GONE : View.VISIBLE);
 
-        // Render editorial serif word as crisp high-DPI bitmap so every launcher shows Wordly's app typography.
+        // Keep word bold and well-proportioned so meaning never clips on compact widget boxes.
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
         int minWidthDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 260) : 260;
         int minHeightDp = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 130) : 130;
         String sizePref = prefs.getString("textSize", "medium");
-        float spSize = "small".equals(sizePref) ? 28f : "large".equals(sizePref) ? 42f : 35f;
-        if (minWidthDp >= 300 && minHeightDp >= 150) spSize += 3f;
-        else if (minWidthDp < 200 || minHeightDp < 100) spSize -= 5f;
+        float spSize = "small".equals(sizePref) ? 26f : "large".equals(sizePref) ? 38f : 32f;
+        if (minWidthDp >= 310 && minHeightDp >= 155) spSize += 2f;
+        else if (minWidthDp < 200 || minHeightDp < 105) spSize -= 4f;
 
-        Bitmap wordBitmap = renderEditorialWordBitmap(context, wordText, Math.max(22f, spSize), mainText, Math.max(160, minWidthDp - 36));
+        Bitmap wordBitmap = renderEditorialWordBitmap(context, wordText, Math.max(22f, spSize), mainText, Math.max(160, minWidthDp - 40));
         views.setImageViewBitmap(R.id.widget_word_image, wordBitmap);
         views.setContentDescription(R.id.widget_word_image, wordText);
-
-        if (pronunciation != null && !pronunciation.trim().isEmpty()) {
-            views.setTextViewText(R.id.widget_pronunciation, pronunciation.trim());
-            views.setViewVisibility(R.id.widget_pronunciation, View.VISIBLE);
-        } else {
-            views.setViewVisibility(R.id.widget_pronunciation, View.GONE);
-        }
 
         views.setTextViewText(R.id.widget_meaning, prefs.getString("english", "Open Wordly for today's word."));
         views.setTextViewText(R.id.widget_example, prefs.getString("example", ""));
@@ -188,7 +179,6 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 JSONObject selected = candidates.getJSONObject(index);
                 prefs.edit()
                     .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
-                    .putString("pronunciation", selected.optString("pronunciation", ""))
                     .putString("category", selected.optString("category", ""))
                     .putString("english", selected.optString("english", ""))
                     .putString("hindi", selected.optString("hindi", ""))

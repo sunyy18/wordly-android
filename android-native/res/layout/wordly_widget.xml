@@ -8,7 +8,7 @@
     android:paddingStart="20dp"
     android:paddingTop="14dp"
     android:paddingEnd="20dp"
-    android:paddingBottom="14dp"
+    android:paddingBottom="16dp"
     android:background="@drawable/widget_bg_wordly">
 
     <TextView
@@ -20,7 +20,7 @@
         android:textAlignment="center"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="EVERYDAY ENGLISH  ·  MON, DEC 14"
+        android:text="EVERYDAY ENGLISH  ·  TUE, DEC 15"
         android:textColor="#E9DDFF"
         android:textSize="9.5sp"
         android:textStyle="bold"
@@ -30,23 +30,10 @@
         android:id="@+id/widget_word_image"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
         android:adjustViewBounds="true"
         android:scaleType="fitCenter"
         android:contentDescription="Word of the day" />
-
-    <TextView
-        android:id="@+id/widget_pronunciation"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="center"
-        android:textAlignment="center"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="/ɑːrˈtɪk.jə.lət/"
-        android:textColor="#DFD0FF"
-        android:textSize="11.5sp"
-        android:fontFamily="serif" />
 
     <TextView
         android:id="@+id/widget_meaning"
@@ -57,6 +44,7 @@
         android:textAlignment="center"
         android:ellipsize="end"
         android:maxLines="2"
+        android:lineSpacingExtra="2dp"
         android:text="Able to express thoughts clearly and confidently."
         android:textColor="#F8F5FF"
         android:textSize="12.5sp" />

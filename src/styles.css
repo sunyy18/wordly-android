@@ -8589,3 +8589,733 @@ html.dark .worldly-app .worldly-settings-panel {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   WORDLY V6.1.0 — Keyboard-Aware Nav, Single-Box Search, Select Chevron Spacing,
+   Customisation Accordions, Balanced Reel Rhythm, Spotlight Tour, & Card Animations
+   ========================================================================== */
+
+/* 2) Never show bottom navigation bar or scroll-top FAB when keyboard is open */
+html.worldly-keyboard-open .worldly-nav,
+html.worldly-keyboard-open .worldly-scroll-top {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* 3) Single-box Settings & Journal Search Bar (kills double inner box!) */
+.worldly-app .worldly-settings-search,
+.worldly-app .worldly-journal-search {
+  height: 52px !important;
+  padding: 0 16px !important;
+  margin-bottom: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  border-radius: 18px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent) !important;
+  background: color-mix(in oklab, var(--muted) 48%, var(--card)) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+.worldly-app .worldly-settings-search:focus-within,
+.worldly-app .worldly-journal-search:focus-within {
+  background: var(--card) !important;
+  border-color: color-mix(in oklab, var(--border) 95%, transparent) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.worldly-app .worldly-settings-search > svg,
+.worldly-app .worldly-journal-search > svg {
+  position: static !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  color: var(--muted-foreground) !important;
+}
+.worldly-app .worldly-settings-search input,
+.worldly-app .worldly-settings-search input:focus,
+.worldly-app .worldly-journal-search input,
+.worldly-app .worldly-journal-search input:focus {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 14.5px !important;
+}
+
+/* 4) Select dropdown boxes: move down-arrow neatly away from right border (symmetric with left padding) */
+.worldly-app .worldly-settings-row select,
+.worldly-app .worldly-journal-form select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding: 0 38px 0 14px !important;
+  min-height: 44px !important;
+  border-radius: 15px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent) !important;
+  background-color: var(--background) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23686174' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 13px center !important;
+  background-size: 15px 15px !important;
+  color: var(--foreground) !important;
+  font-size: 13.5px !important;
+  font-weight: 550 !important;
+}
+html.dark .worldly-app .worldly-settings-row select,
+html.dark .worldly-app .worldly-journal-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23C9BED4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+.worldly-app .worldly-settings-row input[type="time"] {
+  padding: 0 14px !important;
+  min-height: 44px !important;
+  border-radius: 15px !important;
+}
+
+/* 5) Settings Customisation Collapsible Accordions */
+.worldly-custom-accordion {
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  background: var(--card);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 3%);
+  transition: border-color 0.22s ease;
+}
+.worldly-custom-accordion.is-open {
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 34%, var(--border));
+}
+.worldly-custom-accordion-head {
+  width: 100%;
+  min-height: 66px;
+  padding: 15px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.worldly-custom-accordion-head > span {
+  display: grid;
+  gap: 3px;
+}
+.worldly-custom-accordion-head strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.worldly-custom-accordion-head small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.worldly-custom-chevron {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.worldly-custom-accordion.is-open .worldly-custom-chevron {
+  transform: rotate(180deg);
+  color: var(--worldly-accent, var(--primary));
+}
+.worldly-custom-accordion-body {
+  padding: 2px 16px 16px;
+  animation: wordly-accordion-open 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 9) Explore Search Bar + Filter Button + History/Suggestions + Filter Popup Card */
+.worldly-explore-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.worldly-explore-search-bar .worldly-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+}
+.worldly-explore-search-bar .worldly-search input {
+  height: 50px !important;
+  padding-left: 44px !important;
+  padding-right: 38px !important;
+  border-radius: 18px !important;
+}
+.worldly-search-clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  min-height: 28px !important;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--muted) 75%, transparent);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.worldly-explore-filter-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  min-height: 50px !important;
+  flex: 0 0 50px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  background: color-mix(in oklab, var(--muted) 48%, var(--card));
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+.worldly-explore-filter-btn:active {
+  transform: scale(0.93);
+}
+.worldly-explore-filter-btn.is-active {
+  color: var(--worldly-accent, var(--primary));
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  border-color: color-mix(in oklab, var(--worldly-accent, var(--primary)) 40%, var(--border));
+}
+.worldly-filter-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.worldly-search-dropdown {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, var(--border) 76%, transparent);
+  background: var(--card);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 8%);
+  display: grid;
+  gap: 14px;
+  animation: wordly-card-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-search-dropdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.worldly-search-dropdown-head button {
+  min-height: 28px !important;
+  padding: 2px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--worldly-accent, var(--primary));
+  font-size: 12px;
+  font-weight: 600;
+}
+.worldly-search-history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.worldly-search-history-chips button {
+  min-height: 34px !important;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.worldly-search-related-block {
+  display: grid;
+  gap: 6px;
+}
+.worldly-search-related-row {
+  width: 100%;
+  min-height: 48px !important;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: background-color 0.16s ease;
+}
+.worldly-search-related-row:active {
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+}
+.worldly-search-related-row > span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.worldly-search-related-row strong {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.worldly-search-related-row small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-active-filters-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.worldly-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 265;
+  padding: 18px;
+  display: grid;
+  place-items: center;
+  background: rgb(16 12 24 / 58%);
+  backdrop-filter: blur(9px);
+}
+.worldly-filter-popup {
+  width: min(100%, 400px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  border-radius: 28px;
+  border: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 22%);
+  display: grid;
+  gap: 18px;
+  animation: wordly-dialog-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-filter-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.worldly-filter-popup-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.worldly-filter-section {
+  display: grid;
+  gap: 10px;
+}
+.worldly-filter-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.worldly-filter-chip-grid .worldly-filter-pill {
+  min-height: 38px !important;
+  padding: 7px 13px !important;
+  border-radius: 14px !important;
+  font-size: 12.5px !important;
+}
+.worldly-filter-popup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  padding-top: 4px;
+}
+.worldly-filter-reset,
+.worldly-filter-apply {
+  min-height: 46px !important;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.worldly-filter-reset {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+.worldly-filter-apply {
+  border: 0;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+}
+
+/* 10) Bigger Splash `wordly` text + animated bottom tagline */
+.worldly-splash-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #7F03F8 !important;
+}
+.worldly-splash-word {
+  font-size: clamp(68px, 19.5vw, 114px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  color: #ffffff !important;
+}
+.worldly-splash-tagline {
+  position: absolute;
+  bottom: calc(36px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  margin: 0;
+  color: rgb(255 255 255 / 86%);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  opacity: 0;
+}
+
+/* 13) Rebalanced Home Reel Rhythm (tasteful breathing space, structured & uncluttered) */
+.worldly-app .worldly-main-feed .worldly-feed-slide {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 58px) !important;
+  padding-bottom: calc(104px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+  justify-content: center !important;
+}
+.worldly-app .worldly-main-feed .worldly-feed-slide .worldly-word-stage {
+  width: min(100%, 540px) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-meta {
+  margin-bottom: 18px !important;
+  gap: 8px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word {
+  font-size: clamp(40px, 11.2vw, 58px) !important;
+  line-height: 1.14 !important;
+}
+.worldly-app .worldly-main-feed .worldly-pronunciation-row {
+  margin-top: 8px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-copy {
+  margin-top: 22px !important;
+  gap: 16px !important;
+}
+.worldly-app .worldly-main-feed .worldly-example-block {
+  margin-top: 6px !important;
+  padding: 16px 18px !important;
+  border-radius: 20px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-relations {
+  margin-top: 6px !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  gap: 10px !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-relation {
+  padding: 13px 12px !important;
+  border-radius: 18px !important;
+  background: color-mix(in oklab, var(--card) 68%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--border) 62%, transparent) !important;
+}
+.worldly-app .worldly-main-feed .worldly-word-audio-row {
+  margin-top: 12px !important;
+}
+
+/* 14) Smooth Card Reveal Animation across the App */
+@keyframes wordly-card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.worldly-featured-word,
+.worldly-recommended-word-card,
+.worldly-daily-recap-card,
+.worldly-practice-streak,
+.worldly-practice-feature,
+.worldly-practice-row,
+.worldly-profile-overview,
+.worldly-xp-panel,
+.worldly-profile-accordion,
+.worldly-settings-category-card,
+.worldly-custom-accordion,
+.worldly-about-doc-card {
+  animation: wordly-card-reveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 15) Password Eye Show/Hide Toggle */
+.worldly-auth-input-wrap {
+  position: relative;
+}
+.worldly-settings-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.worldly-settings-password-wrap input {
+  width: 100%;
+  padding-right: 46px !important;
+}
+.worldly-password-toggle {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  min-height: 36px !important;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted-foreground);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+.worldly-settings-password-wrap .worldly-password-toggle {
+  position: absolute;
+  right: 8px;
+}
+.worldly-password-toggle:active {
+  transform: scale(0.9);
+  color: var(--foreground);
+}
+
+/* 16) Complete About Wordly Dedicated Page */
+.worldly-about-doc {
+  display: grid !important;
+  gap: 12px !important;
+}
+.worldly-about-doc-hero {
+  padding: 24px 20px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  background: var(--card);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.worldly-about-doc-hero h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.worldly-about-doc-tagline {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+.worldly-about-doc-card {
+  padding: 18px 20px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
+  background: var(--card);
+  display: grid;
+  gap: 10px;
+}
+.worldly-about-doc-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+.worldly-about-doc-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--muted-foreground);
+}
+.worldly-about-doc-card p strong {
+  color: var(--foreground);
+}
+
+/* 17) Interactive Full-Screen Spotlight Walkthrough Guide */
+.worldly-spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: auto;
+}
+.worldly-spotlight-blur-pane {
+  position: fixed;
+  background: rgb(14 10 22 / 54%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-spotlight-ring {
+  position: fixed;
+  border-radius: 22px;
+  border: 2.5px solid color-mix(in oklab, var(--worldly-accent, #7F03F8) 85%, #ffffff);
+  box-shadow: 0 0 0 4px rgb(127 3 248 / 22%), 0 12px 34px rgb(0 0 0 / 24%);
+  pointer-events: none;
+  transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: wordly-spotlight-pulse 1.9s ease-in-out infinite;
+}
+@keyframes wordly-spotlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgb(127 3 248 / 22%), 0 12px 34px rgb(0 0 0 / 24%); }
+  50% { box-shadow: 0 0 0 8px rgb(127 3 248 / 32%), 0 12px 34px rgb(0 0 0 / 24%); }
+}
+.worldly-spotlight-swipe-arrows {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  z-index: 305;
+  pointer-events: none;
+}
+.worldly-swipe-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--worldly-accent, #7F03F8) 92%, #ffffff);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 28%);
+}
+.worldly-swipe-arrow.is-up {
+  animation: wordly-arrow-up 1.2s ease-in-out infinite;
+}
+.worldly-swipe-arrow.is-down {
+  animation: wordly-arrow-down 1.2s ease-in-out infinite;
+}
+@keyframes wordly-arrow-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes wordly-arrow-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+.worldly-spotlight-card {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 32px), 390px);
+  padding: 20px 20px 18px;
+  border-radius: 26px;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 32%);
+  z-index: 310;
+  display: grid;
+  gap: 12px;
+  animation: wordly-card-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-spotlight-card.is-bottom {
+  bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+}
+.worldly-spotlight-card.is-top {
+  top: calc(24px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+}
+.worldly-spotlight-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.worldly-spotlight-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 14px;
+  background: var(--worldly-accent-soft, var(--lavender-soft));
+  color: var(--worldly-accent, var(--primary));
+  display: grid;
+  place-items: center;
+}
+.worldly-spotlight-card-head h2 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+}
+.worldly-spotlight-card > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.worldly-spotlight-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.worldly-spotlight-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.worldly-spotlight-back {
+  width: 42px;
+  height: 42px;
+  min-height: 42px !important;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.worldly-spotlight-next {
+  min-height: 42px !important;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--worldly-accent, var(--primary));
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}

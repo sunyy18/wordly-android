@@ -5,6 +5,16 @@ const config: CapacitorConfig = {
   appName: "Wordly",
   webDir: "www",
   backgroundColor: "#7F03F8",
+  server: {
+    androidScheme: "https",
+    allowNavigation: [
+      "*.firebaseapp.com",
+      "*.google.com",
+      "accounts.google.com",
+      "*.googleapis.com",
+      "*.gstatic.com",
+    ],
+  },
   android: {
     allowMixedContent: false,
     backgroundColor: "#7F03F8",
