@@ -1,7 +1,7 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.10.1",
-  "versionCode": 6010001,
+  "versionName": "6.11.0",
+  "versionCode": 6011000,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
   "releaseNotes": "Wordly app improvements and fixes."
 }

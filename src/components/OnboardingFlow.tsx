@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import type { Difficulty } from "@/lib/worldly-data";
 import { performHaptic } from "@/lib/native-engagement";
 
@@ -14,12 +14,15 @@ export function Onboarding({
   onToggleLearningStyle,
   selectedWordNeeds,
   onToggleWordNeed,
+  showHindi,
+  onToggleHindi,
   dailyGoal,
   setDailyGoal,
   haptics,
   name,
   setName,
   onFinish,
+  onSignInInstead,
   onTap,
 }: {
   step: number;
@@ -32,12 +35,15 @@ export function Onboarding({
   onToggleLearningStyle: (style: string) => void;
   selectedWordNeeds: string[];
   onToggleWordNeed: (need: string) => void;
+  showHindi: boolean;
+  onToggleHindi: () => void;
   dailyGoal: number;
   setDailyGoal: (goal: number) => void;
   haptics: boolean;
   name: string;
   setName: (name: string) => void;
   onFinish: () => void;
+  onSignInInstead?: () => void;
   onTap: (element: HTMLElement) => void;
 }) {
   const totalSteps = 6;
@@ -56,7 +62,7 @@ export function Onboarding({
   ][step] ?? { title: "Let's begin.", note: "Your learning space is ready." };
 
   const focusOptions = ["Daily talk", "College", "Jobs & interviews", "Reading", "Speaking", "Writing"];
-  const styleOptions = ["Examples", "Hindi meaning", "Audio", "Similar words", "Quick quizzes"];
+  const styleOptions = ["Examples", "Audio", "Similar words", "Quick quizzes"];
   const wordNeedOptions = ["Daily words", "Expressive words", "Work words", "Study words", "Feelings & people", "Modern phrases"];
   const select = (element: HTMLButtonElement, action: () => void) => {
     onTap(element);
@@ -69,9 +75,16 @@ export function Onboarding({
     <div className="worldly-onboarding">
       <header className="worldly-onboard-top">
         <div className="worldly-onboard-wordmark">wordly</div>
-        <span className="worldly-onboard-step-count">
-          {String(step + 1).padStart(2, "0")} / {String(totalSteps).padStart(2, "0")}
-        </span>
+        <div className="worldly-onboard-top-right">
+          {onSignInInstead && (
+            <button type="button" className="worldly-onboard-signin-link" onClick={onSignInInstead}>
+              Sign in
+            </button>
+          )}
+          <span className="worldly-onboard-step-count">
+            {String(step + 1).padStart(2, "0")} / {String(totalSteps).padStart(2, "0")}
+          </span>
+        </div>
       </header>
       <div className="worldly-onboard-progress" aria-label={`Step ${step + 1} of ${totalSteps}`}>
         <span style={{ width: `${((step + 1) / totalSteps) * 100}%` }} />
@@ -123,19 +136,35 @@ export function Onboarding({
           )}
 
           {step === 2 && (
-            <div className="worldly-onboard-choice-grid">
-              {styleOptions.map((label) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="worldly-onboard-choice"
-                  aria-pressed={selectedLearningStyle.includes(label)}
-                  onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
-                >
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="worldly-onboard-choice-grid">
+                {styleOptions.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="worldly-onboard-choice"
+                    aria-pressed={selectedLearningStyle.includes(label)}
+                    onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
+                  >
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="worldly-onboard-hindi-toggle"
+                aria-pressed={showHindi}
+                onClick={(event) => select(event.currentTarget, onToggleHindi)}
+              >
+                <span>
+                  <strong>Hindi translations</strong>
+                  <small>Show Hindi meaning alongside English definitions</small>
+                </span>
+                <span className={`worldly-onboard-check ${showHindi ? "is-checked" : ""}`} aria-hidden="true">
+                  {showHindi && <Check size={14} strokeWidth={2.8} />}
+                </span>
+              </button>
+            </>
           )}
 
           {step === 3 && (

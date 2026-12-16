@@ -14835,3 +14835,224 @@ html.dark.oled .worldly-inline-slow {
   background: rgb(255 255 255 / 8%) !important;
   border: 1px solid rgb(255 255 255 / 11%) !important;
 }
+
+
+/* ==========================================================================
+   WORDLY V6.11.0 — Editorial Paper & Cobalt Palette, Warm Off-White Dark
+   Typography (#F3F1EC), Onboarding-First Flow, & 3-Minute Daily Workout
+   ========================================================================== */
+
+/* Warm Editorial Paper Light + Zero-Halation Warm Off-White Dark/OLED Text */
+html:not(.dark) .worldly-app {
+  --background: #FAF8F5 !important;
+  --foreground: #181920 !important;
+  --muted-foreground: #626573 !important;
+  --wl-surface: #F1EFEA !important;
+  --wl-surface-hover: #E7E4DC !important;
+}
+html.dark {
+  --foreground: #F3F1EC !important;
+}
+html.dark.oled {
+  --foreground: #F3F1EC !important;
+}
+
+/* Onboarding & StartingGuide styled in Bespoke Editorial Cobalt (#1C42B8 -> #3567F5) */
+.worldly-onboarding-app {
+  --primary: #2451D1 !important;
+  --primary-foreground: #FFFFFF !important;
+  --lavender-soft: #E8EEFC !important;
+}
+html.dark .worldly-onboarding-app {
+  --primary: #7CA2FF !important;
+  --primary-foreground: #11182E !important;
+  --lavender-soft: #1B2644 !important;
+}
+.worldly-onboarding-app .worldly-onboard-wordmark {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-size: 27px !important;
+  font-weight: 700 !important;
+  color: #2451D1 !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-wordmark {
+  color: #7CA2FF !important;
+}
+.worldly-onboarding-app .worldly-onboard-progress {
+  background: color-mix(in oklab, #2451D1 14%, var(--secondary)) !important;
+}
+.worldly-onboarding-app .worldly-onboard-progress span {
+  background: linear-gradient(90deg, #1C42B8, #3567F5) !important;
+}
+.worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"],
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"],
+.worldly-onboarding-app .worldly-onboard-hindi-toggle[aria-pressed="true"] {
+  background: #E8EEFC !important;
+  border: 1.5px solid #2451D1 !important;
+  color: #1A3BA8 !important;
+}
+.worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"] *,
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"] *,
+.worldly-onboarding-app .worldly-onboard-hindi-toggle[aria-pressed="true"] * {
+  color: #1A3BA8 !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"],
+html.dark .worldly-onboarding-app .worldly-option-card[aria-pressed="true"],
+html.dark .worldly-onboarding-app .worldly-onboard-hindi-toggle[aria-pressed="true"] {
+  background: #1B2644 !important;
+  border: 1.5px solid #7CA2FF !important;
+  color: #DCE6FF !important;
+}
+html.dark .worldly-onboarding-app .worldly-onboard-choice[aria-pressed="true"] *,
+html.dark .worldly-onboarding-app .worldly-option-card[aria-pressed="true"] *,
+html.dark .worldly-onboarding-app .worldly-onboard-hindi-toggle[aria-pressed="true"] * {
+  color: #DCE6FF !important;
+}
+.worldly-onboarding-app .worldly-onboard-next,
+.worldly-app .worldly-startguide-next {
+  background: linear-gradient(135deg, #1C42B8, #3567F5) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 22px rgb(36 81 209 / 28%) !important;
+}
+.worldly-onboarding-app .worldly-meter-needle {
+  background: #2451D1 !important;
+}
+html.dark .worldly-onboarding-app .worldly-meter-needle {
+  background: #7CA2FF !important;
+}
+
+/* Onboarding Header Sign-in Link & Hindi Toggle Card */
+.worldly-onboard-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.worldly-onboard-signin-link {
+  min-height: 32px !important;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.worldly-onboard-hindi-toggle {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 64px !important;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  background: var(--card);
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.worldly-onboard-hindi-toggle > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.worldly-onboard-hindi-toggle strong {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.worldly-onboard-hindi-toggle small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.worldly-onboard-check {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 8px;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  display: grid;
+  place-items: center;
+}
+.worldly-onboard-check.is-checked {
+  background: #2451D1;
+  border-color: #2451D1;
+  color: #FFFFFF;
+}
+
+/* 3-Minute Daily Workout Styles */
+.worldly-workout-page {
+  display: grid;
+  gap: 14px;
+}
+.worldly-workout-fc-wrap,
+.worldly-workout-quiz-wrap {
+  display: grid;
+  gap: 14px;
+}
+.worldly-workout-fc-card {
+  min-height: 250px;
+  padding: 26px 20px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  border: 1px solid var(--wl-elevated-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.worldly-workout-fc-card h2 {
+  margin: 4px 0 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(34px, 9.5vw, 46px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.worldly-workout-fc-pron {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.worldly-workout-fc-reveal {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wl-hairline);
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  animation: wordly-card-reveal 0.22s ease both;
+}
+.worldly-workout-fc-reveal p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: var(--foreground);
+}
+.worldly-workout-fc-reveal small {
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+.worldly-workout-fc-reveal blockquote {
+  margin: 4px 0 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+.worldly-workout-fc-prompt {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
