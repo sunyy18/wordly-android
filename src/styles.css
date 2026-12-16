@@ -14485,3 +14485,338 @@ html.dark.oled .worldly-settings-v2 .worldly-settings-row input[type="time"] {
 .worldly-milestones-scroll {
   touch-action: pan-x !important;
 }
+
+
+/* ==========================================================================
+   WORDLY V6.11.0 — Crisp Secondary Button Outlines, Plain Solid Navigation
+   Bar (Filled Active / Outline Inactive Icons), & Dark/OLED Visual Polish
+   ========================================================================== */
+
+/* 1) FIX "BACK TO PRACTICE" & ALL SECONDARY BUTTON BOX OUTLINES */
+.worldly-flashcards-done-actions,
+.worldly-quiz-done-actions {
+  width: 100%;
+  display: grid;
+  gap: 12px !important;
+  margin-top: 8px !important;
+}
+.worldly-app .worldly-flashcards-primary,
+.worldly-app .worldly-flashcards-secondary,
+.worldly-app .worldly-mastery-retry,
+.worldly-app .worldly-mastery-done {
+  width: 100% !important;
+  min-height: 50px !important;
+  border-radius: 14px !important;
+  box-sizing: border-box !important;
+}
+.worldly-app .worldly-flashcards-primary,
+.worldly-app .worldly-mastery-retry {
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--wl-brand-start, #6928CE) 24%, transparent) !important;
+}
+.worldly-app .worldly-flashcards-secondary,
+.worldly-app .worldly-mastery-done,
+.worldly-app .worldly-goal-complete-secondary,
+.worldly-app .worldly-widget-welcome-secondary,
+.worldly-app .worldly-account-delete-cancel,
+.worldly-app .worldly-filter-reset {
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 16%, transparent) !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+  border-radius: 14px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+}
+.worldly-app .worldly-flashcards-secondary:active,
+.worldly-app .worldly-mastery-done:active {
+  transform: scale(0.98) !important;
+  background: var(--wl-surface-hover) !important;
+}
+html.dark .worldly-app .worldly-flashcards-secondary,
+html.dark .worldly-app .worldly-mastery-done,
+html.dark .worldly-app .worldly-goal-complete-secondary,
+html.dark .worldly-app .worldly-widget-welcome-secondary,
+html.dark .worldly-app .worldly-account-delete-cancel,
+html.dark .worldly-app .worldly-filter-reset {
+  border: 1.5px solid rgb(255 255 255 / 16%) !important;
+  background: #1C1B26 !important;
+  color: #F4F3F8 !important;
+}
+html.dark.oled .worldly-app .worldly-flashcards-secondary,
+html.dark.oled .worldly-app .worldly-mastery-done,
+html.dark.oled .worldly-app .worldly-goal-complete-secondary,
+html.dark.oled .worldly-app .worldly-widget-welcome-secondary,
+html.dark.oled .worldly-app .worldly-account-delete-cancel,
+html.dark.oled .worldly-app .worldly-filter-reset {
+  border: 1.5px solid rgb(255 255 255 / 18%) !important;
+  background: #14141D !important;
+  color: #F6F5FA !important;
+}
+
+/* Crisp Flashcard deck cards & summary stats */
+.worldly-app .worldly-flashcards-done,
+.worldly-app .worldly-flashcards-empty {
+  border: 1px solid var(--wl-hairline) !important;
+}
+.worldly-app .worldly-flashcards-summary > div {
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent) !important;
+  background: var(--card) !important;
+}
+.worldly-app .worldly-flashcards-pools button {
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent) !important;
+  background: var(--card) !important;
+}
+.worldly-app .worldly-flashcards-pools button.is-active {
+  border: 1.5px solid var(--worldly-accent, #7838C8) !important;
+  background: var(--worldly-accent-soft, #EFE8FA) !important;
+  color: var(--worldly-accent, #7838C8) !important;
+}
+
+/* 3) IMPROVED DARK & OLED MODE VISUALS ACROSS THE ENTIRE APP */
+html.dark:not(.oled) {
+  --background: #121118 !important;
+  --surface: #1A1923 !important;
+  --card: #1C1B25 !important;
+  --secondary: #262433 !important;
+  --muted: #201E2B !important;
+  --border: rgb(255 255 255 / 10%) !important;
+  --foreground: #F5F4FA !important;
+  --muted-foreground: #A6A1B6 !important;
+  --wl-surface: #1B1A25;
+  --wl-surface-hover: #252333;
+  --wl-hairline: rgb(255 255 255 / 9%);
+}
+html.dark.oled {
+  --background: #000000 !important;
+  --surface: #0C0C12 !important;
+  --card: #101017 !important;
+  --secondary: #1A1A25 !important;
+  --muted: #14141D !important;
+  --border: rgb(255 255 255 / 12%) !important;
+  --foreground: #F7F6FC !important;
+  --muted-foreground: #A8A4B8 !important;
+  --wl-surface: #0E0E15;
+  --wl-surface-hover: #181823;
+  --wl-hairline: rgb(255 255 255 / 12%);
+}
+html.dark .worldly-app .worldly-main:not(.worldly-main-feed) {
+  background: var(--background) !important;
+}
+
+/* Dark & OLED Card Elevation, Crisp Borders & Readable Hierarchy */
+html.dark .worldly-profile-hero-v2,
+html.dark .worldly-tonal-tile,
+html.dark .worldly-rhythm-card,
+html.dark .worldly-milestone-pill,
+html.dark .worldly-tonal-group,
+html.dark .worldly-practice-hero,
+html.dark .worldly-wotd-editorial,
+html.dark .worldly-flashcard-face,
+html.dark .worldly-flashcards-done,
+html.dark .worldly-flashcards-empty,
+html.dark .worldly-mastery-pair-grid article,
+html.dark .worldly-mastery-tip,
+html.dark .worldly-mastery-answer,
+html.dark .worldly-mastery-result,
+html.dark .worldly-conversation-progress,
+html.dark .worldly-conversation-compose,
+html.dark .worldly-sentence-word,
+html.dark .worldly-sentence-answer,
+html.dark .worldly-sentence-stats > div,
+html.dark .worldly-review-card,
+html.dark .worldly-journal-v2-card,
+html.dark .worldly-journal-v2-empty,
+html.dark .worldly-journal-v2-form,
+html.dark .worldly-compare-card,
+html.dark .worldly-compare-insight,
+html.dark .worldly-compare-common,
+html.dark .worldly-story-card,
+html.dark .worldly-story-peek,
+html.dark .worldly-speaking-card,
+html.dark .worldly-quiz-prompt-card,
+html.dark .worldly-streak-card-modern,
+html.dark .worldly-startguide-card,
+html.dark .worldly-widget-welcome-card,
+html.dark .worldly-goal-complete-dialog,
+html.dark .worldly-levelup-dialog,
+html.dark .worldly-account-delete-dialog {
+  border: 1px solid var(--wl-hairline) !important;
+  box-shadow: none !important;
+}
+html.dark .worldly-flashcard-face.is-front {
+  background: #1B1A25 !important;
+}
+html.dark .worldly-flashcard-face.is-back {
+  background: #211D30 !important;
+  border-color: color-mix(in oklab, var(--worldly-accent, #B98EF7) 26%, transparent) !important;
+}
+html.dark.oled .worldly-flashcard-face.is-front {
+  background: #0F0F16 !important;
+  border-color: rgb(255 255 255 / 13%) !important;
+}
+html.dark.oled .worldly-flashcard-face.is-back {
+  background: #151221 !important;
+  border-color: color-mix(in oklab, var(--worldly-accent, #B98EF7) 30%, transparent) !important;
+}
+html.dark .worldly-flashcard-under {
+  background: #14131C !important;
+  border-color: rgb(255 255 255 / 7%) !important;
+}
+html.dark.oled .worldly-flashcard-under {
+  background: #08080D !important;
+  border-color: rgb(255 255 255 / 8%) !important;
+}
+html.dark .worldly-flashcards-summary > div,
+html.dark .worldly-flashcards-pools button:not(.is-active),
+html.dark .worldly-sentence-pool button,
+html.dark .worldly-sentence-secondary,
+html.dark .worldly-mastery-controls button,
+html.dark .worldly-tonal-btn,
+html.dark .worldly-story-bank-chip {
+  background: #232130 !important;
+  border: 1px solid rgb(255 255 255 / 11%) !important;
+  color: #F4F3F8 !important;
+}
+html.dark.oled .worldly-flashcards-summary > div,
+html.dark.oled .worldly-flashcards-pools button:not(.is-active),
+html.dark.oled .worldly-sentence-pool button,
+html.dark.oled .worldly-sentence-secondary,
+html.dark.oled .worldly-mastery-controls button,
+html.dark.oled .worldly-tonal-btn,
+html.dark.oled .worldly-story-bank-chip {
+  background: #15151F !important;
+  border: 1px solid rgb(255 255 255 / 13%) !important;
+  color: #F6F5FA !important;
+}
+html.dark .worldly-fc-btn.is-learning {
+  background: rgb(212 131 36 / 14%) !important;
+  border: 1px solid rgb(243 186 109 / 34%) !important;
+  color: #F6C57E !important;
+}
+html.dark .worldly-sentence-primary,
+html.dark .worldly-conversation-compose button[type="submit"],
+html.dark .worldly-conversation-feedback > button,
+html.dark .worldly-mastery-answer > button,
+.worldly-app .worldly-sentence-primary,
+.worldly-app .worldly-conversation-compose button[type="submit"],
+.worldly-app .worldly-conversation-feedback > button,
+.worldly-app .worldly-mastery-answer > button {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+}
+.worldly-app .worldly-conversation-progress-track span {
+  background: linear-gradient(90deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+}
+html.dark .worldly-conversation-bubble.worldly-conversation-other {
+  background: #1C1B26 !important;
+  border: 1px solid rgb(255 255 255 / 10%) !important;
+}
+html.dark .worldly-conversation-bubble.worldly-conversation-you {
+  background: var(--worldly-accent-soft, #2B1E3D) !important;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, #B98EF7) 30%, transparent) !important;
+}
+html.dark.oled .worldly-conversation-bubble.worldly-conversation-other {
+  background: #101017 !important;
+  border: 1px solid rgb(255 255 255 / 12%) !important;
+}
+html.dark .worldly-conversation-compose textarea,
+html.dark .worldly-add-word-field input,
+html.dark .worldly-add-word-field textarea,
+html.dark .worldly-add-word-top-row input,
+html.dark .worldly-compare-inputs input {
+  background: #22202E !important;
+  border: 1px solid rgb(255 255 255 / 10%) !important;
+  color: #F5F4FA !important;
+}
+html.dark.oled .worldly-conversation-compose textarea,
+html.dark.oled .worldly-add-word-field input,
+html.dark.oled .worldly-add-word-field textarea,
+html.dark.oled .worldly-add-word-top-row input,
+html.dark.oled .worldly-compare-inputs input {
+  background: #13131C !important;
+  border: 1px solid rgb(255 255 255 / 13%) !important;
+  color: #F7F6FC !important;
+}
+html.dark .worldly-word-action-row button,
+html.dark .worldly-word-collection-button {
+  border-color: rgb(255 255 255 / 14%) !important;
+}
+html.dark .worldly-flashcard-tags span:not(:first-child),
+html.dark .worldly-flashcard-syns span,
+html.dark .worldly-flashcard-example {
+  background: #161520 !important;
+  border-color: rgb(255 255 255 / 10%) !important;
+}
+html.dark.oled .worldly-flashcard-tags span:not(:first-child),
+html.dark.oled .worldly-flashcard-syns span,
+html.dark.oled .worldly-flashcard-example {
+  background: #0B0B11 !important;
+  border-color: rgb(255 255 255 / 12%) !important;
+}
+
+/* 4) SIMPLE, CLEAN, PLAIN SOLID NAVIGATION BAR — ZERO BLUR / ZERO GLASS / ZERO PILL BLOB */
+.worldly-app .worldly-nav-track,
+html:not(.dark) .worldly-app .worldly-nav-track {
+  --wl-nav-cutout: #FFFFFF;
+  background: #FFFFFF !important;
+  border: 1px solid rgb(25 24 29 / 10%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 7%) !important;
+  border-radius: 26px !important;
+  padding: 4px 6px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+}
+html.dark .worldly-app .worldly-nav-track {
+  --wl-nav-cutout: #181720;
+  background: #181720 !important;
+  border: 1px solid rgb(255 255 255 / 10%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 34%) !important;
+}
+html.dark.oled .worldly-app .worldly-nav-track {
+  --wl-nav-cutout: #0B0B10;
+  background: #0B0B10 !important;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 60%) !important;
+}
+.worldly-app .worldly-nav-indicator {
+  display: none !important;
+}
+.worldly-app .worldly-nav-item {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #777385 !important;
+  transition: color 0.16s ease, transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+}
+html.dark .worldly-app .worldly-nav-item,
+html.dark.oled .worldly-app .worldly-nav-item {
+  color: #88849A !important;
+}
+.worldly-app .worldly-nav-item:active {
+  transform: scale(0.9) !important;
+}
+.worldly-app .worldly-nav-item.is-active,
+.worldly-app .worldly-nav-item[aria-current="page"] {
+  background: transparent !important;
+  color: var(--worldly-accent, #7838C8) !important;
+}
+html.dark .worldly-app .worldly-nav-item.is-active,
+html.dark .worldly-app .worldly-nav-item[aria-current="page"],
+html.dark.oled .worldly-app .worldly-nav-item.is-active,
+html.dark.oled .worldly-app .worldly-nav-item[aria-current="page"] {
+  color: var(--worldly-accent, #B98EF7) !important;
+}
+.worldly-app .worldly-nav-icon,
+.worldly-app .worldly-nav-icon.is-active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.worldly-app .worldly-nav-icon.is-active svg {
+  fill: none !important;
+}

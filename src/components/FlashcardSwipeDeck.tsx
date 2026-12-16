@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, Check, Layers, RotateCcw, Trophy, Volume2, X } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 
@@ -25,7 +25,14 @@ export function FlashcardSwipeDeck({
   onEarnXp?: (eventId: string, amount: number) => void;
   onBack: () => void;
 }) {
+  const getPoolWords = (kind: FlashcardPoolKind) => {
+    const source = kind === "saved" ? savedWords : kind === "weak" ? weakWords : todayWords;
+    return source.slice(0, 20);
+  };
+
   const [poolKind, setPoolKind] = useState<FlashcardPoolKind>(initialPool);
+  // Snapshot the active deck per session so grading Weak/Saved words never shifts or skips the next card mid-round.
+  const [deck, setDeck] = useState<VocabularyWord[]>(() => getPoolWords(initialPool));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [gotItCount, setGotItCount] = useState(0);
@@ -36,19 +43,12 @@ export function FlashcardSwipeDeck({
   const startRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const completedAwardedRef = useRef(false);
 
-  const deck = useMemo(() => {
-    const source =
-      poolKind === "saved" ? savedWords :
-      poolKind === "weak" ? weakWords :
-      todayWords;
-    return source.slice(0, 20);
-  }, [poolKind, todayWords, savedWords, weakWords]);
-
   const currentWord = deck[index];
   const finished = deck.length > 0 && index >= deck.length;
 
   function switchPool(nextPool: FlashcardPoolKind) {
     setPoolKind(nextPool);
+    setDeck(getPoolWords(nextPool));
     setIndex(0);
     setFlipped(false);
     setGotItCount(0);
@@ -60,6 +60,7 @@ export function FlashcardSwipeDeck({
   }
 
   function restart() {
+    setDeck(getPoolWords(poolKind));
     setIndex(0);
     setFlipped(false);
     setGotItCount(0);

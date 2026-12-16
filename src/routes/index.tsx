@@ -181,7 +181,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.10.0";
+const SETTINGS_VERSION = "6.11.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -584,7 +584,6 @@ function Index() {
   const [offlineCategories, setOfflineCategories] = useState<string[]>(VOCABULARY_CATEGORIES.map((category) => category.name));
   const [avatarPreview, setAvatarPreview] = useState("");
   const feedScroll = useRef<HTMLDivElement | null>(null);
-  const navIndicatorRef = useRef<HTMLSpanElement | null>(null);
   const navTrackRef = useRef<HTMLDivElement | null>(null);
   const mainContentRef = useRef<HTMLElement | null>(null);
   const nestedScrollPositions = useRef(new Map<string, number>());
@@ -1123,14 +1122,7 @@ function Index() {
     };
   }, []);
 
-  // Smoothly glide the navigation pill to the active tab.
-  useIsomorphicLayoutEffect(() => {
-    const indicator = navIndicatorRef.current;
-    if (!indicator) return;
-    const tabs: MainTab[] = ["Home", "Explore", "Practice", "Profile"];
-    const activeIndex = Math.max(0, tabs.indexOf(tab));
-    indicator.style.transform = `translate3d(${activeIndex * 100}%, 0, 0)`;
-  }, [tab, ready, splashDone, onboarded]);
+
 
 
   // Nested screens open at the top. Returning to a parent restores the exact
@@ -3504,7 +3496,10 @@ function Index() {
         <div style={{ textAlign: "center", padding: "42px 10px 22px" }}><div className="worldly-category-mark worldly-tint-lavender" style={{ margin: "0 auto 18px", width: 62, height: 62, borderRadius: 22 }}><Trophy size={28} /></div><p className="worldly-subtle-label">Summary</p><h1 className="worldly-page-heading" style={{ marginTop: 6 }}>Round complete</h1><p className="worldly-onboard-copy" style={{ marginTop: 10 }}>You got <strong style={{ color: "var(--foreground)" }}>{quizScore} of {quizQuestions.length}</strong> right. Your review schedule has been updated.</p></div>
         <div className="worldly-stat" style={{ padding: 20, marginBottom: 15 }}><strong style={{ fontSize: 37 }}>{Math.round((quizScore / Math.max(quizQuestions.length, 1)) * 100)}%</strong><span>this round</span></div>
         {activeQuiz === "daily" && <p className="worldly-daily-test-summary">Today's test is saved in your learning history. Your next review dates have been updated from your answers.</p>}
-        {activeQuiz !== "daily" && <Button className="w-full rounded-full" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} className="mr-2" />Try Again</Button>}<Button className={`${activeQuiz === "daily" ? "w-full" : "mt-2 w-full"} rounded-full`} variant="outline" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to practice</Button></div>;
+        <div className="worldly-quiz-done-actions">
+          {activeQuiz !== "daily" && <button type="button" className="worldly-flashcards-primary" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} /> Try again</button>}
+          <button type="button" className="worldly-flashcards-secondary" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to Practice</button>
+        </div></div>;
       const question = quizQuestions[quizIndex];
       if (!question) return <div className="worldly-section" style={{ maxWidth: 520 }}><p className="worldly-kicker">PRACTICE</p><h1 className="worldly-page-heading">This session couldn't be restored.</h1><p className="worldly-card-copy">Your Practice home is still available. Return there to start a new session.</p><Button className="mt-4 rounded-full" onClick={() => { setActiveQuiz(null); setQuizQuestions([]); setQuizIndex(0); setQuizSelected(null); setQuizCompleted(false); }}>Back to Practice</Button></div>;
       const { eyebrow, prompt, correct } = quizPrompt(question);
@@ -4776,12 +4771,10 @@ function Index() {
     )}
     <nav className="worldly-nav" aria-label="Main navigation">
       <div className="worldly-nav-track" ref={navTrackRef}>
-        <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
         {(["Home", "Explore", "Practice", "Profile"] as MainTab[]).map((item) => {
-          const Icon = item === "Home" ? House : item === "Explore" ? Compass : item === "Practice" ? BookOpenCheck : UserRound;
           const active = tab === item;
-          return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
-            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={21} strokeWidth={active ? 2.25 : 1.7} /></span>
+          return <button type="button" key={item} data-nav-tab={item} className={`worldly-nav-item ${active ? "is-active" : ""}`} aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
+            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><NavTabIcon tab={item} active={active} /></span>
           </button>;
         })}
       </div>
@@ -5139,4 +5132,79 @@ function SettingRow({ title, note, toggle, onToggle, onClick, trailing, children
     </button>
     {onToggle ? <button type="button" className="worldly-switch" role="switch" aria-checked={Boolean(toggle)} aria-label={title} onClick={(event) => { event.stopPropagation(); onToggle(); }}><span /></button> : children ?? trailing ?? null}
   </div>;
+}
+
+function NavTabIcon({ tab, active }: { tab: MainTab; active: boolean }) {
+  if (tab === "Home") {
+    return active ? (
+      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M11.12 2.42a1.5 1.5 0 0 1 1.76 0l8 5.82A1.5 1.5 0 0 1 21.5 9.45V19a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 19V9.45a1.5 1.5 0 0 1 .62-1.21l8-5.82ZM9.75 14a1 1 0 0 0-1 1v6.5h6.5V15a1 1 0 0 0-1-1h-4.5Z"
+        />
+      </svg>
+    ) : (
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      </svg>
+    );
+  }
+
+  if (tab === "Explore") {
+    return active ? (
+      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.34 5.66-2.12 6.36a.75.75 0 0 1-.47.47l-6.36 2.12a.5.5 0 0 1-.63-.63l2.12-6.36a.75.75 0 0 1 .47-.47l6.36-2.12a.5.5 0 0 1 .63.63ZM12 13.1a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z"
+        />
+      </svg>
+    ) : (
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" />
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+      </svg>
+    );
+  }
+
+  if (tab === "Practice") {
+    return active ? (
+      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M2.75 5.25A2.25 2.25 0 0 1 5 3h3.25A4.75 4.75 0 0 1 12 4.86 4.75 4.75 0 0 1 15.75 3H19a2.25 2.25 0 0 1 2.25 2.25v12.5A2.25 2.25 0 0 1 19 20h-4.1c-1.08 0-2.06.42-2.9 1.1-.84-.68-1.82-1.1-2.9-1.1H5a2.25 2.25 0 0 1-2.25-2.25V5.25Z"
+        />
+        <path
+          fill="none"
+          stroke="var(--wl-nav-cutout, #FFFFFF)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M12 5.2v14.8M15 11.2l1.55 1.55 2.95-3.1"
+        />
+      </svg>
+    ) : (
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 21V7" />
+        <path d="m16 12 2 2 4-4" />
+        <path d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3" />
+      </svg>
+    );
+  }
+
+  return active ? (
+    <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="7.5" r="4.5" fill="currentColor" />
+      <path fill="currentColor" d="M4 20.25C4 16.52 7.58 14 12 14s8 2.52 8 6.25a1.25 1.25 0 0 1-1.25 1.25H5.25A1.25 1.25 0 0 1 4 20.25Z" />
+    </svg>
+  ) : (
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4.5" />
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+    </svg>
+  );
 }
