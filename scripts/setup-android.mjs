@@ -56,6 +56,7 @@ function addPermission(permission) {
 }
 addPermission("android.permission.POST_NOTIFICATIONS");
 addPermission("android.permission.REQUEST_INSTALL_PACKAGES");
+addPermission("android.permission.RECEIVE_BOOT_COMPLETED");
 
 const widgetReceiver = 'android:name="com.wordly.app.WordlyWidgetProvider"';
 if (!manifest.includes(widgetReceiver)) {
@@ -66,7 +67,11 @@ if (!manifest.includes(widgetReceiver)) {
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.wordly.app.ACTION_WIDGET_NEXT_WORD" />
+                <action android:name="com.wordly.app.ACTION_WIDGET_MIDNIGHT_REFRESH" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

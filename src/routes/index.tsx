@@ -180,7 +180,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.8.0";
+const SETTINGS_VERSION = "6.8.1";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -1083,37 +1083,9 @@ function Index() {
       setEnteredAuthFromSplash(true);
       setSplashDone(true);
     };
-    // Editorial ~1.2s splash: masked serif word rise + expanding hairline + calm subtitle fade.
-    const fallbackTimer = window.setTimeout(finishSplash, reducedMotion ? 400 : 1500);
-    if (reducedMotion) {
-      gsap.set(".worldly-splash-letter", { autoAlpha: 1, yPercent: 0 });
-      gsap.set(".worldly-splash-rule", { autoAlpha: 1, scaleX: 1 });
-      gsap.set(".worldly-splash-tagline", { autoAlpha: 1, y: 0 });
-      return () => window.clearTimeout(fallbackTimer);
-    }
-    const context = gsap.context(() => {
-      const timeline = gsap.timeline({ onComplete: finishSplash });
-      timeline.fromTo(".worldly-splash-letter", {
-        autoAlpha: 0, yPercent: 105,
-      }, {
-        autoAlpha: 1, yPercent: 0,
-        duration: 0.52, stagger: 0.042, ease: "power4.out",
-      });
-      timeline.fromTo(".worldly-splash-rule", {
-        autoAlpha: 0, scaleX: 0,
-      }, {
-        autoAlpha: 1, scaleX: 1,
-        duration: 0.42, ease: "power3.out",
-      }, "-=0.22");
-      timeline.fromTo(".worldly-splash-tagline", {
-        autoAlpha: 0, y: 8,
-      }, {
-        autoAlpha: 1, y: 0,
-        duration: 0.36, ease: "power2.out",
-      }, "-=0.24");
-      timeline.to({}, { duration: 0.28 });
-    });
-    return () => { window.clearTimeout(fallbackTimer); context.revert(); };
+    // Pure GPU CSS splash animation runs immediately at frame 0; finish smoothly at 920ms.
+    const timer = window.setTimeout(finishSplash, reducedMotion ? 260 : 920);
+    return () => window.clearTimeout(timer);
   }, [ready, splashDone]);
 
   // Hide the bottom navigation bar whenever the on-screen keyboard is open.
@@ -3096,7 +3068,7 @@ function Index() {
           return <section className="worldly-feed-slide" key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
             {showBurst && saveBurst && (
               <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-                <Bookmark size={44} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
+                <Bookmark size={36} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
                 <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
               </div>
             )}
@@ -3246,7 +3218,7 @@ function Index() {
         </div>
         <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
         <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}</div>
-        {words.map((word) => renderWordRow(word))}{!words.length && <div className="worldly-empty">No words found for this path yet.</div>}
+        <div className="worldly-clean-word-list">{words.map((word) => renderWordRow(word))}</div>{!words.length && <div className="worldly-empty">No words found for this category yet.</div>}
       </div>;
     }
 
@@ -3515,17 +3487,39 @@ function Index() {
       const { eyebrow, prompt, correct } = quizPrompt(question);
       const choices = quizOptions(question);
       const correctedOrder = choices.includes(correct) ? choices : [correct, ...choices.slice(1)];
-      return <div className="worldly-section" style={{ maxWidth: 520 }}><Button variant="ghost" className="-ml-3 h-9 text-xs" onClick={() => { giveHaptic("light"); setActiveQuiz(null); setQuizCompleted(false); }}><ArrowLeft size={15} className="mr-2" />Practice</Button>
-        <div className="worldly-section-head" style={{ marginTop: 12 }}><div><p className="worldly-kicker">{eyebrow}</p><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>Question {quizIndex + 1} of {quizQuestions.length}</h1></div>{activeQuiz === "challenge" && <span className="worldly-tag"><Clock3 size={13} style={{ display: "inline", verticalAlign: "middle" }} /> {quizTime}s</span>}</div>
-        <div className="worldly-quiz-progress" style={{ marginBottom: 26 }}><span style={{ width: `${((quizIndex + 1) / quizQuestions.length) * 100}%` }} /></div>
-        <div style={{ minHeight: 150, padding: "22px 18px", display: "grid", placeItems: "center", border: "1px solid var(--border)", borderRadius: 22, background: "var(--lavender-soft)", textAlign: "center", fontFamily: "var(--font-display)", fontSize: activeQuiz === "meaning" ? 27 : 19, lineHeight: 1.45, animation: "wl-card-in .25s ease" }}>{prompt}</div>
-        <p className="worldly-kicker" style={{ margin: "19px 0 9px" }}>CHOOSE ONE</p><div style={{ display: "grid", gap: 9 }}>{correctedOrder.map((option, index) => {
+      return <div className="worldly-section worldly-quiz-view" style={{ maxWidth: 520 }}>
+        <button type="button" className="worldly-mastery-back" onClick={() => { giveHaptic("light"); setActiveQuiz(null); setQuizCompleted(false); }}><ArrowLeft size={16} /> Practice</button>
+        <div className="worldly-section-head" style={{ marginTop: 8 }}>
+          <div>
+            <p className="worldly-subtle-label">{eyebrow}</p>
+            <h1 className="worldly-page-heading" style={{ marginTop: 4 }}>Question {quizIndex + 1} of {quizQuestions.length}</h1>
+          </div>
+          {activeQuiz === "challenge" && <span className="worldly-tag"><Clock3 size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: 4 }} />{quizTime}s</span>}
+        </div>
+        <div className="worldly-quiz-progress" style={{ marginBottom: 18 }}><span style={{ width: `${((quizIndex + 1) / quizQuestions.length) * 100}%` }} /></div>
+        <div className={`worldly-quiz-prompt-card ${activeQuiz === "meaning" || activeQuiz === "daily" ? "is-word-prompt" : ""}`}>{prompt}</div>
+        <p className="worldly-subtle-label" style={{ margin: "18px 0 10px" }}>Choose one</p>
+        <div className="worldly-quiz-options-list">{correctedOrder.map((option, index) => {
           const isCorrect = quizSelected !== null && option === correct;
           const isWrong = quizSelected === option && option !== correct;
-          return <button key={`${quizIndex}-${index}-${option}`} className="worldly-quiz-option" data-state={isCorrect ? "correct" : isWrong ? "incorrect" : quizSelected === option ? "selected" : ""} onClick={() => answerQuiz(option)} disabled={Boolean(quizSelected)}><span style={{ color: "var(--muted-foreground)", marginRight: 10 }}>{String.fromCharCode(65 + index)}.</span>{option}{isCorrect && <Check size={16} style={{ float: "right", color: "var(--primary)" }} />}{isWrong && <X size={16} style={{ float: "right" }} />}</button>;
+          return <button
+            type="button"
+            key={`${quizIndex}-${index}-${option}`}
+            className="worldly-quiz-option"
+            data-state={isCorrect ? "correct" : isWrong ? "incorrect" : quizSelected === option ? "selected" : ""}
+            onClick={() => answerQuiz(option)}
+            disabled={Boolean(quizSelected)}
+          >
+            <span className="worldly-quiz-letter">{String.fromCharCode(65 + index)}</span>
+            <span className="worldly-quiz-option-text">{option}</span>
+            {isCorrect && <span className="worldly-quiz-option-mark is-correct" aria-label="Correct"><Check size={17} strokeWidth={2.6} /></span>}
+            {isWrong && <span className="worldly-quiz-option-mark is-incorrect" aria-label="Wrong"><X size={17} strokeWidth={2.6} /></span>}
+          </button>;
         })}</div>
-        {quizSelected && <p className="worldly-kicker" style={{ marginTop: 13, textAlign: "center", color: quizSelected === correct ? "var(--foreground)" : "var(--muted-foreground)" }}>{quizSelected === correct ? "Exactly right — look at you." : `The answer was ${correct}. You'll remember it next time.`}</p>}
-        <p className="worldly-kicker" style={{ marginTop: 14, textAlign: "center" }}>{quizScore} right so far</p>
+        {quizSelected && <div className={`worldly-quiz-feedback ${quizSelected === correct ? "is-correct" : "is-incorrect"}`} role="status">
+          {quizSelected === correct ? "Correct!" : `Correct answer: ${correct}`}
+        </div>}
+        <p className="worldly-quiz-score-foot">{quizScore} of {quizQuestions.length} right so far</p>
       </div>;
     }
 

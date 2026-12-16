@@ -13281,3 +13281,617 @@ html.dark .worldly-doubletap-burst {
   font-size: 13.5px;
   color: var(--muted-foreground);
 }
+
+
+/* ==========================================================================
+   WORDLY V6.8.1 — Restored Save Box, Editorial Word Journal, Fixed Speaking
+   CTA, Universal Green/Red Practice Feedback, True Transparent OLED Explore,
+   Frosted Blur Nav Bar, Purple Guide CTA, & Pure GPU CSS Splash
+   ========================================================================== */
+
+/* 1) Restore Frosted Rounded Box around Double-Tap Saving Animation */
+.worldly-doubletap-burst {
+  padding: 18px 26px !important;
+  border-radius: 24px !important;
+  background: color-mix(in oklab, var(--card) 94%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, #7838C8) 28%, var(--border)) !important;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 20%) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  gap: 7px !important;
+  filter: none !important;
+}
+html.dark .worldly-doubletap-burst {
+  background: rgb(26 24 34 / 92%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+  box-shadow: 0 18px 46px rgb(0 0 0 / 56%) !important;
+}
+.worldly-doubletap-burst span {
+  text-shadow: none !important;
+}
+
+/* 2) Redesigned Editorial Word Journal */
+.worldly-journal-v2 {
+  display: grid;
+  gap: 14px;
+}
+.worldly-journal-v2-head {
+  margin-bottom: 2px !important;
+}
+.worldly-journal-v2-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.worldly-journal-v2-list {
+  display: grid;
+  gap: 12px;
+}
+.worldly-journal-v2-card {
+  padding: 18px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 8px;
+}
+.worldly-journal-v2-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.worldly-journal-v2-card-top h2 {
+  margin: 0;
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.worldly-journal-v2-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.worldly-journal-v2-actions button {
+  width: 34px;
+  height: 34px;
+  min-height: 34px !important;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.worldly-journal-v2-actions button:active {
+  color: var(--foreground);
+  transform: scale(0.92);
+}
+.worldly-journal-v2-meaning {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.worldly-journal-v2-quote {
+  margin: 2px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--wl-r-sm);
+  background: color-mix(in oklab, var(--card) 68%, transparent);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.48;
+  color: var(--foreground);
+}
+.worldly-journal-v2-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.worldly-journal-v2-date {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  opacity: 0.78;
+}
+.worldly-journal-v2-empty {
+  padding: 36px 22px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.worldly-journal-v2-empty-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+.worldly-journal-v2-empty strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+.worldly-journal-v2-empty p {
+  margin: 0 0 8px;
+  max-width: 28ch;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--muted-foreground);
+}
+.worldly-journal-v2-form {
+  padding: 18px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  display: grid;
+  gap: 14px;
+}
+.worldly-journal-v2-field {
+  display: grid;
+  gap: 6px;
+}
+.worldly-journal-v2-field > span {
+  font-size: 12.5px;
+  font-weight: 640;
+  color: var(--muted-foreground);
+  padding-left: 2px;
+}
+.worldly-journal-v2-field select,
+.worldly-journal-v2-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-radius: var(--wl-r-sm) !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  font: inherit;
+  font-size: 14.5px;
+  outline: none;
+}
+.worldly-journal-v2-field select {
+  min-height: 46px;
+  padding: 0 38px 0 14px;
+}
+.worldly-journal-v2-field textarea {
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: none;
+}
+.worldly-journal-v2-ref {
+  padding: 12px 14px;
+  border-radius: var(--wl-r-sm);
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+  display: grid;
+  gap: 4px;
+}
+.worldly-journal-v2-ref p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+.worldly-journal-v2-ref small {
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.worldly-journal-v2-form-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+/* 3) Speaking Practice: High-Contrast Coloured "Start speaking" Button & Polished Controls */
+.worldly-app .worldly-speaking-card {
+  border: 0 !important;
+  background: var(--wl-surface) !important;
+  border-radius: var(--wl-r-md) !important;
+}
+.worldly-app .worldly-speaking-card::before,
+.worldly-app .worldly-speaking-card::after {
+  display: none !important;
+}
+.worldly-app .worldly-speaking-card h2 {
+  font-family: 'Newsreader', Georgia, serif !important;
+}
+.worldly-app .worldly-speaking-card .worldly-speaking-card-top span {
+  border: 0 !important;
+  background: var(--card) !important;
+  color: var(--muted-foreground) !important;
+}
+.worldly-app .worldly-speaking-card .worldly-syllable-guide span {
+  border: 0 !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+}
+.worldly-app .worldly-speaking-audio-row {
+  border-top: 1px solid var(--wl-hairline) !important;
+}
+.worldly-app .worldly-speaking-audio-row button,
+.worldly-app .worldly-speaking-word-nav button {
+  border: 0 !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border-radius: var(--wl-r-sm) !important;
+}
+.worldly-app .worldly-speaking-word-nav button {
+  background: var(--wl-surface) !important;
+}
+.worldly-app .worldly-speaking-record {
+  border: 0 !important;
+  background: var(--wl-ink) !important;
+  color: var(--wl-ink-fg) !important;
+  border-radius: var(--wl-r-md) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 14%) !important;
+}
+.worldly-app .worldly-speaking-record strong {
+  color: var(--wl-ink-fg) !important;
+}
+.worldly-app .worldly-speaking-record small {
+  color: var(--wl-ink-fg) !important;
+  opacity: 0.78 !important;
+}
+.worldly-app .worldly-speaking-record-icon {
+  border: 0 !important;
+  background: color-mix(in oklab, var(--wl-ink-fg) 15%, transparent) !important;
+  color: var(--wl-ink-fg) !important;
+}
+.worldly-app .worldly-speaking-record-pulse {
+  background: var(--wl-ink-fg) !important;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--wl-ink-fg) 18%, transparent) !important;
+}
+.worldly-app .worldly-speaking-record.is-listening {
+  background: #167A4B !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-speaking-record.is-listening strong,
+.worldly-app .worldly-speaking-record.is-listening small,
+.worldly-app .worldly-speaking-record.is-listening .worldly-speaking-record-icon {
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-speaking-result.is-match {
+  border: 1.5px solid #22A06B !important;
+  background: #E8F8F0 !important;
+  color: #146342 !important;
+}
+.worldly-app .worldly-speaking-result.is-retry {
+  border: 1.5px solid #DF4759 !important;
+  background: #FDECEF !important;
+  color: #9E1F2E !important;
+}
+html.dark .worldly-app .worldly-speaking-result.is-match {
+  border-color: #34C785 !important;
+  background: #133526 !important;
+  color: #7CE8B4 !important;
+}
+html.dark .worldly-app .worldly-speaking-result.is-retry {
+  border-color: #F26678 !important;
+  background: #3A161C !important;
+  color: #FFA0AB !important;
+}
+
+/* 4) PRACTICE SECTION: UNMISTAKABLE GREEN = RIGHT & RED = WRONG ACROSS ALL QUIZZES */
+.worldly-quiz-view {
+  padding-bottom: 24px;
+}
+.worldly-quiz-prompt-card {
+  min-height: 136px;
+  padding: 24px 20px;
+  border-radius: var(--wl-r-md);
+  background: var(--wl-surface);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.worldly-quiz-prompt-card.is-word-prompt {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(32px, 8.5vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.worldly-quiz-options-list {
+  display: grid;
+  gap: 10px;
+}
+.worldly-app .worldly-quiz-option {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  min-height: 58px !important;
+  border-radius: var(--wl-r-md) !important;
+  border: 1.5px solid transparent !important;
+  background: var(--wl-surface) !important;
+  color: var(--foreground) !important;
+  text-align: left !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease !important;
+}
+.worldly-app .worldly-quiz-option:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.worldly-quiz-letter {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 750;
+  display: grid;
+  place-items: center;
+}
+.worldly-quiz-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.42;
+}
+.worldly-quiz-option-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+/* GREEN = RIGHT (Main Quizzes & Word Mastery Studio & Sentence Builder) */
+.worldly-app .worldly-quiz-option[data-state="correct"],
+.worldly-app .worldly-mastery-options button.is-correct,
+.worldly-app .worldly-mastery-options button.is-answer {
+  background: #E6F7EE !important;
+  border: 1.5px solid #22A06B !important;
+  color: #0F5C3B !important;
+}
+.worldly-app .worldly-quiz-option[data-state="correct"] .worldly-quiz-letter,
+.worldly-app .worldly-mastery-options button.is-correct > span,
+.worldly-app .worldly-mastery-options button.is-answer > span {
+  background: #1F9D63 !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-quiz-option-mark.is-correct {
+  color: #167A4B !important;
+}
+html.dark .worldly-app .worldly-quiz-option[data-state="correct"],
+html.dark .worldly-app .worldly-mastery-options button.is-correct,
+html.dark .worldly-app .worldly-mastery-options button.is-answer {
+  background: #123626 !important;
+  border: 1.5px solid #30C47F !important;
+  color: #8CF0BE !important;
+}
+html.dark .worldly-app .worldly-quiz-option-mark.is-correct {
+  color: #4BE098 !important;
+}
+
+/* RED = WRONG (Main Quizzes & Word Mastery Studio & Sentence Builder) */
+.worldly-app .worldly-quiz-option[data-state="incorrect"],
+.worldly-app .worldly-mastery-options button.is-wrong {
+  background: #FDEBED !important;
+  border: 1.5px solid #E04455 !important;
+  color: #9A1B2A !important;
+}
+.worldly-app .worldly-quiz-option[data-state="incorrect"] .worldly-quiz-letter,
+.worldly-app .worldly-mastery-options button.is-wrong > span {
+  background: #DF4252 !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-quiz-option-mark.is-incorrect {
+  color: #C92A3C !important;
+}
+html.dark .worldly-app .worldly-quiz-option[data-state="incorrect"],
+html.dark .worldly-app .worldly-mastery-options button.is-wrong {
+  background: #3B151B !important;
+  border: 1.5px solid #F26374 !important;
+  color: #FFA3AE !important;
+}
+html.dark .worldly-app .worldly-quiz-option-mark.is-incorrect {
+  color: #FF7B8B !important;
+}
+
+.worldly-quiz-feedback {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: var(--wl-r-sm);
+  font-size: 13.5px;
+  font-weight: 620;
+  line-height: 1.4;
+  text-align: center;
+}
+.worldly-quiz-feedback.is-correct {
+  background: #E6F7EE;
+  color: #146342;
+}
+.worldly-quiz-feedback.is-incorrect {
+  background: #FDEBED;
+  color: #9A1B2A;
+}
+html.dark .worldly-quiz-feedback.is-correct {
+  background: #123626;
+  color: #8CF0BE;
+}
+html.dark .worldly-quiz-feedback.is-incorrect {
+  background: #3B151B;
+  color: #FFA3AE;
+}
+.worldly-quiz-score-foot {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+/* SentenceBuilder right/wrong green & red */
+.worldly-app .worldly-sentence-result.is-correct {
+  border: 1.5px solid #22A06B !important;
+  background: #E6F7EE !important;
+  color: #0F5C3B !important;
+}
+.worldly-app .worldly-sentence-result.is-incorrect {
+  border: 1.5px solid #E04455 !important;
+  background: #FDEBED !important;
+  color: #9A1B2A !important;
+}
+html.dark .worldly-app .worldly-sentence-result.is-correct {
+  border-color: #30C47F !important;
+  background: #123626 !important;
+  color: #8CF0BE !important;
+}
+html.dark .worldly-app .worldly-sentence-result.is-incorrect {
+  border-color: #F26374 !important;
+  background: #3B151B !important;
+  color: #FFA3AE !important;
+}
+
+/* 6) FIX EXPLORE OLED GRAY BOX BEHIND EVERY WORD (Beat legacy html.dark .worldly-app .worldly-word-row!) */
+.worldly-app .worldly-explore-page .worldly-word-row,
+.worldly-app .worldly-clean-word-list .worldly-word-row,
+html.dark .worldly-app .worldly-explore-page .worldly-word-row,
+html.dark .worldly-app .worldly-clean-word-list .worldly-word-row,
+html.dark.oled .worldly-app .worldly-explore-page .worldly-word-row,
+html.dark.oled .worldly-app .worldly-clean-word-list .worldly-word-row {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--wl-hairline) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.worldly-app .worldly-explore-page .worldly-word-row:last-child,
+.worldly-app .worldly-clean-word-list .worldly-word-row:last-child,
+html.dark .worldly-app .worldly-explore-page .worldly-word-row:last-child,
+html.dark.oled .worldly-app .worldly-explore-page .worldly-word-row:last-child {
+  border-bottom: 0 !important;
+}
+.worldly-app .worldly-explore-page .worldly-word-row-main,
+html.dark .worldly-app .worldly-explore-page .worldly-word-row-main,
+html.dark.oled .worldly-app .worldly-explore-page .worldly-word-row-main {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Clean tonal Scroll-to-Top FAB (instead of bright lavender over text) */
+.worldly-app .worldly-scroll-top {
+  background: color-mix(in oklab, var(--card) 82%, transparent) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--wl-hairline) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 16%) !important;
+}
+html.dark.oled .worldly-app .worldly-scroll-top {
+  background: rgb(22 22 30 / 82%) !important;
+  border-color: rgb(255 255 255 / 14%) !important;
+  color: #F5F4F8 !important;
+}
+
+/* 7) BLURRY FROSTED GLASS NAVIGATION BAR IN BOTH NORMAL, DARK & OLED MODES */
+.worldly-app .worldly-nav-track,
+html:not(.dark) .worldly-app .worldly-nav-track {
+  background: rgb(255 255 255 / 66%) !important;
+  border: 1px solid rgb(25 24 29 / 9%) !important;
+  backdrop-filter: blur(22px) saturate(1.65) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.65) !important;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 10%), inset 0 1px 0 rgb(255 255 255 / 55%) !important;
+}
+html.dark .worldly-app .worldly-nav-track {
+  background: rgb(26 24 34 / 62%) !important;
+  border: 1px solid rgb(255 255 255 / 13%) !important;
+  backdrop-filter: blur(22px) saturate(1.65) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.65) !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 42%), inset 0 1px 0 rgb(255 255 255 / 10%) !important;
+}
+html.dark.oled .worldly-app .worldly-nav-track {
+  background: rgb(16 16 24 / 58%) !important;
+  border: 1px solid rgb(255 255 255 / 15%) !important;
+  backdrop-filter: blur(24px) saturate(1.7) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.7) !important;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 62%), inset 0 1px 0 rgb(255 255 255 / 10%) !important;
+}
+.worldly-app .worldly-nav-indicator {
+  background: rgb(25 24 29 / 8%) !important;
+}
+html.dark .worldly-app .worldly-nav-indicator,
+html.dark.oled .worldly-app .worldly-nav-indicator {
+  background: rgb(255 255 255 / 12%) !important;
+}
+
+/* 8) STARTING GUIDE CONTINUE / NEXT BUTTON — EXACT INTRO PURPLE GRADIENT */
+.worldly-app .worldly-startguide-next {
+  background: linear-gradient(135deg, #6928CE, #853FF5) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 22px rgb(120 56 200 / 28%) !important;
+}
+
+/* 10) PURE GPU-COMPOSITED CSS SPLASH ANIMATION (Instant Frame 0, Silky 60/120fps) */
+.worldly-splash-letter {
+  opacity: 0;
+  transform: translate3d(0, 105%, 0);
+  animation: wordly-splash-rise 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--letter-idx, 0) * 34ms);
+}
+.worldly-splash-rule {
+  opacity: 0;
+  transform: scaleX(0);
+  animation: wordly-splash-rule-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+.worldly-splash-tagline {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  animation: wordly-splash-sub-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+}
+@keyframes wordly-splash-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes wordly-splash-rule-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+@keyframes wordly-splash-sub-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .worldly-splash-letter,
+  .worldly-splash-rule,
+  .worldly-splash-tagline {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

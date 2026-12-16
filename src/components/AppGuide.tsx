@@ -23,7 +23,11 @@ export function SplashScreen() {
         <div className="worldly-splash-word-mask">
           <h1 className="worldly-splash-word" aria-label="wordly">
             {"wordly".split("").map((letter, index) => (
-              <span className="worldly-splash-letter" key={`${letter}-${index}`}>
+              <span
+                className="worldly-splash-letter"
+                style={{ ["--letter-idx" as string]: index }}
+                key={`${letter}-${index}`}
+              >
                 {letter}
               </span>
             ))}

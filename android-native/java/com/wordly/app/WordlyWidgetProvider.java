@@ -1,5 +1,6 @@
 package com.wordly.app;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -24,12 +25,14 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
 public class WordlyWidgetProvider extends AppWidgetProvider {
     private static final String PREFS = "wordly_widget";
-    public static final String ACTION_NEXT_WORD = "com.wordly.app.ACTION_WIDGET_NEXT_WORD";
+    public static final String ACTION_MIDNIGHT_REFRESH = "com.wordly.app.ACTION_WIDGET_MIDNIGHT_REFRESH";
+    private static final int MIDNIGHT_ALARM_REQUEST_CODE = 4099;
 
     public static String todayKey() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -40,14 +43,79 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         ComponentName provider = new ComponentName(context, WordlyWidgetProvider.class);
         int[] ids = manager.getAppWidgetIds(provider);
         for (int id : ids) updateOne(context, manager, id);
+        if (ids != null && ids.length > 0) {
+            scheduleMidnightRefresh(context);
+        }
+    }
+
+    /**
+     * Schedules an automatic refresh right after 12:00 AM (00:00:05 local time) so the widget
+     * always switches to the next day's word automatically at midnight.
+     */
+    public static void scheduleMidnightRefresh(Context context) {
+        try {
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+
+            Calendar nextMidnight = Calendar.getInstance();
+            nextMidnight.add(Calendar.DAY_OF_YEAR, 1);
+            nextMidnight.set(Calendar.HOUR_OF_DAY, 0);
+            nextMidnight.set(Calendar.MINUTE, 0);
+            nextMidnight.set(Calendar.SECOND, 5);
+            nextMidnight.set(Calendar.MILLISECOND, 0);
+
+            Intent intent = new Intent(context, WordlyWidgetProvider.class);
+            intent.setAction(ACTION_MIDNIGHT_REFRESH);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pending = PendingIntent.getBroadcast(context, MIDNIGHT_ALARM_REQUEST_CODE, intent, flags);
+
+            long triggerAtMillis = nextMidnight.getTimeInMillis();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending);
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void cancelMidnightRefresh(Context context) {
+        try {
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+            Intent intent = new Intent(context, WordlyWidgetProvider.class);
+            intent.setAction(ACTION_MIDNIGHT_REFRESH);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pending = PendingIntent.getBroadcast(context, MIDNIGHT_ALARM_REQUEST_CODE, intent, flags);
+            alarmManager.cancel(pending);
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onEnabled(Context context) {
+        super.onEnabled(context);
+        scheduleMidnightRefresh(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        super.onDisabled(context);
+        cancelMidnightRefresh(context);
     }
 
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (intent != null && ACTION_NEXT_WORD.equals(intent.getAction())) {
-            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            cycleNextWord(prefs);
+        if (intent == null) return;
+        String action = intent.getAction();
+        if (ACTION_MIDNIGHT_REFRESH.equals(action)
+                || Intent.ACTION_DATE_CHANGED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                || Intent.ACTION_BOOT_COMPLETED.equals(action)) {
             updateAll(context);
         }
     }
@@ -55,6 +123,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) updateOne(context, manager, id);
+        scheduleMidnightRefresh(context);
     }
 
     @Override
@@ -134,8 +203,6 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                 useLightSurfaceStyle ? R.drawable.widget_meta_pill_light : R.drawable.widget_meta_pill_dark);
         views.setImageViewResource(R.id.widget_divider,
                 useLightSurfaceStyle ? R.drawable.widget_accent_line_light : R.drawable.widget_accent_line_dark);
-        views.setImageViewResource(R.id.widget_refresh_btn,
-                useLightSurfaceStyle ? R.drawable.ic_widget_refresh_light : R.drawable.ic_widget_refresh_dark);
 
         int mainText;
         int secondaryText;
@@ -197,41 +264,12 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) piFlags |= PendingIntent.FLAG_IMMUTABLE;
 
-        // Tapping the subtle top-right refresh button cycles to the next word directly on the home screen.
-        Intent nextIntent = new Intent(context, WordlyWidgetProvider.class);
-        nextIntent.setAction(ACTION_NEXT_WORD);
-        PendingIntent nextPending = PendingIntent.getBroadcast(context, 4041, nextIntent, piFlags);
-        views.setOnClickPendingIntent(R.id.widget_refresh_btn, nextPending);
-
-        // Tapping anywhere else on the widget opens Wordly.
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launch != null) {
             PendingIntent pending = PendingIntent.getActivity(context, 0, launch, piFlags);
             views.setOnClickPendingIntent(R.id.widget_card, pending);
         }
         manager.updateAppWidget(appWidgetId, views);
-    }
-
-    private static void cycleNextWord(SharedPreferences prefs) {
-        try {
-            JSONArray candidates = new JSONArray(prefs.getString("candidates", "[]"));
-            int len = candidates.length();
-            if (len <= 0) return;
-            int currentIdx = prefs.getInt("wordCursor", 0);
-            int nextIdx = (currentIdx + 1) % len;
-            JSONObject selected = candidates.getJSONObject(nextIdx);
-            prefs.edit()
-                .putInt("wordCursor", nextIdx)
-                .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
-                .putString("category", selected.optString("category", ""))
-                .putString("english", selected.optString("english", ""))
-                .putString("hindi", selected.optString("hindi", ""))
-                .putString("example", selected.optString("example", ""))
-                .putString("wordDate", todayKey())
-                .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
-                .apply();
-        } catch (Exception ignored) {
-        }
     }
 
     private static void refreshWordForNewDay(SharedPreferences prefs) {
@@ -241,14 +279,19 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
             JSONArray candidates = new JSONArray(prefs.getString("candidates", "[]"));
             if (candidates.length() > 0) {
                 String learner = prefs.getString("learnerKey", "guest");
-                java.util.Calendar localDate = java.util.Calendar.getInstance();
-                long dayNumber = (long) localDate.get(java.util.Calendar.YEAR) * 366L
-                        + localDate.get(java.util.Calendar.DAY_OF_YEAR);
+                String previousWord = prefs.getString("word", "");
+                Calendar localDate = Calendar.getInstance();
+                long dayNumber = (long) localDate.get(Calendar.YEAR) * 366L
+                        + localDate.get(Calendar.DAY_OF_YEAR);
                 int len = candidates.length();
                 int index = (int) ((((long) learner.hashCode() + dayNumber) % len + len) % len);
                 JSONObject selected = candidates.getJSONObject(index);
+                // Ensure the new day never repeats yesterday's widget word if more than 1 candidate exists.
+                if (len > 1 && previousWord.equalsIgnoreCase(selected.optString("word", ""))) {
+                    index = (index + 1) % len;
+                    selected = candidates.getJSONObject(index);
+                }
                 prefs.edit()
-                    .putInt("wordCursor", index)
                     .putString("word", selected.optString("word", prefs.getString("word", "Wordly")))
                     .putString("category", selected.optString("category", ""))
                     .putString("english", selected.optString("english", ""))
@@ -258,7 +301,10 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                     .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
                     .apply();
             } else {
-                prefs.edit().putString("wordDate", today).apply();
+                prefs.edit()
+                    .putString("wordDate", today)
+                    .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
+                    .apply();
             }
         } catch (Exception ignored) {
             prefs.edit().putString("wordDate", today).apply();
