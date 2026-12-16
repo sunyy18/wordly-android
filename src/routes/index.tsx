@@ -181,7 +181,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.11.0";
+const SETTINGS_VERSION = "6.10.1";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -584,6 +584,7 @@ function Index() {
   const [offlineCategories, setOfflineCategories] = useState<string[]>(VOCABULARY_CATEGORIES.map((category) => category.name));
   const [avatarPreview, setAvatarPreview] = useState("");
   const feedScroll = useRef<HTMLDivElement | null>(null);
+  const navIndicatorRef = useRef<HTMLSpanElement | null>(null);
   const navTrackRef = useRef<HTMLDivElement | null>(null);
   const mainContentRef = useRef<HTMLElement | null>(null);
   const nestedScrollPositions = useRef(new Map<string, number>());
@@ -1122,7 +1123,14 @@ function Index() {
     };
   }, []);
 
-
+  // Smoothly glide the navigation pill to the active tab.
+  useIsomorphicLayoutEffect(() => {
+    const indicator = navIndicatorRef.current;
+    if (!indicator) return;
+    const tabs: MainTab[] = ["Home", "Explore", "Practice", "Profile"];
+    const activeIndex = Math.max(0, tabs.indexOf(tab));
+    indicator.style.transform = `translate3d(${activeIndex * 100}%, 0, 0)`;
+  }, [tab, ready, splashDone, onboarded]);
 
 
   // Nested screens open at the top. Returning to a parent restores the exact
@@ -3496,10 +3504,7 @@ function Index() {
         <div style={{ textAlign: "center", padding: "42px 10px 22px" }}><div className="worldly-category-mark worldly-tint-lavender" style={{ margin: "0 auto 18px", width: 62, height: 62, borderRadius: 22 }}><Trophy size={28} /></div><p className="worldly-subtle-label">Summary</p><h1 className="worldly-page-heading" style={{ marginTop: 6 }}>Round complete</h1><p className="worldly-onboard-copy" style={{ marginTop: 10 }}>You got <strong style={{ color: "var(--foreground)" }}>{quizScore} of {quizQuestions.length}</strong> right. Your review schedule has been updated.</p></div>
         <div className="worldly-stat" style={{ padding: 20, marginBottom: 15 }}><strong style={{ fontSize: 37 }}>{Math.round((quizScore / Math.max(quizQuestions.length, 1)) * 100)}%</strong><span>this round</span></div>
         {activeQuiz === "daily" && <p className="worldly-daily-test-summary">Today's test is saved in your learning history. Your next review dates have been updated from your answers.</p>}
-        <div className="worldly-quiz-done-actions">
-          {activeQuiz !== "daily" && <button type="button" className="worldly-flashcards-primary" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} /> Try again</button>}
-          <button type="button" className="worldly-flashcards-secondary" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to Practice</button>
-        </div></div>;
+        <div className="worldly-flashcards-done-actions">{activeQuiz !== "daily" && <button type="button" className="worldly-flashcards-primary" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} /> Try again</button>}<button type="button" className="worldly-flashcards-secondary" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to Practice</button></div></div>;
       const question = quizQuestions[quizIndex];
       if (!question) return <div className="worldly-section" style={{ maxWidth: 520 }}><p className="worldly-kicker">PRACTICE</p><h1 className="worldly-page-heading">This session couldn't be restored.</h1><p className="worldly-card-copy">Your Practice home is still available. Return there to start a new session.</p><Button className="mt-4 rounded-full" onClick={() => { setActiveQuiz(null); setQuizQuestions([]); setQuizIndex(0); setQuizSelected(null); setQuizCompleted(false); }}>Back to Practice</Button></div>;
       const { eyebrow, prompt, correct } = quizPrompt(question);
@@ -4634,10 +4639,10 @@ function Index() {
         <Share2 size={16} className="mr-2" />Share text
       </Button>
     </Modal>;
-    if (modal === "rename-collection") return <Modal title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save</Button></Modal>;
+    if (modal === "rename-collection") return <Modal title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save</Button></Modal>;
     if (modal === "delete-collection") return <Modal title="Delete collection?" onClose={() => setModal(null)}><p className="worldly-modal-body">Your saved words stay safe.</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => deleteCollection(collectionName)}>Delete</Button></div></Modal>;
     if (modal === "interests") return <Modal title="Topics" onClose={() => setModal(null)}><p className="worldly-kicker" style={{ marginTop: 6 }}>GOALS</p><div className="worldly-onboard-choice-list worldly-modal-choice-list">{LEARNING_FOCI.map((focus) => <button type="button" key={focus} className="worldly-option-card" aria-pressed={selectedFocus.includes(focus)} onClick={() => setSelectedFocus((current) => current.includes(focus) ? current.filter((item) => item !== focus) : [...current, focus])}><span className="worldly-option-label">{focus}</span></button>)}</div><p className="worldly-kicker" style={{ marginTop: 18 }}>CATEGORIES</p><div className="worldly-onboard-category-grid worldly-modal-category-grid">{VOCABULARY_CATEGORIES.map((category) => { const selected = selectedCategories.includes(category.name); const Icon = CATEGORY_ICONS[category.icon] ?? BookOpen; return <button type="button" key={category.name} className="worldly-option-card worldly-onboard-category" aria-pressed={selected} onClick={() => setSelectedCategories((current) => selected ? current.filter((name) => name !== category.name) : [...current, category.name])}><span className="worldly-category-mark"><Icon size={18} /></span><span className="worldly-onboard-category-copy"><strong>{category.name}</strong><small>{category.count}</small></span></button>; })}</div><Button className="mt-5 w-full rounded-full" onClick={() => { updateApp({ interests: selectedCategories.length ? selectedCategories : app.interests, learningFocus: selectedFocus.length ? selectedFocus : app.learningFocus }); setModal(null); showToast("Topics updated", "success"); }}>Save</Button></Modal>;
-    if (modal === "collection") return <Modal title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} style={{ width: "100%", height: 48, padding: "0 14px", border: "1px solid var(--border)", borderRadius: 13, color: "var(--foreground)", background: "var(--card)", font: "inherit", fontSize: 15 }} /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
+    if (modal === "collection") return <Modal title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
     if (modal === "about") return <Modal title="About Wordly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}>wordly</div><p className="worldly-modal-body" style={{ marginTop: 12 }}>Daily English vocabulary, one word at a time.</p><p className="worldly-modal-body" style={{ marginTop: 8 }}>Version {SETTINGS_VERSION}</p><Button className="mt-5 w-full rounded-full" onClick={() => setModal(null)}>Close</Button></Modal>;
     return <Modal title={modal === "clear-saved" ? "Clear saved words?" : modal === "reset-onboarding" ? "Reset setup?" : "Reset progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "Removes your saved bookmarks." : modal === "reset-onboarding" ? "Re-opens setup questions. Saved words stay safe." : "Clears saved words, history and settings on this device."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
       if (modal === "clear-saved") { updateApp({ saved: [] }); showToast("Saved words cleared", "success"); }
@@ -4771,10 +4776,12 @@ function Index() {
     )}
     <nav className="worldly-nav" aria-label="Main navigation">
       <div className="worldly-nav-track" ref={navTrackRef}>
+        <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
         {(["Home", "Explore", "Practice", "Profile"] as MainTab[]).map((item) => {
+          const Icon = item === "Home" ? House : item === "Explore" ? Compass : item === "Practice" ? BookOpenCheck : UserRound;
           const active = tab === item;
-          return <button type="button" key={item} data-nav-tab={item} className={`worldly-nav-item ${active ? "is-active" : ""}`} aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
-            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><NavTabIcon tab={item} active={active} /></span>
+          return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
+            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={21} strokeWidth={active ? 2.25 : 1.7} /></span>
           </button>;
         })}
       </div>
@@ -5111,8 +5118,14 @@ function Index() {
 }
 
 function Button({ children, onClick, variant = "default", className = "", ...rest }: { children: React.ReactNode; onClick?: () => void; variant?: "default" | "outline" | "ghost" | "destructive"; className?: string; [key: string]: unknown }) {
-  const style: React.CSSProperties = variant === "default" ? { background: "var(--primary)", color: "var(--primary-foreground)" } : variant === "destructive" ? { background: "var(--destructive)", color: "var(--destructive-foreground)" } : variant === "outline" ? { border: "1px solid var(--border)", color: "var(--foreground)", background: "var(--card)" } : { color: "var(--foreground)", background: "transparent" };
-  return <button type="button" className={`inline-flex items-center justify-center border border-transparent px-4 py-2 font-medium transition-all active:scale-[.98] disabled:opacity-50 ${className}`} style={style} onClick={onClick} {...rest}>{children}</button>;
+  const style: React.CSSProperties = variant === "default"
+    ? { background: "linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5))", color: "#FFFFFF" }
+    : variant === "destructive"
+      ? { background: "var(--destructive)", color: "var(--destructive-foreground)" }
+      : variant === "outline"
+        ? { border: "1.5px solid var(--wl-outline-border, var(--border))", color: "var(--foreground)", background: "var(--wl-outline-bg, var(--card))" }
+        : { color: "var(--foreground)", background: "transparent" };
+  return <button type="button" className={`worldly-ui-btn is-${variant} inline-flex items-center justify-center border border-transparent px-4 py-2 font-medium transition-all active:scale-[.98] disabled:opacity-50 ${className}`} style={style} onClick={onClick} {...rest}>{children}</button>;
 }
 
 function FilterPill({ label, value, current, onChange }: { label: string; value: string; current: string; onChange: (value: string) => void }) {
@@ -5132,79 +5145,4 @@ function SettingRow({ title, note, toggle, onToggle, onClick, trailing, children
     </button>
     {onToggle ? <button type="button" className="worldly-switch" role="switch" aria-checked={Boolean(toggle)} aria-label={title} onClick={(event) => { event.stopPropagation(); onToggle(); }}><span /></button> : children ?? trailing ?? null}
   </div>;
-}
-
-function NavTabIcon({ tab, active }: { tab: MainTab; active: boolean }) {
-  if (tab === "Home") {
-    return active ? (
-      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M11.12 2.42a1.5 1.5 0 0 1 1.76 0l8 5.82A1.5 1.5 0 0 1 21.5 9.45V19a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 19V9.45a1.5 1.5 0 0 1 .62-1.21l8-5.82ZM9.75 14a1 1 0 0 0-1 1v6.5h6.5V15a1 1 0 0 0-1-1h-4.5Z"
-        />
-      </svg>
-    ) : (
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-      </svg>
-    );
-  }
-
-  if (tab === "Explore") {
-    return active ? (
-      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.34 5.66-2.12 6.36a.75.75 0 0 1-.47.47l-6.36 2.12a.5.5 0 0 1-.63-.63l2.12-6.36a.75.75 0 0 1 .47-.47l6.36-2.12a.5.5 0 0 1 .63.63ZM12 13.1a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2Z"
-        />
-      </svg>
-    ) : (
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.5" />
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-      </svg>
-    );
-  }
-
-  if (tab === "Practice") {
-    return active ? (
-      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M2.75 5.25A2.25 2.25 0 0 1 5 3h3.25A4.75 4.75 0 0 1 12 4.86 4.75 4.75 0 0 1 15.75 3H19a2.25 2.25 0 0 1 2.25 2.25v12.5A2.25 2.25 0 0 1 19 20h-4.1c-1.08 0-2.06.42-2.9 1.1-.84-.68-1.82-1.1-2.9-1.1H5a2.25 2.25 0 0 1-2.25-2.25V5.25Z"
-        />
-        <path
-          fill="none"
-          stroke="var(--wl-nav-cutout, #FFFFFF)"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 5.2v14.8M15 11.2l1.55 1.55 2.95-3.1"
-        />
-      </svg>
-    ) : (
-      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 21V7" />
-        <path d="m16 12 2 2 4-4" />
-        <path d="M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3" />
-      </svg>
-    );
-  }
-
-  return active ? (
-    <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="7.5" r="4.5" fill="currentColor" />
-      <path fill="currentColor" d="M4 20.25C4 16.52 7.58 14 12 14s8 2.52 8 6.25a1.25 1.25 0 0 1-1.25 1.25H5.25A1.25 1.25 0 0 1 4 20.25Z" />
-    </svg>
-  ) : (
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="8" r="4.5" />
-      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
-    </svg>
-  );
 }
