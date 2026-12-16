@@ -181,7 +181,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.9.0";
+const SETTINGS_VERSION = "6.10.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -207,15 +207,15 @@ const REEL_BACKGROUNDS = [
   { id: "mocha", label: "Warm mocha", light: "#F1EAE4", dark: "#2E2724", swatch: "#F1EAE4", terms: "mocha coffee earth" },
 ];
 const ACCENT_THEMES = [
-  { id: "ink", label: "Deep Ink", light: "#1D1B22", dark: "#EAE6F2", softLight: "#ECEAEF", softDark: "#2A2832", swatch: "#1D1B22", terms: "ink black charcoal minimal neutral" },
-  { id: "violet", label: "Violet", light: "#6F3BC4", dark: "#C5A0F4", softLight: "#EFE8FA", softDark: "#3F314D", swatch: "#6F3BC4", terms: "violet purple" },
-  { id: "indigo", label: "Indigo", light: "#4E5DC5", dark: "#AAB6FF", softLight: "#E8EBFF", softDark: "#343A5A", swatch: "#4E5DC5", terms: "indigo blue" },
-  { id: "rose", label: "Rose", light: "#C34878", dark: "#F0A4C0", softLight: "#FBE7EF", softDark: "#54313F", swatch: "#C34878", terms: "rose pink" },
-  { id: "teal", label: "Teal", light: "#167F79", dark: "#83D2C8", softLight: "#DFF4F0", softDark: "#294A48", swatch: "#167F79", terms: "teal green" },
-  { id: "amber", label: "Amber", light: "#A66A13", dark: "#E9BD72", softLight: "#F8EEDB", softDark: "#51412B", swatch: "#A66A13", terms: "amber orange gold" },
-  { id: "ocean", label: "Ocean", light: "#267BA5", dark: "#8CC9E9", softLight: "#E1F1F8", softDark: "#2B4655", swatch: "#267BA5", terms: "ocean blue cyan" },
-  { id: "emerald", label: "Emerald", light: "#1E8458", dark: "#80D9AE", softLight: "#E1F4EA", softDark: "#254537", swatch: "#1E8458", terms: "emerald green forest" },
-  { id: "coral", label: "Coral", light: "#C8563A", dark: "#F3A995", softLight: "#FDEAE4", softDark: "#52322B", swatch: "#C8563A", terms: "coral terracotta peach" },
+  { id: "violet", label: "Violet", light: "#7838C8", dark: "#B98EF7", start: "#6928CE", end: "#853FF5", softLight: "#EFE8FA", softDark: "#2B1E3D", swatch: "#7838C8", terms: "violet purple" },
+  { id: "indigo", label: "Indigo", light: "#4E5DC5", dark: "#9AA8FF", start: "#3F4EC0", end: "#6676EA", softLight: "#E8EBFF", softDark: "#212645", swatch: "#4E5DC5", terms: "indigo blue" },
+  { id: "rose", label: "Rose", light: "#C34878", dark: "#F09AB9", start: "#B4376A", end: "#DC5E8E", softLight: "#FBE7EF", softDark: "#3C1D2A", swatch: "#C34878", terms: "rose pink" },
+  { id: "teal", label: "Teal", light: "#167F79", dark: "#79CFC5", start: "#0F726C", end: "#229E95", softLight: "#DFF4F0", softDark: "#193533", swatch: "#167F79", terms: "teal green" },
+  { id: "amber", label: "Amber", light: "#A66A13", dark: "#E9BD72", start: "#9E630F", end: "#CC8C27", softLight: "#F8EEDB", softDark: "#392C19", swatch: "#A66A13", terms: "amber orange gold" },
+  { id: "ocean", label: "Ocean", light: "#267BA5", dark: "#82C3E8", start: "#1D6B96", end: "#3692C2", softLight: "#E1F1F8", softDark: "#1A2E3B", swatch: "#267BA5", terms: "ocean blue cyan" },
+  { id: "emerald", label: "Emerald", light: "#1E8458", dark: "#78D6A8", start: "#17764D", end: "#2CA36F", softLight: "#E1F4EA", softDark: "#183326", swatch: "#1E8458", terms: "emerald green forest" },
+  { id: "coral", label: "Coral", light: "#C8563A", dark: "#F2A18C", start: "#B9482E", end: "#DD6B4F", softLight: "#FDEAE4", softDark: "#3B201A", swatch: "#C8563A", terms: "coral terracotta peach" },
+  { id: "ink", label: "Deep Ink", light: "#24222B", dark: "#C8C3D6", start: "#2A2735", end: "#484359", softLight: "#ECEAEF", softDark: "#24222D", swatch: "#24222B", terms: "ink black charcoal minimal neutral" },
 ];
 const THEME_COMBOS = [
   { id: "paper-violet", label: "Paper & Violet", bg: "paper", accent: "violet", bgSwatch: "#F4F0E7", accentSwatch: "#7838C8" },
@@ -1422,7 +1422,20 @@ function Index() {
     return () => { cancelled = true; };
   }, [tab, exploreCategory, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
 
-  const dailyLearningSet = useMemo(() => createDailyLearningSet(feedWords, {
+  // Pick a dedicated daily Word of the Day (refreshed every calendar day) that is NEVER placed inside the Home reel.
+  const wordOfTheDay = useMemo(() => {
+    const pool = feedWords.length ? feedWords : VOCABULARY;
+    const shuffled = seededShuffle(pool, `${learnerProfileId}:${todayKey}:word-of-the-day`);
+    const discoveredSet = new Set(app.discovered ?? []);
+    return shuffled.find((word) => !discoveredSet.has(word.id)) ?? shuffled[0] ?? getWordAt(dayNumber);
+  }, [feedWords, learnerProfileId, todayKey, app.discovered, dayNumber]);
+
+  const reelSourceWords = useMemo(() => {
+    const filtered = feedWords.filter((word) => word.id !== wordOfTheDay.id);
+    return filtered.length ? filtered : feedWords;
+  }, [feedWords, wordOfTheDay.id]);
+
+  const dailyLearningSet = useMemo(() => createDailyLearningSet(reelSourceWords, {
     learnerId: learnerProfileId,
     dateKey: todayKey,
     dailyGoal: app.dailyGoal,
@@ -1433,28 +1446,36 @@ function Index() {
       ...(app.dailyFeedLog ?? []).map((entry) => entry.split("@")[0] ?? ""),
     ])),
     discoveredTerms: allPreviouslyDiscoveredTerms,
-    assignedIds: (app.dailyAssignedLog ?? []).filter((entry) => entry.endsWith(`@${todayKey}`)).map((entry) => entry.split("@")[0] ?? ""),
+    assignedIds: (app.dailyAssignedLog ?? [])
+      .filter((entry) => entry.endsWith(`@${todayKey}`))
+      .map((entry) => entry.split("@")[0] ?? "")
+      .filter((id) => id && id !== wordOfTheDay.id),
     extraPracticeCount: 8,
-  }), [feedWords, learnerProfileId, todayKey, app.dailyGoal, dailyInterestCategories, app.level, app.dailyAssignedLog, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog]);
+  }), [reelSourceWords, wordOfTheDay.id, learnerProfileId, todayKey, app.dailyGoal, dailyInterestCategories, app.level, app.dailyAssignedLog, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog]);
+
   const reelWords = useMemo(() => {
-    if (dailyLearningSet.reelWords.length > 0) return dailyLearningSet.reelWords;
-    // Guarantee the daily reel is NEVER empty while keeping one fixed set per calendar day.
-    return seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:daily-cycle`).slice(0, Math.max(1, app.dailyGoal));
-  }, [dailyLearningSet.reelWords, feedWords, learnerProfileId, todayKey, app.dailyGoal]);
+    const cleanDaily = dailyLearningSet.reelWords.filter((word) => word.id !== wordOfTheDay.id);
+    if (cleanDaily.length > 0) return cleanDaily;
+    // Guarantee the daily reel is NEVER empty while keeping one fixed set per calendar day and excluding today's word.
+    return seededShuffle(reelSourceWords, `${learnerProfileId}:${todayKey}:daily-cycle`).slice(0, Math.max(1, app.dailyGoal));
+  }, [dailyLearningSet.reelWords, reelSourceWords, wordOfTheDay.id, learnerProfileId, todayKey, app.dailyGoal]);
+
   useEffect(() => {
     if (!ready || !learnerProfileId) return;
-    const assignmentEntries = dailyLearningSet.exploreWords.map((word) => `${word.id}@${todayKey}`);
+    const assignmentEntries = dailyLearningSet.exploreWords
+      .filter((word) => word.id !== wordOfTheDay.id)
+      .map((word) => `${word.id}@${todayKey}`);
     setApp((previous) => {
       const existing = previous.dailyAssignedLog ?? [];
       const missing = assignmentEntries.filter((entry) => !existing.includes(entry));
       if (!missing.length) return previous;
       return { ...previous, dailyAssignedLog: [...existing, ...missing].slice(-500) };
     });
-  }, [ready, learnerProfileId, dailyLearningSet, todayKey]);
+  }, [ready, learnerProfileId, dailyLearningSet, wordOfTheDay.id, todayKey]);
+
   const safeIndex = Math.max(0, Math.min(feedIndex, reelWords.length - 1));
-  const currentWord = reelWords[safeIndex] ?? dailyLearningSet.reelWords[0] ?? getWordAt(safeIndex);
+  const currentWord = reelWords[safeIndex] ?? reelWords[0] ?? getWordAt(safeIndex);
   const learningStreak = getLearningStreak(app.learningLog ?? [], new Date(), app.streakFrozenDates ?? []);
-  const wordOfTheDay = dailyLearningSet.reelWords[0] ?? getWordAt(dayNumber);
   const recallSummary = getRecallAccuracy(app.recallStats ?? {});
 
   // Keep Android's launcher widget in sync with the live app settings and today's word.
@@ -4639,7 +4660,9 @@ function Index() {
   const appStyle = {
     "--worldly-accent": isDarkAppearance ? selectedAccent.dark : selectedAccent.light,
     "--worldly-accent-soft": isDarkAppearance ? selectedAccent.softDark : selectedAccent.softLight,
-    "--worldly-accent-foreground": isDarkAppearance ? "#261E2D" : "#FFFFFF",
+    "--worldly-accent-foreground": "#FFFFFF",
+    "--wl-brand-start": selectedAccent.start,
+    "--wl-brand-end": selectedAccent.end,
     "--worldly-reel-bg": isOledAppearance ? "#000000" : isDarkAppearance ? selectedReelBackground.dark : selectedReelBackground.light,
     "--worldly-word-font": selectedFontStyle.word,
     "--font-display": selectedFontStyle.display,

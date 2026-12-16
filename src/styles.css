@@ -14190,3 +14190,298 @@ html.dark.oled .worldly-picker-card {
 .worldly-compare-chip-grid {
   animation: wordly-card-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+
+/* ==========================================================================
+   WORDLY V6.10.0 — Cohesive Brand Colour Visuals, Continue-Button Progress
+   Bars, Tighter Top Spacing, Crisp OLED Section & Option Dividers, & Smooth
+   Scrolling Everywhere (Including Popup Cards)
+   ========================================================================== */
+
+/* 1) ALL PROGRESS BARS & TODAY CHART BAR -> EXACT CONTINUE BUTTON GRADIENT */
+.worldly-app .worldly-xp-track,
+.worldly-app .worldly-quiz-progress,
+.worldly-app .worldly-flashcards-progress,
+.worldly-app .worldly-profile-progress,
+.worldly-app .worldly-path-progress,
+.worldly-app .worldly-mastery-track {
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: color-mix(in oklab, var(--wl-brand-end, #853FF5) 14%, var(--secondary)) !important;
+  overflow: hidden !important;
+}
+html.dark .worldly-app .worldly-xp-track,
+html.dark .worldly-app .worldly-quiz-progress,
+html.dark .worldly-app .worldly-flashcards-progress,
+html.dark .worldly-app .worldly-profile-progress,
+html.dark .worldly-app .worldly-path-progress,
+html.dark .worldly-app .worldly-mastery-track {
+  background: rgb(255 255 255 / 11%) !important;
+}
+.worldly-app .worldly-xp-track span,
+.worldly-app .worldly-onboard-progress span,
+.worldly-app .worldly-flashcards-progress span,
+.worldly-app .worldly-quiz-progress span,
+.worldly-app .worldly-profile-progress span,
+.worldly-app .worldly-path-progress span,
+.worldly-app .worldly-mastery-track span {
+  background: linear-gradient(90deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  border-radius: 999px !important;
+}
+.worldly-app .worldly-week-bar-wrap span {
+  background: color-mix(in oklab, var(--wl-brand-end, #853FF5) 22%, var(--secondary)) !important;
+  border-radius: 999px !important;
+}
+html.dark .worldly-app .worldly-week-bar-wrap span {
+  background: rgb(185 142 247 / 22%) !important;
+}
+.worldly-app .worldly-week-bar-wrap span.is-today {
+  background: linear-gradient(180deg, var(--wl-brand-end, #853FF5), var(--wl-brand-start, #6928CE)) !important;
+  border-radius: 10px !important;
+}
+
+/* 2) HARMONIOUS APP-WIDE COLOUR VISUALS (Cohesive Accent, Zero Glaring White Blocks in OLED) */
+.worldly-app .worldly-ink-cta,
+.worldly-auth-minimal .worldly-auth-submit,
+.worldly-app .worldly-flashcards-primary,
+.worldly-app .worldly-fc-btn.is-gotit,
+.worldly-app .worldly-add-word-submit,
+.worldly-app .worldly-filter-apply,
+.worldly-app .worldly-streak-cta,
+.worldly-app .worldly-levelup-primary,
+.worldly-app .worldly-goal-complete-primary,
+.worldly-app .worldly-speaking-record,
+.worldly-app .worldly-update-primary {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--wl-brand-start, #6928CE) 26%, transparent) !important;
+}
+.worldly-app .worldly-speaking-record strong,
+.worldly-app .worldly-speaking-record small,
+.worldly-app .worldly-speaking-record .worldly-speaking-record-icon {
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-speaking-record-pulse {
+  background: #FFFFFF !important;
+}
+.worldly-app .worldly-speaking-record.is-listening {
+  background: linear-gradient(135deg, #127045, #1FA367) !important;
+  box-shadow: 0 8px 22px rgb(22 122 75 / 32%) !important;
+}
+
+/* Active Switches, Checkboxes, Selected Picker Checkmarks, Active Chips & Unlocked Badges */
+.worldly-app .worldly-switch[aria-checked="true"] {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+}
+.worldly-app .worldly-switch[aria-checked="true"] span {
+  background: #FFFFFF !important;
+}
+.worldly-app .worldly-offline-check.is-checked,
+.worldly-picker-option.is-selected .worldly-picker-check {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-cat-chip.is-active,
+.worldly-app .worldly-compare-chip.is-active,
+.worldly-app .worldly-filter-pill[aria-pressed="true"],
+.worldly-app .worldly-story-token.is-active,
+.worldly-app .worldly-story-blank.is-filled {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-milestone-pill.is-unlocked .worldly-milestone-icon,
+.worldly-app .worldly-ms-all-row.is-unlocked .worldly-milestone-icon,
+.worldly-app .worldly-ms-all-row.is-unlocked .worldly-ms-status-chip,
+.worldly-app .worldly-ms-detail-hero.is-unlocked .worldly-ms-detail-icon {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-level-item.is-current {
+  background: var(--worldly-accent-soft, #EFE8FA) !important;
+  border: 1px solid color-mix(in oklab, var(--worldly-accent, #7838C8) 36%, transparent) !important;
+  color: var(--foreground) !important;
+}
+.worldly-app .worldly-level-item.is-current .worldly-level-badge {
+  background: linear-gradient(135deg, var(--wl-brand-start, #6928CE), var(--wl-brand-end, #853FF5)) !important;
+  color: #FFFFFF !important;
+}
+.worldly-app .worldly-level-item.is-current .worldly-level-status,
+.worldly-app .worldly-level-item.is-current .worldly-level-copy small {
+  color: var(--worldly-accent, #7838C8) !important;
+  opacity: 1 !important;
+}
+.worldly-app .worldly-level-pill {
+  background: var(--worldly-accent-soft, #EFE8FA) !important;
+  color: var(--worldly-accent, #7838C8) !important;
+}
+.worldly-app .worldly-nav-item[aria-current="page"] {
+  color: var(--worldly-accent, #7838C8) !important;
+}
+.worldly-app .worldly-nav-indicator {
+  background: color-mix(in oklab, var(--worldly-accent, #7838C8) 14%, transparent) !important;
+}
+html.dark .worldly-app .worldly-nav-indicator,
+html.dark.oled .worldly-app .worldly-nav-indicator {
+  background: color-mix(in oklab, var(--worldly-accent, #B98EF7) 18%, transparent) !important;
+}
+.worldly-app .worldly-nav-icon.is-active svg {
+  fill: color-mix(in oklab, var(--worldly-accent, #7838C8) 18%, transparent) !important;
+}
+
+/* 3) REDUCE EXCESS TOP NEGATIVE SPACE IN PROFILE, EXPLORE & PRACTICE */
+.worldly-app .worldly-main:not(.worldly-main-feed) {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 6px) !important;
+  padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-behavior: smooth;
+}
+.worldly-profile-v2 .worldly-clean-page-head,
+.worldly-practice-v2 .worldly-clean-page-head {
+  margin-bottom: 0 !important;
+}
+.worldly-profile-v2,
+.worldly-practice-v2 {
+  gap: 13px !important;
+}
+.worldly-explore-page {
+  padding-top: 0 !important;
+  gap: 12px !important;
+}
+.worldly-explore-page .worldly-clean-page-head {
+  margin-bottom: 6px !important;
+}
+.worldly-explore-page .worldly-explore-search-bar {
+  margin-bottom: 8px !important;
+}
+.worldly-settings-v2 .worldly-settings-heading {
+  margin-bottom: 14px !important;
+}
+
+/* 5) CRISP OLED SECTION & OPTION DIVIDER LINES EVERYWHERE */
+html.dark.oled {
+  --wl-surface: #111117;
+  --wl-surface-hover: #1A1A24;
+  --wl-hairline: rgb(255 255 255 / 13%);
+}
+html.dark.oled .worldly-profile-hero-v2,
+html.dark.oled .worldly-tonal-tile,
+html.dark.oled .worldly-rhythm-card,
+html.dark.oled .worldly-milestone-pill,
+html.dark.oled .worldly-tonal-group,
+html.dark.oled .worldly-practice-hero,
+html.dark.oled .worldly-wotd-editorial,
+html.dark.oled .worldly-header-icon-btn,
+html.dark.oled .worldly-settings-v2 .worldly-settings-back,
+html.dark.oled .worldly-settings-v2 .worldly-settings-search,
+html.dark.oled .worldly-explore-page .worldly-search input,
+html.dark.oled .worldly-explore-page .worldly-explore-filter-btn,
+html.dark.oled .worldly-cat-chip:not(.is-active),
+html.dark.oled .worldly-compare-chip:not(.is-active),
+html.dark.oled .worldly-settings-v2 .worldly-setting-row,
+html.dark.oled .worldly-settings-v2 .worldly-setting-row-clickable,
+html.dark.oled .worldly-settings-v2 .worldly-settings-row,
+html.dark.oled .worldly-settings-v2 .worldly-settings-contact,
+html.dark.oled .worldly-settings-v2 .worldly-widget-add-button,
+html.dark.oled .worldly-settings-v2 .worldly-account-sync-card,
+html.dark.oled .worldly-settings-v2 .worldly-account-status-row,
+html.dark.oled .worldly-settings-v2 .worldly-settings-account-row,
+html.dark.oled .worldly-settings-v2 .worldly-settings-action-row,
+html.dark.oled .worldly-settings-v2 .worldly-settings-field,
+html.dark.oled .worldly-settings-v2 .worldly-custom-accordion,
+html.dark.oled .worldly-journal-v2-card,
+html.dark.oled .worldly-journal-v2-empty,
+html.dark.oled .worldly-journal-v2-form,
+html.dark.oled .worldly-compare-card,
+html.dark.oled .worldly-compare-insight,
+html.dark.oled .worldly-compare-common,
+html.dark.oled .worldly-story-card,
+html.dark.oled .worldly-story-peek,
+html.dark.oled .worldly-speaking-card,
+html.dark.oled .worldly-quiz-prompt-card,
+html.dark.oled .worldly-quiz-option:not([data-state="correct"]):not([data-state="incorrect"]),
+html.dark.oled .worldly-ms-all-row,
+html.dark.oled .worldly-ms-detail-hero,
+html.dark.oled .worldly-ms-howto-box,
+html.dark.oled .worldly-level-item:not(.is-current),
+html.dark.oled .worldly-levels-hero,
+html.dark.oled .worldly-about-doc-hero,
+html.dark.oled .worldly-about-doc-card,
+html.dark.oled .worldly-policy-content,
+html.dark.oled .worldly-search-dropdown,
+html.dark.oled .worldly-editorial-quote {
+  border: 1px solid rgb(255 255 255 / 11%) !important;
+}
+
+/* Clear horizontal separator line between options inside every group, picker, and dropdown */
+.worldly-grouped-row + .worldly-grouped-row::before {
+  left: 16px !important;
+  right: 16px !important;
+  height: 1px !important;
+  background: var(--wl-hairline) !important;
+}
+.worldly-picker-option {
+  position: relative;
+  border-radius: 14px;
+}
+.worldly-picker-option + .worldly-picker-option::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--wl-hairline);
+  pointer-events: none;
+}
+.worldly-picker-option.is-selected::before,
+.worldly-picker-option.is-selected + .worldly-picker-option::before {
+  opacity: 0;
+}
+.worldly-search-related-row + .worldly-search-related-row {
+  border-top: 1px solid var(--wl-hairline);
+  border-radius: 0;
+}
+html.dark.oled .worldly-picker-list {
+  gap: 6px;
+}
+html.dark.oled .worldly-picker-card {
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+}
+html.dark.oled .worldly-picker-option.is-selected {
+  background: rgb(255 255 255 / 8%) !important;
+}
+html.dark.oled .worldly-bottom-sheet {
+  background: #0E0E14 !important;
+  border-top: 1px solid rgb(255 255 255 / 14%) !important;
+  border-left: 1px solid rgb(255 255 255 / 10%) !important;
+  border-right: 1px solid rgb(255 255 255 / 10%) !important;
+}
+html.dark.oled .worldly-picker-trigger.is-compact,
+html.dark.oled .worldly-settings-v2 .worldly-settings-row input[type="time"] {
+  background-color: #1A1A24 !important;
+  border: 1px solid rgb(255 255 255 / 13%) !important;
+}
+
+/* 5b & 6) SILKY SMOOTH MOMENTUM SCROLLING INSIDE ALL POPUP CARDS, PICKERS & SHEETS */
+.worldly-sheet-scroll,
+.worldly-picker-list,
+.worldly-streak-card-modern,
+.worldly-onboard-scroll,
+.worldly-category-strip,
+.worldly-milestones-scroll {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  scroll-behavior: smooth;
+}
+.worldly-sheet-scroll,
+.worldly-picker-list {
+  touch-action: pan-y !important;
+  will-change: scroll-position;
+}
+.worldly-category-strip,
+.worldly-milestones-scroll {
+  touch-action: pan-x !important;
+}

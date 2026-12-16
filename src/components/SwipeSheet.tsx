@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export function SwipeSheet({
@@ -14,10 +14,23 @@ export function SwipeSheet({
   labelledBy?: string;
   sheetClassName?: string;
 }) {
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const startYRef = useRef<number | null>(null);
+  const sheetRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    engaged: boolean;
+    fromHandle: boolean;
+    startY: number;
+    startX: number;
+    lastDeltaY: number;
+  }>({
+    active: false,
+    engaged: false,
+    fromHandle: false,
+    startY: 0,
+    startX: 0,
+    lastDeltaY: 0,
+  });
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -28,37 +41,73 @@ export function SwipeSheet({
   }, [onClose]);
 
   const onTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    const fromHandle = Boolean((event.target as HTMLElement | null)?.closest(".worldly-sheet-handle-zone"));
     const scrollTop = bodyRef.current?.scrollTop ?? 0;
-    const isHandle = Boolean((event.target as HTMLElement | null)?.closest(".worldly-sheet-handle-zone"));
-    if (isHandle || scrollTop <= 2) {
-      startYRef.current = event.touches[0]?.clientY ?? null;
-      setDragging(true);
+    if (fromHandle || scrollTop <= 0) {
+      dragStateRef.current = {
+        active: true,
+        engaged: fromHandle,
+        fromHandle,
+        startY: touch.clientY,
+        startX: touch.clientX,
+        lastDeltaY: 0,
+      };
     } else {
-      startYRef.current = null;
+      dragStateRef.current.active = false;
+      dragStateRef.current.engaged = false;
     }
   };
 
   const onTouchMove = (event: React.TouchEvent<HTMLElement>) => {
-    if (startYRef.current === null) return;
-    const currentY = event.touches[0]?.clientY;
-    if (currentY === undefined) return;
-    const delta = currentY - startYRef.current;
-    if (delta > 0) {
-      setDragY(Math.min(260, delta));
-    } else {
-      setDragY(0);
+    const st = dragStateRef.current;
+    if (!st.active) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    const dy = touch.clientY - st.startY;
+    const dx = touch.clientX - st.startX;
+
+    if (!st.engaged) {
+      // If user is scrolling up inside the sheet or swiping horizontally, let native scroll run freely.
+      if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
+        st.active = false;
+        return;
+      }
+      if ((bodyRef.current?.scrollTop ?? 0) > 0) {
+        st.active = false;
+        return;
+      }
+      if (dy > 14) {
+        st.engaged = true;
+        sheetRef.current?.classList.add("is-dragging");
+      } else {
+        return;
+      }
+    }
+
+    const clamped = Math.max(0, Math.min(280, dy));
+    st.lastDeltaY = clamped;
+    if (sheetRef.current) {
+      sheetRef.current.style.transform = clamped > 0 ? `translate3d(0, ${clamped}px, 0)` : "";
     }
   };
 
   const onTouchEnd = () => {
-    if (startYRef.current === null) return;
-    startYRef.current = null;
-    setDragging(false);
-    if (dragY > 78) {
-      setDragY(0);
+    const st = dragStateRef.current;
+    if (!st.active && !st.engaged) return;
+    const moved = st.lastDeltaY;
+    const wasEngaged = st.engaged;
+    st.active = false;
+    st.engaged = false;
+    st.lastDeltaY = 0;
+
+    if (sheetRef.current) {
+      sheetRef.current.classList.remove("is-dragging");
+      sheetRef.current.style.transform = "";
+    }
+    if (wasEngaged && moved > 82) {
       onClose();
-    } else {
-      setDragY(0);
     }
   };
 
@@ -71,12 +120,12 @@ export function SwipeSheet({
       }}
     >
       <section
-        className={`worldly-bottom-sheet ${dragging ? "is-dragging" : ""} ${sheetClassName}`}
+        ref={sheetRef}
+        className={`worldly-bottom-sheet ${sheetClassName}`}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
         aria-labelledby={labelledBy}
-        style={dragY > 0 ? { transform: `translate3d(0, ${dragY}px, 0)` } : undefined}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
