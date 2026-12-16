@@ -85,6 +85,7 @@ import { getWordUsageDetails } from "@/lib/word-learning-details";
 import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
+import { OptionPicker } from "@/components/OptionPicker";
 import { AppUpdatePrompt, SplashScreen, StartingGuide } from "@/components/AppGuide";
 
 const ConversationPractice = lazy(() => import("@/components/ConversationPractice").then((m) => ({ default: m.ConversationPractice })));
@@ -180,7 +181,7 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
 };
-const SETTINGS_VERSION = "6.8.1";
+const SETTINGS_VERSION = "6.9.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -1436,13 +1437,10 @@ function Index() {
     extraPracticeCount: 8,
   }), [feedWords, learnerProfileId, todayKey, app.dailyGoal, dailyInterestCategories, app.level, app.dailyAssignedLog, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog]);
   const reelWords = useMemo(() => {
-    if (reelRefreshNonce > 0) {
-      return seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:reel-refresh:${reelRefreshNonce}`).slice(0, Math.max(1, app.dailyGoal));
-    }
     if (dailyLearningSet.reelWords.length > 0) return dailyLearningSet.reelWords;
-    // Guarantee the daily reel is NEVER empty even if every bundled word has been discovered offline.
+    // Guarantee the daily reel is NEVER empty while keeping one fixed set per calendar day.
     return seededShuffle(feedWords, `${learnerProfileId}:${todayKey}:daily-cycle`).slice(0, Math.max(1, app.dailyGoal));
-  }, [dailyLearningSet.reelWords, feedWords, learnerProfileId, todayKey, app.dailyGoal, reelRefreshNonce]);
+  }, [dailyLearningSet.reelWords, feedWords, learnerProfileId, todayKey, app.dailyGoal]);
   useEffect(() => {
     if (!ready || !learnerProfileId) return;
     const assignmentEntries = dailyLearningSet.exploreWords.map((word) => `${word.id}@${todayKey}`);
@@ -1904,17 +1902,16 @@ function Index() {
     if (isRefreshing) return;
     giveHaptic("light");
     setIsRefreshing(true);
-    setGlobalLoading(true);
-    setFeedIndex(0);
-    setReelRefreshNonce((n) => n + 1);
-    dailySourceRequestRef.current = "";
-    feedScroll.current?.scrollTo({ top: 0, behavior: "auto" });
+    // Keep today's words fixed and stay on the exact current card; only advance if the calendar day rolled over.
+    const latestDate = getLocalDateKey();
+    if (latestDate !== todayKey) {
+      setTodayKey(latestDate);
+    }
     if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
     refreshTimer.current = window.setTimeout(() => {
       setIsRefreshing(false);
-      setGlobalLoading(false);
       refreshTimer.current = null;
-    }, 680);
+    }, 520);
   }
 
   function handlePageTouchStart(event: React.TouchEvent<HTMLElement>) {
@@ -2649,7 +2646,11 @@ function Index() {
   }
 
   const handleGlobalBack = useCallback((): boolean => {
-    // Close topmost overlays/modals first
+    // Close topmost option picker / overlays / modals first
+    if (typeof window !== "undefined" && window.__wordlyClosePicker?.()) {
+      giveHaptic("light");
+      return true;
+    }
     if (tutorial) { giveHaptic("light"); finishTutorial(); return true; }
     if (levelUpRank) { giveHaptic("light"); setLevelUpRank(null); return true; }
     if (deleteAccountDialogOpen && !accountActionBusy) { giveHaptic("light"); setDeleteAccountDialogOpen(false); return true; }
@@ -3053,14 +3054,14 @@ function Index() {
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
         <span>{todayGoalCount}/{app.dailyGoal}</span>
       </div>
-      <div className="worldly-home-feed" ref={feedScroll} onScroll={handleFeedScroll} onKeyDown={handleFeedKeyDown} onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd} aria-label="Word discovery feed. Pull down at the top to refresh." tabIndex={0}>
-        {isRefreshing ? <div className="worldly-reel-skeleton" aria-label="Loading words" aria-busy="true">
-          <div className="worldly-skeleton-chip-row"><span /></div>
-          <div className="worldly-skeleton-title" />
-          <div className="worldly-skeleton-pronunciation" />
-          <div className="worldly-skeleton-copy"><span /><span /></div>
-          <div className="worldly-skeleton-example"><span /><span /></div>
-        </div> : reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or browse Explore.</p></div></div> : reelWords.map((word, index) => {
+      {isRefreshing && (
+        <div className="worldly-page-refresh-indicator" role="status" aria-live="polite">
+          <span className="worldly-refresh-spinner" aria-hidden="true" />
+          <span>Up to date</span>
+        </div>
+      )}
+      <div className="worldly-home-feed" ref={feedScroll} onScroll={handleFeedScroll} onKeyDown={handleFeedKeyDown} onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd} aria-label="Word discovery feed. Swipe up or down to move between today's words." tabIndex={0}>
+        {reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or browse Explore.</p></div></div> : reelWords.map((word, index) => {
           const isSaved = app.saved.includes(word.id);
           const isKnownToday = todayKnownIds.has(word.id);
           const showBurst = saveBurst?.wordId === word.id;
@@ -3372,6 +3373,7 @@ function Index() {
       initialPair={wordCompareInitialPair}
       showHindi={app.preferences.hindi}
       onSpeakWordText={speakPlainWord}
+      onInspectWord={openRelatedWord}
       onBack={() => { giveHaptic("light"); setWordCompareOpen(false); setWordCompareInitialPair(null); }}
     /></Suspense>;
     if (microStoryOpen) return <Suspense fallback={lazyFallback}><DailyMicroStory
@@ -3579,7 +3581,7 @@ function Index() {
       <section className="worldly-tonal-group" aria-label="Study tools">
         <button type="button" className="worldly-grouped-row" onClick={() => { setWordCompareInitialPair(null); setWordCompareOpen(true); }}>
           <span className="worldly-mono-icon"><ArrowLeftRight size={19} strokeWidth={1.85} /></span>
-          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Type any 2 words or explore 12 pairs</small></span>
+          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Type any 2 words or browse 36 pairs</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
         <button type="button" className="worldly-grouped-row" onClick={() => setMicroStoryOpen(true)}>
@@ -4250,9 +4252,57 @@ function Index() {
             </div>
           </div>
           <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Style</div>
-          <div className="worldly-settings-row"><div><strong>Background</strong></div><select aria-label="Widget card background" value={app.widgetBackground} onChange={(event) => { updateApp({ widgetBackground: event.target.value as AppState["widgetBackground"] }); showToast("Widget updated", "success"); }}><option value="frosted">Frosted obsidian</option><option value="wordly">Wordly violet</option><option value="aurora">Aurora indigo</option><option value="ocean">Deep ocean</option><option value="forest">Forest pine</option><option value="sunset">Rose sunset</option><option value="obsidian">Obsidian dark</option><option value="midnight">Midnight</option><option value="paper">Warm paper</option><option value="lavender">Lavender</option><option value="sage">Soft sage</option><option value="blush">Blush</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Word size</strong></div><select aria-label="Widget text size" value={app.widgetTextSize} onChange={(event) => { updateApp({ widgetTextSize: event.target.value as AppState["widgetTextSize"] }); showToast("Widget updated", "success"); }}><option value="small">Compact</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
-          <div className="worldly-settings-row"><div><strong>Theme</strong></div><select aria-label="Widget theme" value={app.widgetTheme} onChange={(event) => { updateApp({ widgetTheme: event.target.value as AppState["widgetTheme"] }); showToast("Widget updated", "success"); }}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+          <div className="worldly-settings-row">
+            <div><strong>Background</strong></div>
+            <OptionPicker
+              title="Widget background"
+              ariaLabel="Widget card background"
+              value={app.widgetBackground}
+              options={[
+                { value: "frosted", label: "Frosted obsidian" },
+                { value: "wordly", label: "Wordly violet" },
+                { value: "aurora", label: "Aurora indigo" },
+                { value: "ocean", label: "Deep ocean" },
+                { value: "forest", label: "Forest pine" },
+                { value: "sunset", label: "Rose sunset" },
+                { value: "obsidian", label: "Obsidian dark" },
+                { value: "midnight", label: "Midnight" },
+                { value: "paper", label: "Warm paper" },
+                { value: "lavender", label: "Lavender" },
+                { value: "sage", label: "Soft sage" },
+                { value: "blush", label: "Blush" },
+              ]}
+              onChange={(next) => { updateApp({ widgetBackground: next as AppState["widgetBackground"] }); showToast("Widget updated", "success"); }}
+            />
+          </div>
+          <div className="worldly-settings-row">
+            <div><strong>Word size</strong></div>
+            <OptionPicker
+              title="Word size"
+              ariaLabel="Widget text size"
+              value={app.widgetTextSize}
+              options={[
+                { value: "small", label: "Compact" },
+                { value: "medium", label: "Medium" },
+                { value: "large", label: "Large" },
+              ]}
+              onChange={(next) => { updateApp({ widgetTextSize: next as AppState["widgetTextSize"] }); showToast("Widget updated", "success"); }}
+            />
+          </div>
+          <div className="worldly-settings-row">
+            <div><strong>Theme</strong></div>
+            <OptionPicker
+              title="Widget theme"
+              ariaLabel="Widget theme"
+              value={app.widgetTheme}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+              onChange={(next) => { updateApp({ widgetTheme: next as AppState["widgetTheme"] }); showToast("Widget updated", "success"); }}
+            />
+          </div>
           <SettingRow title="Show meaning" note="Display definition below the word" toggle={app.widgetContent !== "word"} onToggle={() => { updateApp({ widgetContent: app.widgetContent === "word" ? "meaning" : "word" }); }} />
           <SettingRow title="Show date" note="Show today's date beside category" toggle={app.widgetShowDate} onToggle={() => { updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
         </div>
@@ -4268,14 +4318,20 @@ function Index() {
               <strong>Words per day</strong>
               <span>Sends daily-goal words with meaning only</span>
             </div>
-            <select aria-label="Words sent per day via notification" value={String(app.notificationWordsPerDay ?? 3)} onChange={(event) => { updateApp({ notificationWordsPerDay: Number(event.target.value) }); notificationScheduleKey.current = ""; }}>
-              <option value="0">Off</option>
-              <option value="1">1 word</option>
-              <option value="2">2 words</option>
-              <option value="3">3 words</option>
-              <option value="4">4 words</option>
-              <option value="5">5 words</option>
-            </select>
+            <OptionPicker
+              title="Words per day"
+              ariaLabel="Words sent per day via notification"
+              value={String(app.notificationWordsPerDay ?? 3)}
+              options={[
+                { value: "0", label: "Off" },
+                { value: "1", label: "1 word" },
+                { value: "2", label: "2 words" },
+                { value: "3", label: "3 words" },
+                { value: "4", label: "4 words" },
+                { value: "5", label: "5 words" },
+              ]}
+              onChange={(next) => { updateApp({ notificationWordsPerDay: Number(next) }); notificationScheduleKey.current = ""; }}
+            />
           </div>
           <div className="worldly-settings-row">
             <div>
@@ -4286,11 +4342,17 @@ function Index() {
           </div>
           <div className="worldly-settings-row">
             <div><strong>Active days</strong></div>
-            <select aria-label="Notification frequency" value={app.notificationFrequency} onChange={(event) => { updateApp({ notificationFrequency: event.target.value as NotificationFrequency }); notificationScheduleKey.current = ""; }}>
-              <option value="daily">Every day</option>
-              <option value="weekdays">Weekdays</option>
-              <option value="weekends">Weekends</option>
-            </select>
+            <OptionPicker
+              title="Active days"
+              ariaLabel="Notification frequency"
+              value={app.notificationFrequency}
+              options={[
+                { value: "daily", label: "Every day" },
+                { value: "weekdays", label: "Weekdays", note: "Mon – Fri" },
+                { value: "weekends", label: "Weekends", note: "Sat – Sun" },
+              ]}
+              onChange={(next) => { updateApp({ notificationFrequency: next as NotificationFrequency }); notificationScheduleKey.current = ""; }}
+            />
           </div>
 
           <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Smart reminders</div>
@@ -4301,14 +4363,20 @@ function Index() {
               <strong>Prompt style</strong>
               <span>Fresh hooks so alerts never repeat</span>
             </div>
-            <select aria-label="Notification style" value={app.notificationType} onChange={(event) => { updateApp({ notificationType: event.target.value as NotificationType }); notificationScheduleKey.current = ""; }}>
-              <option value="mixed">Exciting mix</option>
-              <option value="word_drop">Word + meaning only</option>
-              <option value="meaning">Curiosity hooks</option>
-              <option value="quiz">Quiz challenges</option>
-              <option value="usage">Real-life usage</option>
-              <option value="comparison">Word comparisons</option>
-            </select>
+            <OptionPicker
+              title="Prompt style"
+              ariaLabel="Notification style"
+              value={app.notificationType}
+              options={[
+                { value: "mixed", label: "Exciting mix", note: "Curiosity, comparisons & quiz hooks" },
+                { value: "word_drop", label: "Word + meaning only", note: "Direct scannable definitions" },
+                { value: "meaning", label: "Curiosity hooks", note: "Quick guess prompts" },
+                { value: "quiz", label: "Quiz challenges", note: "Fast recall nudges" },
+                { value: "usage", label: "Real-life usage", note: "Everyday conversation prompts" },
+                { value: "comparison", label: "Word comparisons", note: "Difference between tricky pairs" },
+              ]}
+              onChange={(next) => { updateApp({ notificationType: next as NotificationType }); notificationScheduleKey.current = ""; }}
+            />
           </div>
 
           <button type="button" className="worldly-ink-cta worldly-full-cta" onClick={() => {
@@ -4920,18 +4988,28 @@ function Index() {
           <textarea rows={2} placeholder="How you would use it in a sentence…" maxLength={240} value={customExampleDraft} onChange={(e) => setCustomExampleDraft(e.target.value)} />
         </label>
         <div className="worldly-add-word-grid-2">
-          <label className="worldly-add-word-field">
+          <div className="worldly-add-word-field">
             <span>Category</span>
-            <select value={customCategoryDraft} onChange={(e) => setCustomCategoryDraft(e.target.value as VocabularyCategory)}>
-              {VOCABULARY_CATEGORIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
-            </select>
-          </label>
-          <label className="worldly-add-word-field">
+            <OptionPicker
+              title="Category"
+              ariaLabel="Word category"
+              value={customCategoryDraft}
+              variant="field"
+              options={VOCABULARY_CATEGORIES.map((c) => ({ value: c.name, label: c.name }))}
+              onChange={(next) => setCustomCategoryDraft(next as VocabularyCategory)}
+            />
+          </div>
+          <div className="worldly-add-word-field">
             <span>Difficulty</span>
-            <select value={customDifficultyDraft} onChange={(e) => setCustomDifficultyDraft(e.target.value as Difficulty)}>
-              {DIFFICULTIES.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
-          </label>
+            <OptionPicker
+              title="Difficulty"
+              ariaLabel="Word difficulty"
+              value={customDifficultyDraft}
+              variant="field"
+              options={DIFFICULTIES.map((d) => ({ value: d, label: d }))}
+              onChange={(next) => setCustomDifficultyDraft(next as Difficulty)}
+            />
+          </div>
         </div>
         <div className="worldly-add-word-grid-2">
           <label className="worldly-add-word-field">

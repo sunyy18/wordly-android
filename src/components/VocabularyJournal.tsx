@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, BookMarked, Check, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
+import { OptionPicker } from "@/components/OptionPicker";
 
 type JournalEntry = {
   id: string;
@@ -233,16 +234,18 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
           </header>
 
           <div className="worldly-journal-v2-form">
-            <label className="worldly-journal-v2-field">
+            <div className="worldly-journal-v2-field">
               <span>Word</span>
-              <select value={wordId} onChange={(event) => setWordId(event.target.value)}>
-                {words.map((word) => (
-                  <option key={word.id} value={word.id}>
-                    {word.word}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <OptionPicker
+                title="Choose word"
+                ariaLabel="Choose vocabulary word"
+                value={wordId}
+                variant="field"
+                searchable
+                options={words.map((word) => ({ value: word.id, label: word.word, note: word.category }))}
+                onChange={(next) => setWordId(next)}
+              />
+            </div>
 
             {selectedWord && (
               <div className="worldly-journal-v2-ref">

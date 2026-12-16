@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Lightbulb, Sparkles, Volume2 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
@@ -8,12 +8,15 @@ import {
   type WordComparisonPair,
 } from "@/lib/word-comparisons";
 
+const PAIRS_PER_PAGE = 9;
+
 export function WordCompareStudio({
   catalogue,
   dailySeed,
   initialPair,
   showHindi = true,
   onSpeakWordText,
+  onInspectWord,
   onBack,
 }: {
   catalogue: VocabularyWord[];
@@ -21,20 +24,29 @@ export function WordCompareStudio({
   initialPair?: { left: string; right: string } | null;
   showHindi?: boolean;
   onSpeakWordText: (wordText: string) => void;
+  onInspectWord?: (wordText: string) => void;
   onBack: () => void;
 }) {
   const dailyOrderedPairs = useMemo(
     () => seededShuffle(PRELOADED_COMPARISONS, `${dailySeed}:compare-pairs`),
     [dailySeed],
   );
+  const totalPages = Math.max(1, Math.ceil(dailyOrderedPairs.length / PAIRS_PER_PAGE));
+
   const [wordA, setWordA] = useState(initialPair?.left ?? "");
   const [wordB, setWordB] = useState(initialPair?.right ?? "");
+  const [page, setPage] = useState(0);
   const [activePair, setActivePair] = useState<WordComparisonPair>(
     () => dailyOrderedPairs[0] ?? PRELOADED_COMPARISONS[0]!,
   );
-  const [pairIndex, setPairIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const resultRef = useRef<HTMLElement | null>(null);
+
+  const pagePairs = useMemo(() => {
+    const start = page * PAIRS_PER_PAGE;
+    return dailyOrderedPairs.slice(start, start + PAIRS_PER_PAGE);
+  }, [dailyOrderedPairs, page]);
 
   useEffect(() => {
     if (!initialPair?.left || !initialPair?.right) return;
@@ -46,8 +58,13 @@ export function WordCompareStudio({
     void compareCustomWords(initialPair.left, initialPair.right, catalogue)
       .then((res) => {
         if (cancelled) return;
-        if (res.ok) setActivePair(res.pair);
-        else setError(res.error);
+        if (res.ok) {
+          setActivePair(res.pair);
+          const idx = dailyOrderedPairs.findIndex((p) => p.id === res.pair.id);
+          if (idx >= 0) setPage(Math.floor(idx / PAIRS_PER_PAGE));
+        } else {
+          setError(res.error);
+        }
       })
       .finally(() => {
         if (!cancelled) setBusy(false);
@@ -55,7 +72,7 @@ export function WordCompareStudio({
     return () => {
       cancelled = true;
     };
-  }, [initialPair?.left, initialPair?.right, catalogue]);
+  }, [initialPair?.left, initialPair?.right, catalogue, dailyOrderedPairs]);
 
   async function runCustomCompare(event: FormEvent) {
     event.preventDefault();
@@ -65,6 +82,7 @@ export function WordCompareStudio({
       const res = await compareCustomWords(wordA, wordB, catalogue);
       if (res.ok) {
         setActivePair(res.pair);
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } else {
         setError(res.error);
       }
@@ -73,13 +91,22 @@ export function WordCompareStudio({
     }
   }
 
-  function selectPreloaded(idx: number) {
-    const safe = ((idx % dailyOrderedPairs.length) + dailyOrderedPairs.length) % dailyOrderedPairs.length;
-    const chosen = dailyOrderedPairs[safe];
-    if (!chosen) return;
-    setPairIndex(safe);
+  function selectPair(chosen: WordComparisonPair, scrollToCard = true) {
     setActivePair(chosen);
     setError("");
+    if (scrollToCard) {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function changePage(nextPage: number) {
+    const wrapped = ((nextPage % totalPages) + totalPages) % totalPages;
+    setPage(wrapped);
+    const firstOnPage = dailyOrderedPairs[wrapped * PAIRS_PER_PAGE];
+    if (firstOnPage) {
+      setActivePair(firstOnPage);
+      setError("");
+    }
   }
 
   return (
@@ -91,7 +118,7 @@ export function WordCompareStudio({
       <header className="worldly-compare-head">
         <h1 className="worldly-page-heading">Compare words</h1>
         <p className="worldly-card-copy">
-          Type any two words or pick a pair to see their meanings and everyday difference side by side.
+          Type any two words or browse {dailyOrderedPairs.length} comparison pairs across {totalPages} pages.
         </p>
       </header>
 
@@ -129,10 +156,16 @@ export function WordCompareStudio({
         )}
       </form>
 
-      <section className="worldly-compare-result" key={activePair.id} aria-live="polite">
+      <section ref={resultRef} className="worldly-compare-result" key={activePair.id} aria-live="polite">
         <div className="worldly-compare-result-head">
           <h2>
-            {activePair.left} <span>vs</span> {activePair.right}
+            <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.left)}>
+              {activePair.left}
+            </button>
+            <span>vs</span>
+            <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.right)}>
+              {activePair.right}
+            </button>
           </h2>
           {activePair.isCustom && <span className="worldly-tag">Custom</span>}
         </div>
@@ -140,7 +173,9 @@ export function WordCompareStudio({
         <div className="worldly-compare-cards">
           <article className="worldly-compare-card">
             <div className="worldly-compare-card-top">
-              <strong>{activePair.left}</strong>
+              <button type="button" className="worldly-compare-card-word" onClick={() => onInspectWord?.(activePair.left)}>
+                <strong>{activePair.left}</strong>
+              </button>
               <button
                 type="button"
                 className="worldly-compare-audio"
@@ -164,7 +199,9 @@ export function WordCompareStudio({
 
           <article className="worldly-compare-card">
             <div className="worldly-compare-card-top">
-              <strong>{activePair.right}</strong>
+              <button type="button" className="worldly-compare-card-word" onClick={() => onInspectWord?.(activePair.right)}>
+                <strong>{activePair.right}</strong>
+              </button>
               <button
                 type="button"
                 className="worldly-compare-audio"
@@ -206,29 +243,29 @@ export function WordCompareStudio({
 
       <section className="worldly-compare-library">
         <div className="worldly-editorial-list-head">
-          <h2>Popular pairs</h2>
-          <span>{dailyOrderedPairs.length} pairs</span>
+          <h2>Popular pairs · Page {page + 1}</h2>
+          <span>{dailyOrderedPairs.length} total</span>
         </div>
-        <div className="worldly-compare-chip-grid">
-          {dailyOrderedPairs.map((item, idx) => (
+        <div className="worldly-compare-chip-grid" key={`page-${page}`}>
+          {pagePairs.map((item) => (
             <button
               type="button"
               key={item.id}
               className={`worldly-compare-chip ${activePair.id === item.id ? "is-active" : ""}`}
-              onClick={() => selectPreloaded(idx)}
+              onClick={() => selectPair(item, true)}
             >
               {item.left} vs {item.right}
             </button>
           ))}
         </div>
         <div className="worldly-compare-pager">
-          <button type="button" className="worldly-tonal-btn" onClick={() => selectPreloaded(pairIndex - 1)}>
+          <button type="button" className="worldly-tonal-btn" onClick={() => changePage(page - 1)}>
             <ArrowLeft size={15} /> Previous
           </button>
           <span>
-            {pairIndex + 1} / {dailyOrderedPairs.length}
+            Page {page + 1} / {totalPages}
           </span>
-          <button type="button" className="worldly-tonal-btn" onClick={() => selectPreloaded(pairIndex + 1)}>
+          <button type="button" className="worldly-tonal-btn" onClick={() => changePage(page + 1)}>
             Next <ArrowRight size={15} />
           </button>
         </div>
