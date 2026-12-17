@@ -182,7 +182,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.13.0";
+const SETTINGS_VERSION = "6.15.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -194,167 +194,167 @@ const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearan
   { id: "about", group: "Account & App", title: "About Wordly", note: "App overview & developer contact", icon: Mail, keywords: "about support contact developer email version" },
 ];
 const REEL_BACKGROUNDS = [
-  // Curated 90/8/2 Print-and-Ink Editions (1 = Default: Editorial Vermilion)
-  { id: "editorial-vermilion", label: "Bone Paper", light: "#F9F7F2", dark: "#111110", swatch: "#F9F7F2", terms: "editorial vermilion bone paper red default" },
-  { id: "swiss-cobalt", label: "Cool Paper", light: "#F6F7F9", dark: "#0E1014", swatch: "#F6F7F9", terms: "swiss cobalt cool white blue" },
-  { id: "oxford-pine", label: "Stone Paper", light: "#F6F7F5", dark: "#0E1210", swatch: "#F6F7F5", terms: "oxford pine stone green" },
-  { id: "ink-brass", label: "Newsprint", light: "#F4F3EF", dark: "#111110", swatch: "#F4F3EF", terms: "ink brass newsprint warm gold" },
-  { id: "pure-monochrome", label: "Matte White", light: "#F7F7F7", dark: "#111111", swatch: "#F7F7F7", terms: "monochrome matte white grey neutral" },
-  { id: "terracotta-clay", label: "Cream Linen", light: "#F8F5F0", dark: "#14110F", swatch: "#F8F5F0", terms: "terracotta clay cream linen" },
-  { id: "burgundy-ink", label: "Alabaster", light: "#F9F6F6", dark: "#140F11", swatch: "#F9F6F6", terms: "burgundy oxblood alabaster" },
-  { id: "deep-indigo", label: "Rag Paper", light: "#F5F6F9", dark: "#0F1016", swatch: "#F5F6F9", terms: "deep indigo fountain pen rag" },
-  { id: "slate-teal", label: "Mineral Paper", light: "#F4F7F7", dark: "#0E1314", swatch: "#F4F7F7", terms: "slate teal mineral petrol" },
-  { id: "royal-plum", label: "Ivory Tint", light: "#F8F6F9", dark: "#130F14", swatch: "#F8F6F9", terms: "royal plum ivory bookbind" },
-  { id: "forest-olive", label: "Parchment", light: "#F6F6F2", dark: "#12130F", swatch: "#F6F6F2", terms: "forest olive parchment" },
-  { id: "espresso-umber", label: "Oat Paper", light: "#F7F4F0", dark: "#13100E", swatch: "#F7F4F0", terms: "espresso umber oat brown" },
+  // Calm Mineral Print-and-Ink Editions (1 = Default: Warm Clay)
+  { id: "editorial-vermilion", label: "Warm Bone", light: "#F6F3EE", dark: "#141312", swatch: "#F6F3EE", terms: "warm clay bone paper muted vermilion default" },
+  { id: "swiss-cobalt", label: "Cool Mist", light: "#F4F5F7", dark: "#121417", swatch: "#F4F5F7", terms: "smoked slate cool mist blue" },
+  { id: "oxford-pine", label: "Soft Stone", light: "#F4F5F2", dark: "#121513", swatch: "#F4F5F2", terms: "muted cypress soft stone green" },
+  { id: "ink-brass", label: "Aged Paper", light: "#F5F3EF", dark: "#141311", swatch: "#F5F3EF", terms: "warm taupe aged paper brass" },
+  { id: "pure-monochrome", label: "Fog White", light: "#F4F4F2", dark: "#131312", swatch: "#F4F4F2", terms: "soft graphite fog monochrome grey neutral" },
+  { id: "terracotta-clay", label: "Baked Linen", light: "#F6F2ED", dark: "#151210", swatch: "#F6F2ED", terms: "baked linen terracotta oat cream" },
+  { id: "burgundy-ink", label: "Pearl Blush", light: "#F6F3F4", dark: "#151213", swatch: "#F6F3F4", terms: "dusty fig pearl blush plum" },
+  { id: "deep-indigo", label: "Soft Rag", light: "#F4F4F7", dark: "#121317", swatch: "#F4F4F7", terms: "dusk indigo soft rag paper" },
+  { id: "slate-teal", label: "Cloud Teal", light: "#F3F6F6", dark: "#121516", swatch: "#F3F6F6", terms: "faded petrol cloud teal" },
+  { id: "royal-plum", label: "Ivory Mist", light: "#F5F3F6", dark: "#141215", swatch: "#F5F3F6", terms: "smoked mauve ivory mist" },
+  { id: "forest-olive", label: "Sand Linen", light: "#F5F5F0", dark: "#131411", swatch: "#F5F5F0", terms: "lichen olive sand linen" },
+  { id: "espresso-umber", label: "Oat Cream", light: "#F5F2EE", dark: "#141210", swatch: "#F5F2EE", terms: "cacao mist oat cream brown" },
   // Legacy options preserved for compatibility
-  { id: "paper", label: "Warm paper", light: "#F4F0E7", dark: "#29262D", swatch: "#F4F0E7", terms: "paper beige warm" },
-  { id: "soft-lavender", label: "Soft Lavender", light: "#F8F7FC", dark: "#161520", swatch: "#F8F7FC", terms: "soft lavender purple" },
-  { id: "sage-cream", label: "Sage & Cream", light: "#F6F7F2", dark: "#151815", swatch: "#F6F7F2", terms: "sage cream natural" },
-  { id: "midnight-blue", label: "Midnight Blue", light: "#F5F7FA", dark: "#13161E", swatch: "#F5F7FA", terms: "midnight blue slate" },
-  { id: "warm-beige", label: "Warm Beige", light: "#FAF8F5", dark: "#191613", swatch: "#FAF8F5", terms: "warm beige cream" },
-  { id: "monochrome", label: "Monochrome", light: "#F7F7F7", dark: "#141414", swatch: "#F7F7F7", terms: "monochrome neutral" },
-  { id: "powder-blue", label: "Powder Blue", light: "#F4F8FC", dark: "#121820", swatch: "#F4F8FC", terms: "powder blue sky" },
+  { id: "paper", label: "Warm paper", light: "#F4F0E7", dark: "#1A181C", swatch: "#F4F0E7", terms: "paper beige warm" },
+  { id: "soft-lavender", label: "Soft Lavender", light: "#F6F5FA", dark: "#15141C", swatch: "#F6F5FA", terms: "soft lavender purple" },
+  { id: "sage-cream", label: "Sage & Cream", light: "#F4F5F1", dark: "#141714", swatch: "#F4F5F1", terms: "sage cream natural" },
+  { id: "midnight-blue", label: "Midnight Blue", light: "#F3F5F8", dark: "#12151B", swatch: "#F3F5F8", terms: "midnight blue slate" },
+  { id: "warm-beige", label: "Warm Beige", light: "#F6F4F0", dark: "#161412", swatch: "#F6F4F0", terms: "warm beige cream" },
+  { id: "monochrome", label: "Monochrome", light: "#F4F4F3", dark: "#131313", swatch: "#F4F4F3", terms: "monochrome neutral" },
+  { id: "powder-blue", label: "Powder Blue", light: "#F3F6F9", dark: "#12161B", swatch: "#F3F6F9", terms: "powder blue sky" },
 ];
 const ACCENT_THEMES = [
-  // Curated 90/8/2 Print-and-Ink Editions (1 = Default: Editorial Vermilion)
+  // Calm Mineral Print-and-Ink Editions (1 = Default: Warm Clay, low saturation 3%-43%, zero glare)
   {
-    id: "editorial-vermilion", label: "Vermilion",
-    light: "#C83226", dark: "#E04A3F", start: "#121211", end: "#2A2A27",
-    softLight: "#F2EFE9", softDark: "#242421", accentLight: "#C83226", accentDark: "#E04A3F",
-    bgLight: "#F9F7F2", surfaceLight: "#FFFFFF", textLight: "#121211", mutedLight: "#6E6A63",
-    bgDark: "#111110", surfaceDark: "#1A1A18", textDark: "#F2EFE9", mutedDark: "#9B968C",
-    ctaLight: "#121211", ctaFgLight: "#FFFFFF", ctaDark: "#F2EFE9", ctaFgDark: "#121211",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#FFFFFF",
-    swatch: "#C83226", terms: "editorial vermilion red orange default penguin",
+    id: "editorial-vermilion", label: "Warm Clay",
+    light: "#A85A4E", dark: "#CE8E84", start: "#2D2A26", end: "#2D2A26",
+    softLight: "#ECE7DF", softDark: "#262422", accentLight: "#A85A4E", accentDark: "#CE8E84",
+    bgLight: "#F6F3EE", surfaceLight: "#FCFBF9", textLight: "#292622", mutedLight: "#6F6961",
+    bgDark: "#141312", surfaceDark: "#1C1B19", textDark: "#DFDBD3", mutedDark: "#989289",
+    ctaLight: "#2D2A26", ctaFgLight: "#FAF8F4", ctaDark: "#D2CCC2", ctaFgDark: "#1A1816",
+    primaryFgLight: "#FAF8F4", primaryFgDark: "#1A1412",
+    swatch: "#A85A4E", terms: "warm clay muted vermilion terracotta red default",
   },
   {
-    id: "swiss-cobalt", label: "Cobalt",
-    light: "#1A4CE0", dark: "#5B86FF", start: "#0F1115", end: "#22262E",
-    softLight: "#ECEFF4", softDark: "#21252D", accentLight: "#1A4CE0", accentDark: "#5B86FF",
-    bgLight: "#F6F7F9", surfaceLight: "#FFFFFF", textLight: "#0F1115", mutedLight: "#606772",
-    bgDark: "#0E1014", surfaceDark: "#171A21", textDark: "#F2F4F7", mutedDark: "#939BA8",
-    ctaLight: "#0F1115", ctaFgLight: "#FFFFFF", ctaDark: "#F2F4F7", ctaFgDark: "#0F1115",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#0B1020",
-    swatch: "#1A4CE0", terms: "swiss cobalt blue modern apple",
+    id: "swiss-cobalt", label: "Smoked Slate",
+    light: "#4A6482", dark: "#8EA6C2", start: "#272C34", end: "#272C34",
+    softLight: "#E8EBEF", softDark: "#23272C", accentLight: "#4A6482", accentDark: "#8EA6C2",
+    bgLight: "#F4F5F7", surfaceLight: "#FBFBFC", textLight: "#23272E", mutedLight: "#636A75",
+    bgDark: "#121417", surfaceDark: "#1A1D21", textDark: "#DCE0E6", mutedDark: "#9097A3",
+    ctaLight: "#272C34", ctaFgLight: "#F8FAFC", ctaDark: "#C9CED6", ctaFgDark: "#15181C",
+    primaryFgLight: "#F8FAFC", primaryFgDark: "#12171E",
+    swatch: "#4A6482", terms: "smoked slate steel blue calm modern",
   },
   {
-    id: "oxford-pine", label: "Oxford Pine",
-    light: "#154734", dark: "#4EA87E", start: "#151916", end: "#262E28",
-    softLight: "#ECEFE9", softDark: "#1F2622", accentLight: "#154734", accentDark: "#4EA87E",
-    bgLight: "#F6F7F5", surfaceLight: "#FFFFFF", textLight: "#151916", mutedLight: "#656D68",
-    bgDark: "#0E1210", surfaceDark: "#171C19", textDark: "#ECEFEB", mutedDark: "#949E97",
-    ctaLight: "#151916", ctaFgLight: "#FFFFFF", ctaDark: "#ECEFEB", ctaFgDark: "#151916",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#0C1812",
-    swatch: "#154734", terms: "oxford pine dark green dictionary",
+    id: "oxford-pine", label: "Muted Cypress",
+    light: "#486355", dark: "#86A494", start: "#262D29", end: "#262D29",
+    softLight: "#E8EAE4", softDark: "#232825", accentLight: "#486355", accentDark: "#86A494",
+    bgLight: "#F4F5F2", surfaceLight: "#FBFCFA", textLight: "#222825", mutedLight: "#636B66",
+    bgDark: "#121513", surfaceDark: "#1A1E1B", textDark: "#DCE0DC", mutedDark: "#8F9992",
+    ctaLight: "#262D29", ctaFgLight: "#F8FAF8", ctaDark: "#CBD0CA", ctaFgDark: "#141815",
+    primaryFgLight: "#F8FAF8", primaryFgDark: "#111915",
+    swatch: "#486355", terms: "muted cypress soft sage moss green",
   },
   {
-    id: "ink-brass", label: "Ink & Brass",
-    light: "#9A6818", dark: "#D4A14A", start: "#161616", end: "#2C2B29",
-    softLight: "#ECEAE4", softDark: "#242320", accentLight: "#9A6818", accentDark: "#D4A14A",
-    bgLight: "#F4F3EF", surfaceLight: "#FFFFFF", textLight: "#161616", mutedLight: "#6B6A66",
-    bgDark: "#111110", surfaceDark: "#1B1B19", textDark: "#F3F2EE", mutedDark: "#9B988F",
-    ctaLight: "#161616", ctaFgLight: "#FFFFFF", ctaDark: "#F3F2EE", ctaFgDark: "#161616",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#191206",
-    swatch: "#9A6818", terms: "ink brass gold amber watch",
+    id: "ink-brass", label: "Warm Taupe",
+    light: "#856B4F", dark: "#BFA486", start: "#2C2824", end: "#2C2824",
+    softLight: "#EAE6DF", softDark: "#262320", accentLight: "#856B4F", accentDark: "#BFA486",
+    bgLight: "#F5F3EF", surfaceLight: "#FCFBF9", textLight: "#272420", mutedLight: "#6E6860",
+    bgDark: "#141311", surfaceDark: "#1C1A18", textDark: "#E0DCD4", mutedDark: "#989187",
+    ctaLight: "#2C2824", ctaFgLight: "#FAF8F5", ctaDark: "#D1CBC1", ctaFgDark: "#1A1714",
+    primaryFgLight: "#FAF8F5", primaryFgDark: "#1B150E",
+    swatch: "#856B4F", terms: "warm taupe bronze sand brass",
   },
   {
-    id: "pure-monochrome", label: "Monochrome",
-    light: "#191919", dark: "#EDEDED", start: "#191919", end: "#333333",
-    softLight: "#ECECEC", softDark: "#242424", accentLight: "#191919", accentDark: "#EDEDED",
-    bgLight: "#F7F7F7", surfaceLight: "#FFFFFF", textLight: "#141414", mutedLight: "#6A6A6A",
-    bgDark: "#0F0F0F", surfaceDark: "#181818", textDark: "#F3F3F3", mutedDark: "#9A9A9A",
-    ctaLight: "#141414", ctaFgLight: "#FFFFFF", ctaDark: "#F3F3F3", ctaFgDark: "#141414",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#141414",
-    swatch: "#191919", terms: "pure monochrome black white grey minimal",
+    id: "pure-monochrome", label: "Soft Graphite",
+    light: "#3D3C39", dark: "#B4B1AC", start: "#2B2B29", end: "#2B2B29",
+    softLight: "#E9E9E6", softDark: "#252523", accentLight: "#3D3C39", accentDark: "#B4B1AC",
+    bgLight: "#F4F4F2", surfaceLight: "#FCFCFB", textLight: "#252422", mutedLight: "#686762",
+    bgDark: "#131312", surfaceDark: "#1B1B19", textDark: "#DEDCD7", mutedDark: "#94928D",
+    ctaLight: "#2B2B29", ctaFgLight: "#F9F9F7", ctaDark: "#CECCC6", ctaFgDark: "#181816",
+    primaryFgLight: "#F9F9F7", primaryFgDark: "#161614",
+    swatch: "#3D3C39", terms: "soft graphite monochrome warm grey neutral",
   },
   {
-    id: "terracotta-clay", label: "Terracotta",
-    light: "#B34B2E", dark: "#E27C5E", start: "#191513", end: "#2E2723",
-    softLight: "#F1ECE6", softDark: "#26211E", accentLight: "#B34B2E", accentDark: "#E27C5E",
-    bgLight: "#F8F5F0", surfaceLight: "#FFFFFF", textLight: "#191513", mutedLight: "#6E655E",
-    bgDark: "#14110F", surfaceDark: "#1D1916", textDark: "#F5F0EA", mutedDark: "#A2968C",
-    ctaLight: "#191513", ctaFgLight: "#FFFFFF", ctaDark: "#F5F0EA", ctaFgDark: "#191513",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#1B0F0B",
-    swatch: "#B34B2E", terms: "terracotta clay rust warm linen",
+    id: "terracotta-clay", label: "Baked Linen",
+    light: "#9C5A46", dark: "#C9907C", start: "#2E2823", end: "#2E2823",
+    softLight: "#ECE5DC", softDark: "#27221F", accentLight: "#9C5A46", accentDark: "#C9907C",
+    bgLight: "#F6F2ED", surfaceLight: "#FCFAF7", textLight: "#2A2420", mutedLight: "#70675F",
+    bgDark: "#151210", surfaceDark: "#1D1917", textDark: "#E1DAD2", mutedDark: "#9A9087",
+    ctaLight: "#2E2823", ctaFgLight: "#FAF7F2", ctaDark: "#D3CBC2", ctaFgDark: "#1B1612",
+    primaryFgLight: "#FAF7F2", primaryFgDark: "#1C130F",
+    swatch: "#9C5A46", terms: "baked linen muted terracotta rust oat",
   },
   {
-    id: "burgundy-ink", label: "Burgundy",
-    light: "#7D1E3A", dark: "#D66384", start: "#181314", end: "#2E2326",
-    softLight: "#F0EBEC", softDark: "#251E20", accentLight: "#7D1E3A", accentDark: "#D66384",
-    bgLight: "#F9F6F6", surfaceLight: "#FFFFFF", textLight: "#181314", mutedLight: "#6E6265",
-    bgDark: "#140F11", surfaceDark: "#1E1719", textDark: "#F6F0F1", mutedDark: "#A49498",
-    ctaLight: "#181314", ctaFgLight: "#FFFFFF", ctaDark: "#F6F0F1", ctaFgDark: "#181314",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#1C0B10",
-    swatch: "#7D1E3A", terms: "burgundy oxblood wine ink",
+    id: "burgundy-ink", label: "Dusty Fig",
+    light: "#7B4A58", dark: "#BC8C9A", start: "#2C2528", end: "#2C2528",
+    softLight: "#ECE6E8", softDark: "#272224", accentLight: "#7B4A58", accentDark: "#BC8C9A",
+    bgLight: "#F6F3F4", surfaceLight: "#FCFBFC", textLight: "#282224", mutedLight: "#6F6468",
+    bgDark: "#151213", surfaceDark: "#1D191B", textDark: "#E0D9DB", mutedDark: "#9B9093",
+    ctaLight: "#2C2528", ctaFgLight: "#FAF7F8", ctaDark: "#D1C8CB", ctaFgDark: "#1A1416",
+    primaryFgLight: "#FAF7F8", primaryFgDark: "#1B1215",
+    swatch: "#7B4A58", terms: "dusty fig muted burgundy plum pearl",
   },
   {
-    id: "deep-indigo", label: "Deep Indigo",
-    light: "#2E3A87", dark: "#7E8DF0", start: "#12141C", end: "#242838",
-    softLight: "#ECEEF4", softDark: "#202330", accentLight: "#2E3A87", accentDark: "#7E8DF0",
-    bgLight: "#F5F6F9", surfaceLight: "#FFFFFF", textLight: "#12141C", mutedLight: "#626675",
-    bgDark: "#0F1016", surfaceDark: "#181A24", textDark: "#F1F3F8", mutedDark: "#9499AB",
-    ctaLight: "#12141C", ctaFgLight: "#FFFFFF", ctaDark: "#F1F3F8", ctaFgDark: "#12141C",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#0E1124",
-    swatch: "#2E3A87", terms: "deep indigo navy fountain pen",
+    id: "deep-indigo", label: "Dusk Indigo",
+    light: "#4B5378", dark: "#949CC2", start: "#272934", end: "#272934",
+    softLight: "#E8E9F0", softDark: "#23252D", accentLight: "#4B5378", accentDark: "#949CC2",
+    bgLight: "#F4F4F7", surfaceLight: "#FBFBFC", textLight: "#23252E", mutedLight: "#646775",
+    bgDark: "#121317", surfaceDark: "#1A1B21", textDark: "#DCDDE5", mutedDark: "#9194A3",
+    ctaLight: "#272934", ctaFgLight: "#F7F8FC", ctaDark: "#C9CBD5", ctaFgDark: "#15161D",
+    primaryFgLight: "#F7F8FC", primaryFgDark: "#12141E",
+    swatch: "#4B5378", terms: "dusk indigo slate navy muted",
   },
   {
-    id: "slate-teal", label: "Slate Teal",
-    light: "#135E6B", dark: "#4FB0C2", start: "#111718", end: "#232E30",
-    softLight: "#EAEFEF", softDark: "#1E2628", accentLight: "#135E6B", accentDark: "#4FB0C2",
-    bgLight: "#F4F7F7", surfaceLight: "#FFFFFF", textLight: "#111718", mutedLight: "#5E6B6D",
-    bgDark: "#0E1314", surfaceDark: "#161E20", textDark: "#EEF4F4", mutedDark: "#90A0A3",
-    ctaLight: "#111718", ctaFgLight: "#FFFFFF", ctaDark: "#EEF4F4", ctaFgDark: "#111718",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#08171A",
-    swatch: "#135E6B", terms: "slate teal petrol mineral cyan",
+    id: "slate-teal", label: "Faded Petrol",
+    light: "#43686E", dark: "#84ACB2", start: "#252D2F", end: "#252D2F",
+    softLight: "#E6ECEC", softDark: "#23292B", accentLight: "#43686E", accentDark: "#84ACB2",
+    bgLight: "#F3F6F6", surfaceLight: "#FAFCFC", textLight: "#212829", mutedLight: "#606B6D",
+    bgDark: "#121516", surfaceDark: "#1A1E1F", textDark: "#DBE1E2", mutedDark: "#8E999B",
+    ctaLight: "#252D2F", ctaFgLight: "#F6FAFA", ctaDark: "#C8D0D1", ctaFgDark: "#14191A",
+    primaryFgLight: "#F6FAFA", primaryFgDark: "#0F181A",
+    swatch: "#43686E", terms: "faded petrol slate teal muted",
   },
   {
-    id: "royal-plum", label: "Royal Plum",
-    light: "#5B2A6E", dark: "#B47EC9", start: "#171319", end: "#2D2531",
-    softLight: "#EFEBF1", softDark: "#251E28", accentLight: "#5B2A6E", accentDark: "#B47EC9",
-    bgLight: "#F8F6F9", surfaceLight: "#FFFFFF", textLight: "#171319", mutedLight: "#6B616E",
-    bgDark: "#130F14", surfaceDark: "#1C171E", textDark: "#F4EFF6", mutedDark: "#9E91A3",
-    ctaLight: "#171319", ctaFgLight: "#FFFFFF", ctaDark: "#F4EFF6", ctaFgDark: "#171319",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#180B1D",
-    swatch: "#5B2A6E", terms: "royal plum violet bookbind",
+    id: "royal-plum", label: "Smoked Mauve",
+    light: "#685170", dark: "#AD96B5", start: "#2A252D", end: "#2A252D",
+    softLight: "#EAE6EC", softDark: "#262228", accentLight: "#685170", accentDark: "#AD96B5",
+    bgLight: "#F5F3F6", surfaceLight: "#FCFBFC", textLight: "#262228", mutedLight: "#6C6470",
+    bgDark: "#141215", surfaceDark: "#1C1A1E", textDark: "#DFDBE1", mutedDark: "#98909C",
+    ctaLight: "#2A252D", ctaFgLight: "#FAF8FB", ctaDark: "#CEC8D1", ctaFgDark: "#18141A",
+    primaryFgLight: "#FAF8FB", primaryFgDark: "#17111A",
+    swatch: "#685170", terms: "smoked mauve soft plum muted purple",
   },
   {
-    id: "forest-olive", label: "Olive Ink",
-    light: "#4B5E2A", dark: "#99B368", start: "#151611", end: "#292B22",
-    softLight: "#EEEEE8", softDark: "#22241C", accentLight: "#4B5E2A", accentDark: "#99B368",
-    bgLight: "#F6F6F2", surfaceLight: "#FFFFFF", textLight: "#151611", mutedLight: "#686A5E",
-    bgDark: "#12130F", surfaceDark: "#1B1C16", textDark: "#F2F2EC", mutedDark: "#9A9C8E",
-    ctaLight: "#151611", ctaFgLight: "#FFFFFF", ctaDark: "#F2F2EC", ctaFgDark: "#151611",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#121809",
-    swatch: "#4B5E2A", terms: "forest olive moss parchment",
+    id: "forest-olive", label: "Lichen Olive",
+    light: "#5B6542", dark: "#9DA882", start: "#292B24", end: "#292B24",
+    softLight: "#EAEAE2", softDark: "#252721", accentLight: "#5B6542", accentDark: "#9DA882",
+    bgLight: "#F5F5F0", surfaceLight: "#FCFCF9", textLight: "#252620", mutedLight: "#68695D",
+    bgDark: "#131411", surfaceDark: "#1B1C18", textDark: "#DEDED6", mutedDark: "#949689",
+    ctaLight: "#292B24", ctaFgLight: "#F9F9F5", ctaDark: "#CECEC5", ctaFgDark: "#171812",
+    primaryFgLight: "#F9F9F5", primaryFgDark: "#15180E",
+    swatch: "#5B6542", terms: "lichen olive moss sand green",
   },
   {
-    id: "espresso-umber", label: "Espresso",
-    light: "#5E3A24", dark: "#C48F6C", start: "#171310", end: "#2E251F",
-    softLight: "#EFEBE6", softDark: "#26201C", accentLight: "#5E3A24", accentDark: "#C48F6C",
-    bgLight: "#F7F4F0", surfaceLight: "#FFFFFF", textLight: "#171310", mutedLight: "#6E645C",
-    bgDark: "#13100E", surfaceDark: "#1C1814", textDark: "#F4EFEA", mutedDark: "#A19489",
-    ctaLight: "#171310", ctaFgLight: "#FFFFFF", ctaDark: "#F4EFEA", ctaFgDark: "#171310",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#1A100A",
-    swatch: "#5E3A24", terms: "espresso umber coffee oat brown",
+    id: "espresso-umber", label: "Cacao Mist",
+    light: "#6E5442", dark: "#B59A86", start: "#2C2622", end: "#2C2622",
+    softLight: "#EBE5DD", softDark: "#26221F", accentLight: "#6E5442", accentDark: "#B59A86",
+    bgLight: "#F5F2EE", surfaceLight: "#FCFAF7", textLight: "#28231F", mutedLight: "#6D655E",
+    bgDark: "#141210", surfaceDark: "#1C1917", textDark: "#E0DAD3", mutedDark: "#999088",
+    ctaLight: "#2C2622", ctaFgLight: "#FAF7F4", ctaDark: "#D1C9C0", ctaFgDark: "#191411",
+    primaryFgLight: "#FAF7F4", primaryFgDark: "#1A130F",
+    swatch: "#6E5442", terms: "cacao mist espresso umber cream brown",
   },
-  // Legacy options retained for backwards compatibility with older saved states
-  { id: "soft-lavender", label: "Soft Lavender", light: "#6E5CE6", dark: "#A99BFA", start: "#161423", end: "#2B2542", softLight: "#EFEFF3", softDark: "#24222F", accentLight: "#6E5CE6", accentDark: "#A99BFA", bgLight: "#F8F7FC", surfaceLight: "#FFFFFF", textLight: "#1A1826", mutedLight: "#6A667A", bgDark: "#111018", surfaceDark: "#191824", textDark: "#F5F3FA", mutedDark: "#9B95B0", ctaLight: "#1A1826", ctaFgLight: "#FFFFFF", ctaDark: "#F5F3FA", ctaFgDark: "#1A1826", primaryFgLight: "#FFFFFF", primaryFgDark: "#161423", swatch: "#6E5CE6", terms: "soft lavender" },
-  { id: "violet", label: "Violet", light: "#6B2FB3", dark: "#B98EF7", start: "#18171D", end: "#2C2935", softLight: "#EFEFF2", softDark: "#24232C", accentLight: "#6B2FB3", accentDark: "#B98EF7", bgLight: "#F7F6F9", surfaceLight: "#FFFFFF", textLight: "#18171D", mutedLight: "#6A6675", bgDark: "#121118", surfaceDark: "#1A1924", textDark: "#F5F3FA", mutedDark: "#9E98AE", ctaLight: "#18171D", ctaFgLight: "#FFFFFF", ctaDark: "#F5F3FA", ctaFgDark: "#18171D", primaryFgLight: "#FFFFFF", primaryFgDark: "#1B1326", swatch: "#6B2FB3", terms: "violet" },
+  // Legacy options retained for compatibility
+  { id: "soft-lavender", label: "Soft Lavender", light: "#6E64A8", dark: "#ACA3D8", start: "#2A2736", end: "#2A2736", softLight: "#EBE9F2", softDark: "#24222D", accentLight: "#6E64A8", accentDark: "#ACA3D8", bgLight: "#F5F4F8", surfaceLight: "#FCFBFD", textLight: "#262432", mutedLight: "#6B677A", bgDark: "#141318", surfaceDark: "#1C1B22", textDark: "#DDDCE6", mutedDark: "#9692A6", ctaLight: "#2A2736", ctaFgLight: "#F9F8FC", ctaDark: "#CCCAD6", ctaFgDark: "#17161F", primaryFgLight: "#F9F8FC", primaryFgDark: "#171522", swatch: "#6E64A8", terms: "soft lavender" },
+  { id: "violet", label: "Violet", light: "#6F5596", dark: "#B09AC9", start: "#2A2532", end: "#2A2532", softLight: "#ECE9F1", softDark: "#25222C", accentLight: "#6F5596", accentDark: "#B09AC9", bgLight: "#F5F4F7", surfaceLight: "#FCFBFD", textLight: "#26232D", mutedLight: "#6C6776", bgDark: "#141218", surfaceDark: "#1C1A21", textDark: "#DFDCE4", mutedDark: "#9792A1", ctaLight: "#2A2532", ctaFgLight: "#F9F8FB", ctaDark: "#CECBD4", ctaFgDark: "#18151D", primaryFgLight: "#F9F8FB", primaryFgDark: "#17131E", swatch: "#6F5596", terms: "violet" },
 ];
 const THEME_COMBOS = [
-  { id: "editorial-vermilion", label: "Editorial Vermilion", note: "Bone & red", bg: "editorial-vermilion", accent: "editorial-vermilion", bgSwatch: "#F9F7F2", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#10100F", accentSwatch: "#C83226", darkAccentSwatch: "#E04A3F", ctaSwatch: "#121211", darkCtaSwatch: "#F2EFE9" },
-  { id: "swiss-cobalt", label: "Swiss Cobalt", note: "Cool & sharp", bg: "swiss-cobalt", accent: "swiss-cobalt", bgSwatch: "#F6F7F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1014", accentSwatch: "#1A4CE0", darkAccentSwatch: "#5B86FF", ctaSwatch: "#0F1115", darkCtaSwatch: "#F2F4F7" },
-  { id: "oxford-pine", label: "Oxford Pine", note: "Cloth & ink", bg: "oxford-pine", accent: "oxford-pine", bgSwatch: "#F6F7F5", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1210", accentSwatch: "#154734", darkAccentSwatch: "#4EA87E", ctaSwatch: "#151916", darkCtaSwatch: "#ECEFEB" },
-  { id: "ink-brass", label: "Ink & Brass", note: "Paper & gold", bg: "ink-brass", accent: "ink-brass", bgSwatch: "#F4F3EF", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#111110", accentSwatch: "#9A6818", darkAccentSwatch: "#D4A14A", ctaSwatch: "#161616", darkCtaSwatch: "#F3F2EE" },
-  { id: "pure-monochrome", label: "Pure Monochrome", note: "Matte ink", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F7F7F7", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#141414", accentSwatch: "#191919", darkAccentSwatch: "#EDEDED", ctaSwatch: "#141414", darkCtaSwatch: "#F3F3F3" },
-  { id: "terracotta-clay", label: "Terracotta Clay", note: "Linen & clay", bg: "terracotta-clay", accent: "terracotta-clay", bgSwatch: "#F8F5F0", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#14110F", accentSwatch: "#B34B2E", darkAccentSwatch: "#E27C5E", ctaSwatch: "#191513", darkCtaSwatch: "#F5F0EA" },
-  { id: "burgundy-ink", label: "Burgundy Ink", note: "Oxblood print", bg: "burgundy-ink", accent: "burgundy-ink", bgSwatch: "#F9F6F6", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#140F11", accentSwatch: "#7D1E3A", darkAccentSwatch: "#D66384", ctaSwatch: "#181314", darkCtaSwatch: "#F6F0F1" },
-  { id: "deep-indigo", label: "Deep Indigo", note: "Fountain pen", bg: "deep-indigo", accent: "deep-indigo", bgSwatch: "#F5F6F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0F1016", accentSwatch: "#2E3A87", darkAccentSwatch: "#7E8DF0", ctaSwatch: "#12141C", darkCtaSwatch: "#F1F3F8" },
-  { id: "slate-teal", label: "Slate Teal", note: "Mineral & sea", bg: "slate-teal", accent: "slate-teal", bgSwatch: "#F4F7F7", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1314", accentSwatch: "#135E6B", darkAccentSwatch: "#4FB0C2", ctaSwatch: "#111718", darkCtaSwatch: "#EEF4F4" },
-  { id: "royal-plum", label: "Royal Plum", note: "Bookbind plum", bg: "royal-plum", accent: "royal-plum", bgSwatch: "#F8F6F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#130F14", accentSwatch: "#5B2A6E", darkAccentSwatch: "#B47EC9", ctaSwatch: "#171319", darkCtaSwatch: "#F4EFF6" },
-  { id: "forest-olive", label: "Olive Ink", note: "Parchment", bg: "forest-olive", accent: "forest-olive", bgSwatch: "#F6F6F2", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#12130F", accentSwatch: "#4B5E2A", darkAccentSwatch: "#99B368", ctaSwatch: "#151611", darkCtaSwatch: "#F2F2EC" },
-  { id: "espresso-umber", label: "Espresso Umber", note: "Oat & roast", bg: "espresso-umber", accent: "espresso-umber", bgSwatch: "#F7F4F0", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#13100E", accentSwatch: "#5E3A24", darkAccentSwatch: "#C48F6C", ctaSwatch: "#171310", darkCtaSwatch: "#F4EFEA" },
+  { id: "editorial-vermilion", label: "Warm Clay", note: "Bone & clay", bg: "editorial-vermilion", accent: "editorial-vermilion", bgSwatch: "#F6F3EE", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBF9", darkSurfaceSwatch: "#1C1B19", accentSwatch: "#A85A4E", darkAccentSwatch: "#CE8E84", ctaSwatch: "#2D2A26", darkCtaSwatch: "#D2CCC2" },
+  { id: "swiss-cobalt", label: "Smoked Slate", note: "Mist & steel", bg: "swiss-cobalt", accent: "swiss-cobalt", bgSwatch: "#F4F5F7", darkBgSwatch: "#000000", surfaceSwatch: "#FBFBFC", darkSurfaceSwatch: "#1A1D21", accentSwatch: "#4A6482", darkAccentSwatch: "#8EA6C2", ctaSwatch: "#272C34", darkCtaSwatch: "#C9CED6" },
+  { id: "oxford-pine", label: "Muted Cypress", note: "Stone & moss", bg: "oxford-pine", accent: "oxford-pine", bgSwatch: "#F4F5F2", darkBgSwatch: "#000000", surfaceSwatch: "#FBFCFA", darkSurfaceSwatch: "#1A1E1B", accentSwatch: "#486355", darkAccentSwatch: "#86A494", ctaSwatch: "#262D29", darkCtaSwatch: "#CBD0CA" },
+  { id: "ink-brass", label: "Warm Taupe", note: "Paper & brass", bg: "ink-brass", accent: "ink-brass", bgSwatch: "#F5F3EF", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBF9", darkSurfaceSwatch: "#1C1A18", accentSwatch: "#856B4F", darkAccentSwatch: "#BFA486", ctaSwatch: "#2C2824", darkCtaSwatch: "#D1CBC1" },
+  { id: "pure-monochrome", label: "Soft Graphite", note: "Warm grey ink", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F4F4F2", darkBgSwatch: "#000000", surfaceSwatch: "#FCFCFB", darkSurfaceSwatch: "#1B1B19", accentSwatch: "#3D3C39", darkAccentSwatch: "#B4B1AC", ctaSwatch: "#2B2B29", darkCtaSwatch: "#CECCC6" },
+  { id: "terracotta-clay", label: "Baked Linen", note: "Oat & rust", bg: "terracotta-clay", accent: "terracotta-clay", bgSwatch: "#F6F2ED", darkBgSwatch: "#000000", surfaceSwatch: "#FCFAF7", darkSurfaceSwatch: "#1D1917", accentSwatch: "#9C5A46", darkAccentSwatch: "#C9907C", ctaSwatch: "#2E2823", darkCtaSwatch: "#D3CBC2" },
+  { id: "burgundy-ink", label: "Dusty Fig", note: "Pearl & plum", bg: "burgundy-ink", accent: "burgundy-ink", bgSwatch: "#F6F3F4", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBFC", darkSurfaceSwatch: "#1D191B", accentSwatch: "#7B4A58", darkAccentSwatch: "#BC8C9A", ctaSwatch: "#2C2528", darkCtaSwatch: "#D1C8CB" },
+  { id: "deep-indigo", label: "Dusk Indigo", note: "Rag & ink", bg: "deep-indigo", accent: "deep-indigo", bgSwatch: "#F4F4F7", darkBgSwatch: "#000000", surfaceSwatch: "#FBFBFC", darkSurfaceSwatch: "#1A1B21", accentSwatch: "#4B5378", darkAccentSwatch: "#949CC2", ctaSwatch: "#272934", darkCtaSwatch: "#C9CBD5" },
+  { id: "slate-teal", label: "Faded Petrol", note: "Cloud & teal", bg: "slate-teal", accent: "slate-teal", bgSwatch: "#F3F6F6", darkBgSwatch: "#000000", surfaceSwatch: "#FAFCFC", darkSurfaceSwatch: "#1A1E1F", accentSwatch: "#43686E", darkAccentSwatch: "#84ACB2", ctaSwatch: "#252D2F", darkCtaSwatch: "#C8D0D1" },
+  { id: "royal-plum", label: "Smoked Mauve", note: "Ivory & mauve", bg: "royal-plum", accent: "royal-plum", bgSwatch: "#F5F3F6", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBFC", darkSurfaceSwatch: "#1C1A1E", accentSwatch: "#685170", darkAccentSwatch: "#AD96B5", ctaSwatch: "#2A252D", darkCtaSwatch: "#CEC8D1" },
+  { id: "forest-olive", label: "Lichen Olive", note: "Sand & olive", bg: "forest-olive", accent: "forest-olive", bgSwatch: "#F5F5F0", darkBgSwatch: "#000000", surfaceSwatch: "#FCFCF9", darkSurfaceSwatch: "#1B1C18", accentSwatch: "#5B6542", darkAccentSwatch: "#9DA882", ctaSwatch: "#292B24", darkCtaSwatch: "#CECEC5" },
+  { id: "espresso-umber", label: "Cacao Mist", note: "Cream & umber", bg: "espresso-umber", accent: "espresso-umber", bgSwatch: "#F5F2EE", darkBgSwatch: "#000000", surfaceSwatch: "#FCFAF7", darkSurfaceSwatch: "#1C1917", accentSwatch: "#6E5442", darkAccentSwatch: "#B59A86", ctaSwatch: "#2C2622", darkCtaSwatch: "#D1C9C0" },
 ];
 const FONT_STYLES = [
   { id: "editorial", label: "Editorial", display: "'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Newsreader', Georgia, 'Times New Roman', serif", sample: "Aa" },
@@ -3781,7 +3781,7 @@ function Index() {
     if (activeQuiz) {
       if (quizCompleted) return <div className="worldly-section" style={{ maxWidth: 440, paddingTop: 30 }}>
         <div style={{ textAlign: "center", padding: "42px 10px 22px" }}><div className="worldly-quiz-trophy"><Trophy size={28} strokeWidth={1.85} /></div><p className="worldly-subtle-label">Summary</p><h1 className="worldly-page-heading" style={{ marginTop: 6 }}>Round complete</h1><p className="worldly-onboard-copy" style={{ marginTop: 10 }}>You got <strong style={{ color: "var(--foreground)" }}>{quizScore} of {quizQuestions.length}</strong> right. Your review schedule has been updated.</p></div>
-        <div className="worldly-stat" style={{ padding: 20, marginBottom: 15 }}><strong style={{ fontSize: 37 }}>{Math.round((quizScore / Math.max(quizQuestions.length, 1)) * 100)}%</strong><span>this round</span></div>
+        <div className="worldly-stat" style={{ padding: 20 }}><strong style={{ fontSize: 37 }}>{Math.round((quizScore / Math.max(quizQuestions.length, 1)) * 100)}%</strong><span>this round</span></div>
         {activeQuiz === "daily" && <p className="worldly-daily-test-summary">Today's test is saved in your learning history. Your next review dates have been updated from your answers.</p>}
         <div className="worldly-flashcards-done-actions">{activeQuiz !== "daily" && <button type="button" className="worldly-flashcards-primary" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} /> Try again</button>}<button type="button" className="worldly-flashcards-secondary" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to Practice</button></div></div>;
       const question = quizQuestions[quizIndex];
@@ -3791,16 +3791,16 @@ function Index() {
       const correctedOrder = choices.includes(correct) ? choices : [correct, ...choices.slice(1)];
       return <div className="worldly-section worldly-quiz-view" style={{ maxWidth: 520 }}>
         <button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setActiveQuiz(null); setQuizCompleted(false); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Practice</span></button>
-        <div className="worldly-section-head" style={{ marginTop: 8 }}>
+        <div className="worldly-section-head">
           <div>
             <p className="worldly-subtle-label">{eyebrow}</p>
-            <h1 className="worldly-page-heading" style={{ marginTop: 4 }}>Question {quizIndex + 1} of {quizQuestions.length}</h1>
+            <h1 className="worldly-page-heading" style={{ marginTop: 2 }}>Question {quizIndex + 1} of {quizQuestions.length}</h1>
           </div>
           {activeQuiz === "challenge" && <span className="worldly-tag"><Clock3 size={13} style={{ display: "inline", verticalAlign: "middle", marginRight: 4 }} />{quizTime}s</span>}
         </div>
-        <div className="worldly-quiz-progress" style={{ marginBottom: 18 }}><span style={{ width: `${((quizIndex + 1) / quizQuestions.length) * 100}%` }} /></div>
+        <div className="worldly-quiz-progress"><span style={{ width: `${((quizIndex + 1) / quizQuestions.length) * 100}%` }} /></div>
         <div className={`worldly-quiz-prompt-card ${activeQuiz === "meaning" || activeQuiz === "daily" ? "is-word-prompt" : ""}`}>{prompt}</div>
-        <p className="worldly-subtle-label" style={{ margin: "18px 0 10px" }}>Choose one</p>
+        <p className="worldly-subtle-label">Choose one</p>
         <div className="worldly-quiz-options-list">{correctedOrder.map((option, index) => {
           const isCorrect = quizSelected !== null && option === correct;
           const isWrong = quizSelected === option && option !== correct;
@@ -4076,10 +4076,10 @@ function Index() {
 
   function renderSavedWords() {
     const categories = ["All categories", ...Array.from(new Set(savedWords.map((word) => word.category)))];
-    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
+    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
       <label className="worldly-search"><Search size={17} /><input aria-label="Search saved words" placeholder="Search your words…" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} /></label>
-      <div className="worldly-pill-row" style={{ margin: "13px 0 14px" }}>{categories.map((category) => <FilterPill label={category === "All categories" ? category : category.replace(" & Speaking", "")} value={category} current={savedFilter} onChange={setSavedFilter} key={category} />)}</div>
-      {filteredSaved.length ? filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 5 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={19} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => toggleSaved(word)}><X size={18} /></button></span>)) : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "No saved words yet."}</div>}
+      <div className="worldly-pill-row">{categories.map((category) => <FilterPill label={category === "All categories" ? category : category.replace(" & Speaking", "")} value={category} current={savedFilter} onChange={setSavedFilter} key={category} />)}</div>
+      {filteredSaved.length ? <div className="worldly-clean-word-list">{filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 6 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={18} strokeWidth={1.9} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => toggleSaved(word)}><X size={17} strokeWidth={1.9} /></button></span>))}</div> : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "No saved words yet."}</div>}
       <div className="worldly-saved-footer-actions">
         {savedWords.length > 0 && <Button className="rounded-full" onClick={() => { setFlashcardsPool("saved"); setTab("Practice"); setProfileView("main"); setFlashcardsOpen(true); }}><Layers size={17} className="mr-2" />Flashcard drill</Button>}
         <Button variant="outline" className="rounded-full" onClick={() => openAddCustomWord()}><Plus size={18} className="mr-1" />Add custom word</Button>
@@ -4090,7 +4090,7 @@ function Index() {
 
   function renderCollection() {
     const collectionWords = wordCatalogue.filter((word) => (app.collections[collectionName] ?? []).includes(word.id));
-    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head" style={{ marginTop: 10 }}><div><h1 className="worldly-page-heading" style={{ marginTop: 5 }}>{collectionName}</h1></div><FolderHeart size={24} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note" style={{ marginBottom: 12 }}>{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); setToast(`Removed ${word.word} from ${collectionName}`); }}><X size={20} /></button>)) : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="mt-5 w-full rounded-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
+    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">{collectionName}</h1></div><FolderHeart size={22} strokeWidth={1.8} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note">{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? <div className="worldly-clean-word-list">{collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); setToast(`Removed ${word.word} from ${collectionName}`); }}><X size={18} strokeWidth={2} /></button>))}</div> : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="w-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
   }
 
   function getFirebaseErrorCode(error: unknown): string {
@@ -4712,8 +4712,8 @@ function Index() {
       </section>}
 
       {settingsCategory === "appearance" && (() => {
-        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "editorial-vermilion"))?.label ?? "Bone Paper";
-        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Vermilion";
+        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "editorial-vermilion"))?.label ?? "Warm Bone";
+        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Warm Clay";
         const fontName = FONT_STYLES.find((item) => item.id === (app.fontStyle ?? "editorial"))?.label ?? "Editorial";
         const sizeName = TEXT_SIZE_OPTIONS.find((item) => item.id === (app.textSize ?? "medium"))?.label ?? "Medium";
         const modeName = app.theme === "oled" ? "OLED Black" : app.theme === "dark" ? "Dark" : app.theme === "light" ? "Light" : "System";
@@ -4770,11 +4770,11 @@ function Index() {
                 <div className="worldly-edition-grid">
                   {THEME_COMBOS.map((combo) => {
                     const active = (app.reelBackground ?? "editorial-vermilion") === combo.bg && (app.accentTheme ?? "editorial-vermilion") === combo.accent;
-                    const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#141413" : combo.bgSwatch;
-                    const prevCard = isOledAppearance ? "#10100F" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.surfaceSwatch;
+                    const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#141312" : combo.bgSwatch;
+                    const prevCard = isOledAppearance ? "#0E0E0D" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.surfaceSwatch;
                     const prevAccent = isDarkAppearance ? combo.darkAccentSwatch : combo.accentSwatch;
                     const prevCta = isDarkAppearance ? combo.darkCtaSwatch : combo.ctaSwatch;
-                    const prevText = isDarkAppearance ? "#F2EFE9" : "#161616";
+                    const prevText = isDarkAppearance ? "#DFDBD3" : "#292622";
                     return (
                       <button
                         type="button"
@@ -5095,12 +5095,12 @@ function Index() {
       ? selectedAccent.bgDark
       : selectedAccent.bgLight;
   const paletteSurface = isOledAppearance
-    ? "#10100F"
+    ? "#0E0E0D"
     : isDarkAppearance
       ? selectedAccent.surfaceDark
       : selectedAccent.surfaceLight;
   const paletteElevated = isOledAppearance
-    ? "#191917"
+    ? "#181715"
     : isDarkAppearance
       ? selectedAccent.softDark
       : selectedAccent.softLight;

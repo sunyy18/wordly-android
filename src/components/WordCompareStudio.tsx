@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, Lightbulb, Sparkles, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronLeft, Lightbulb, Sparkles, Volume2 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
 import {
@@ -112,7 +112,7 @@ export function WordCompareStudio({
   return (
     <div className="worldly-section worldly-compare-page">
       <button type="button" className="worldly-mastery-back" onClick={onBack}>
-        <ArrowLeft size={16} /> Back
+        <ChevronLeft size={17} strokeWidth={2.1} /> Practice
       </button>
 
       <header className="worldly-compare-head">

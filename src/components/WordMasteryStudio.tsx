@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, ChevronLeft, RotateCcw, Trophy } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
 import { PRELOADED_COMPARISONS } from "@/lib/word-comparisons";
@@ -47,7 +47,7 @@ export function WordMasteryStudio({ words, dailySeed, onBack, onEarnXp }: { word
   };
 
   return <div className="worldly-section worldly-mastery-studio">
-    <button type="button" className="worldly-mastery-back" onClick={mode === "home" ? onBack : () => setMode("home")}><ArrowLeft size={16} /> {mode === "home" ? "Practice" : "Back"}</button>
+    <button type="button" className="worldly-mastery-back" onClick={mode === "home" ? onBack : () => setMode("home")}><ChevronLeft size={17} strokeWidth={2.1} /> {mode === "home" ? "Practice" : "Back"}</button>
     {mode === "home" && <>
       <h1 className="worldly-page-heading">Word mastery</h1><p className="worldly-mastery-lead">Compare tricky words and test yourself.</p>
       <div className="worldly-mastery-stats"><div><strong>{history.attempts}</strong><span>Tests taken</span></div><div><strong>{history.best}{questions.length ? `/${questions.length}` : ""}</strong><span>Best score</span></div><div><strong>{history.last}{questions.length ? `/${questions.length}` : ""}</strong><span>Last score</span></div></div>

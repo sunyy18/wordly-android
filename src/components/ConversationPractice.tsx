@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, MessageCircle, RotateCcw, Send } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronLeft, MessageCircle, RotateCcw, Send } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { assessConversationReply } from "@/lib/conversation-practice";
 
@@ -120,10 +120,10 @@ export function ConversationPractice({ words, dailySeed, onBack, onEarnXp }: { w
     element.style.height = `${Math.max(88, element.scrollHeight)}px`;
   };
 
-  if (!scenarios.length) return <div className="worldly-section worldly-conversation-page"><button type="button" className="worldly-conversation-back" onClick={onBack}><ArrowLeft size={17} /> Practice</button><h1 className="worldly-page-heading">No words yet</h1><p>Check Home first to load today's words.</p></div>;
+  if (!scenarios.length) return <div className="worldly-section worldly-conversation-page"><button type="button" className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button><h1 className="worldly-page-heading">No words yet</h1><p>Check Home first to load today's words.</p></div>;
 
   if (!scenario) return <div className="worldly-section worldly-conversation-page">
-    <button type="button" className="worldly-conversation-back" onClick={onBack}><ArrowLeft size={17} /> Practice</button>
+    <button type="button" className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button>
     <div className="worldly-conversation-intro"><span className="worldly-conversation-mark"><MessageCircle size={24} /></span><h1 className="worldly-page-heading">Conversations</h1><p>Use today's words in short replies.</p></div>
     <div className="worldly-conversation-progress"><strong>{completedToday} / {scenarios.length}</strong><span>completed today</span></div>
     <div className="worldly-conversation-scenarios">{scenarios.map((item, index) => <button type="button" key={item.id} className="worldly-conversation-scenario" onClick={() => startScenario(item.id)}><span className="worldly-conversation-scenario-number">{String(index + 1).padStart(2, "0")}</span><span className="worldly-conversation-scenario-copy"><strong>{item.title}</strong><small>{item.setting} · {item.level}</small>{progress.completed.includes(item.id) && <em><CheckCircle2 size={13} /> Done · {progress.bestScores[item.id] ?? 0}/{item.turns.length}</em>}</span><ArrowRight size={19} /></button>)}</div>
@@ -131,7 +131,7 @@ export function ConversationPractice({ words, dailySeed, onBack, onEarnXp }: { w
 
   if (!turn) return null;
   return <div className="worldly-section worldly-conversation-page">
-    <button type="button" className="worldly-conversation-back" onClick={() => { setScenarioId(null); setFeedback(null); }}><ArrowLeft size={17} /> Scenarios</button>
+    <button type="button" className="worldly-conversation-back" onClick={() => { setScenarioId(null); setFeedback(null); }}><ChevronLeft size={17} strokeWidth={2.1} /> Scenarios</button>
     <div className="worldly-conversation-session-head"><span className="worldly-kicker">{scenario.title.toUpperCase()}</span><span>{turnIndex + 1} / {scenario.turns.length}</span></div>
     <div className="worldly-conversation-progress-track"><span style={{ width: `${((turnIndex + 1) / scenario.turns.length) * 100}%` }} /></div>
     <div className="worldly-conversation-chat"><div className="worldly-conversation-bubble worldly-conversation-other"><small>PROMPT</small><p>{turn.prompt}</p></div>{feedback && <div className="worldly-conversation-bubble worldly-conversation-you"><small>YOU</small><p>{reply}</p></div>}</div>

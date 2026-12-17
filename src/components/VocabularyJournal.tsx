@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookMarked, Check, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { BookMarked, Check, ChevronLeft, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { OptionPicker } from "@/components/OptionPicker";
 
@@ -139,7 +139,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
   return (
     <div className="worldly-section worldly-journal worldly-journal-v2">
       <button type="button" className="worldly-mastery-back" onClick={formOpen ? resetForm : onBack}>
-        <ArrowLeft size={16} /> {formOpen ? "Journal" : "Practice"}
+        <ChevronLeft size={17} strokeWidth={2.1} /> {formOpen ? "Journal" : "Practice"}
       </button>
 
       {!formOpen ? (

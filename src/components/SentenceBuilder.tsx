@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, RotateCcw, Undo2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronLeft, Lightbulb, RotateCcw, Undo2 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { createSentencePool, isSentenceCorrect } from "@/lib/sentence-builder";
 
@@ -85,10 +85,10 @@ export function SentenceBuilder({ words, dailySeed, onBack, onEarnXp }: { words:
     setHint(false);
   };
 
-  if (!exercise) return <div className="worldly-section worldly-sentence-builder"><button className="worldly-conversation-back" onClick={onBack}><ArrowLeft size={17} /> Practice</button><h1 className="worldly-page-heading">Sentence builder</h1><p>There aren't enough example sentences available for this activity yet.</p></div>;
+  if (!exercise) return <div className="worldly-section worldly-sentence-builder"><button className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button><h1 className="worldly-page-heading">Sentence builder</h1><p>There aren't enough example sentences available for this activity yet.</p></div>;
 
   return <div className="worldly-section worldly-sentence-builder">
-    <button type="button" className="worldly-conversation-back" onClick={onBack}><ArrowLeft size={17} /> Practice</button>
+    <button type="button" className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button>
     <div className="worldly-sentence-intro"><h1 className="worldly-page-heading">Sentence builder</h1><p>Tap or drag words into order.</p></div>
     <div className="worldly-sentence-stats"><div><strong>{saved.completed.length}</strong><span>Built</span></div><div><strong>{exercises.length}</strong><span>Total</span></div><div><strong>{Math.round((saved.completed.length / Math.max(exercises.length, 1)) * 100)}%</strong><span>Explored</span></div></div>
     <section className="worldly-sentence-word"><span className="worldly-kicker">TODAY'S WORD</span><h2>{exercise.word.word}</h2><p>{exercise.word.english}</p><small>{exercise.word.hindi}</small></section>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, BookOpen, Check, CheckCircle2, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, ChevronLeft, RotateCcw, Sparkles, Volume2 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
 
@@ -114,7 +114,7 @@ export function DailyMicroStory({
   return (
     <div className="worldly-section worldly-story-page">
       <button type="button" className="worldly-mastery-back" onClick={onBack}>
-        <ArrowLeft size={16} /> Practice
+        <ChevronLeft size={17} strokeWidth={2.1} /> Practice
       </button>
 
       <header className="worldly-compare-head">

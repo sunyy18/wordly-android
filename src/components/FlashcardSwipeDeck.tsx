@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Layers, RotateCcw, Trophy, Volume2, X } from "lucide-react";
+import { Check, ChevronLeft, Layers, RotateCcw, Trophy, Volume2, X } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 
 export type FlashcardPoolKind = "today" | "saved" | "weak";
@@ -142,7 +142,7 @@ export function FlashcardSwipeDeck({
   return (
     <div className="worldly-section worldly-flashcards-page">
       <button type="button" className="worldly-conversation-back" onClick={onBack}>
-        <ArrowLeft size={17} /> Back
+        <ChevronLeft size={17} strokeWidth={2.1} /> Practice
       </button>
 
       <div className="worldly-flashcards-head">
