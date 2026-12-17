@@ -44,24 +44,45 @@ public class WordlyWidgetPlugin extends Plugin {
 
     @PluginMethod
     public void updateWidget(PluginCall call) {
-        SharedPreferences.Editor editor = preferences().edit();
-        putString(editor, call, "word", "");
-        putString(editor, call, "pronunciation", "");
-        putString(editor, call, "category", "");
-        putString(editor, call, "english", "");
-        putString(editor, call, "hindi", "");
-        putString(editor, call, "example", "");
+        SharedPreferences prefs = preferences();
+        String today = WordlyWidgetProvider.todayKey();
+        String incomingLearner = call.getString("learnerKey", "guest");
+        if (incomingLearner == null) incomingLearner = "guest";
+        String existingDate = prefs.getString("wordDate", "");
+        String existingWord = prefs.getString("word", "");
+        String existingLearner = prefs.getString("learnerKey", "");
+        boolean forceNewWord = call.getBoolean("forceNewWord", false);
+
+        // Lock today's widget word per learner & calendar day so touching cards or changing styles
+        // never swaps the displayed Word of the Day until midnight or an account switch.
+        boolean keepExistingWord = !forceNewWord
+                && today.equals(existingDate)
+                && incomingLearner.equals(existingLearner)
+                && existingWord != null
+                && !existingWord.trim().isEmpty();
+
+        SharedPreferences.Editor editor = prefs.edit();
+        if (!keepExistingWord) {
+            putString(editor, call, "word", "");
+            putString(editor, call, "pronunciation", "");
+            putString(editor, call, "category", "");
+            putString(editor, call, "english", "");
+            putString(editor, call, "hindi", "");
+            putString(editor, call, "example", "");
+            editor.putString("wordDate", today);
+        }
         putString(editor, call, "dateLabel", "");
         putString(editor, call, "background", "wordly");
         putString(editor, call, "content", "meaning");
         putString(editor, call, "textSize", "medium");
         putString(editor, call, "theme", "system");
-        putString(editor, call, "accent", "#7F03F8");
-        putString(editor, call, "learnerKey", "guest");
+        putString(editor, call, "accent", "#8B7CF6");
+        editor.putString("learnerKey", incomingLearner);
         editor.putBoolean("showDate", call.getBoolean("showDate", true));
         JSArray candidates = call.getArray("candidates");
-        editor.putString("candidates", candidates == null ? "[]" : candidates.toString());
-        editor.putString("wordDate", WordlyWidgetProvider.todayKey());
+        if (!keepExistingWord || prefs.getString("candidates", "[]").equals("[]")) {
+            editor.putString("candidates", candidates == null ? "[]" : candidates.toString());
+        }
         editor.apply();
 
         WordlyWidgetProvider.updateAll(getContext());

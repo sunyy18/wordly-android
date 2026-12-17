@@ -1,4 +1,4 @@
-import { VOCABULARY, type VocabularyCategory, type VocabularyWord } from "@/lib/worldly-data";
+import { VOCABULARY, type VocabularyCategory } from "@/lib/worldly-data";
 
 export type WordUsageDetails = {
   collocations: string[];
@@ -140,43 +140,4 @@ export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
     commonMistake: `Keep "${lower}" close to its core sense (${syn0}) and avoid mixing it up with its opposite (${ant0}).`,
     memoryHook: buildSmartMemoryHook(entry.word, entry.english, entry.synonyms, entry.antonyms),
   };
-}
-
-const SHORT_REGISTER_BY_CATEGORY: Record<VocabularyCategory, string> = {
-  "Everyday English": "Everyday",
-  "Advanced English": "Refined",
-  "Communication & Speaking": "Speaking",
-  "Personality & Emotions": "Emotions",
-  "Professional English": "Workplace",
-  "Academic Vocabulary": "Academic",
-  "IELTS Vocabulary": "Formal",
-  "Competitive Exams": "Core",
-  "Modern Slang & Expressions": "Casual",
-  "Creative & Literary Words": "Literary",
-};
-
-function inferPartOfSpeech(word: VocabularyWord): string {
-  const explicit = WORD_USAGE_DETAILS[word.id];
-  const firstForm = explicit?.forms?.[0]?.toLowerCase() ?? "";
-  if (firstForm.includes("adjective")) return "Adjective";
-  if (firstForm.includes("verb")) return "Verb";
-  if (firstForm.includes("adverb")) return "Adverb";
-  if (firstForm.includes("noun")) return "Noun";
-
-  const def = word.english.trim().toLowerCase();
-  if (/^to\s+[a-z]+/.test(def)) return "Verb";
-  if (/^(a|an|the)\s+/.test(def) || /^(feeling|ability|state|quality|act|lack|fear|difference|standard|system|process|situation)\b/.test(def)) {
-    return "Noun";
-  }
-  if (/^(able|having|showing|feeling|giving|causing|full|very|not|easily|quiet|calm|warm|smart|fair|clear|short|dry|lacking|willing|focused|present|pleasantly|extremely|serious|friendly|careful)\b/.test(def)) {
-    return "Adjective";
-  }
-  if (/ly$/i.test(word.word) && !/friendly|lovely|lively|timely|costly/i.test(word.word)) return "Adverb";
-  return "Adjective";
-}
-
-export function getWordGrammarLabel(word: VocabularyWord): string {
-  const pos = inferPartOfSpeech(word);
-  const reg = SHORT_REGISTER_BY_CATEGORY[word.category] ?? word.category;
-  return `${pos} · ${reg}`;
 }

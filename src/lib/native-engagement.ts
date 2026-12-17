@@ -328,7 +328,7 @@ export async function scheduleDailyCuriosityNotifications(
         body,
         channelId,
         smallIcon: "ic_stat_wordly",
-        color: "#2451D1",
+        color: "#19181D",
         autoCancel: true,
         ...(extraMeta?.actionTypeId ? { actionTypeId: extraMeta.actionTypeId } : {}),
         schedule: { at, allowWhileIdle: false },

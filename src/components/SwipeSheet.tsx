@@ -3,27 +3,24 @@ import { X } from "lucide-react";
 
 export function SwipeSheet({
   children,
+  header,
+  footer,
   onClose,
   ariaLabel,
   labelledBy,
   sheetClassName = "",
 }: {
   children: ReactNode;
+  header?: ReactNode | undefined;
+  footer?: ReactNode | undefined;
   onClose: () => void;
-  ariaLabel?: string;
-  labelledBy?: string;
-  sheetClassName?: string;
+  ariaLabel?: string | undefined;
+  labelledBy?: string | undefined;
+  sheetClassName?: string | undefined;
 }) {
   const sheetRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const dragStateRef = useRef<{
-    active: boolean;
-    engaged: boolean;
-    fromHandle: boolean;
-    startY: number;
-    startX: number;
-    lastDeltaY: number;
-  }>({
+  const dragStateRef = useRef({
     active: false,
     engaged: false,
     fromHandle: false,
@@ -69,7 +66,6 @@ export function SwipeSheet({
     const dx = touch.clientX - st.startX;
 
     if (!st.engaged) {
-      // If user is scrolling up inside the sheet or swiping horizontally, let native scroll run freely.
       if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
         st.active = false;
         return;
@@ -134,9 +130,11 @@ export function SwipeSheet({
         <div className="worldly-sheet-handle-zone" aria-hidden="true">
           <span className="worldly-sheet-handle" />
         </div>
+        {header && <div className="worldly-sheet-pinned-header">{header}</div>}
         <div className="worldly-sheet-scroll" ref={bodyRef}>
           {children}
         </div>
+        {footer && <div className="worldly-sheet-pinned-footer">{footer}</div>}
       </section>
     </div>
   );
@@ -145,20 +143,31 @@ export function SwipeSheet({
 export function Modal({
   title,
   children,
+  footer,
   onClose,
+  sheetClassName = "",
 }: {
   title: string;
   children: ReactNode;
+  footer?: ReactNode | undefined;
   onClose: () => void;
+  sheetClassName?: string | undefined;
 }) {
   return (
-    <SwipeSheet onClose={onClose} ariaLabel={title} sheetClassName="worldly-modal-sheet">
-      <div className="worldly-modal-top">
-        <h2 className="worldly-modal-title">{title}</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close" onClick={onClose}>
-          <X size={20} />
-        </button>
-      </div>
+    <SwipeSheet
+      onClose={onClose}
+      ariaLabel={title}
+      sheetClassName={`worldly-modal-sheet ${sheetClassName}`}
+      header={
+        <div className="worldly-modal-top">
+          <h2 className="worldly-modal-title">{title}</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={onClose}>
+            <X size={19} strokeWidth={1.9} />
+          </button>
+        </div>
+      }
+      footer={footer}
+    >
       {children}
     </SwipeSheet>
   );

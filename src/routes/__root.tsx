@@ -47,6 +47,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
+        <details className="mt-4 text-left">
+          <summary className="cursor-pointer text-xs text-muted-foreground">Technical details</summary>
+          <pre className="mt-2 max-h-44 overflow-auto rounded-lg border border-input bg-background p-3 text-xs whitespace-pre-wrap break-words text-foreground">
+            {String(
+              error instanceof Error
+                ? `${error.name}: ${error.message}\n${error.stack?.split("\n").slice(0, 6).join("\n") ?? ""}`
+                : error,
+            )}
+          </pre>
+        </details>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -95,12 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" },
-      { rel: "icon", href: "/favicon.ico?v=7", type: "image/x-icon" },
-      { rel: "icon", href: "/favicon-32.png?v=7", type: "image/png", sizes: "32x32" },
-      { rel: "icon", href: "/favicon-16.png?v=7", type: "image/png", sizes: "16x16" },
-      { rel: "icon", href: "/worldly-icon-512.png?v=7", type: "image/png", sizes: "512x512" },
-      { rel: "apple-touch-icon", href: "/worldly-icon-192.png?v=7", sizes: "192x192" },
-      { rel: "manifest", href: "/site.webmanifest?v=7" },
+      { rel: "icon", href: "/favicon.ico?v=5", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon-32.png?v=5", type: "image/png", sizes: "32x32" },
+      { rel: "icon", href: "/favicon-16.png?v=5", type: "image/png", sizes: "16x16" },
+      { rel: "icon", href: "/worldly-icon-512.png?v=5", type: "image/png", sizes: "512x512" },
+      { rel: "apple-touch-icon", href: "/worldly-icon-192.png?v=5", sizes: "192x192" },
+      { rel: "manifest", href: "/site.webmanifest?v=5" },
     ],
   }),
   shellComponent: RootShell,
