@@ -175,14 +175,14 @@ const DEFAULT_STATE: AppState = {
   needsPractice: [], totalDiscovered: 0, discovered: [], discoveredTerms: [], collections: { "Daily English": [], "Difficult Words": [], "Interview Vocabulary": [], "New Discoveries": [] },
   struggles: [], learningStyle: [], wordNeeds: [], reminder: false, reminderTime: "08:00", avatar: "",
   recallStats: {}, reviewSchedule: {}, quizHistory: [], offlinePacks: [], xp: 0, xpAwardLog: [], knownTodayLog: [],
-  reelBackground: "soft-lavender", accentTheme: "soft-lavender", fontStyle: "editorial", textSize: "medium",
+  reelBackground: "editorial-vermilion", accentTheme: "editorial-vermilion", fontStyle: "editorial", textSize: "medium",
   widgetBackground: "wordly", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
   notificationEnabled: false, notificationTime: "08:30", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: true,
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.12.0";
+const SETTINGS_VERSION = "6.13.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -194,111 +194,167 @@ const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearan
   { id: "about", group: "Account & App", title: "About Wordly", note: "App overview & developer contact", icon: Mail, keywords: "about support contact developer email version" },
 ];
 const REEL_BACKGROUNDS = [
-  // Featured palettes from user's theme screenshots (1 = default)
-  { id: "soft-lavender", label: "Soft Lavender", light: "#F8F7FC", dark: "#161520", swatch: "#F8F7FC", terms: "soft lavender purple modern premium default" },
-  { id: "sage-cream", label: "Sage & Cream", light: "#F6F7F2", dark: "#151815", swatch: "#F6F7F2", terms: "sage cream natural minimal green" },
-  { id: "midnight-blue", label: "Midnight Blue", light: "#F5F7FA", dark: "#13161E", swatch: "#F5F7FA", terms: "midnight blue apple premium slate" },
-  { id: "warm-beige", label: "Warm Beige", light: "#FAF8F5", dark: "#191613", swatch: "#FAF8F5", terms: "warm beige clean sophisticated cream" },
-  { id: "monochrome", label: "Monochrome", light: "#F7F7F7", dark: "#141414", swatch: "#F7F7F7", terms: "monochrome ultra minimal grey gray neutral" },
-  { id: "powder-blue", label: "Powder Blue", light: "#F4F8FC", dark: "#121820", swatch: "#F4F8FC", terms: "powder blue fresh gen z sky" },
-  // Additional classic backgrounds preserved
+  // Curated 90/8/2 Print-and-Ink Editions (1 = Default: Editorial Vermilion)
+  { id: "editorial-vermilion", label: "Bone Paper", light: "#F9F7F2", dark: "#111110", swatch: "#F9F7F2", terms: "editorial vermilion bone paper red default" },
+  { id: "swiss-cobalt", label: "Cool Paper", light: "#F6F7F9", dark: "#0E1014", swatch: "#F6F7F9", terms: "swiss cobalt cool white blue" },
+  { id: "oxford-pine", label: "Stone Paper", light: "#F6F7F5", dark: "#0E1210", swatch: "#F6F7F5", terms: "oxford pine stone green" },
+  { id: "ink-brass", label: "Newsprint", light: "#F4F3EF", dark: "#111110", swatch: "#F4F3EF", terms: "ink brass newsprint warm gold" },
+  { id: "pure-monochrome", label: "Matte White", light: "#F7F7F7", dark: "#111111", swatch: "#F7F7F7", terms: "monochrome matte white grey neutral" },
+  { id: "terracotta-clay", label: "Cream Linen", light: "#F8F5F0", dark: "#14110F", swatch: "#F8F5F0", terms: "terracotta clay cream linen" },
+  { id: "burgundy-ink", label: "Alabaster", light: "#F9F6F6", dark: "#140F11", swatch: "#F9F6F6", terms: "burgundy oxblood alabaster" },
+  { id: "deep-indigo", label: "Rag Paper", light: "#F5F6F9", dark: "#0F1016", swatch: "#F5F6F9", terms: "deep indigo fountain pen rag" },
+  { id: "slate-teal", label: "Mineral Paper", light: "#F4F7F7", dark: "#0E1314", swatch: "#F4F7F7", terms: "slate teal mineral petrol" },
+  { id: "royal-plum", label: "Ivory Tint", light: "#F8F6F9", dark: "#130F14", swatch: "#F8F6F9", terms: "royal plum ivory bookbind" },
+  { id: "forest-olive", label: "Parchment", light: "#F6F6F2", dark: "#12130F", swatch: "#F6F6F2", terms: "forest olive parchment" },
+  { id: "espresso-umber", label: "Oat Paper", light: "#F7F4F0", dark: "#13100E", swatch: "#F7F4F0", terms: "espresso umber oat brown" },
+  // Legacy options preserved for compatibility
   { id: "paper", label: "Warm paper", light: "#F4F0E7", dark: "#29262D", swatch: "#F4F0E7", terms: "paper beige warm" },
-  { id: "pearl", label: "Soft pearl", light: "#F4F4F1", dark: "#26292B", swatch: "#F4F4F1", terms: "pearl grey neutral" },
-  { id: "lilac", label: "Lilac mist", light: "#F0EAF7", dark: "#2D2735", swatch: "#F0EAF7", terms: "lilac lavender purple" },
-  { id: "sage", label: "Quiet sage", light: "#EAF1E9", dark: "#252E2B", swatch: "#EAF1E9", terms: "sage green" },
-  { id: "blue", label: "Blue haze", light: "#EAF0F6", dark: "#252B34", swatch: "#EAF0F6", terms: "blue mist sky" },
-  { id: "blush", label: "Soft blush", light: "#F7ECEE", dark: "#33272D", swatch: "#F7ECEE", terms: "blush rose pink" },
-  { id: "sand", label: "Golden sand", light: "#F5EDE0", dark: "#322B24", swatch: "#F5EDE0", terms: "sand cream gold warm" },
-  { id: "mint", label: "Mint frost", light: "#E6F4F0", dark: "#222E2C", swatch: "#E6F4F0", terms: "mint frost teal" },
-  { id: "peach", label: "Peach cream", light: "#FAF0E7", dark: "#332924", swatch: "#FAF0E7", terms: "peach coral warm" },
-  { id: "sky", label: "Clear sky", light: "#E8F3FA", dark: "#222C35", swatch: "#E8F3FA", terms: "sky cyan airy" },
-  { id: "slate", label: "Cool slate", light: "#ECEFF3", dark: "#252930", swatch: "#ECEFF3", terms: "slate cool minimal" },
-  { id: "mocha", label: "Warm mocha", light: "#F1EAE4", dark: "#2E2724", swatch: "#F1EAE4", terms: "mocha coffee earth" },
+  { id: "soft-lavender", label: "Soft Lavender", light: "#F8F7FC", dark: "#161520", swatch: "#F8F7FC", terms: "soft lavender purple" },
+  { id: "sage-cream", label: "Sage & Cream", light: "#F6F7F2", dark: "#151815", swatch: "#F6F7F2", terms: "sage cream natural" },
+  { id: "midnight-blue", label: "Midnight Blue", light: "#F5F7FA", dark: "#13161E", swatch: "#F5F7FA", terms: "midnight blue slate" },
+  { id: "warm-beige", label: "Warm Beige", light: "#FAF8F5", dark: "#191613", swatch: "#FAF8F5", terms: "warm beige cream" },
+  { id: "monochrome", label: "Monochrome", light: "#F7F7F7", dark: "#141414", swatch: "#F7F7F7", terms: "monochrome neutral" },
+  { id: "powder-blue", label: "Powder Blue", light: "#F4F8FC", dark: "#121820", swatch: "#F4F8FC", terms: "powder blue sky" },
 ];
 const ACCENT_THEMES = [
-  // Featured palettes from user's theme screenshots (1 = default)
+  // Curated 90/8/2 Print-and-Ink Editions (1 = Default: Editorial Vermilion)
   {
-    id: "soft-lavender", label: "Soft Lavender",
-    light: "#8B7CF6", dark: "#A99BFA", start: "#8B7CF6", end: "#B9A9FF",
-    softLight: "#EAE6FF", softDark: "#2B2542", accentLight: "#B9A9FF", accentDark: "#C6BCFF",
-    bgLight: "#F8F7FC", surfaceLight: "#FFFFFF", textLight: "#25233A", mutedLight: "#9692A8",
-    bgDark: "#111018", surfaceDark: "#191824", textDark: "#F5F3FA", mutedDark: "#9B95B0",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#161423",
-    swatch: "#8B7CF6", terms: "soft lavender purple modern premium default",
+    id: "editorial-vermilion", label: "Vermilion",
+    light: "#C83226", dark: "#E04A3F", start: "#121211", end: "#2A2A27",
+    softLight: "#F2EFE9", softDark: "#242421", accentLight: "#C83226", accentDark: "#E04A3F",
+    bgLight: "#F9F7F2", surfaceLight: "#FFFFFF", textLight: "#121211", mutedLight: "#6E6A63",
+    bgDark: "#111110", surfaceDark: "#1A1A18", textDark: "#F2EFE9", mutedDark: "#9B968C",
+    ctaLight: "#121211", ctaFgLight: "#FFFFFF", ctaDark: "#F2EFE9", ctaFgDark: "#121211",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#FFFFFF",
+    swatch: "#C83226", terms: "editorial vermilion red orange default penguin",
   },
   {
-    id: "sage-cream", label: "Sage & Cream",
-    light: "#718B75", dark: "#8FAA93", start: "#718B75", end: "#96B098",
-    softLight: "#E5EBDD", softDark: "#222B23", accentLight: "#B7C9A8", accentDark: "#C2D4B5",
-    bgLight: "#F6F7F2", surfaceLight: "#FFFFFF", textLight: "#252D27", mutedLight: "#929B91",
-    bgDark: "#101310", surfaceDark: "#171C17", textDark: "#F2F5F0", mutedDark: "#959F94",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#121712",
-    swatch: "#718B75", terms: "sage cream natural minimal green",
+    id: "swiss-cobalt", label: "Cobalt",
+    light: "#1A4CE0", dark: "#5B86FF", start: "#0F1115", end: "#22262E",
+    softLight: "#ECEFF4", softDark: "#21252D", accentLight: "#1A4CE0", accentDark: "#5B86FF",
+    bgLight: "#F6F7F9", surfaceLight: "#FFFFFF", textLight: "#0F1115", mutedLight: "#606772",
+    bgDark: "#0E1014", surfaceDark: "#171A21", textDark: "#F2F4F7", mutedDark: "#939BA8",
+    ctaLight: "#0F1115", ctaFgLight: "#FFFFFF", ctaDark: "#F2F4F7", ctaFgDark: "#0F1115",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#0B1020",
+    swatch: "#1A4CE0", terms: "swiss cobalt blue modern apple",
   },
   {
-    id: "midnight-blue", label: "Midnight Blue",
-    light: "#526B9A", dark: "#83A0D4", start: "#526B9A", end: "#7690C2",
-    softLight: "#E5EAF3", softDark: "#1D2533", accentLight: "#A8BCE0", accentDark: "#B4C6E6",
-    bgLight: "#F5F7FA", surfaceLight: "#FFFFFF", textLight: "#202938", mutedLight: "#8993A3",
-    bgDark: "#0E1118", surfaceDark: "#161B25", textDark: "#F2F5FA", mutedDark: "#8E98A8",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#0E131D",
-    swatch: "#526B9A", terms: "midnight blue apple premium slate",
+    id: "oxford-pine", label: "Oxford Pine",
+    light: "#154734", dark: "#4EA87E", start: "#151916", end: "#262E28",
+    softLight: "#ECEFE9", softDark: "#1F2622", accentLight: "#154734", accentDark: "#4EA87E",
+    bgLight: "#F6F7F5", surfaceLight: "#FFFFFF", textLight: "#151916", mutedLight: "#656D68",
+    bgDark: "#0E1210", surfaceDark: "#171C19", textDark: "#ECEFEB", mutedDark: "#949E97",
+    ctaLight: "#151916", ctaFgLight: "#FFFFFF", ctaDark: "#ECEFEB", ctaFgDark: "#151916",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#0C1812",
+    swatch: "#154734", terms: "oxford pine dark green dictionary",
   },
   {
-    id: "warm-beige", label: "Warm Beige",
-    light: "#B58B68", dark: "#CBA380", start: "#B58B68", end: "#D9B99A",
-    softLight: "#EFE7DE", softDark: "#2B241E", accentLight: "#D9B99A", accentDark: "#E0C3A6",
-    bgLight: "#FAF8F5", surfaceLight: "#FFFFFF", textLight: "#302A25", mutedLight: "#9C9187",
-    bgDark: "#13110E", surfaceDark: "#1C1814", textDark: "#F7F3EE", mutedDark: "#A69B91",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#1B1510",
-    swatch: "#B58B68", terms: "warm beige clean sophisticated sand",
+    id: "ink-brass", label: "Ink & Brass",
+    light: "#9A6818", dark: "#D4A14A", start: "#161616", end: "#2C2B29",
+    softLight: "#ECEAE4", softDark: "#242320", accentLight: "#9A6818", accentDark: "#D4A14A",
+    bgLight: "#F4F3EF", surfaceLight: "#FFFFFF", textLight: "#161616", mutedLight: "#6B6A66",
+    bgDark: "#111110", surfaceDark: "#1B1B19", textDark: "#F3F2EE", mutedDark: "#9B988F",
+    ctaLight: "#161616", ctaFgLight: "#FFFFFF", ctaDark: "#F3F2EE", ctaFgDark: "#161616",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#191206",
+    swatch: "#9A6818", terms: "ink brass gold amber watch",
   },
   {
-    id: "monochrome", label: "Monochrome",
-    light: "#292929", dark: "#EDEDED", start: "#292929", end: "#484848",
-    softLight: "#EAEAEA", softDark: "#242424", accentLight: "#A5A5A5", accentDark: "#B8B8B8",
-    bgLight: "#F7F7F7", surfaceLight: "#FFFFFF", textLight: "#191919", mutedLight: "#929292",
-    bgDark: "#0E0E0E", surfaceDark: "#171717", textDark: "#F5F5F5", mutedDark: "#9A9A9A",
+    id: "pure-monochrome", label: "Monochrome",
+    light: "#191919", dark: "#EDEDED", start: "#191919", end: "#333333",
+    softLight: "#ECECEC", softDark: "#242424", accentLight: "#191919", accentDark: "#EDEDED",
+    bgLight: "#F7F7F7", surfaceLight: "#FFFFFF", textLight: "#141414", mutedLight: "#6A6A6A",
+    bgDark: "#0F0F0F", surfaceDark: "#181818", textDark: "#F3F3F3", mutedDark: "#9A9A9A",
+    ctaLight: "#141414", ctaFgLight: "#FFFFFF", ctaDark: "#F3F3F3", ctaFgDark: "#141414",
     primaryFgLight: "#FFFFFF", primaryFgDark: "#141414",
-    swatch: "#292929", terms: "monochrome ultra minimal black grey gray",
+    swatch: "#191919", terms: "pure monochrome black white grey minimal",
   },
   {
-    id: "powder-blue", label: "Powder Blue",
-    light: "#6499C8", dark: "#86B7E2", start: "#6499C8", end: "#A9D0F0",
-    softLight: "#E2EFFB", softDark: "#1C2935", accentLight: "#A9D0F0", accentDark: "#B5D7F4",
-    bgLight: "#F4F8FC", surfaceLight: "#FFFFFF", textLight: "#202D3A", mutedLight: "#8B9BAA",
-    bgDark: "#0D1218", surfaceDark: "#141C24", textDark: "#F1F6FA", mutedDark: "#8E9EAE",
-    primaryFgLight: "#FFFFFF", primaryFgDark: "#0F1820",
-    swatch: "#6499C8", terms: "powder blue fresh gen z sky",
+    id: "terracotta-clay", label: "Terracotta",
+    light: "#B34B2E", dark: "#E27C5E", start: "#191513", end: "#2E2723",
+    softLight: "#F1ECE6", softDark: "#26211E", accentLight: "#B34B2E", accentDark: "#E27C5E",
+    bgLight: "#F8F5F0", surfaceLight: "#FFFFFF", textLight: "#191513", mutedLight: "#6E655E",
+    bgDark: "#14110F", surfaceDark: "#1D1916", textDark: "#F5F0EA", mutedDark: "#A2968C",
+    ctaLight: "#191513", ctaFgLight: "#FFFFFF", ctaDark: "#F5F0EA", ctaFgDark: "#191513",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#1B0F0B",
+    swatch: "#B34B2E", terms: "terracotta clay rust warm linen",
   },
-  // Additional classic accents preserved
-  { id: "violet", label: "Violet", light: "#7838C8", dark: "#B98EF7", start: "#6928CE", end: "#853FF5", softLight: "#EFE8FA", softDark: "#2B1E3D", accentLight: "#B98EF7", accentDark: "#D2B6FA", bgLight: "#FFFFFF", surfaceLight: "#FFFFFF", textLight: "#18171D", mutedLight: "#6A6675", bgDark: "#121118", surfaceDark: "#1A1924", textDark: "#F5F3FA", mutedDark: "#9E98AE", primaryFgLight: "#FFFFFF", primaryFgDark: "#1B1326", swatch: "#7838C8", terms: "violet purple" },
-  { id: "indigo", label: "Indigo", light: "#4E5DC5", dark: "#9AA8FF", start: "#3F4EC0", end: "#6676EA", softLight: "#E8EBFF", softDark: "#212645", accentLight: "#8D9BF0", accentDark: "#B0BCFF", bgLight: "#F6F7FC", surfaceLight: "#FFFFFF", textLight: "#1D2033", mutedLight: "#767C96", bgDark: "#10121B", surfaceDark: "#181B27", textDark: "#F3F5FC", mutedDark: "#959BB5", primaryFgLight: "#FFFFFF", primaryFgDark: "#13172B", swatch: "#4E5DC5", terms: "indigo blue" },
-  { id: "rose", label: "Rose", light: "#C34878", dark: "#F09AB9", start: "#B4376A", end: "#DC5E8E", softLight: "#FBE7EF", softDark: "#3C1D2A", accentLight: "#E899B7", accentDark: "#F5B8CE", bgLight: "#FCF7F9", surfaceLight: "#FFFFFF", textLight: "#2E1C24", mutedLight: "#8C707C", bgDark: "#161013", surfaceDark: "#20171B", textDark: "#FAF2F5", mutedDark: "#AC939D", primaryFgLight: "#FFFFFF", primaryFgDark: "#29101A", swatch: "#C34878", terms: "rose pink" },
-  { id: "teal", label: "Teal", light: "#167F79", dark: "#79CFC5", start: "#0F726C", end: "#229E95", softLight: "#DFF4F0", softDark: "#193533", accentLight: "#76C5BD", accentDark: "#99DBD3", bgLight: "#F4F9F8", surfaceLight: "#FFFFFF", textLight: "#182927", mutedLight: "#6E8582", bgDark: "#0E1514", surfaceDark: "#151F1E", textDark: "#EFF7F6", mutedDark: "#8BA3A0", primaryFgLight: "#FFFFFF", primaryFgDark: "#0E211F", swatch: "#167F79", terms: "teal green" },
-  { id: "amber", label: "Amber", light: "#A66A13", dark: "#E9BD72", start: "#9E630F", end: "#CC8C27", softLight: "#F8EEDB", softDark: "#392C19", accentLight: "#DFB267", accentDark: "#F0CD90", bgLight: "#FBF8F3", surfaceLight: "#FFFFFF", textLight: "#2B2216", mutedLight: "#887863", bgDark: "#15120D", surfaceDark: "#1F1B14", textDark: "#F8F3EB", mutedDark: "#A79984", primaryFgLight: "#FFFFFF", primaryFgDark: "#22180A", swatch: "#A66A13", terms: "amber orange gold" },
-  { id: "ocean", label: "Ocean", light: "#267BA5", dark: "#82C3E8", start: "#1D6B96", end: "#3692C2", softLight: "#E1F1F8", softDark: "#1A2E3B", accentLight: "#7EB9D9", accentDark: "#A3D2EC", bgLight: "#F4F9FC", surfaceLight: "#FFFFFF", textLight: "#172630", mutedLight: "#6D8391", bgDark: "#0E1419", surfaceDark: "#151E26", textDark: "#EFF6FA", mutedDark: "#8CA2B0", primaryFgLight: "#FFFFFF", primaryFgDark: "#0C1A24", swatch: "#267BA5", terms: "ocean blue cyan" },
-  { id: "emerald", label: "Emerald", light: "#1E8458", dark: "#78D6A8", start: "#17764D", end: "#2CA36F", softLight: "#E1F4EA", softDark: "#183326", accentLight: "#74C9A1", accentDark: "#97DCBB", bgLight: "#F4FAF6", surfaceLight: "#FFFFFF", textLight: "#162920", mutedLight: "#6B8578", bgDark: "#0D1611", surfaceDark: "#14201A", textDark: "#EFF7F2", mutedDark: "#8BA396", primaryFgLight: "#FFFFFF", primaryFgDark: "#0C2117", swatch: "#1E8458", terms: "emerald green forest" },
-  { id: "coral", label: "Coral", light: "#C8563A", dark: "#F2A18C", start: "#B9482E", end: "#DD6B4F", softLight: "#FDEAE4", softDark: "#3B201A", accentLight: "#EB9E8B", accentDark: "#F6BBA9", bgLight: "#FCF6F4", surfaceLight: "#FFFFFF", textLight: "#2E1D19", mutedLight: "#8B726B", bgDark: "#16100E", surfaceDark: "#201715", textDark: "#FAF2F0", mutedDark: "#A8908A", primaryFgLight: "#FFFFFF", primaryFgDark: "#29120D", swatch: "#C8563A", terms: "coral terracotta peach" },
-  { id: "ink", label: "Deep Ink", light: "#24222B", dark: "#D2CEDF", start: "#2A2735", end: "#484359", softLight: "#ECEAEF", softDark: "#24222D", accentLight: "#9E99AD", accentDark: "#C2BDD1", bgLight: "#F6F5F8", surfaceLight: "#FFFFFF", textLight: "#1C1A22", mutedLight: "#767282", bgDark: "#0E0D12", surfaceDark: "#17161E", textDark: "#F4F3F7", mutedDark: "#9590A3", primaryFgLight: "#FFFFFF", primaryFgDark: "#16151C", swatch: "#24222B", terms: "ink black charcoal minimal neutral" },
+  {
+    id: "burgundy-ink", label: "Burgundy",
+    light: "#7D1E3A", dark: "#D66384", start: "#181314", end: "#2E2326",
+    softLight: "#F0EBEC", softDark: "#251E20", accentLight: "#7D1E3A", accentDark: "#D66384",
+    bgLight: "#F9F6F6", surfaceLight: "#FFFFFF", textLight: "#181314", mutedLight: "#6E6265",
+    bgDark: "#140F11", surfaceDark: "#1E1719", textDark: "#F6F0F1", mutedDark: "#A49498",
+    ctaLight: "#181314", ctaFgLight: "#FFFFFF", ctaDark: "#F6F0F1", ctaFgDark: "#181314",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#1C0B10",
+    swatch: "#7D1E3A", terms: "burgundy oxblood wine ink",
+  },
+  {
+    id: "deep-indigo", label: "Deep Indigo",
+    light: "#2E3A87", dark: "#7E8DF0", start: "#12141C", end: "#242838",
+    softLight: "#ECEEF4", softDark: "#202330", accentLight: "#2E3A87", accentDark: "#7E8DF0",
+    bgLight: "#F5F6F9", surfaceLight: "#FFFFFF", textLight: "#12141C", mutedLight: "#626675",
+    bgDark: "#0F1016", surfaceDark: "#181A24", textDark: "#F1F3F8", mutedDark: "#9499AB",
+    ctaLight: "#12141C", ctaFgLight: "#FFFFFF", ctaDark: "#F1F3F8", ctaFgDark: "#12141C",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#0E1124",
+    swatch: "#2E3A87", terms: "deep indigo navy fountain pen",
+  },
+  {
+    id: "slate-teal", label: "Slate Teal",
+    light: "#135E6B", dark: "#4FB0C2", start: "#111718", end: "#232E30",
+    softLight: "#EAEFEF", softDark: "#1E2628", accentLight: "#135E6B", accentDark: "#4FB0C2",
+    bgLight: "#F4F7F7", surfaceLight: "#FFFFFF", textLight: "#111718", mutedLight: "#5E6B6D",
+    bgDark: "#0E1314", surfaceDark: "#161E20", textDark: "#EEF4F4", mutedDark: "#90A0A3",
+    ctaLight: "#111718", ctaFgLight: "#FFFFFF", ctaDark: "#EEF4F4", ctaFgDark: "#111718",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#08171A",
+    swatch: "#135E6B", terms: "slate teal petrol mineral cyan",
+  },
+  {
+    id: "royal-plum", label: "Royal Plum",
+    light: "#5B2A6E", dark: "#B47EC9", start: "#171319", end: "#2D2531",
+    softLight: "#EFEBF1", softDark: "#251E28", accentLight: "#5B2A6E", accentDark: "#B47EC9",
+    bgLight: "#F8F6F9", surfaceLight: "#FFFFFF", textLight: "#171319", mutedLight: "#6B616E",
+    bgDark: "#130F14", surfaceDark: "#1C171E", textDark: "#F4EFF6", mutedDark: "#9E91A3",
+    ctaLight: "#171319", ctaFgLight: "#FFFFFF", ctaDark: "#F4EFF6", ctaFgDark: "#171319",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#180B1D",
+    swatch: "#5B2A6E", terms: "royal plum violet bookbind",
+  },
+  {
+    id: "forest-olive", label: "Olive Ink",
+    light: "#4B5E2A", dark: "#99B368", start: "#151611", end: "#292B22",
+    softLight: "#EEEEE8", softDark: "#22241C", accentLight: "#4B5E2A", accentDark: "#99B368",
+    bgLight: "#F6F6F2", surfaceLight: "#FFFFFF", textLight: "#151611", mutedLight: "#686A5E",
+    bgDark: "#12130F", surfaceDark: "#1B1C16", textDark: "#F2F2EC", mutedDark: "#9A9C8E",
+    ctaLight: "#151611", ctaFgLight: "#FFFFFF", ctaDark: "#F2F2EC", ctaFgDark: "#151611",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#121809",
+    swatch: "#4B5E2A", terms: "forest olive moss parchment",
+  },
+  {
+    id: "espresso-umber", label: "Espresso",
+    light: "#5E3A24", dark: "#C48F6C", start: "#171310", end: "#2E251F",
+    softLight: "#EFEBE6", softDark: "#26201C", accentLight: "#5E3A24", accentDark: "#C48F6C",
+    bgLight: "#F7F4F0", surfaceLight: "#FFFFFF", textLight: "#171310", mutedLight: "#6E645C",
+    bgDark: "#13100E", surfaceDark: "#1C1814", textDark: "#F4EFEA", mutedDark: "#A19489",
+    ctaLight: "#171310", ctaFgLight: "#FFFFFF", ctaDark: "#F4EFEA", ctaFgDark: "#171310",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#1A100A",
+    swatch: "#5E3A24", terms: "espresso umber coffee oat brown",
+  },
+  // Legacy options retained for backwards compatibility with older saved states
+  { id: "soft-lavender", label: "Soft Lavender", light: "#6E5CE6", dark: "#A99BFA", start: "#161423", end: "#2B2542", softLight: "#EFEFF3", softDark: "#24222F", accentLight: "#6E5CE6", accentDark: "#A99BFA", bgLight: "#F8F7FC", surfaceLight: "#FFFFFF", textLight: "#1A1826", mutedLight: "#6A667A", bgDark: "#111018", surfaceDark: "#191824", textDark: "#F5F3FA", mutedDark: "#9B95B0", ctaLight: "#1A1826", ctaFgLight: "#FFFFFF", ctaDark: "#F5F3FA", ctaFgDark: "#1A1826", primaryFgLight: "#FFFFFF", primaryFgDark: "#161423", swatch: "#6E5CE6", terms: "soft lavender" },
+  { id: "violet", label: "Violet", light: "#6B2FB3", dark: "#B98EF7", start: "#18171D", end: "#2C2935", softLight: "#EFEFF2", softDark: "#24232C", accentLight: "#6B2FB3", accentDark: "#B98EF7", bgLight: "#F7F6F9", surfaceLight: "#FFFFFF", textLight: "#18171D", mutedLight: "#6A6675", bgDark: "#121118", surfaceDark: "#1A1924", textDark: "#F5F3FA", mutedDark: "#9E98AE", ctaLight: "#18171D", ctaFgLight: "#FFFFFF", ctaDark: "#F5F3FA", ctaFgDark: "#18171D", primaryFgLight: "#FFFFFF", primaryFgDark: "#1B1326", swatch: "#6B2FB3", terms: "violet" },
 ];
 const THEME_COMBOS = [
-  // Featured 6 colour combos from screenshots (Option 1 = Default)
-  { id: "soft-lavender", label: "Soft Lavender", bg: "soft-lavender", accent: "soft-lavender", bgSwatch: "#F8F7FC", accentSwatch: "#8B7CF6", secondarySwatch: "#EAE6FF", dotAccent: "#B9A9FF" },
-  { id: "sage-cream", label: "Sage & Cream", bg: "sage-cream", accent: "sage-cream", bgSwatch: "#F6F7F2", accentSwatch: "#718B75", secondarySwatch: "#E5EBDD", dotAccent: "#B7C9A8" },
-  { id: "midnight-blue", label: "Midnight Blue", bg: "midnight-blue", accent: "midnight-blue", bgSwatch: "#F5F7FA", accentSwatch: "#526B9A", secondarySwatch: "#E5EAF3", dotAccent: "#A8BCE0" },
-  { id: "warm-beige", label: "Warm Beige", bg: "warm-beige", accent: "warm-beige", bgSwatch: "#FAF8F5", accentSwatch: "#B58B68", secondarySwatch: "#EFE7DE", dotAccent: "#D9B99A" },
-  { id: "monochrome", label: "Monochrome", bg: "monochrome", accent: "monochrome", bgSwatch: "#F7F7F7", accentSwatch: "#292929", secondarySwatch: "#EAEAEA", dotAccent: "#A5A5A5" },
-  { id: "powder-blue", label: "Powder Blue", bg: "powder-blue", accent: "powder-blue", bgSwatch: "#F4F8FC", accentSwatch: "#6499C8", secondarySwatch: "#E2EFFB", dotAccent: "#A9D0F0" },
-  // Classic combos preserved
-  { id: "paper-violet", label: "Paper & Violet", bg: "paper", accent: "violet", bgSwatch: "#F4F0E7", accentSwatch: "#7838C8", secondarySwatch: "#EFE8FA", dotAccent: "#B98EF7" },
-  { id: "lilac-indigo", label: "Lilac & Indigo", bg: "lilac", accent: "indigo", bgSwatch: "#F0EAF7", accentSwatch: "#4E5DC5", secondarySwatch: "#E8EBFF", dotAccent: "#8D9BF0" },
-  { id: "sage-emerald", label: "Sage & Emerald", bg: "sage", accent: "emerald", bgSwatch: "#EAF1E9", accentSwatch: "#1E8458", secondarySwatch: "#E1F4EA", dotAccent: "#74C9A1" },
-  { id: "mint-teal", label: "Mint & Teal", bg: "mint", accent: "teal", bgSwatch: "#E6F4F0", accentSwatch: "#167F79", secondarySwatch: "#DFF4F0", dotAccent: "#76C5BD" },
-  { id: "blush-rose", label: "Blush & Rose", bg: "blush", accent: "rose", bgSwatch: "#F7ECEE", accentSwatch: "#C34878", secondarySwatch: "#FBE7EF", dotAccent: "#E899B7" },
-  { id: "peach-coral", label: "Peach & Coral", bg: "peach", accent: "coral", bgSwatch: "#FAF0E7", accentSwatch: "#C8563A", secondarySwatch: "#FDEAE4", dotAccent: "#EB9E8B" },
-  { id: "sky-ocean", label: "Sky & Ocean", bg: "sky", accent: "ocean", bgSwatch: "#E8F3FA", accentSwatch: "#267BA5", secondarySwatch: "#E1F1F8", dotAccent: "#7EB9D9" },
-  { id: "sand-amber", label: "Sand & Amber", bg: "sand", accent: "amber", bgSwatch: "#F5EDE0", accentSwatch: "#A66A13", secondarySwatch: "#F8EEDB", dotAccent: "#DFB267" },
+  { id: "editorial-vermilion", label: "Editorial Vermilion", note: "Bone & red", bg: "editorial-vermilion", accent: "editorial-vermilion", bgSwatch: "#F9F7F2", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#10100F", accentSwatch: "#C83226", darkAccentSwatch: "#E04A3F", ctaSwatch: "#121211", darkCtaSwatch: "#F2EFE9" },
+  { id: "swiss-cobalt", label: "Swiss Cobalt", note: "Cool & sharp", bg: "swiss-cobalt", accent: "swiss-cobalt", bgSwatch: "#F6F7F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1014", accentSwatch: "#1A4CE0", darkAccentSwatch: "#5B86FF", ctaSwatch: "#0F1115", darkCtaSwatch: "#F2F4F7" },
+  { id: "oxford-pine", label: "Oxford Pine", note: "Cloth & ink", bg: "oxford-pine", accent: "oxford-pine", bgSwatch: "#F6F7F5", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1210", accentSwatch: "#154734", darkAccentSwatch: "#4EA87E", ctaSwatch: "#151916", darkCtaSwatch: "#ECEFEB" },
+  { id: "ink-brass", label: "Ink & Brass", note: "Paper & gold", bg: "ink-brass", accent: "ink-brass", bgSwatch: "#F4F3EF", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#111110", accentSwatch: "#9A6818", darkAccentSwatch: "#D4A14A", ctaSwatch: "#161616", darkCtaSwatch: "#F3F2EE" },
+  { id: "pure-monochrome", label: "Pure Monochrome", note: "Matte ink", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F7F7F7", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#141414", accentSwatch: "#191919", darkAccentSwatch: "#EDEDED", ctaSwatch: "#141414", darkCtaSwatch: "#F3F3F3" },
+  { id: "terracotta-clay", label: "Terracotta Clay", note: "Linen & clay", bg: "terracotta-clay", accent: "terracotta-clay", bgSwatch: "#F8F5F0", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#14110F", accentSwatch: "#B34B2E", darkAccentSwatch: "#E27C5E", ctaSwatch: "#191513", darkCtaSwatch: "#F5F0EA" },
+  { id: "burgundy-ink", label: "Burgundy Ink", note: "Oxblood print", bg: "burgundy-ink", accent: "burgundy-ink", bgSwatch: "#F9F6F6", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#140F11", accentSwatch: "#7D1E3A", darkAccentSwatch: "#D66384", ctaSwatch: "#181314", darkCtaSwatch: "#F6F0F1" },
+  { id: "deep-indigo", label: "Deep Indigo", note: "Fountain pen", bg: "deep-indigo", accent: "deep-indigo", bgSwatch: "#F5F6F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0F1016", accentSwatch: "#2E3A87", darkAccentSwatch: "#7E8DF0", ctaSwatch: "#12141C", darkCtaSwatch: "#F1F3F8" },
+  { id: "slate-teal", label: "Slate Teal", note: "Mineral & sea", bg: "slate-teal", accent: "slate-teal", bgSwatch: "#F4F7F7", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0E1314", accentSwatch: "#135E6B", darkAccentSwatch: "#4FB0C2", ctaSwatch: "#111718", darkCtaSwatch: "#EEF4F4" },
+  { id: "royal-plum", label: "Royal Plum", note: "Bookbind plum", bg: "royal-plum", accent: "royal-plum", bgSwatch: "#F8F6F9", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#130F14", accentSwatch: "#5B2A6E", darkAccentSwatch: "#B47EC9", ctaSwatch: "#171319", darkCtaSwatch: "#F4EFF6" },
+  { id: "forest-olive", label: "Olive Ink", note: "Parchment", bg: "forest-olive", accent: "forest-olive", bgSwatch: "#F6F6F2", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#12130F", accentSwatch: "#4B5E2A", darkAccentSwatch: "#99B368", ctaSwatch: "#151611", darkCtaSwatch: "#F2F2EC" },
+  { id: "espresso-umber", label: "Espresso Umber", note: "Oat & roast", bg: "espresso-umber", accent: "espresso-umber", bgSwatch: "#F7F4F0", darkBgSwatch: "#000000", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#13100E", accentSwatch: "#5E3A24", darkAccentSwatch: "#C48F6C", ctaSwatch: "#171310", darkCtaSwatch: "#F4EFEA" },
 ];
 const FONT_STYLES = [
   { id: "editorial", label: "Editorial", display: "'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Newsreader', Georgia, 'Times New Roman', serif", sample: "Aa" },
@@ -453,8 +509,8 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         collections: isRecord(parsed.collections) ? parsed.collections as Record<string, string[]> : DEFAULT_STATE.collections,
         dailyGoal: Math.max(1, Math.min(40, Math.trunc(Number(parsed.dailyGoal) || DEFAULT_STATE.dailyGoal))),
         preferences: { ...DEFAULT_PREFERENCES, ...(isRecord(parsed.preferences) ? parsed.preferences as Partial<Preferences> : {}) },
-        reelBackground: parsed.reelBackground ?? "soft-lavender",
-        accentTheme: parsed.accentTheme ?? "soft-lavender",
+        reelBackground: parsed.reelBackground ?? "editorial-vermilion",
+        accentTheme: parsed.accentTheme ?? "editorial-vermilion",
         fontStyle: parsed.fontStyle ?? "editorial",
         textSize: parsed.textSize === "small" || parsed.textSize === "large" ? parsed.textSize : "medium",
         widgetBackground: parsed.widgetBackground === "frosted" || parsed.widgetBackground === "wordly" || parsed.widgetBackground === "aurora" || parsed.widgetBackground === "ocean" || parsed.widgetBackground === "forest" || parsed.widgetBackground === "sunset" || parsed.widgetBackground === "obsidian" || parsed.widgetBackground === "midnight" || parsed.widgetBackground === "lavender" || parsed.widgetBackground === "sage" || parsed.widgetBackground === "blush" ? parsed.widgetBackground : "wordly",
@@ -585,8 +641,24 @@ function Index() {
   const [backupBusy, setBackupBusy] = useState(false);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
+  const [toastLeaving, setToastLeaving] = useState(false);
+  const toastExitTimerRef = useRef<number | null>(null);
+  const toastHideTimerRef = useRef<number | null>(null);
+  const dismissToast = useCallback(() => {
+    if (toastHideTimerRef.current !== null) { window.clearTimeout(toastHideTimerRef.current); toastHideTimerRef.current = null; }
+    if (toastExitTimerRef.current !== null) window.clearTimeout(toastExitTimerRef.current);
+    setToastLeaving(true);
+    toastExitTimerRef.current = window.setTimeout(() => {
+      setToastNotice(null);
+      setToastLeaving(false);
+      toastExitTimerRef.current = null;
+    }, 240);
+  }, []);
   const showToast = useCallback((text: string, kind?: "success" | "error" | "info", position: "top" | "bottom" = "top") => {
-    if (!text) { setToastNotice(null); return; }
+    if (!text) { dismissToast(); return; }
+    if (toastExitTimerRef.current !== null) { window.clearTimeout(toastExitTimerRef.current); toastExitTimerRef.current = null; }
+    if (toastHideTimerRef.current !== null) { window.clearTimeout(toastHideTimerRef.current); toastHideTimerRef.current = null; }
+    setToastLeaving(false);
     let resolvedKind = kind;
     if (!resolvedKind) {
       const lower = text.toLowerCase();
@@ -599,12 +671,15 @@ function Index() {
       }
     }
     setToastNotice({ text, kind: resolvedKind, position });
-  }, []);
+  }, [dismissToast]);
   const setToast = useCallback((text: string) => showToast(text), [showToast]);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [goalCounterVisible, setGoalCounterVisible] = useState(true);
   const [dailyGoalCompleteOpen, setDailyGoalCompleteOpen] = useState(false);
   const [networkNotice, setNetworkNotice] = useState<"connected" | "disconnected" | null>(null);
+  const [networkLeaving, setNetworkLeaving] = useState(false);
+  const exploreSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const exploreCatSearchRef = useRef<HTMLInputElement | null>(null);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateApplying, setAppUpdateApplying] = useState(false);
   const [nativeUpdateInfo, setNativeUpdateInfo] = useState<NativeUpdateInfo | null>(null);
@@ -938,12 +1013,17 @@ function Index() {
     if (typeof window === "undefined") return;
     const showConnectionNotice = (online: boolean) => {
       if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
+      setNetworkLeaving(false);
       setNetworkNotice(online ? "connected" : "disconnected");
       if (online) {
         networkTimer.current = window.setTimeout(() => {
-          setNetworkNotice((current) => current === "connected" ? null : current);
-          networkTimer.current = null;
-        }, 1900);
+          setNetworkLeaving(true);
+          networkTimer.current = window.setTimeout(() => {
+            setNetworkNotice((current) => current === "connected" ? null : current);
+            setNetworkLeaving(false);
+            networkTimer.current = null;
+          }, 240);
+        }, 1700);
       }
     };
     if (!window.navigator.onLine) showConnectionNotice(false);
@@ -1163,8 +1243,8 @@ function Index() {
       setEnteredAuthFromSplash(true);
       setSplashDone(true);
     };
-    // Pure GPU CSS splash animation runs immediately at frame 0; finish smoothly at 920ms.
-    const timer = window.setTimeout(finishSplash, reducedMotion ? 260 : 920);
+    // Fast, crisp GPU splash animation; reveal login smoothly at 720ms.
+    const timer = window.setTimeout(finishSplash, reducedMotion ? 220 : 720);
     return () => window.clearTimeout(timer);
   }, [ready, splashDone]);
 
@@ -1328,6 +1408,8 @@ function Index() {
   useEffect(() => () => {
     if (saveHoldTimer.current !== null) window.clearTimeout(saveHoldTimer.current);
     if (saveBurstTimerRef.current !== null) window.clearTimeout(saveBurstTimerRef.current);
+    if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+    if (toastExitTimerRef.current !== null) window.clearTimeout(toastExitTimerRef.current);
     if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
     if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
     if (audioPlayerRef.current) {
@@ -1372,8 +1454,22 @@ function Index() {
 
   useEffect(() => {
     if (!toastNotice) return;
-    const timer = window.setTimeout(() => setToastNotice(null), toastNotice.kind === "error" ? 3200 : 2400);
-    return () => window.clearTimeout(timer);
+    if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
+    if (toastExitTimerRef.current !== null) window.clearTimeout(toastExitTimerRef.current);
+    const visibleMs = toastNotice.kind === "error" ? 2900 : 2200;
+    toastHideTimerRef.current = window.setTimeout(() => {
+      setToastLeaving(true);
+      toastExitTimerRef.current = window.setTimeout(() => {
+        setToastNotice(null);
+        setToastLeaving(false);
+        toastExitTimerRef.current = null;
+      }, 240);
+      toastHideTimerRef.current = null;
+    }, visibleMs);
+    return () => {
+      if (toastHideTimerRef.current !== null) { window.clearTimeout(toastHideTimerRef.current); toastHideTimerRef.current = null; }
+      if (toastExitTimerRef.current !== null) { window.clearTimeout(toastExitTimerRef.current); toastExitTimerRef.current = null; }
+    };
   }, [toastNotice]);
 
   // If a word opened in details has empty synonyms or antonyms (e.g. online search result), fill them automatically.
@@ -2710,7 +2806,28 @@ function Index() {
     });
   }, []);
 
+  const dismissActiveKeyboard = useCallback(() => {
+    setExploreSearchFocused(false);
+    exploreSearchInputRef.current?.blur();
+    exploreCatSearchRef.current?.blur();
+    if (typeof document !== "undefined") {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) {
+        active.blur();
+      }
+      document.documentElement.classList.remove("worldly-keyboard-open");
+      window.setTimeout(() => {
+        const laterActive = document.activeElement;
+        if (laterActive instanceof HTMLElement && (laterActive.tagName === "INPUT" || laterActive.tagName === "TEXTAREA")) {
+          laterActive.blur();
+        }
+        document.documentElement.classList.remove("worldly-keyboard-open");
+      }, 20);
+    }
+  }, []);
+
   const openRelatedWord = useCallback((rawTerm: string) => {
+    dismissActiveKeyboard();
     const clean = rawTerm.trim();
     if (!clean) return;
     const lower = clean.toLowerCase();
@@ -2749,7 +2866,7 @@ function Index() {
     }).catch(() => {
       setSynonymLookup((cur) => cur && cur.term.toLowerCase() === lower ? { term: clean, loading: false, word: null, note: "Couldn't load definition right now." } : cur);
     });
-  }, [wordCatalogue]);
+  }, [wordCatalogue, dismissActiveKeyboard]);
 
   const clearExploreState = useCallback(() => {
     setExploreQuery("");
@@ -2964,17 +3081,12 @@ function Index() {
       // Exact sampled GSAP back.out(2.2) curve: scale 0.94 -> 1.0 over 240ms
       element.animate(
         [
-          { offset: 0, transform: "scale(0.9400)" },
-          { offset: 0.12, transform: "scale(0.9714)" },
-          { offset: 0.25, transform: "scale(0.9932)" },
-          { offset: 0.38, transform: "scale(1.0050)" },
-          { offset: 0.5, transform: "scale(1.0090)" },
-          { offset: 0.62, transform: "scale(1.0085)" },
-          { offset: 0.75, transform: "scale(1.0052)" },
-          { offset: 0.88, transform: "scale(1.0016)" },
-          { offset: 1, transform: "scale(1.0000)" },
+          { offset: 0, transform: "scale(0.962)" },
+          { offset: 0.35, transform: "scale(1.010)" },
+          { offset: 0.7, transform: "scale(0.997)" },
+          { offset: 1, transform: "scale(1)" },
         ],
-        { duration: 240, easing: "linear" },
+        { duration: 230, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     }
   }
@@ -3006,6 +3118,7 @@ function Index() {
   }
 
   function showWord(word: VocabularyWord) {
+    dismissActiveKeyboard();
     setApp((previous) => {
       const discovered = previous.discovered ?? [];
       const eventId = `word:${word.id}`;
@@ -3402,7 +3515,7 @@ function Index() {
           <div><h1 className="worldly-page-heading">{exploreCategory}</h1></div>
           <span className="worldly-tag">{words.length} words</span>
         </div>
-        <label className="worldly-search worldly-explore-search"><Search size={19} /><input aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
+        <label className="worldly-search worldly-explore-search"><Search size={19} /><input ref={exploreCatSearchRef} enterKeyHint="search" aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") dismissActiveKeyboard(); }} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
         <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}</div>
         <div className="worldly-clean-word-list">{words.map((word) => renderWordRow(word))}</div>{!words.length && <div className="worldly-empty">No words found for this category yet.</div>}
       </div>;
@@ -3427,6 +3540,8 @@ function Index() {
         <label className="worldly-search worldly-explore-search">
           <Search size={18} />
           <input
+            ref={exploreSearchInputRef}
+            enterKeyHint="search"
             aria-label="Search vocabulary"
             placeholder="Search any word…"
             value={exploreQuery}
@@ -3434,9 +3549,9 @@ function Index() {
             onBlur={() => window.setTimeout(() => setExploreSearchFocused(false), 180)}
             onChange={(event) => setExploreQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && exploreQuery.trim()) {
-                saveSearchTerm(exploreQuery);
-                setExploreSearchFocused(false);
+              if (event.key === "Enter") {
+                if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
+                dismissActiveKeyboard();
               }
             }}
           />
@@ -3458,7 +3573,7 @@ function Index() {
               </div>
               <div className="worldly-search-history-chips">
                 {searchHistory.map((term) => (
-                  <button type="button" key={term} onMouseDown={(e) => e.preventDefault()} onClick={() => { setExploreQuery(term); setExploreSearchFocused(false); }}>
+                  <button type="button" key={term} onMouseDown={(e) => e.preventDefault()} onClick={() => { setExploreQuery(term); dismissActiveKeyboard(); }}>
                     <Clock3 size={13} />
                     <span>{term}</span>
                   </button>
@@ -3470,7 +3585,7 @@ function Index() {
             <div className="worldly-search-related-block">
               <span className="worldly-subtle-label">{exploreQuery.trim() ? "Related" : "Suggested"}</span>
               {relatedSuggestions.map((word) => (
-                <button type="button" className="worldly-search-related-row" key={word.id} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (exploreQuery.trim()) saveSearchTerm(exploreQuery); else saveSearchTerm(word.word); setExploreSearchFocused(false); showWord(word); }}>
+                <button type="button" className="worldly-search-related-row" key={word.id} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (exploreQuery.trim()) saveSearchTerm(exploreQuery); else saveSearchTerm(word.word); dismissActiveKeyboard(); showWord(word); }}>
                   <span><strong>{word.word}</strong><small>{word.english}</small></span>
                   <ChevronRight size={16} />
                 </button>
@@ -4597,12 +4712,12 @@ function Index() {
       </section>}
 
       {settingsCategory === "appearance" && (() => {
-        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "soft-lavender"))?.label ?? "Soft Lavender";
-        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "soft-lavender"))?.label ?? "Soft Lavender";
+        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "editorial-vermilion"))?.label ?? "Bone Paper";
+        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Vermilion";
         const fontName = FONT_STYLES.find((item) => item.id === (app.fontStyle ?? "editorial"))?.label ?? "Editorial";
         const sizeName = TEXT_SIZE_OPTIONS.find((item) => item.id === (app.textSize ?? "medium"))?.label ?? "Medium";
         const modeName = app.theme === "oled" ? "OLED Black" : app.theme === "dark" ? "Dark" : app.theme === "light" ? "Light" : "System";
-        const comboName = THEME_COMBOS.find((c) => c.bg === (app.reelBackground ?? "soft-lavender") && c.accent === (app.accentTheme ?? "soft-lavender"))?.label ?? "Custom pair";
+        const comboName = THEME_COMBOS.find((c) => c.bg === (app.reelBackground ?? "editorial-vermilion") && c.accent === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Custom mix";
         const isOpen = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => Boolean(query) || customisationOpen === id;
         const toggleGroup = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => setCustomisationOpen((cur) => cur === id ? null : id);
         return <section className="worldly-settings-group">
@@ -4622,13 +4737,97 @@ function Index() {
               </div>}
             </div>}
 
-            {settingMatches("combo", "preset", "pair", "theme", "background", "colour", "color") && <div className={`worldly-custom-accordion ${isOpen("combos") ? "is-open" : ""}`}>
+            {settingMatches("combo", "preset", "pair", "theme", "background", "colour", "color", "edition", "other", "custom") && <div className={`worldly-custom-accordion ${isOpen("combos") ? "is-open" : ""}`}>
               <button type="button" className="worldly-custom-accordion-head" aria-expanded={isOpen("combos")} onClick={() => toggleGroup("combos")}>
                 <span><strong>Colour combos</strong><small>{comboName}</small></span>
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               {isOpen("combos") && <div className="worldly-custom-accordion-body">
-                <div className="worldly-combo-grid">{THEME_COMBOS.map((combo) => { const active = (app.reelBackground ?? "soft-lavender") === combo.bg && (app.accentTheme ?? "soft-lavender") === combo.accent; return <button type="button" className="worldly-combo-option" aria-pressed={active} key={combo.id} onClick={() => { updateApp({ reelBackground: combo.bg, accentTheme: combo.accent }); showToast(`Applied ${combo.label}`, "success"); }}><span className="worldly-combo-preview" style={{ background: combo.bgSwatch }}><span className="worldly-combo-dot" style={{ background: combo.accentSwatch }} /></span><strong>{combo.label}</strong></button>; })}</div>
+                <div className="worldly-quick-swatch-rail" role="list" aria-label="Quick edition swatches">
+                  {THEME_COMBOS.map((combo) => {
+                    const active = (app.reelBackground ?? "editorial-vermilion") === combo.bg && (app.accentTheme ?? "editorial-vermilion") === combo.accent;
+                    const ringBg = isOledAppearance ? "#000000" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.bgSwatch;
+                    const ringAccent = isDarkAppearance ? combo.darkAccentSwatch : combo.accentSwatch;
+                    return (
+                      <button
+                        type="button"
+                        key={`dot-${combo.id}`}
+                        className={`worldly-quick-swatch ${active ? "is-active" : ""}`}
+                        aria-label={combo.label}
+                        aria-pressed={active}
+                        onClick={() => {
+                          giveHaptic("light");
+                          updateApp({ reelBackground: combo.bg, accentTheme: combo.accent });
+                        }}
+                      >
+                        <span className="worldly-quick-swatch-ring" style={{ background: ringBg }}>
+                          <span className="worldly-quick-swatch-core" style={{ background: ringAccent }} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="worldly-edition-grid">
+                  {THEME_COMBOS.map((combo) => {
+                    const active = (app.reelBackground ?? "editorial-vermilion") === combo.bg && (app.accentTheme ?? "editorial-vermilion") === combo.accent;
+                    const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#141413" : combo.bgSwatch;
+                    const prevCard = isOledAppearance ? "#10100F" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.surfaceSwatch;
+                    const prevAccent = isDarkAppearance ? combo.darkAccentSwatch : combo.accentSwatch;
+                    const prevCta = isDarkAppearance ? combo.darkCtaSwatch : combo.ctaSwatch;
+                    const prevText = isDarkAppearance ? "#F2EFE9" : "#161616";
+                    return (
+                      <button
+                        type="button"
+                        key={combo.id}
+                        className={`worldly-edition-card ${active ? "is-active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          giveHaptic("light");
+                          updateApp({ reelBackground: combo.bg, accentTheme: combo.accent });
+                          showToast(`${combo.label} applied`, "success");
+                        }}
+                      >
+                        <span className="worldly-edition-preview" style={{ background: prevBg }}>
+                          <span className="worldly-edition-mini-card" style={{ background: prevCard }}>
+                            <span className="worldly-edition-mini-top">
+                              <span className="worldly-edition-mini-aa" style={{ color: prevText }}>Aa</span>
+                              <span className="worldly-edition-mini-dot" style={{ background: prevAccent }} />
+                            </span>
+                            <span className="worldly-edition-mini-track" style={{ background: isDarkAppearance ? "rgba(255,255,255,0.12)" : "rgba(18,18,17,0.09)" }}>
+                              <span style={{ background: prevAccent }} />
+                            </span>
+                            <span className="worldly-edition-mini-cta" style={{ background: prevCta }} />
+                          </span>
+                          {active && (
+                            <span className="worldly-edition-check" style={{ background: prevAccent }} aria-hidden="true">
+                              <Check size={11} strokeWidth={3} />
+                            </span>
+                          )}
+                        </span>
+                        <span className="worldly-edition-meta">
+                          <strong>{combo.label}</strong>
+                          <small>{combo.note}</small>
+                        </span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="worldly-edition-card worldly-edition-other"
+                    onClick={() => {
+                      giveHaptic("light");
+                      setCustomisationOpen("background");
+                    }}
+                  >
+                    <span className="worldly-edition-preview worldly-edition-other-prev">
+                      <Palette size={22} strokeWidth={1.7} />
+                    </span>
+                    <span className="worldly-edition-meta">
+                      <strong>Other / Custom</strong>
+                      <small>Mix bg & accent</small>
+                    </span>
+                  </button>
+                </div>
               </div>}
             </div>}
 
@@ -4638,7 +4837,7 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               {isOpen("background") && <div className="worldly-custom-accordion-body">
-                <div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "soft-lavender") === item.id} key={item.id} onClick={() => updateApp({ reelBackground: item.id })}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong></button>)}</div>
+                <div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "editorial-vermilion") === item.id} key={item.id} onClick={() => updateApp({ reelBackground: item.id })}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong></button>)}</div>
               </div>}
             </div>}
 
@@ -4648,7 +4847,7 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               {isOpen("accent") && <div className="worldly-custom-accordion-body">
-                <div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "soft-lavender") === item.id} key={item.id} onClick={() => updateApp({ accentTheme: item.id })}><span className="worldly-accent-dot" style={{ background: item.swatch }} /><span>{item.label}</span></button>)}</div>
+                <div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "editorial-vermilion") === item.id} key={item.id} onClick={() => updateApp({ accentTheme: item.id })}><span className="worldly-accent-dot" style={{ background: item.swatch }} /><span>{item.label}</span></button>)}</div>
               </div>}
             </div>}
 
@@ -4896,39 +5095,46 @@ function Index() {
       ? selectedAccent.bgDark
       : selectedAccent.bgLight;
   const paletteSurface = isOledAppearance
-    ? "#0F0F13"
+    ? "#10100F"
     : isDarkAppearance
       ? selectedAccent.surfaceDark
       : selectedAccent.surfaceLight;
-  const paletteSecondary = isDarkAppearance ? selectedAccent.softDark : selectedAccent.softLight;
+  const paletteElevated = isOledAppearance
+    ? "#191917"
+    : isDarkAppearance
+      ? selectedAccent.softDark
+      : selectedAccent.softLight;
   const paletteText = isDarkAppearance ? selectedAccent.textDark : selectedAccent.textLight;
   const paletteMuted = isDarkAppearance ? selectedAccent.mutedDark : selectedAccent.mutedLight;
-  const palettePrimary = isDarkAppearance ? selectedAccent.dark : selectedAccent.light;
-  const palettePrimaryFg = isDarkAppearance ? selectedAccent.primaryFgDark : selectedAccent.primaryFgLight;
-  const paletteHighlight = isDarkAppearance ? selectedAccent.accentDark : selectedAccent.accentLight;
+  const paletteAccent = isDarkAppearance ? selectedAccent.dark : selectedAccent.light;
+  const paletteAccentFg = isDarkAppearance ? selectedAccent.primaryFgDark : selectedAccent.primaryFgLight;
+  const paletteCtaBg = isDarkAppearance ? selectedAccent.ctaDark : selectedAccent.ctaLight;
+  const paletteCtaFg = isDarkAppearance ? selectedAccent.ctaFgDark : selectedAccent.ctaFgLight;
   const appStyle = {
     "--background": paletteBg,
     "--card": paletteSurface,
     "--popover": paletteSurface,
-    "--secondary": paletteSecondary,
-    "--muted": paletteSecondary,
+    "--secondary": paletteElevated,
+    "--muted": paletteElevated,
     "--foreground": paletteText,
     "--card-foreground": paletteText,
     "--popover-foreground": paletteText,
     "--muted-foreground": paletteMuted,
-    "--primary": palettePrimary,
-    "--primary-foreground": palettePrimaryFg,
-    "--ring": palettePrimary,
-    "--accent": paletteSecondary,
+    "--primary": paletteAccent,
+    "--primary-foreground": paletteAccentFg,
+    "--ring": paletteAccent,
+    "--accent": paletteElevated,
     "--accent-foreground": paletteText,
-    "--worldly-accent": palettePrimary,
-    "--worldly-accent-soft": paletteSecondary,
-    "--worldly-accent-highlight": paletteHighlight,
-    "--worldly-accent-foreground": palettePrimaryFg,
-    "--wl-brand-start": isDarkAppearance ? selectedAccent.dark : selectedAccent.start,
-    "--wl-brand-end": isDarkAppearance ? selectedAccent.accentDark : selectedAccent.end,
+    "--worldly-accent": paletteAccent,
+    "--worldly-accent-soft": paletteElevated,
+    "--worldly-accent-highlight": paletteAccent,
+    "--worldly-accent-foreground": paletteAccentFg,
+    "--wl-cta-bg": paletteCtaBg,
+    "--wl-cta-fg": paletteCtaFg,
+    "--wl-brand-start": paletteCtaBg,
+    "--wl-brand-end": paletteCtaBg,
     "--wl-surface": paletteSurface,
-    "--wl-elevated": isOledAppearance ? "#17171D" : isDarkAppearance ? selectedAccent.softDark : paletteSecondary,
+    "--wl-elevated": paletteElevated,
     "--worldly-reel-bg": isOledAppearance
       ? "#000000"
       : isDarkAppearance
@@ -4984,16 +5190,16 @@ function Index() {
 
   if (!splashDone || !ready || !authReady || (authUser && !accountDataLoaded)) return <SplashScreen />;
 
-  if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "soft-lavender"}>
+  if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "editorial-vermilion"}>
     <AuthScreen
       animateFromSplash={enteredAuthFromSplash}
       onNotify={(message, kind) => showToast(message, kind)}
       onGuest={() => { try { window.localStorage.setItem(GUEST_MODE_KEY, "yes"); } catch { /* in-memory guest mode still works */ } setGuestMode(true); setAccountDataLoaded(true); setLearnerProfileId(getOrCreateLearnerId()); showToast("Continuing as guest", "info"); }}
     />
-    {networkNotice && <div className={`worldly-network-notice is-${networkNotice}`} role="status" aria-live="polite">
+    {networkNotice && <div className={`worldly-network-notice is-${networkNotice} ${networkLeaving ? "is-leaving" : ""}`} role="status" aria-live="polite">
       {networkNotice === "disconnected" ? <><WifiOff size={16} strokeWidth={2.2} /><span>Connection lost</span></> : <><Wifi size={16} strokeWidth={2.2} /><span>Connection restored</span></>}
     </div>}
-    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
+    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""} ${toastLeaving ? "is-leaving" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={dismissToast}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
         {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
       </span>
@@ -5025,7 +5231,7 @@ function Index() {
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
-  return <div className="worldly-app" style={appStyle} data-worldly-tutorial={tutorial ? String(tutorialStep) : undefined} data-accent={app.accentTheme ?? "soft-lavender"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "soft-lavender"}>
+  return <div className="worldly-app" style={appStyle} data-worldly-tutorial={tutorial ? String(tutorialStep) : undefined} data-accent={app.accentTheme ?? "editorial-vermilion"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "editorial-vermilion"}>
     <div className="worldly-shell">
       <main
         ref={mainContentRef}
@@ -5068,7 +5274,7 @@ function Index() {
         <button type="button" className="worldly-widget-welcome-secondary" onClick={() => setWidgetWelcomeOpen(false)}>Not now</button>
       </section>
     </div>}
-    {networkNotice && <div className={`worldly-network-notice is-${networkNotice}`} role="status" aria-live="polite">
+    {networkNotice && <div className={`worldly-network-notice is-${networkNotice} ${networkLeaving ? "is-leaving" : ""}`} role="status" aria-live="polite">
       {networkNotice === "disconnected" ? <><WifiOff size={16} strokeWidth={2.2} /><span>Connection lost</span></> : <><Wifi size={16} strokeWidth={2.2} /><span>Connection restored</span></>}
     </div>}
     {levelUpRank && <div className="worldly-levelup-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLevelUpRank(null); }}>
@@ -5097,11 +5303,16 @@ function Index() {
     </div>}
     {milestoneSheet && (() => {
       const selected = milestoneSheet === "all" ? null : milestonesList.find((m) => m.id === milestoneSheet) ?? null;
-      return <SwipeSheet onClose={() => { giveHaptic("light"); setMilestoneSheet(null); }} ariaLabel={selected ? selected.title : "Milestones"}>
-        <div className="worldly-modal-top">
-          <h2 className="worldly-modal-title">{selected ? selected.title : "Milestones"}</h2>
-          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setMilestoneSheet(null); }}><X size={20} /></button>
-        </div>
+      return <SwipeSheet
+        onClose={() => { giveHaptic("light"); setMilestoneSheet(null); }}
+        ariaLabel={selected ? selected.title : "Milestones"}
+        header={
+          <div className="worldly-modal-top">
+            <h2 className="worldly-modal-title">{selected ? selected.title : "Milestones"}</h2>
+            <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setMilestoneSheet(null); }}><X size={18} strokeWidth={2} /></button>
+          </div>
+        }
+      >
         {selected ? (() => {
           const Icon = selected.icon;
           const pct = Math.round((selected.current / Math.max(1, selected.target)) * 100);
@@ -5162,11 +5373,16 @@ function Index() {
         )}
       </SwipeSheet>;
     })()}
-    {practiceSheet === "quiz" && <SwipeSheet onClose={() => { giveHaptic("light"); setPracticeSheet(null); }} ariaLabel="Choose a quiz">
-      <div className="worldly-modal-top">
-        <h2 className="worldly-modal-title">Quick quiz</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setPracticeSheet(null); }}><X size={20} /></button>
-      </div>
+    {practiceSheet === "quiz" && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setPracticeSheet(null); }}
+      ariaLabel="Choose a quiz"
+      header={
+        <div className="worldly-modal-top">
+          <h2 className="worldly-modal-title">Quick quiz</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setPracticeSheet(null); }}><X size={18} strokeWidth={2} /></button>
+        </div>
+      }
+    >
       <div className="worldly-tonal-group">
         {ACTIVITIES.filter((a) => a.id !== "revision").map(({ id, title, subtitle, icon: Icon }) => (
           <button type="button" key={id} className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); beginQuiz(id); }}>
@@ -5177,11 +5393,16 @@ function Index() {
         ))}
       </div>
     </SwipeSheet>}
-    {practiceSheet === "apply" && <SwipeSheet onClose={() => { giveHaptic("light"); setPracticeSheet(null); }} ariaLabel="Apply words">
-      <div className="worldly-modal-top">
-        <h2 className="worldly-modal-title">Apply words</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setPracticeSheet(null); }}><X size={20} /></button>
-      </div>
+    {practiceSheet === "apply" && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setPracticeSheet(null); }}
+      ariaLabel="Apply words"
+      header={
+        <div className="worldly-modal-top">
+          <h2 className="worldly-modal-title">Apply words</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setPracticeSheet(null); }}><X size={18} strokeWidth={2} /></button>
+        </div>
+      }
+    >
       <div className="worldly-tonal-group">
         <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setConversationPracticeOpen(true); }}>
           <span className="worldly-mono-icon"><MessageCircle size={19} strokeWidth={1.85} /></span>
@@ -5210,11 +5431,16 @@ function Index() {
         </button>
       </div>
     </SwipeSheet>}
-    {synonymLookup && <SwipeSheet onClose={() => { giveHaptic("light"); setSynonymLookup(null); }} ariaLabel={synonymLookup.term}>
-      <div className="worldly-modal-top">
-        <h2 className="worldly-modal-title">{synonymLookup.word?.word ?? synonymLookup.term}</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setSynonymLookup(null); }}><X size={20} /></button>
-      </div>
+    {synonymLookup && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setSynonymLookup(null); }}
+      ariaLabel={synonymLookup.term}
+      header={
+        <div className="worldly-modal-top">
+          <h2 className="worldly-modal-title">{synonymLookup.word?.word ?? synonymLookup.term}</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setSynonymLookup(null); }}><X size={18} strokeWidth={2} /></button>
+        </div>
+      }
+    >
       {synonymLookup.loading ? (
         <div className="worldly-lookup-loading"><div className="worldly-three-dot-loader"><span /><span /><span /></div></div>
       ) : synonymLookup.word ? (
@@ -5250,11 +5476,22 @@ function Index() {
         <p className="worldly-modal-body">{synonymLookup.note ?? "No definition available."}</p>
       )}
     </SwipeSheet>}
-    {addWordOpen && <SwipeSheet onClose={() => { giveHaptic("light"); setAddWordOpen(false); }} labelledBy="worldly-add-word-title" sheetClassName="worldly-add-word-sheet">
-      <div className="worldly-filter-popup-head">
-        <h2 id="worldly-add-word-title">Add custom word</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setAddWordOpen(false); }}><X size={20} /></button>
-      </div>
+    {addWordOpen && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setAddWordOpen(false); }}
+      labelledBy="worldly-add-word-title"
+      sheetClassName="worldly-add-word-sheet"
+      header={
+        <div className="worldly-modal-top">
+          <h2 id="worldly-add-word-title" className="worldly-modal-title">Add custom word</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={() => { giveHaptic("light"); setAddWordOpen(false); }}><X size={18} strokeWidth={2} /></button>
+        </div>
+      }
+      footer={
+        <button type="button" className="worldly-add-word-submit" disabled={!customWordDraft.trim() || !customMeaningDraft.trim()} onClick={saveCustomWord}>
+          Save word (+5 XP)
+        </button>
+      }
+    >
       <div className="worldly-add-word-form">
         <div className="worldly-add-word-top-row">
           <input aria-label="Word" placeholder="Type a word (e.g. Lucid)" value={customWordDraft} maxLength={42} onChange={(e) => setCustomWordDraft(e.target.value)} />
@@ -5314,16 +5551,25 @@ function Index() {
             <input placeholder="Vague, Unclear" maxLength={100} value={customAntonymsDraft} onChange={(e) => setCustomAntonymsDraft(e.target.value)} />
           </label>
         </div>
-        <button type="button" className="worldly-add-word-submit" disabled={!customWordDraft.trim() || !customMeaningDraft.trim()} onClick={saveCustomWord}>
-          Save word (+5 XP)
-        </button>
       </div>
     </SwipeSheet>}
-    {exploreFilterOpen && <SwipeSheet onClose={() => { giveHaptic("light"); setExploreFilterOpen(false); }} labelledBy="worldly-filter-title" sheetClassName="worldly-filter-popup">
-      <div className="worldly-filter-popup-head">
-        <h2 id="worldly-filter-title">Filter words</h2>
-        <button type="button" className="worldly-icon-button" aria-label="Close filter" onClick={() => { giveHaptic("light"); setExploreFilterOpen(false); }}><X size={20} /></button>
-      </div>
+    {exploreFilterOpen && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setExploreFilterOpen(false); }}
+      labelledBy="worldly-filter-title"
+      sheetClassName="worldly-filter-popup"
+      header={
+        <div className="worldly-modal-top">
+          <h2 id="worldly-filter-title" className="worldly-modal-title">Filter words</h2>
+          <button type="button" className="worldly-icon-button" aria-label="Close filter" onClick={() => { giveHaptic("light"); setExploreFilterOpen(false); }}><X size={18} strokeWidth={2} /></button>
+        </div>
+      }
+      footer={
+        <div className="worldly-filter-popup-actions">
+          <button type="button" className="worldly-filter-reset" onClick={() => { setExploreDifficulty("All levels"); setExploreCategory(null); setRecentOnly(false); }}>Reset</button>
+          <button type="button" className="worldly-filter-apply" onClick={() => setExploreFilterOpen(false)}>Apply</button>
+        </div>
+      }
+    >
       <div className="worldly-filter-section">
         <span className="worldly-kicker">DIFFICULTY</span>
         <div className="worldly-filter-chip-grid">
@@ -5341,10 +5587,6 @@ function Index() {
             <button type="button" key={cat.name} className="worldly-filter-pill" aria-pressed={exploreCategory === cat.name} onClick={() => setExploreCategory((cur) => cur === cat.name ? null : cat.name)}>{cat.name}</button>
           ))}
         </div>
-      </div>
-      <div className="worldly-filter-popup-actions">
-        <button type="button" className="worldly-filter-reset" onClick={() => { setExploreDifficulty("All levels"); setExploreCategory(null); setRecentOnly(false); }}>Reset</button>
-        <button type="button" className="worldly-filter-apply" onClick={() => setExploreFilterOpen(false)}>Apply</button>
       </div>
     </SwipeSheet>}
     {tutorial && <StartingGuide onFinish={finishTutorial} onHaptic={() => giveHaptic("light")} />}
@@ -5378,7 +5620,7 @@ function Index() {
       </section>
     </div>}
     {renderModals()}
-    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={() => setToastNotice(null)}>
+    {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""} ${toastLeaving ? "is-leaving" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={dismissToast}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
         {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
       </span>

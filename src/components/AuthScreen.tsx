@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import {
   createUserWithEmailAndPassword,
@@ -64,14 +64,18 @@ export function AuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [banner, setBanner] = useState<{ text: string; kind: "error" | "success" } | null>(null);
+  const [bannerLeaving, setBannerLeaving] = useState(false);
+  const bannerTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const handleOAuthClosed = () => setBusy(false);
     window.addEventListener("wordly-oauth-closed", handleOAuthClosed);
     if (!auth || !isFirebaseConfigured) {
-      return () => window.removeEventListener("wordly-oauth-closed", handleOAuthClosed);
+      return () => {
+        window.removeEventListener("wordly-oauth-closed", handleOAuthClosed);
+        if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+      };
     }
     let cancelled = false;
     void getRedirectResult(auth)
@@ -83,29 +87,60 @@ export function AuthScreen({
       .catch((caught) => {
         if (cancelled) return;
         const msg = getAuthErrorMessage(caught, "Google sign-in failed. Please try again.");
-        setError(msg);
+        showBanner(msg, "error");
       });
     return () => {
       cancelled = true;
       window.removeEventListener("wordly-oauth-closed", handleOAuthClosed);
+      if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
     };
   }, [onNotify]);
 
+  function clearBannerSmooth() {
+    if (!banner) return;
+    if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+    setBannerLeaving(true);
+    bannerTimerRef.current = window.setTimeout(() => {
+      setBanner(null);
+      setBannerLeaving(false);
+      bannerTimerRef.current = null;
+    }, 200);
+  }
+
+  function showBanner(text: string, kind: "error" | "success") {
+    if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+    setBannerLeaving(false);
+    setBanner({ text, kind });
+    if (kind === "error") {
+      bannerTimerRef.current = window.setTimeout(() => {
+        setBannerLeaving(true);
+        bannerTimerRef.current = window.setTimeout(() => {
+          setBanner(null);
+          setBannerLeaving(false);
+          bannerTimerRef.current = null;
+        }, 220);
+      }, 4200);
+    }
+  }
+
   function reportError(message: string) {
-    setNotice("");
-    setError(message);
+    showBanner(message, "error");
   }
 
   function reportSuccess(message: string) {
-    setError("");
-    setNotice(message);
+    showBanner(message, "success");
     onNotify?.(message, "success");
+  }
+
+  function switchMode(nextMode: AuthMode) {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    clearBannerSmooth();
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    setNotice("");
+    clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
       reportError("Account login is not configured on this build. Continue as guest.");
       return;
@@ -159,8 +194,7 @@ export function AuthScreen({
   }
 
   async function signInWithGoogle() {
-    setError("");
-    setNotice("");
+    clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
       reportError("Account login is not configured on this build.");
       return;
@@ -190,8 +224,7 @@ export function AuthScreen({
   }
 
   async function sendPasswordReset() {
-    setError("");
-    setNotice("");
+    clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
       reportError("Account login is not configured on this build.");
       return;
@@ -212,55 +245,99 @@ export function AuthScreen({
     }
   }
 
-  return <main className={`worldly-auth-screen worldly-auth-minimal ${animateFromSplash ? "is-from-splash" : ""}`}>
-    <div className="worldly-auth-content">
-      <header className="worldly-auth-brand worldly-auth-brand-lift"><span>wordly</span></header>
-      <div className="worldly-auth-reveal">
-        <section className="worldly-auth-intro">
-          <h1>{mode === "signin" ? "Welcome back" : "Create account"}</h1>
-          <p>{mode === "signin" ? "Sign in to sync your words and streak." : "Keep your vocabulary synced across devices."}</p>
-        </section>
-        <section className="worldly-auth-panel worldly-auth-borderless" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
-          <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
-            <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => { setMode("signin"); setError(""); setNotice(""); }}>Sign in</button>
-            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Sign up</button>
-          </div>
-          <form className="worldly-auth-form" onSubmit={submit} noValidate>
-            {mode === "signup" && <label className="worldly-auth-field"><span>Name</span><span className="worldly-auth-input-wrap"><UserRound size={17} /><input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" maxLength={30} /></span></label>}
-            <label className="worldly-auth-field"><span>Email</span><span className="worldly-auth-input-wrap"><Mail size={17} /><input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></span></label>
-            <label className="worldly-auth-field">
-              <span>Password</span>
-              <span className="worldly-auth-input-wrap">
-                <LockKeyhole size={17} />
-                <input type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Min 6 characters" : "Your password"} />
-                <button type="button" className="worldly-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((v) => !v)}>
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+  return (
+    <main className={`worldly-auth-screen worldly-auth-minimal ${animateFromSplash ? "is-from-splash" : ""}`}>
+      <div className="worldly-auth-content">
+        <header className="worldly-auth-brand worldly-auth-brand-lift"><span>wordly</span></header>
+        <div className="worldly-auth-reveal">
+          <section className="worldly-auth-intro worldly-auth-switch" key={`intro-${mode}`}>
+            <h1>{mode === "signin" ? "Welcome back" : "Create account"}</h1>
+            <p>{mode === "signin" ? "Sign in to sync your words and streak." : "Keep your vocabulary synced across devices."}</p>
+          </section>
+          <section className="worldly-auth-panel worldly-auth-borderless" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
+            <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
+              <span
+                className="worldly-auth-tab-indicator"
+                aria-hidden="true"
+                style={{ transform: mode === "signup" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)" }}
+              />
+              <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => switchMode("signin")}>
+                Sign in
+              </button>
+              <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => switchMode("signup")}>
+                Sign up
+              </button>
+            </div>
+            <form className="worldly-auth-form worldly-auth-switch" key={`form-${mode}`} onSubmit={submit} noValidate>
+              {mode === "signup" && (
+                <label className="worldly-auth-field">
+                  <span>Name</span>
+                  <span className="worldly-auth-input-wrap">
+                    <UserRound size={17} strokeWidth={1.8} />
+                    <input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" maxLength={30} />
+                  </span>
+                </label>
+              )}
+              <label className="worldly-auth-field">
+                <span>Email</span>
+                <span className="worldly-auth-input-wrap">
+                  <Mail size={17} strokeWidth={1.8} />
+                  <input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+                </span>
+              </label>
+              <label className="worldly-auth-field">
+                <span>Password</span>
+                <span className="worldly-auth-input-wrap">
+                  <LockKeyhole size={17} strokeWidth={1.8} />
+                  <input type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signup" ? "Min 6 characters" : "Your password"} />
+                  <button type="button" className="worldly-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((v) => !v)}>
+                    {showPassword ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}
+                  </button>
+                </span>
+              </label>
+              {mode === "signup" && (
+                <label className="worldly-auth-field">
+                  <span>Confirm password</span>
+                  <span className="worldly-auth-input-wrap">
+                    <LockKeyhole size={17} strokeWidth={1.8} />
+                    <input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat password" />
+                    <button type="button" className="worldly-password-toggle" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} onClick={() => setShowConfirmPassword((v) => !v)}>
+                      {showConfirmPassword ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}
+                    </button>
+                  </span>
+                </label>
+              )}
+              {mode === "signin" && (
+                <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>
+                  Forgot password?
                 </button>
-              </span>
-            </label>
-            {mode === "signup" && <label className="worldly-auth-field">
-              <span>Confirm password</span>
-              <span className="worldly-auth-input-wrap">
-                <LockKeyhole size={17} />
-                <input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat password" />
-                <button type="button" className="worldly-password-toggle" aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} onClick={() => setShowConfirmPassword((v) => !v)}>
-                  {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </span>
-            </label>}
-            {mode === "signin" && <button type="button" className="worldly-auth-forgot" onClick={sendPasswordReset} disabled={busy}>Forgot password?</button>}
-            {error && <div className="worldly-inline-banner is-error" role="alert"><span className="worldly-inline-banner-icon"><AlertCircle size={15} /></span><span>{error}</span></div>}
-            {notice && <div className="worldly-inline-banner is-success" role="status"><span className="worldly-inline-banner-icon"><CheckCircle2 size={15} /></span><span>{notice}</span></div>}
-            <button className="worldly-auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}<ArrowRight size={17} /></button>
-          </form>
-          <div className="worldly-auth-divider"><span>or</span></div>
-          <button type="button" className="worldly-auth-google" onClick={signInWithGoogle} disabled={busy}>
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.47-4.13 7.12-10.21 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.86-5.86l-7.65-5.94c-2.13 1.43-4.85 2.28-8.21 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
-            Continue with Google
-          </button>
-          <button type="button" className="worldly-auth-guest-link" onClick={onGuest}>Continue as guest</button>
-        </section>
+              )}
+              {banner && (
+                <div
+                  className={`worldly-inline-banner is-${banner.kind} ${bannerLeaving ? "is-leaving" : ""}`}
+                  role={banner.kind === "error" ? "alert" : "status"}
+                  onClick={clearBannerSmooth}
+                >
+                  <span className="worldly-inline-banner-icon">
+                    {banner.kind === "error" ? <AlertCircle size={15} strokeWidth={2} /> : <CheckCircle2 size={15} strokeWidth={2} />}
+                  </span>
+                  <span>{banner.text}</span>
+                </div>
+              )}
+              <button className="worldly-auth-submit" type="submit" disabled={busy}>
+                <span>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</span>
+                <ArrowRight size={17} strokeWidth={2} />
+              </button>
+            </form>
+            <div className="worldly-auth-divider"><span>or</span></div>
+            <button type="button" className="worldly-auth-google" onClick={signInWithGoogle} disabled={busy}>
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.65 5.94c4.47-4.13 7.12-10.21 7.12-17.59Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.86-5.86l-7.65-5.94c-2.13 1.43-4.85 2.28-8.21 2.28-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+              <span>Continue with Google</span>
+            </button>
+            <button type="button" className="worldly-auth-guest-link" onClick={onGuest}>Continue as guest</button>
+          </section>
+        </div>
       </div>
-    </div>
-  </main>;
+    </main>
+  );
 }

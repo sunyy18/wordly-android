@@ -83,11 +83,12 @@ export function Onboarding({
 
           {step === 0 && (
             <div className="worldly-onboard-choice-grid">
-              {focusOptions.map((label) => (
+              {focusOptions.map((label, idx) => (
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice"
+                  className="worldly-onboard-choice worldly-opt-stagger"
+                  style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedFocus.includes(label)}
                   onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}
                 >
@@ -105,11 +106,12 @@ export function Onboarding({
                   { value: "Intermediate" as Difficulty, title: "Intermediate", note: "Everyday & richer words" },
                   { value: "Advanced" as Difficulty, title: "Advanced", note: "Rare & sharp words" },
                 ] as const
-              ).map((option) => (
+              ).map((option, idx) => (
                 <button
                   key={option.value}
                   type="button"
-                  className="worldly-option-card"
+                  className="worldly-option-card worldly-opt-stagger"
+                  style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedWordLevel === option.value}
                   onClick={(event) => select(event.currentTarget, () => onSelectWordLevel(option.value))}
                 >
@@ -124,11 +126,12 @@ export function Onboarding({
 
           {step === 2 && (
             <div className="worldly-onboard-choice-grid">
-              {styleOptions.map((label) => (
+              {styleOptions.map((label, idx) => (
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice"
+                  className="worldly-onboard-choice worldly-opt-stagger"
+                  style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedLearningStyle.includes(label)}
                   onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
                 >
@@ -140,11 +143,12 @@ export function Onboarding({
 
           {step === 3 && (
             <div className="worldly-onboard-choice-grid">
-              {wordNeedOptions.map((label) => (
+              {wordNeedOptions.map((label, idx) => (
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice"
+                  className="worldly-onboard-choice worldly-opt-stagger"
+                  style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedWordNeeds.includes(label)}
                   onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}
                 >
@@ -194,7 +198,7 @@ export function Onboarding({
             onClick={(event) => {
               void performHaptic(haptics, "light");
               onTap(event.currentTarget);
-              window.setTimeout(goBack, 110);
+              window.setTimeout(goBack, 95);
             }}
           >
             <ArrowLeft size={16} /> Back
@@ -211,7 +215,7 @@ export function Onboarding({
             window.setTimeout(() => {
               if (step === totalSteps - 1) onFinish();
               else goNext();
-            }, 160);
+            }, 135);
           }}
           disabled={step === totalSteps - 1 && !name.trim()}
         >

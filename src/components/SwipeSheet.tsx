@@ -162,7 +162,7 @@ export function Modal({
         <div className="worldly-modal-top">
           <h2 className="worldly-modal-title">{title}</h2>
           <button type="button" className="worldly-icon-button" aria-label="Close" onClick={onClose}>
-            <X size={19} strokeWidth={1.9} />
+            <X size={18} strokeWidth={2} />
           </button>
         </div>
       }
