@@ -182,7 +182,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.11.0";
+const SETTINGS_VERSION = "6.12.0";
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -1264,10 +1264,10 @@ function Index() {
     if (typeof main.animate === "function") {
       const anim = main.animate(
         [
-          { opacity: 0.92, transform: "translate3d(0, 6px, 0)" },
+          { opacity: 0.94, transform: "translate3d(0, 3px, 0)" },
           { opacity: 1, transform: "translate3d(0, 0, 0)" },
         ],
-        { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" },
+        { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" },
       );
       return () => anim.cancel();
     }
@@ -2961,13 +2961,20 @@ function Index() {
     void performHaptic(app.preferences.haptics !== false, "light");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (typeof element.animate === "function") {
+      // Exact sampled GSAP back.out(2.2) curve: scale 0.94 -> 1.0 over 240ms
       element.animate(
         [
-          { transform: "scale(0.95)" },
-          { transform: "scale(1.018)" },
-          { transform: "scale(1)" },
+          { offset: 0, transform: "scale(0.9400)" },
+          { offset: 0.12, transform: "scale(0.9714)" },
+          { offset: 0.25, transform: "scale(0.9932)" },
+          { offset: 0.38, transform: "scale(1.0050)" },
+          { offset: 0.5, transform: "scale(1.0090)" },
+          { offset: 0.62, transform: "scale(1.0085)" },
+          { offset: 0.75, transform: "scale(1.0052)" },
+          { offset: 0.88, transform: "scale(1.0016)" },
+          { offset: 1, transform: "scale(1.0000)" },
         ],
-        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: 240, easing: "linear" },
       );
     }
   }
@@ -3244,7 +3251,7 @@ function Index() {
           const isKnownToday = todayKnownIds.has(word.id);
           const showBurst = saveBurst?.wordId === word.id;
           const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
-          return <section className={`worldly-feed-slide ${index === safeIndex ? "is-active" : ""}`} key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
+          return <section className="worldly-feed-slide" key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
             {showBurst && saveBurst && (
               <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
                 <Bookmark size={36} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
