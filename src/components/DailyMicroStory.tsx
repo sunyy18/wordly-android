@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { BookOpen, Check, CheckCircle2, ChevronLeft, RotateCcw, Sparkles, Volume2 } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, ChevronLeft, RotateCcw, Volume2 } from "lucide-react";
+import { PenLineIcon } from "@/components/AppIcons";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
 
@@ -144,7 +145,7 @@ export function DailyMicroStory({
             setMode("fill");
           }}
         >
-          <Sparkles size={15} /> Fill blanks
+          <PenLineIcon size={15} /> Fill blanks
         </button>
       </div>
 

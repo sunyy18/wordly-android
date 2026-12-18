@@ -76,7 +76,7 @@ public class WordlyWidgetPlugin extends Plugin {
         putString(editor, call, "content", "meaning");
         putString(editor, call, "textSize", "medium");
         putString(editor, call, "theme", "system");
-        putString(editor, call, "accent", "#8B7CF6");
+        putString(editor, call, "accent", "#111111");
         editor.putString("learnerKey", incomingLearner);
         editor.putBoolean("showDate", call.getBoolean("showDate", true));
         JSArray candidates = call.getArray("candidates");

@@ -95,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "color-scheme", content: "light dark" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#111015" },
+      { name: "theme-color", content: "#090909" },
     ],
     links: [
       {
@@ -121,11 +121,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="worldly-booting" style={{ backgroundColor: "#111015" }}>
+    <html lang="en" className="worldly-booting" style={{ backgroundColor: "#090909" }}>
       <head>
         <HeadContent />
       </head>
-      <body style={{ backgroundColor: "#111015" }}>
+      <body style={{ backgroundColor: "#090909" }}>
         {children}
         <Scripts />
       </body>

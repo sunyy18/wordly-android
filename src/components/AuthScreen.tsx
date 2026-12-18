@@ -247,27 +247,28 @@ export function AuthScreen({
 
   return (
     <main className={`worldly-auth-screen worldly-auth-minimal ${animateFromSplash ? "is-from-splash" : ""}`}>
+      {animateFromSplash && <div className="worldly-auth-splash-veil" aria-hidden="true" />}
       <div className="worldly-auth-content">
         <header className="worldly-auth-brand worldly-auth-brand-lift"><span>wordly</span></header>
         <div className="worldly-auth-reveal">
+          <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
+            <span
+              className="worldly-auth-tab-indicator"
+              aria-hidden="true"
+              style={{ transform: mode === "signup" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)" }}
+            />
+            <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => switchMode("signin")}>
+              Sign in
+            </button>
+            <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => switchMode("signup")}>
+              Sign up
+            </button>
+          </div>
           <section className="worldly-auth-intro worldly-auth-switch" key={`intro-${mode}`}>
             <h1>{mode === "signin" ? "Welcome back" : "Create account"}</h1>
             <p>{mode === "signin" ? "Sign in to sync your words and streak." : "Keep your vocabulary synced across devices."}</p>
           </section>
           <section className="worldly-auth-panel worldly-auth-borderless" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
-            <div className="worldly-auth-tabs" role="tablist" aria-label="Account access">
-              <span
-                className="worldly-auth-tab-indicator"
-                aria-hidden="true"
-                style={{ transform: mode === "signup" ? "translate3d(100%, 0, 0)" : "translate3d(0, 0, 0)" }}
-              />
-              <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "is-active" : ""} onClick={() => switchMode("signin")}>
-                Sign in
-              </button>
-              <button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => switchMode("signup")}>
-                Sign up
-              </button>
-            </div>
             <form className="worldly-auth-form worldly-auth-switch" key={`form-${mode}`} onSubmit={submit} noValidate>
               {mode === "signup" && (
                 <label className="worldly-auth-field">

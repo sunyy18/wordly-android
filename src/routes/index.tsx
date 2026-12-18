@@ -11,7 +11,6 @@ import {
   BookOpen,
   BookOpenCheck,
   Compass,
-  House,
   UserRound,
   Check,
   CheckCheck,
@@ -19,10 +18,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Brain,
   BriefcaseBusiness,
   Feather,
-  Gem,
   GraduationCap,
   Languages,
   Layers,
@@ -51,7 +48,6 @@ import {
   SlidersHorizontal,
   Send,
   Share2,
-  Sparkles,
   Sun,
   Target,
   Trophy,
@@ -59,7 +55,6 @@ import {
   Volume2,
   Wifi,
   WifiOff,
-  WandSparkles,
   X,
   type LucideIcon,
   BookMarked,
@@ -67,6 +62,21 @@ import {
   Smartphone,
   CalendarClock,
 } from "lucide-react";
+import {
+  BookmarkMarkIcon,
+  BooksIcon,
+  InfoCircleIcon,
+  NavCompassIcon,
+  NavHomeIcon,
+  NavPracticeIcon,
+  NavProfileIcon,
+  OpenPageIcon,
+  QuotesIcon,
+  ScalesIcon,
+  TextAaIcon,
+  TimerIcon,
+  type AppIconProps,
+} from "@/components/AppIcons";
 import {
   Suspense,
   lazy,
@@ -76,7 +86,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-} from "react";
+, type ReactElement } from "react";
 import { getWordAt, VOCABULARY, VOCABULARY_CATEGORIES, type Difficulty, type VocabularyCategory, type VocabularyWord } from "@/lib/worldly-data";
 import { countLearnedOnDate, getAutoFreezeDate, getLearningStreak, getLocalDateKey, getLocalWeekKey } from "@/lib/learning-stats";
 import { getDailyKnownWordIds, getDailyViewedWordIds } from "@/lib/daily-goal";
@@ -175,14 +185,15 @@ const DEFAULT_STATE: AppState = {
   needsPractice: [], totalDiscovered: 0, discovered: [], discoveredTerms: [], collections: { "Daily English": [], "Difficult Words": [], "Interview Vocabulary": [], "New Discoveries": [] },
   struggles: [], learningStyle: [], wordNeeds: [], reminder: false, reminderTime: "08:00", avatar: "",
   recallStats: {}, reviewSchedule: {}, quizHistory: [], offlinePacks: [], xp: 0, xpAwardLog: [], knownTodayLog: [],
-  reelBackground: "editorial-vermilion", accentTheme: "editorial-vermilion", fontStyle: "editorial", textSize: "medium",
+  reelBackground: "pure-monochrome", accentTheme: "pure-monochrome", fontStyle: "editorial", textSize: "medium",
   widgetBackground: "wordly", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
   notificationEnabled: false, notificationTime: "08:30", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: true,
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.15.0";
+const SETTINGS_VERSION = "6.16.0";
+type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
@@ -194,12 +205,13 @@ const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearan
   { id: "about", group: "Account & App", title: "About Wordly", note: "App overview & developer contact", icon: Mail, keywords: "about support contact developer email version" },
 ];
 const REEL_BACKGROUNDS = [
-  // Calm Mineral Print-and-Ink Editions (1 = Default: Warm Clay)
-  { id: "editorial-vermilion", label: "Warm Bone", light: "#F6F3EE", dark: "#141312", swatch: "#F6F3EE", terms: "warm clay bone paper muted vermilion default" },
+  // Option 1 (Default): Pure Black & White
+  { id: "pure-monochrome", label: "Black & White", light: "#F6F6F6", dark: "#0C0C0C", swatch: "#F6F6F6", terms: "black white monochrome default minimal neutral grey" },
+  // Optional Mineral Print-and-Ink Editions
+  { id: "editorial-vermilion", label: "Warm Bone", light: "#F6F3EE", dark: "#141312", swatch: "#F6F3EE", terms: "warm clay bone paper muted vermilion" },
   { id: "swiss-cobalt", label: "Cool Mist", light: "#F4F5F7", dark: "#121417", swatch: "#F4F5F7", terms: "smoked slate cool mist blue" },
   { id: "oxford-pine", label: "Soft Stone", light: "#F4F5F2", dark: "#121513", swatch: "#F4F5F2", terms: "muted cypress soft stone green" },
   { id: "ink-brass", label: "Aged Paper", light: "#F5F3EF", dark: "#141311", swatch: "#F5F3EF", terms: "warm taupe aged paper brass" },
-  { id: "pure-monochrome", label: "Fog White", light: "#F4F4F2", dark: "#131312", swatch: "#F4F4F2", terms: "soft graphite fog monochrome grey neutral" },
   { id: "terracotta-clay", label: "Baked Linen", light: "#F6F2ED", dark: "#151210", swatch: "#F6F2ED", terms: "baked linen terracotta oat cream" },
   { id: "burgundy-ink", label: "Pearl Blush", light: "#F6F3F4", dark: "#151213", swatch: "#F6F3F4", terms: "dusty fig pearl blush plum" },
   { id: "deep-indigo", label: "Soft Rag", light: "#F4F4F7", dark: "#121317", swatch: "#F4F4F7", terms: "dusk indigo soft rag paper" },
@@ -213,11 +225,22 @@ const REEL_BACKGROUNDS = [
   { id: "sage-cream", label: "Sage & Cream", light: "#F4F5F1", dark: "#141714", swatch: "#F4F5F1", terms: "sage cream natural" },
   { id: "midnight-blue", label: "Midnight Blue", light: "#F3F5F8", dark: "#12151B", swatch: "#F3F5F8", terms: "midnight blue slate" },
   { id: "warm-beige", label: "Warm Beige", light: "#F6F4F0", dark: "#161412", swatch: "#F6F4F0", terms: "warm beige cream" },
-  { id: "monochrome", label: "Monochrome", light: "#F4F4F3", dark: "#131313", swatch: "#F4F4F3", terms: "monochrome neutral" },
+  { id: "monochrome", label: "Monochrome", light: "#F6F6F6", dark: "#0C0C0C", swatch: "#F6F6F6", terms: "monochrome neutral" },
   { id: "powder-blue", label: "Powder Blue", light: "#F3F6F9", dark: "#12161B", swatch: "#F3F6F9", terms: "powder blue sky" },
 ];
 const ACCENT_THEMES = [
-  // Calm Mineral Print-and-Ink Editions (1 = Default: Warm Clay, low saturation 3%-43%, zero glare)
+  // Option 1 (Default): Black & White
+  {
+    id: "pure-monochrome", label: "Black & White",
+    light: "#111111", dark: "#F2F2F2", start: "#111111", end: "#111111",
+    softLight: "#ECECEC", softDark: "#212121", accentLight: "#111111", accentDark: "#F2F2F2",
+    bgLight: "#F6F6F6", surfaceLight: "#FFFFFF", textLight: "#111111", mutedLight: "#666666",
+    bgDark: "#0C0C0C", surfaceDark: "#151515", textDark: "#F2F2F2", mutedDark: "#9A9A9A",
+    ctaLight: "#111111", ctaFgLight: "#FFFFFF", ctaDark: "#F2F2F2", ctaFgDark: "#111111",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#111111",
+    swatch: "#111111", terms: "black white monochrome default minimal neutral grey",
+  },
+  // Optional Mineral Print-and-Ink Editions
   {
     id: "editorial-vermilion", label: "Warm Clay",
     light: "#A85A4E", dark: "#CE8E84", start: "#2D2A26", end: "#2D2A26",
@@ -226,7 +249,7 @@ const ACCENT_THEMES = [
     bgDark: "#141312", surfaceDark: "#1C1B19", textDark: "#DFDBD3", mutedDark: "#989289",
     ctaLight: "#2D2A26", ctaFgLight: "#FAF8F4", ctaDark: "#D2CCC2", ctaFgDark: "#1A1816",
     primaryFgLight: "#FAF8F4", primaryFgDark: "#1A1412",
-    swatch: "#A85A4E", terms: "warm clay muted vermilion terracotta red default",
+    swatch: "#A85A4E", terms: "warm clay muted vermilion terracotta red",
   },
   {
     id: "swiss-cobalt", label: "Smoked Slate",
@@ -257,16 +280,6 @@ const ACCENT_THEMES = [
     ctaLight: "#2C2824", ctaFgLight: "#FAF8F5", ctaDark: "#D1CBC1", ctaFgDark: "#1A1714",
     primaryFgLight: "#FAF8F5", primaryFgDark: "#1B150E",
     swatch: "#856B4F", terms: "warm taupe bronze sand brass",
-  },
-  {
-    id: "pure-monochrome", label: "Soft Graphite",
-    light: "#3D3C39", dark: "#B4B1AC", start: "#2B2B29", end: "#2B2B29",
-    softLight: "#E9E9E6", softDark: "#252523", accentLight: "#3D3C39", accentDark: "#B4B1AC",
-    bgLight: "#F4F4F2", surfaceLight: "#FCFCFB", textLight: "#252422", mutedLight: "#686762",
-    bgDark: "#131312", surfaceDark: "#1B1B19", textDark: "#DEDCD7", mutedDark: "#94928D",
-    ctaLight: "#2B2B29", ctaFgLight: "#F9F9F7", ctaDark: "#CECCC6", ctaFgDark: "#181816",
-    primaryFgLight: "#F9F9F7", primaryFgDark: "#161614",
-    swatch: "#3D3C39", terms: "soft graphite monochrome warm grey neutral",
   },
   {
     id: "terracotta-clay", label: "Baked Linen",
@@ -343,11 +356,11 @@ const ACCENT_THEMES = [
   { id: "violet", label: "Violet", light: "#6F5596", dark: "#B09AC9", start: "#2A2532", end: "#2A2532", softLight: "#ECE9F1", softDark: "#25222C", accentLight: "#6F5596", accentDark: "#B09AC9", bgLight: "#F5F4F7", surfaceLight: "#FCFBFD", textLight: "#26232D", mutedLight: "#6C6776", bgDark: "#141218", surfaceDark: "#1C1A21", textDark: "#DFDCE4", mutedDark: "#9792A1", ctaLight: "#2A2532", ctaFgLight: "#F9F8FB", ctaDark: "#CECBD4", ctaFgDark: "#18151D", primaryFgLight: "#F9F8FB", primaryFgDark: "#17131E", swatch: "#6F5596", terms: "violet" },
 ];
 const THEME_COMBOS = [
+  { id: "pure-monochrome", label: "Black & White", note: "Default · crisp", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F6F6F6", darkBgSwatch: "#0C0C0C", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#151515", accentSwatch: "#111111", darkAccentSwatch: "#F2F2F2", ctaSwatch: "#111111", darkCtaSwatch: "#F2F2F2" },
   { id: "editorial-vermilion", label: "Warm Clay", note: "Bone & clay", bg: "editorial-vermilion", accent: "editorial-vermilion", bgSwatch: "#F6F3EE", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBF9", darkSurfaceSwatch: "#1C1B19", accentSwatch: "#A85A4E", darkAccentSwatch: "#CE8E84", ctaSwatch: "#2D2A26", darkCtaSwatch: "#D2CCC2" },
   { id: "swiss-cobalt", label: "Smoked Slate", note: "Mist & steel", bg: "swiss-cobalt", accent: "swiss-cobalt", bgSwatch: "#F4F5F7", darkBgSwatch: "#000000", surfaceSwatch: "#FBFBFC", darkSurfaceSwatch: "#1A1D21", accentSwatch: "#4A6482", darkAccentSwatch: "#8EA6C2", ctaSwatch: "#272C34", darkCtaSwatch: "#C9CED6" },
   { id: "oxford-pine", label: "Muted Cypress", note: "Stone & moss", bg: "oxford-pine", accent: "oxford-pine", bgSwatch: "#F4F5F2", darkBgSwatch: "#000000", surfaceSwatch: "#FBFCFA", darkSurfaceSwatch: "#1A1E1B", accentSwatch: "#486355", darkAccentSwatch: "#86A494", ctaSwatch: "#262D29", darkCtaSwatch: "#CBD0CA" },
   { id: "ink-brass", label: "Warm Taupe", note: "Paper & brass", bg: "ink-brass", accent: "ink-brass", bgSwatch: "#F5F3EF", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBF9", darkSurfaceSwatch: "#1C1A18", accentSwatch: "#856B4F", darkAccentSwatch: "#BFA486", ctaSwatch: "#2C2824", darkCtaSwatch: "#D1CBC1" },
-  { id: "pure-monochrome", label: "Soft Graphite", note: "Warm grey ink", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F4F4F2", darkBgSwatch: "#000000", surfaceSwatch: "#FCFCFB", darkSurfaceSwatch: "#1B1B19", accentSwatch: "#3D3C39", darkAccentSwatch: "#B4B1AC", ctaSwatch: "#2B2B29", darkCtaSwatch: "#CECCC6" },
   { id: "terracotta-clay", label: "Baked Linen", note: "Oat & rust", bg: "terracotta-clay", accent: "terracotta-clay", bgSwatch: "#F6F2ED", darkBgSwatch: "#000000", surfaceSwatch: "#FCFAF7", darkSurfaceSwatch: "#1D1917", accentSwatch: "#9C5A46", darkAccentSwatch: "#C9907C", ctaSwatch: "#2E2823", darkCtaSwatch: "#D3CBC2" },
   { id: "burgundy-ink", label: "Dusty Fig", note: "Pearl & plum", bg: "burgundy-ink", accent: "burgundy-ink", bgSwatch: "#F6F3F4", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBFC", darkSurfaceSwatch: "#1D191B", accentSwatch: "#7B4A58", darkAccentSwatch: "#BC8C9A", ctaSwatch: "#2C2528", darkCtaSwatch: "#D1C8CB" },
   { id: "deep-indigo", label: "Dusk Indigo", note: "Rag & ink", bg: "deep-indigo", accent: "deep-indigo", bgSwatch: "#F4F4F7", darkBgSwatch: "#000000", surfaceSwatch: "#FBFBFC", darkSurfaceSwatch: "#1A1B21", accentSwatch: "#4B5378", darkAccentSwatch: "#949CC2", ctaSwatch: "#272934", darkCtaSwatch: "#C9CBD5" },
@@ -393,12 +406,12 @@ const WOTD_PIN_KEY = "worldly-wotd-pin-v1";
 const getWotdPinKey = (ownerId: string, dateKey: string) => `${WOTD_PIN_KEY}:${ownerId}:${dateKey}`;
 const getTutorialStorageKey = (ownerId: string) => `${TUTORIAL_KEY}:${ownerId}`;
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
-const ACTIVITIES: { id: QuizKind; title: string; subtitle: string; icon: LucideIcon; tint: string }[] = [
+const ACTIVITIES: { id: QuizKind; title: string; subtitle: string; icon: UiIcon; tint: string }[] = [
   { id: "meaning", title: "Meaning quiz", subtitle: "Match the definition", icon: Lightbulb, tint: "lavender" },
   { id: "hindi", title: "Hindi to English", subtitle: "Find the word", icon: Globe2, tint: "mint" },
   { id: "fill", title: "Fill in the blanks", subtitle: "Complete the sentence", icon: BookOpen, tint: "pink" },
   { id: "match", title: "Hindi check", subtitle: "Pick the Hindi meaning", icon: Target, tint: "sky" },
-  { id: "challenge", title: "Timed sprint", subtitle: "30-second challenge", icon: Flame, tint: "yellow" },
+  { id: "challenge", title: "Timed sprint", subtitle: "30-second challenge", icon: TimerIcon, tint: "yellow" },
   { id: "revision", title: "Revision", subtitle: "Review due words", icon: RotateCcw, tint: "rose" },
   { id: "daily", title: "Daily test", subtitle: "Test today's words", icon: Trophy, tint: "yellow" },
 ];
@@ -435,10 +448,10 @@ const FOCUS_CATEGORY_MAP: Record<string, string[]> = {
   "Speaking with confidence": ["Communication & Speaking", "Personality & Emotions"],
   "Clear, natural writing": ["Professional English", "Creative & Literary Words"],
 };
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  sparkles: Sparkles, gem: Gem, messages: MessagesSquare, heart: Heart,
+const CATEGORY_ICONS: Record<string, UiIcon> = {
+  sparkles: TextAaIcon, gem: BooksIcon, messages: MessagesSquare, heart: Heart,
   briefcase: BriefcaseBusiness, book: GraduationCap, globe: Languages,
-  target: Target, flame: Flame, feather: Feather,
+  target: Target, flame: QuotesIcon, feather: Feather,
 };
 
 function getWordSearchScore(word: VocabularyWord, query: string) {
@@ -509,8 +522,8 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         collections: isRecord(parsed.collections) ? parsed.collections as Record<string, string[]> : DEFAULT_STATE.collections,
         dailyGoal: Math.max(1, Math.min(40, Math.trunc(Number(parsed.dailyGoal) || DEFAULT_STATE.dailyGoal))),
         preferences: { ...DEFAULT_PREFERENCES, ...(isRecord(parsed.preferences) ? parsed.preferences as Partial<Preferences> : {}) },
-        reelBackground: parsed.reelBackground ?? "editorial-vermilion",
-        accentTheme: parsed.accentTheme ?? "editorial-vermilion",
+        reelBackground: parsed.reelBackground ?? "pure-monochrome",
+        accentTheme: parsed.accentTheme ?? "pure-monochrome",
         fontStyle: parsed.fontStyle ?? "editorial",
         textSize: parsed.textSize === "small" || parsed.textSize === "large" ? parsed.textSize : "medium",
         widgetBackground: parsed.widgetBackground === "frosted" || parsed.widgetBackground === "wordly" || parsed.widgetBackground === "aurora" || parsed.widgetBackground === "ocean" || parsed.widgetBackground === "forest" || parsed.widgetBackground === "sunset" || parsed.widgetBackground === "obsidian" || parsed.widgetBackground === "midnight" || parsed.widgetBackground === "lavender" || parsed.widgetBackground === "sage" || parsed.widgetBackground === "blush" ? parsed.widgetBackground : "wordly",
@@ -1243,8 +1256,8 @@ function Index() {
       setEnteredAuthFromSplash(true);
       setSplashDone(true);
     };
-    // Fast, crisp GPU splash animation; reveal login smoothly at 720ms.
-    const timer = window.setTimeout(finishSplash, reducedMotion ? 220 : 720);
+    // Smooth GPU splash animation; uplift wordly seamlessly into login at 820ms.
+    const timer = window.setTimeout(finishSplash, reducedMotion ? 220 : 820);
     return () => window.clearTimeout(timer);
   }, [ready, splashDone]);
 
@@ -3078,15 +3091,13 @@ function Index() {
     void performHaptic(app.preferences.haptics !== false, "light");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (typeof element.animate === "function") {
-      // Exact sampled GSAP back.out(2.2) curve: scale 0.94 -> 1.0 over 240ms
+      // Calm zero-overshoot ease-out settle (no vibration wobble)
       element.animate(
         [
-          { offset: 0, transform: "scale(0.962)" },
-          { offset: 0.35, transform: "scale(1.010)" },
-          { offset: 0.7, transform: "scale(0.997)" },
-          { offset: 1, transform: "scale(1)" },
+          { transform: "scale(0.972)" },
+          { transform: "scale(1)" },
         ],
-        { duration: 230, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: 210, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       );
     }
   }
@@ -3367,7 +3378,7 @@ function Index() {
           return <section className="worldly-feed-slide" key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
             {showBurst && saveBurst && (
               <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-                <Bookmark size={36} strokeWidth={2} fill={saveBurst.saved ? "currentColor" : "none"} />
+                <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
                 <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
               </div>
             )}
@@ -3435,7 +3446,7 @@ function Index() {
                 aria-pressed={isSaved}
                 aria-label={isSaved ? `Remove ${word.word} from saved words. Hold to choose a collection.` : `Save ${word.word}. Hold to choose a collection.`}
               >
-                <Bookmark size={23} strokeWidth={1.9} fill={isSaved ? "currentColor" : "none"} />
+                <BookmarkMarkIcon size={22} filled={isSaved} strokeWidth={1.85} />
               </button>
               <button className={`worldly-learned-action ${isKnownToday ? "is-active" : ""}`} onClick={() => isKnownToday ? unmarkLearned(word) : recordLearned(word)} aria-pressed={isKnownToday} aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}>
                 <CheckCheck size={23} strokeWidth={1.9} />
@@ -3507,7 +3518,7 @@ function Index() {
     if (exploreCategory) {
       const words = filteredExplore;
       const categoryInfo = VOCABULARY_CATEGORIES.find((category) => category.name === exploreCategory);
-      const Icon = CATEGORY_ICONS[categoryInfo?.icon ?? "sparkles"] ?? Sparkles;
+      const Icon = CATEGORY_ICONS[categoryInfo?.icon ?? "sparkles"] ?? OpenPageIcon;
       return <div className="worldly-section worldly-explore-page">
         <button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setExploreCategory(null); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Explore</span></button>
         <div className="worldly-explore-category-heading">
@@ -4712,12 +4723,12 @@ function Index() {
       </section>}
 
       {settingsCategory === "appearance" && (() => {
-        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "editorial-vermilion"))?.label ?? "Warm Bone";
-        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Warm Clay";
+        const bgName = REEL_BACKGROUNDS.find((item) => item.id === (app.reelBackground ?? "pure-monochrome"))?.label ?? "Black & White";
+        const accentName = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "pure-monochrome"))?.label ?? "Black & White";
         const fontName = FONT_STYLES.find((item) => item.id === (app.fontStyle ?? "editorial"))?.label ?? "Editorial";
         const sizeName = TEXT_SIZE_OPTIONS.find((item) => item.id === (app.textSize ?? "medium"))?.label ?? "Medium";
         const modeName = app.theme === "oled" ? "OLED Black" : app.theme === "dark" ? "Dark" : app.theme === "light" ? "Light" : "System";
-        const comboName = THEME_COMBOS.find((c) => c.bg === (app.reelBackground ?? "editorial-vermilion") && c.accent === (app.accentTheme ?? "editorial-vermilion"))?.label ?? "Custom mix";
+        const comboName = THEME_COMBOS.find((c) => c.bg === (app.reelBackground ?? "pure-monochrome") && c.accent === (app.accentTheme ?? "pure-monochrome"))?.label ?? "Custom mix";
         const isOpen = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => Boolean(query) || customisationOpen === id;
         const toggleGroup = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => setCustomisationOpen((cur) => cur === id ? null : id);
         return <section className="worldly-settings-group">
@@ -4745,7 +4756,7 @@ function Index() {
               {isOpen("combos") && <div className="worldly-custom-accordion-body">
                 <div className="worldly-quick-swatch-rail" role="list" aria-label="Quick edition swatches">
                   {THEME_COMBOS.map((combo) => {
-                    const active = (app.reelBackground ?? "editorial-vermilion") === combo.bg && (app.accentTheme ?? "editorial-vermilion") === combo.accent;
+                    const active = (app.reelBackground ?? "pure-monochrome") === combo.bg && (app.accentTheme ?? "pure-monochrome") === combo.accent;
                     const ringBg = isOledAppearance ? "#000000" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.bgSwatch;
                     const ringAccent = isDarkAppearance ? combo.darkAccentSwatch : combo.accentSwatch;
                     return (
@@ -4769,12 +4780,12 @@ function Index() {
                 </div>
                 <div className="worldly-edition-grid">
                   {THEME_COMBOS.map((combo) => {
-                    const active = (app.reelBackground ?? "editorial-vermilion") === combo.bg && (app.accentTheme ?? "editorial-vermilion") === combo.accent;
-                    const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#141312" : combo.bgSwatch;
-                    const prevCard = isOledAppearance ? "#0E0E0D" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.surfaceSwatch;
+                    const active = (app.reelBackground ?? "pure-monochrome") === combo.bg && (app.accentTheme ?? "pure-monochrome") === combo.accent;
+                    const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#0C0C0C" : combo.bgSwatch;
+                    const prevCard = isOledAppearance ? "#0F0F0F" : isDarkAppearance ? combo.darkSurfaceSwatch : combo.surfaceSwatch;
                     const prevAccent = isDarkAppearance ? combo.darkAccentSwatch : combo.accentSwatch;
                     const prevCta = isDarkAppearance ? combo.darkCtaSwatch : combo.ctaSwatch;
-                    const prevText = isDarkAppearance ? "#DFDBD3" : "#292622";
+                    const prevText = isDarkAppearance ? "#F2F2F2" : "#111111";
                     return (
                       <button
                         type="button"
@@ -4799,7 +4810,7 @@ function Index() {
                             <span className="worldly-edition-mini-cta" style={{ background: prevCta }} />
                           </span>
                           {active && (
-                            <span className="worldly-edition-check" style={{ background: prevAccent }} aria-hidden="true">
+                            <span className="worldly-edition-check" style={{ background: prevAccent, color: isDarkAppearance && combo.id === "pure-monochrome" ? "#111111" : "#FFFFFF" }} aria-hidden="true">
                               <Check size={11} strokeWidth={3} />
                             </span>
                           )}
@@ -4837,7 +4848,7 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               {isOpen("background") && <div className="worldly-custom-accordion-body">
-                <div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "editorial-vermilion") === item.id} key={item.id} onClick={() => updateApp({ reelBackground: item.id })}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong></button>)}</div>
+                <div className="worldly-swatch-grid worldly-background-swatches">{REEL_BACKGROUNDS.map((item) => <button type="button" className="worldly-swatch-option" aria-pressed={(app.reelBackground ?? "pure-monochrome") === item.id} key={item.id} onClick={() => updateApp({ reelBackground: item.id })}><span className="worldly-background-swatch" style={{ background: item.swatch }} /><strong>{item.label}</strong></button>)}</div>
               </div>}
             </div>}
 
@@ -4847,7 +4858,7 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               {isOpen("accent") && <div className="worldly-custom-accordion-body">
-                <div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "editorial-vermilion") === item.id} key={item.id} onClick={() => updateApp({ accentTheme: item.id })}><span className="worldly-accent-dot" style={{ background: item.swatch }} /><span>{item.label}</span></button>)}</div>
+                <div className="worldly-swatch-grid worldly-accent-swatches">{ACCENT_THEMES.map((item) => <button type="button" className="worldly-accent-option" aria-pressed={(app.accentTheme ?? "pure-monochrome") === item.id} key={item.id} onClick={() => updateApp({ accentTheme: item.id })}><span className="worldly-accent-dot" style={{ background: item.swatch }} /><span>{item.label}</span></button>)}</div>
               </div>}
             </div>}
 
@@ -5095,12 +5106,12 @@ function Index() {
       ? selectedAccent.bgDark
       : selectedAccent.bgLight;
   const paletteSurface = isOledAppearance
-    ? "#0E0E0D"
+    ? "#0F0F0F"
     : isDarkAppearance
       ? selectedAccent.surfaceDark
       : selectedAccent.surfaceLight;
   const paletteElevated = isOledAppearance
-    ? "#181715"
+    ? "#1B1B1B"
     : isDarkAppearance
       ? selectedAccent.softDark
       : selectedAccent.softLight;
@@ -5190,7 +5201,7 @@ function Index() {
 
   if (!splashDone || !ready || !authReady || (authUser && !accountDataLoaded)) return <SplashScreen />;
 
-  if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "editorial-vermilion"}>
+  if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"}>
     <AuthScreen
       animateFromSplash={enteredAuthFromSplash}
       onNotify={(message, kind) => showToast(message, kind)}
@@ -5201,7 +5212,7 @@ function Index() {
     </div>}
     {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""} ${toastLeaving ? "is-leaving" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={dismissToast}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
-        {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
+        {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <InfoCircleIcon size={14} strokeWidth={2} />}
       </span>
       <span className="worldly-hud-toast-text">{toastNotice.text}</span>
     </button>}
@@ -5231,7 +5242,7 @@ function Index() {
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
-  return <div className="worldly-app" style={appStyle} data-worldly-tutorial={tutorial ? String(tutorialStep) : undefined} data-accent={app.accentTheme ?? "editorial-vermilion"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "editorial-vermilion"}>
+  return <div className="worldly-app" style={appStyle} data-worldly-tutorial={tutorial ? String(tutorialStep) : undefined} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
     <div className="worldly-shell">
       <main
         ref={mainContentRef}
@@ -5254,10 +5265,10 @@ function Index() {
       <div className="worldly-nav-track" ref={navTrackRef}>
         <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
         {(["Home", "Explore", "Practice", "Profile"] as MainTab[]).map((item) => {
-          const Icon = item === "Home" ? House : item === "Explore" ? Compass : item === "Practice" ? BookOpenCheck : UserRound;
+          const Icon = item === "Home" ? NavHomeIcon : item === "Explore" ? NavCompassIcon : item === "Practice" ? NavPracticeIcon : NavProfileIcon;
           const active = tab === item;
           return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
-            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={21} strokeWidth={active ? 2.15 : 1.65} /></span>
+            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={21} filled={active} strokeWidth={1.75} /></span>
           </button>;
         })}
       </div>
@@ -5425,7 +5436,7 @@ function Index() {
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
         <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setWordMasteryOpen(true); }}>
-          <span className="worldly-mono-icon"><Brain size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-mono-icon"><ScalesIcon size={19} strokeWidth={1.75} /></span>
           <span className="worldly-grouped-row-copy"><strong>Word mastery</strong><small>Daily mastery quiz & checks</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
@@ -5622,7 +5633,7 @@ function Index() {
     {renderModals()}
     {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""} ${toastLeaving ? "is-leaving" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={dismissToast}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">
-        {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <Sparkles size={13} strokeWidth={2.4} />}
+        {toastNotice.kind === "success" ? <Check size={14} strokeWidth={2.8} /> : toastNotice.kind === "error" ? <AlertCircle size={14} strokeWidth={2.5} /> : <InfoCircleIcon size={14} strokeWidth={2} />}
       </span>
       <span className="worldly-hud-toast-text">{toastNotice.text}</span>
     </button>}

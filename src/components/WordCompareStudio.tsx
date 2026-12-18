@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronLeft, Lightbulb, Sparkles, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowRight, ChevronLeft, Lightbulb, Volume2 } from "lucide-react";
+import { NoteTextIcon } from "@/components/AppIcons";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { seededShuffle } from "@/lib/daily-learning";
 import {
@@ -234,7 +235,7 @@ export function WordCompareStudio({
 
         <div className="worldly-compare-common">
           <div className="worldly-compare-insight-head">
-            <Sparkles size={15} />
+            <NoteTextIcon size={15} />
             <strong>Easy common example</strong>
           </div>
           <p>{activePair.easyCommonExample}</p>
