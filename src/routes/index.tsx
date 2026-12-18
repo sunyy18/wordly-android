@@ -86,7 +86,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-, type ReactElement } from "react";
+  type ReactElement,
+} from "react";
 import { getWordAt, VOCABULARY, VOCABULARY_CATEGORIES, type Difficulty, type VocabularyCategory, type VocabularyWord } from "@/lib/worldly-data";
 import { countLearnedOnDate, getAutoFreezeDate, getLearningStreak, getLocalDateKey, getLocalWeekKey } from "@/lib/learning-stats";
 import { getDailyKnownWordIds, getDailyViewedWordIds } from "@/lib/daily-goal";
@@ -192,7 +193,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.16.0";
+const SETTINGS_VERSION = "6.16.1";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
