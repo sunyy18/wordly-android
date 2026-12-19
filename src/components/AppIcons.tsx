@@ -212,8 +212,8 @@ export function NavHomeIcon({ filled = false, strokeWidth = 1.7, ...props }: App
   );
 }
 
-/** Bottom nav Explore compass icon (regular / fill contrast). */
-export function NavCompassIcon({ filled = false, strokeWidth = 1.7, ...props }: AppIconProps) {
+/** Bottom nav Explore magnifying glass icon (regular / bold-fill contrast). */
+export function NavExploreIcon({ filled = false, strokeWidth = 1.85, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>
@@ -221,50 +221,49 @@ export function NavCompassIcon({ filled = false, strokeWidth = 1.7, ...props }: 
           fill="currentColor"
           fillRule="evenodd"
           clipRule="evenodd"
-          d="M12 2.75a9.25 9.25 0 1 0 0 18.5 9.25 9.25 0 0 0 0-18.5Zm3.92 5.33a.65.65 0 0 1 .16.66l-1.95 5.06a1.1 1.1 0 0 1-.63.63l-5.06 1.95a.65.65 0 0 1-.82-.82l1.95-5.06a1.1 1.1 0 0 1 .63-.63l5.06-1.95a.65.65 0 0 1 .66.16ZM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"
+          d="M10.7 3.2a7.5 7.5 0 1 0 4.46 13.53l3.64 3.64a1.35 1.35 0 0 0 1.91-1.91l-3.64-3.64A7.5 7.5 0 0 0 10.7 3.2Zm0 3.2a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6Z"
         />
       </SvgBase>
     );
   }
   return (
     <SvgBase {...props}>
-      <circle cx="12" cy="12" r="8.6" stroke="currentColor" strokeWidth={strokeWidth} />
-      <path
-        d="M15.4 8.6L13.5 13.5L8.6 15.4L10.5 10.5L15.4 8.6Z"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinejoin="round"
-      />
+      <circle cx="10.7" cy="10.7" r="6.45" stroke="currentColor" strokeWidth={strokeWidth} />
+      <path d="M15.45 15.45L19.6 19.6" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </SvgBase>
   );
 }
 
-/** Bottom nav Practice open-book icon (regular / fill contrast). */
-export function NavPracticeIcon({ filled = false, strokeWidth = 1.7, ...props }: AppIconProps) {
+/** Bottom nav Practice stacked flashcard deck icon (regular / fill contrast). */
+export function NavPracticeIcon({ filled = false, strokeWidth = 1.85, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>
         <path
           fill="currentColor"
-          d="M4.2 5A1.7 1.7 0 0 0 2.5 6.7v10.1a1.7 1.7 0 0 0 1.7 1.7h4.7c1.05 0 1.98.48 2.58 1.24a.65.65 0 0 0 1.04 0 3.25 3.25 0 0 1 2.58-1.24h4.7a1.7 1.7 0 0 0 1.7-1.7V6.7A1.7 1.7 0 0 0 19.8 5h-4.7c-1.15 0-2.22.58-2.85 1.54a.3.3 0 0 1-.5 0A3.4 3.4 0 0 0 8.9 5H4.2Zm7.8 4.4v7.9"
+          opacity="0.38"
+          d="M9.8 3.2h7.6A3.4 3.4 0 0 1 20.8 6.6v7.6a3 3 0 0 1-2.2 2.9V9.6a4.4 4.4 0 0 0-4.4-4.4H6.9a3 3 0 0 1 2.9-2Z"
+        />
+        <path
+          fill="currentColor"
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M6.4 6.8h7.8a3.2 3.2 0 0 1 3.2 3.2v7.6a3.2 3.2 0 0 1-3.2 3.2H6.4a3.2 3.2 0 0 1-3.2-3.2V10a3.2 3.2 0 0 1 3.2-3.2Zm1.1 5a.9.9 0 0 0 0 1.8h5.6a.9.9 0 0 0 0-1.8H7.5Zm0 3.5a.9.9 0 0 0 0 1.8h3.4a.9.9 0 0 0 0-1.8H7.5Z"
         />
       </SvgBase>
     );
   }
   return (
     <SvgBase {...props}>
+      <rect x="3.5" y="7" width="13.5" height="13.5" rx="3.2" stroke="currentColor" strokeWidth={strokeWidth} />
       <path
-        d="M3.4 6.6C3.4 5.72 4.12 5 5 5H9.1C10.7 5 12 6.3 12 7.9V19C11.2 18.2 10.1 17.7 8.9 17.7H5C4.12 17.7 3.4 16.98 3.4 16.1V6.6Z"
+        d="M7.5 6.8V5.9C7.5 4.46 8.66 3.3 10.1 3.3H17.3C19.07 3.3 20.5 4.73 20.5 6.5V13.7C20.5 15.14 19.34 16.3 17.9 16.3H17"
         stroke="currentColor"
         strokeWidth={strokeWidth}
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M20.6 6.6C20.6 5.72 19.88 5 19 5H14.9C13.3 5 12 6.3 12 7.9V19C12.8 18.2 13.9 17.7 15.1 17.7H19C19.88 17.7 20.6 16.98 20.6 16.1V6.6Z"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        strokeLinejoin="round"
-      />
+      <path d="M7.3 12.2H13.2M7.3 15.3H11" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </SvgBase>
   );
 }

@@ -66,7 +66,7 @@ import {
   BookmarkMarkIcon,
   BooksIcon,
   InfoCircleIcon,
-  NavCompassIcon,
+  NavExploreIcon,
   NavHomeIcon,
   NavPracticeIcon,
   NavProfileIcon,
@@ -193,7 +193,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.16.1";
+const SETTINGS_VERSION = "6.17.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -761,6 +761,8 @@ function Index() {
   const streakShownThisRun = useRef(false);
   const goalCompletionShownFor = useRef("");
   const lastHapticFeedIndex = useRef(0);
+  const feedScrollRafRef = useRef<number | null>(null);
+  const pageScrollRafRef = useRef<number | null>(null);
   const notificationScheduleKey = useRef("");
   const dailySourceRequestRef = useRef("");
   const categorySourceRequestRef = useRef("");
@@ -1345,28 +1347,24 @@ function Index() {
       setShowScrollTop(false);
       return;
     }
-    const updateVisibility = () => setShowScrollTop(scrollElement.scrollTop > 560);
+    const updateVisibility = () => {
+      if (pageScrollRafRef.current !== null) return;
+      pageScrollRafRef.current = window.requestAnimationFrame(() => {
+        pageScrollRafRef.current = null;
+        const shouldShow = scrollElement.scrollTop > 560;
+        setShowScrollTop((prev) => (prev === shouldShow ? prev : shouldShow));
+      });
+    };
     scrollElement.addEventListener("scroll", updateVisibility, { passive: true });
-    updateVisibility();
-    return () => scrollElement.removeEventListener("scroll", updateVisibility);
+    setShowScrollTop(scrollElement.scrollTop > 560);
+    return () => {
+      scrollElement.removeEventListener("scroll", updateVisibility);
+      if (pageScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(pageScrollRafRef.current);
+        pageScrollRafRef.current = null;
+      }
+    };
   }, [tab, profileView, activeQuiz, ready, splashDone, onboarded]);
-
-  useEffect(() => {
-    const main = mainContentRef.current;
-    if (!main || !ready || !splashDone || !onboarded) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (typeof main.animate === "function") {
-      const anim = main.animate(
-        [
-          { opacity: 0.94, transform: "translate3d(0, 3px, 0)" },
-          { opacity: 1, transform: "translate3d(0, 0, 0)" },
-        ],
-        { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "none" },
-      );
-      return () => anim.cancel();
-    }
-    return undefined;
-  }, [tab, ready, splashDone, onboarded, profileView]);
 
   useEffect(() => {
     if (tutorial) {
@@ -1422,6 +1420,8 @@ function Index() {
   useEffect(() => () => {
     if (saveHoldTimer.current !== null) window.clearTimeout(saveHoldTimer.current);
     if (saveBurstTimerRef.current !== null) window.clearTimeout(saveBurstTimerRef.current);
+    if (feedScrollRafRef.current !== null) window.cancelAnimationFrame(feedScrollRafRef.current);
+    if (pageScrollRafRef.current !== null) window.cancelAnimationFrame(pageScrollRafRef.current);
     if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
     if (toastExitTimerRef.current !== null) window.clearTimeout(toastExitTimerRef.current);
     if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
@@ -2051,15 +2051,20 @@ function Index() {
   }
 
   function handleFeedScroll() {
-    const feed = feedScroll.current;
-    if (!feed || feed.clientHeight === 0) return;
-    const index = Math.max(0, Math.min(reelWords.length - 1, Math.round(feed.scrollTop / feed.clientHeight)));
-    if (index !== lastHapticFeedIndex.current) { lastHapticFeedIndex.current = index; }
-    setFeedIndex(index);
-    const word = reelWords[index];
-    // Older Android WebViews may not support IntersectionObserver; keep a
-    // scroll-based fallback for those devices.
-    if (word && typeof IntersectionObserver === "undefined") recordReelWordView(word);
+    if (feedScrollRafRef.current !== null) return;
+    feedScrollRafRef.current = window.requestAnimationFrame(() => {
+      feedScrollRafRef.current = null;
+      const feed = feedScroll.current;
+      if (!feed || feed.clientHeight === 0) return;
+      const index = Math.max(0, Math.min(reelWords.length - 1, Math.round(feed.scrollTop / feed.clientHeight)));
+      if (index === lastHapticFeedIndex.current) return;
+      lastHapticFeedIndex.current = index;
+      setFeedIndex(index);
+      const word = reelWords[index];
+      // Older Android WebViews may not support IntersectionObserver; keep a
+      // scroll-based fallback for those devices.
+      if (word && typeof IntersectionObserver === "undefined") recordReelWordView(word);
+    });
   }
 
   // Restore the exact word where the learner left off today, without any scroll animation.
@@ -5266,10 +5271,10 @@ function Index() {
       <div className="worldly-nav-track" ref={navTrackRef}>
         <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
         {(["Home", "Explore", "Practice", "Profile"] as MainTab[]).map((item) => {
-          const Icon = item === "Home" ? NavHomeIcon : item === "Explore" ? NavCompassIcon : item === "Practice" ? NavPracticeIcon : NavProfileIcon;
+          const Icon = item === "Home" ? NavHomeIcon : item === "Explore" ? NavExploreIcon : item === "Practice" ? NavPracticeIcon : NavProfileIcon;
           const active = tab === item;
           return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
-            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={21} filled={active} strokeWidth={1.75} /></span>
+            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={23} filled={active} strokeWidth={1.85} /></span>
           </button>;
         })}
       </div>

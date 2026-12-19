@@ -53,7 +53,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WordlyUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
 
-        int brandPurple = Color.parseColor("#111015");
+        int brandPurple = Color.parseColor("#090909");
         getWindow().setBackgroundDrawable(new ColorDrawable(brandPurple));
 
         if (getBridge() != null && getBridge().getWebView() != null) {
@@ -120,6 +120,9 @@ public class MainActivity extends BridgeActivity {
         settings.setDatabaseEnabled(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
+        mainWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        mainWebView.setVerticalScrollBarEnabled(false);
+        mainWebView.setHorizontalScrollBarEnabled(false);
 
         String cleanUserAgent = cleanWebViewUserAgent(settings.getUserAgentString());
         settings.setUserAgentString(cleanUserAgent);
