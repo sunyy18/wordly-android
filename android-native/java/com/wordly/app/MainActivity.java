@@ -51,6 +51,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WordlyWidgetPlugin.class);
         registerPlugin(WordlyUpdaterPlugin.class);
+        registerPlugin(WordlySpeechPlugin.class);
         super.onCreate(savedInstanceState);
 
         int brandPurple = Color.parseColor("#090909");
@@ -120,6 +121,7 @@ public class MainActivity extends BridgeActivity {
         settings.setDatabaseEnabled(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         mainWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         mainWebView.setVerticalScrollBarEnabled(false);
         mainWebView.setHorizontalScrollBarEnabled(false);

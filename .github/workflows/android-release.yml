@@ -77,7 +77,7 @@ jobs:
           WORDLY_UPLOAD_KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
 
       - name: Build signed APK
-        run: cd android && ./gradlew --no-daemon assembleRelease
+        run: cd android && ./gradlew --no-daemon assembleRelease bundleRelease
         env:
           WORDLY_UPLOAD_KEYSTORE: ${{ runner.temp }}/wordly-upload-key.jks
           WORDLY_UPLOAD_STORE_PASSWORD: ${{ secrets.WORDLY_UPLOAD_STORE_PASSWORD }}
@@ -85,7 +85,9 @@ jobs:
           WORDLY_UPLOAD_KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
 
       - name: Prepare stable APK filename
-        run: cp android/app/build/outputs/apk/release/app-release.apk wordly-release.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk wordly-release.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab wordly-release.aab
 
       - name: Create update manifest
         id: release_meta
@@ -122,6 +124,7 @@ version_code=${versionCode}
           target_commitish: ${{ github.sha }}
           files: |
             wordly-release.apk
+            wordly-release.aab
             android-update.json
           make_latest: true
           generate_release_notes: true

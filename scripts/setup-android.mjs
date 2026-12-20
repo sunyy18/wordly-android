@@ -48,6 +48,11 @@ await mkdir(javaTarget, { recursive: true });
 await mkdir(resTarget, { recursive: true });
 await cp(javaSource, javaTarget, { recursive: true, force: true });
 await cp(resSource, resTarget, { recursive: true, force: true });
+const proguardSource = path.join(root, "android-native", "proguard-rules.pro");
+const proguardTarget = path.join(androidRoot, "app", "proguard-rules.pro");
+if (await exists(proguardSource)) {
+  await cp(proguardSource, proguardTarget, { force: true });
+}
 
 let manifest = await readFile(manifestPath, "utf8");
 function addPermission(permission) {
@@ -57,6 +62,24 @@ function addPermission(permission) {
 addPermission("android.permission.POST_NOTIFICATIONS");
 addPermission("android.permission.REQUEST_INSTALL_PACKAGES");
 addPermission("android.permission.RECEIVE_BOOT_COMPLETED");
+addPermission("android.permission.RECORD_AUDIO");
+
+// Android 11+ package visibility queries so native TextToSpeech & SpeechRecognizer engines are discoverable.
+const speechQueries = [
+  "android.intent.action.TTS_SERVICE",
+  "android.speech.RecognitionService",
+];
+const missingSpeechIntents = speechQueries
+  .filter((action) => !manifest.includes(action))
+  .map((action) => `        <intent>\n            <action android:name="${action}" />\n        </intent>`)
+  .join("\n");
+if (missingSpeechIntents) {
+  if (manifest.includes("</queries>")) {
+    manifest = manifest.replace("</queries>", `${missingSpeechIntents}\n    </queries>`);
+  } else {
+    manifest = manifest.replace("</manifest>", `    <queries>\n${missingSpeechIntents}\n    </queries>\n</manifest>`);
+  }
+}
 
 const widgetReceiver = 'android:name="com.wordly.app.WordlyWidgetProvider"';
 if (!manifest.includes(widgetReceiver)) {
@@ -177,6 +200,17 @@ if (await exists(gradlePath)) {
   let gradle = await readFile(gradlePath, "utf8");
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
   gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "${versionName}"`);
+
+  // Enable Android R8 full code shrinking, obfuscation, and resource shrinking for release builds
+  // using proguard-android-optimize.txt (Google Play DEX optimization compliant).
+  gradle = gradle.replace(/getDefaultProguardFile\(['"]proguard-android\.txt['"]\)/g, "getDefaultProguardFile('proguard-android-optimize.txt')");
+  gradle = gradle.replace(
+    /(release\s*\{[\s\S]*?)(minifyEnabled\s+false)/,
+    "$1minifyEnabled true\n            shrinkResources true"
+  );
+  if (!/shrinkResources\s+true/.test(gradle) && /minifyEnabled\s+true/.test(gradle)) {
+    gradle = gradle.replace(/minifyEnabled\s+true/, "minifyEnabled true\n            shrinkResources true");
+  }
 
   // Configure a release signing block only when a private signing key is supplied by CI.
   // Local setup remains usable without exposing or inventing a signing key.

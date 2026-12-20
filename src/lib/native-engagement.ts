@@ -29,7 +29,15 @@ interface WordlyWidgetPlugin {
   updateWidget(options: NativeWidgetUpdate): Promise<{ updated: boolean }>;
 }
 
+export interface WordlySpeechPlugin {
+  speak(options: { text: string; rate?: number; lang?: string }): Promise<{ spoken: boolean; interrupted?: boolean }>;
+  stopSpeaking(): Promise<{ stopped: boolean }>;
+  startListening(options?: { lang?: string }): Promise<{ transcript: string; matches?: string[]; cancelled?: boolean }>;
+  stopListening(): Promise<{ stopped: boolean }>;
+}
+
 export const WordlyWidget = registerPlugin<WordlyWidgetPlugin>("WordlyWidget");
+export const WordlySpeech = registerPlugin<WordlySpeechPlugin>("WordlySpeech");
 export const isNativeWordly = () => Capacitor.isNativePlatform();
 
 export async function syncNativeSystemBars(isDark: boolean): Promise<void> {

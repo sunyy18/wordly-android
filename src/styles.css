@@ -26,8 +26,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-display: 'Nunito', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Nunito', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-display: 'Nunito Variable', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Nunito Variable', 'Nunito', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
 }
 
 /* ==========================================================================
@@ -40,7 +40,7 @@
   --wl-r-sm: 14px;
   --wl-r-md: 22px;
   --wl-r-lg: 28px;
-  --font-brand: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-brand: 'Fredoka Variable', 'Fredoka', 'Nunito Variable', 'Nunito', system-ui, sans-serif;
   --wl-gap-xs: 6px;
   --wl-gap-sm: 10px;
   --wl-gap-md: 14px;
@@ -93,9 +93,9 @@
   --worldly-accent-highlight: #111111;
   --worldly-accent-foreground: #ffffff;
   --worldly-reel-bg: #f6f6f6;
-  --worldly-word-font: 'Nunito', system-ui, -apple-system, sans-serif;
-  --font-display: 'Nunito', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Nunito', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --worldly-word-font: 'Nunito Variable', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-display: 'Nunito Variable', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Nunito Variable', 'Nunito', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
 
   --wl-ok-bg: #e7f2ec;
   --wl-ok-border: #2f6f4e;
@@ -4336,4 +4336,319 @@ html.dark .worldly-quiz-option[data-state="incorrect"] .worldly-quiz-option-mark
 .worldly-nav-indicator,
 .worldly-auth-tab-indicator {
   transition-timing-function: cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+/* ==========================================================================
+   18. v6.22.0: ELEVATED FLAGSHIP VISUALS, ARCHITECTURAL DEPTH,
+       EDITORIAL HOME STAGE, LIVE EQUALIZER & ONLINE GATE
+   ========================================================================== */
+
+/* 18a. Tactile Physical Surface Elevation (Light neutral lift + Dark/OLED crisp top bevel) */
+html:not(.dark) .worldly-tonal-group,
+html:not(.dark) .worldly-tonal-tile,
+html:not(.dark) .worldly-practice-hero,
+html:not(.dark) .worldly-profile-hero-v2,
+html:not(.dark) .worldly-rhythm-card,
+html:not(.dark) .worldly-wotd-editorial,
+html:not(.dark) .worldly-compare-v2-composer,
+html:not(.dark) .worldly-compare-v2-card,
+html:not(.dark) .worldly-compare-popular-card,
+html:not(.dark) .worldly-journal-v3-card,
+html:not(.dark) .worldly-journal-v3-empty,
+html:not(.dark) .worldly-levels-showcase,
+html:not(.dark) .worldly-ms-medal,
+html:not(.dark) .worldly-ms-grid-card,
+html:not(.dark) .worldly-custom-accordion,
+html:not(.dark) .worldly-quiz-prompt-card,
+html:not(.dark) .worldly-speaking-card,
+html:not(.dark) .worldly-review-card {
+  border-color: rgb(17 17 17 / 7%);
+  box-shadow: 0 1px 2px rgb(17 17 17 / 4%), 0 8px 24px rgb(17 17 17 / 3%);
+}
+html.dark .worldly-tonal-group,
+html.dark .worldly-tonal-tile,
+html.dark .worldly-practice-hero,
+html.dark .worldly-profile-hero-v2,
+html.dark .worldly-rhythm-card,
+html.dark .worldly-wotd-editorial,
+html.dark .worldly-compare-v2-composer,
+html.dark .worldly-compare-v2-card,
+html.dark .worldly-compare-popular-card,
+html.dark .worldly-journal-v3-card,
+html.dark .worldly-journal-v3-empty,
+html.dark .worldly-levels-showcase,
+html.dark .worldly-ms-medal,
+html.dark .worldly-ms-grid-card,
+html.dark .worldly-custom-accordion,
+html.dark .worldly-quiz-prompt-card,
+html.dark .worldly-speaking-card,
+html.dark .worldly-review-card {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 4px 16px rgb(0 0 0 / 24%);
+}
+
+/* 18b. Elevated Home Reel Editorial Stage */
+.worldly-word-context-line {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.worldly-word {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+.worldly-editorial-quote {
+  position: relative;
+  text-align: left;
+  padding: 14px 16px 14px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--wl-hairline);
+  border-left: 3px solid var(--primary);
+  background: color-mix(in oklab, var(--card) 72%, var(--secondary));
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.5;
+}
+html.dark .worldly-editorial-quote {
+  background: rgb(255 255 255 / 4.5%);
+  border-color: rgb(255 255 255 / 8%);
+  border-left-color: var(--primary);
+}
+.worldly-rel-token {
+  min-height: 31px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  transition: transform 0.14s var(--wl-ease), background-color 0.16s ease, border-color 0.16s ease;
+}
+.worldly-rel-token:active {
+  transform: scale(0.94);
+  background: var(--secondary);
+}
+.worldly-primary-word-action,
+.worldly-learned-action {
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 10%);
+}
+html.dark .worldly-primary-word-action,
+html.dark .worldly-learned-action {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 8px 22px rgb(0 0 0 / 45%);
+}
+.worldly-inline-listen,
+.worldly-inline-slow {
+  height: 36px;
+  font-weight: 700;
+}
+.worldly-inline-listen {
+  width: 36px;
+}
+
+/* 18c. Elevated Explore Word-of-the-Day Feature Card */
+.worldly-wotd-editorial {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px;
+  border-radius: 24px;
+  gap: 8px;
+}
+.worldly-wotd-editorial::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2.5px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 35%, transparent));
+  opacity: 0.9;
+}
+.worldly-wotd-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.worldly-wotd-word {
+  font-size: clamp(30px, 8vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.worldly-wotd-play {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--wl-hairline);
+}
+
+/* 18d. Elevated Practice, Profile & Bottom Nav Capsule Craft */
+.worldly-practice-hero {
+  padding: 22px 20px;
+  border-radius: 24px;
+}
+.worldly-profile-hero-v2 {
+  padding: 22px 20px;
+  border-radius: 24px;
+}
+.worldly-tonal-tile {
+  padding: 18px 16px;
+  gap: 8px;
+}
+.worldly-tonal-tile .worldly-mono-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  border: 1px solid var(--wl-hairline);
+}
+.worldly-week-bar-wrap span.is-today {
+  box-shadow: 0 3px 12px color-mix(in oklab, var(--primary) 34%, transparent);
+}
+.worldly-nav-track {
+  border-color: var(--wl-elevated-border);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 10%), inset 0 1px 0 rgb(255 255 255 / 70%);
+}
+html.dark .worldly-nav-track {
+  background: #141418;
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 60%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+html.dark.oled .worldly-nav-track {
+  background: #0d0d11;
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 85%), inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.worldly-nav-indicator {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+html.dark .worldly-nav-indicator {
+  background: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+.worldly-nav-icon {
+  transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.worldly-nav-icon.is-active {
+  transform: scale(1.06);
+}
+
+/* 18e. Live 3-bar audio equalizer inside Home Listen button when speaking */
+.worldly-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.5px;
+  width: 15px;
+  height: 14px;
+}
+.worldly-eq-bars i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  transform-origin: bottom center;
+  animation: wl-eq-bounce 0.68s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.worldly-eq-bars i:nth-child(1) { animation-delay: 0s; }
+.worldly-eq-bars i:nth-child(2) { animation-delay: 0.18s; }
+.worldly-eq-bars i:nth-child(3) { animation-delay: 0.34s; }
+@keyframes wl-eq-bounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+/* 18f. Online-Required Flagship Offline Gate */
+.worldly-offline-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 650;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+  background: var(--background);
+  color: var(--foreground);
+  animation: wl-fade-in 0.22s ease both;
+}
+.worldly-offline-card {
+  width: min(100%, 364px);
+  padding: 30px 24px 24px;
+  border-radius: 28px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 12%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 18px;
+  animation: wl-card-open 0.26s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+html.dark .worldly-offline-card {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 22px 54px rgb(0 0 0 / 55%);
+}
+.worldly-offline-brand {
+  font-family: var(--font-brand);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--foreground);
+}
+.worldly-offline-emblem {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 22px;
+  background: var(--secondary);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+}
+.worldly-offline-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 26px;
+  border: 1.5px solid color-mix(in oklab, var(--primary) 34%, transparent);
+  animation: wl-offline-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes wl-offline-pulse {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  70% { transform: scale(1.12); opacity: 0; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+.worldly-offline-copy {
+  display: grid;
+  gap: 6px;
+}
+.worldly-offline-copy h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.worldly-offline-copy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 28ch;
+}
+.worldly-offline-status {
+  margin: -4px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--foreground);
+  animation: wl-banner-in 0.2s var(--wl-ease) both;
 }

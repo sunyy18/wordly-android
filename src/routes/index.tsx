@@ -94,6 +94,7 @@ import { getDailyKnownWordIds, getDailyViewedWordIds } from "@/lib/daily-goal";
 import { getWordUsageDetails } from "@/lib/word-learning-details";
 import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
+import { OfflineGate } from "@/components/OfflineGate";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
 import { AppUpdatePrompt, SplashScreen, StartingGuide } from "@/components/AppGuide";
@@ -125,7 +126,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
+import { isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlySpeech, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -193,7 +194,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.20.0";
+const SETTINGS_VERSION = "6.22.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -319,11 +320,11 @@ const THEME_COMBOS: {
   { id: "forest-olive", label: "Arctic Sage", note: "Crisp sage", tone: "cool", bg: "forest-olive", accent: "forest-olive", bgSwatch: "#F2F6F2", darkBgSwatch: "#101511", oledBgSwatch: "#080D09", accentSwatch: "#4B6B4F", darkAccentSwatch: "#86C48D", oledAccentSwatch: "#96E09F" },
 ];
 const FONT_STYLES = [
-  { id: "rounded", label: "Rounded", display: "'Nunito', system-ui, sans-serif", body: "'Nunito', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Nunito', system-ui, sans-serif", sample: "Aa" },
-  { id: "editorial", label: "Editorial", display: "'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Newsreader', Georgia, 'Times New Roman', serif", sample: "Aa" },
-  { id: "modern", label: "Modern", display: "'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Plus Jakarta Sans', system-ui, sans-serif", sample: "Aa" },
-  { id: "classic", label: "Classic", display: "'Newsreader', Georgia, serif", body: "'Nunito', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Palatino Linotype', 'Book Antiqua', Georgia, serif", sample: "Aa" },
-  { id: "clean", label: "System", display: "system-ui, -apple-system, sans-serif", body: "system-ui, 'Noto Sans Devanagari', sans-serif", word: "system-ui, -apple-system, sans-serif", sample: "Aa" },
+  { id: "rounded", label: "Rounded", display: "'Nunito Variable', 'Nunito', system-ui, sans-serif", body: "'Nunito Variable', 'Nunito', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Nunito Variable', 'Nunito', system-ui, sans-serif", sample: "Aa" },
+  { id: "editorial", label: "Editorial", display: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif", sample: "Aa" },
+  { id: "modern", label: "Modern", display: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif", body: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif", sample: "Aa" },
+  { id: "classic", label: "Classic", display: "'Newsreader Variable', 'Newsreader', Georgia, serif", body: "'Nunito Variable', 'Nunito', 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif", word: "'Palatino Linotype', 'Book Antiqua', 'Newsreader Variable', Georgia, serif", sample: "Aa" },
+  { id: "clean", label: "System", display: "system-ui, -apple-system, sans-serif", body: "system-ui, 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', sans-serif", word: "system-ui, -apple-system, sans-serif", sample: "Aa" },
 ];
 const CATEGORY_TONE_LABEL: Record<string, string> = {
   "Everyday English": "Daily · Natural",
@@ -645,6 +646,7 @@ function Index() {
   const [goalCounterVisible, setGoalCounterVisible] = useState(true);
   const [dailyGoalCompleteOpen, setDailyGoalCompleteOpen] = useState(false);
   const [networkNotice, setNetworkNotice] = useState<"connected" | "disconnected" | null>(null);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine !== false));
   const [networkLeaving, setNetworkLeaving] = useState(false);
   const exploreSearchInputRef = useRef<HTMLInputElement | null>(null);
   const exploreCatSearchRef = useRef<HTMLInputElement | null>(null);
@@ -701,6 +703,7 @@ function Index() {
   const [customAutofillBusy, setCustomAutofillBusy] = useState(false);
   const [audioPlayingId, setAudioPlayingId] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const speakRequestIdRef = useRef(0);
   const [offlineSaving, setOfflineSaving] = useState(false);
   const [cacheClearing, setCacheClearing] = useState(false);
   const [offlineCategories, setOfflineCategories] = useState<string[]>(VOCABULARY_CATEGORIES.map((category) => category.name));
@@ -764,16 +767,27 @@ function Index() {
   }, []);
 
   useEffect(() => {
+    let savedGuest = false;
+    try {
+      savedGuest = window.localStorage.getItem(GUEST_MODE_KEY) === "yes";
+    } catch {
+      savedGuest = false;
+    }
+    setGuestMode(savedGuest);
+
     if (!auth) {
-      try { setGuestMode(window.localStorage.getItem(GUEST_MODE_KEY) === "yes"); } catch { setGuestMode(false); }
       setAuthUser(null);
       setAuthReady(true);
       return;
     }
-    const authFallbackTimer = window.setTimeout(() => {
-      // Let the local/guest experience render if Firebase auth initialisation stalls.
+    // Returning guest users should enter immediately without waiting for Firebase offline timeout.
+    if (savedGuest) {
       setAuthReady(true);
-    }, 4200);
+    }
+    const authFallbackTimer = window.setTimeout(() => {
+      // Let the local/guest experience render if Firebase auth initialisation stalls offline.
+      setAuthReady(true);
+    }, 1800);
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       window.clearTimeout(authFallbackTimer);
       const nextUserId = nextUser?.uid ?? null;
@@ -982,6 +996,7 @@ function Index() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const showConnectionNotice = (online: boolean) => {
+      setIsOnline(online);
       if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
       setNetworkLeaving(false);
       setNetworkNotice(online ? "connected" : "disconnected");
@@ -996,6 +1011,7 @@ function Index() {
         }, 1700);
       }
     };
+    setIsOnline(window.navigator.onLine !== false);
     if (!window.navigator.onLine) showConnectionNotice(false);
     const handleOnline = () => showConnectionNotice(true);
     const handleOffline = () => showConnectionNotice(false);
@@ -2279,6 +2295,40 @@ function Index() {
 
   function listenForPronunciation() {
     if (typeof window === "undefined") return;
+    const expectedWord = pronunciationWord?.word ?? "";
+    const target = expectedWord.toLowerCase().replace(/[^a-z]/g, "");
+
+    if (isNativeWordly()) {
+      stopSpeechRecognitionSafely();
+      void WordlySpeech.stopSpeaking().catch(() => undefined);
+      setPronunciationListening(true);
+      void WordlySpeech.startListening({ lang: "en-US" }).then((result) => {
+        setPronunciationListening(false);
+        if (result.cancelled) return;
+        const candidates = [
+          ...(Array.isArray(result.matches) ? result.matches : []),
+          result.transcript ?? "",
+        ].map((item) => item.trim()).filter(Boolean);
+        const matchedCandidate = candidates.find((item) => {
+          const clean = item.toLowerCase().replace(/[^a-z]/g, "");
+          return Boolean(target && clean.includes(target));
+        });
+        const bestTranscript = matchedCandidate ?? candidates[0] ?? "";
+        if (!bestTranscript) {
+          showToast("Didn't hear the word clearly. Try again.", "info");
+          return;
+        }
+        setPronunciationTranscript(bestTranscript);
+        if (matchedCandidate) showToast("The word was recognised. Nice work!", "success");
+        else showToast("Try once more, slowly and clearly.", "info");
+      }).catch((err: unknown) => {
+        setPronunciationListening(false);
+        const msg = err instanceof Error && err.message ? err.message : "Voice input couldn't start. Please try again.";
+        showToast(msg, "error");
+      });
+      return;
+    }
+
     type RecognitionResultLike = { 0: { transcript: string } };
     type RecognitionEventLike = { results: ArrayLike<RecognitionResultLike> };
     type RecognitionLike = {
@@ -2290,7 +2340,7 @@ function Index() {
     type RecognitionWindow = Window & { SpeechRecognition?: new () => RecognitionLike; webkitSpeechRecognition?: new () => RecognitionLike };
     const SpeechApi = (window as RecognitionWindow).SpeechRecognition ?? (window as RecognitionWindow).webkitSpeechRecognition;
     if (!SpeechApi) {
-      setToast("Voice input isn't available here. Use Listen or Slow instead.");
+      showToast("Voice input isn't available here. Use Listen or Slow instead.", "info");
       return;
     }
     stopSpeechRecognitionSafely();
@@ -2303,15 +2353,14 @@ function Index() {
     recognition.onresult = (event) => {
       const transcript = event.results[0]?.[0]?.transcript ?? "";
       setPronunciationTranscript(transcript);
-      const target = (pronunciationWord?.word ?? "").toLowerCase().replace(/[^a-z]/g, "");
       const spoken = transcript.toLowerCase().replace(/[^a-z]/g, "");
-      if (target && spoken.includes(target)) setToast("The word was recognised. Nice work!");
-      else setToast("Try once more, slowly and clearly.");
+      if (target && spoken.includes(target)) showToast("The word was recognised. Nice work!", "success");
+      else showToast("Try once more, slowly and clearly.", "info");
     };
     recognition.onerror = () => {
       if (speechRecognitionRef.current === recognition) speechRecognitionRef.current = null;
       setPronunciationListening(false);
-      setToast("Voice input couldn't start. Please try again.");
+      showToast("Voice input couldn't start. Please try again.", "error");
     };
     recognition.onend = () => {
       if (speechRecognitionRef.current === recognition) speechRecognitionRef.current = null;
@@ -2320,7 +2369,7 @@ function Index() {
     try { recognition.start(); } catch {
       if (speechRecognitionRef.current === recognition) speechRecognitionRef.current = null;
       setPronunciationListening(false);
-      setToast("Microphone is already active. Please try again.");
+      showToast("Microphone is already active. Please try again.", "info");
     }
   }
 
@@ -2491,27 +2540,45 @@ function Index() {
     setToast("Collection deleted. Your saved words are unchanged.");
   }
 
-  function speakWithTtsFallback(word: VocabularyWord, rate: number) {
+  function speakWithWebTts(word: VocabularyWord, rate: number, requestId: number) {
     if (typeof window === "undefined" || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      setAudioPlayingId(null);
+      if (speakRequestIdRef.current === requestId) setAudioPlayingId(null);
       showToast("Pronunciation audio isn't available on this device.", "error");
       return;
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(word.word);
     utterance.lang = "en-US";
-    utterance.rate = Math.max(0.55, Math.min(1.05, rate < 0.85 ? rate : 0.9));
+    utterance.rate = Math.max(0.55, Math.min(1.05, rate < 0.85 ? rate : 0.92));
     utterance.pitch = 1;
-    utterance.onend = () => setAudioPlayingId((cur) => cur === word.id ? null : cur);
+    utterance.onend = () => {
+      if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
+    };
     utterance.onerror = () => {
-      setAudioPlayingId((cur) => cur === word.id ? null : cur);
+      if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
       showToast("Couldn't play pronunciation.", "error");
     };
     window.speechSynthesis.speak(utterance);
   }
 
+  function speakWithTtsFallback(word: VocabularyWord, rate: number, requestId: number) {
+    if (speakRequestIdRef.current !== requestId) return;
+    if (isNativeWordly()) {
+      const nativeRate = Math.max(0.55, Math.min(1.15, rate < 0.85 ? rate : 0.94));
+      void WordlySpeech.speak({ text: word.word, rate: nativeRate, lang: "en-US" }).then(() => {
+        if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
+      }).catch(() => {
+        if (speakRequestIdRef.current !== requestId) return;
+        speakWithWebTts(word, rate, requestId);
+      });
+      return;
+    }
+    speakWithWebTts(word, rate, requestId);
+  }
+
   function speakWord(word: VocabularyWord, rate = 1) {
     if (typeof window === "undefined") return;
+    const requestId = ++speakRequestIdRef.current;
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
       audioPlayerRef.current = null;
@@ -2519,11 +2586,21 @@ function Index() {
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
     }
+    if (isNativeWordly()) {
+      void WordlySpeech.stopSpeaking().catch(() => undefined);
+    }
     setAudioPlayingId(word.id);
 
+    // Offline? Use instant on-device Android/browser TTS without waiting on network.
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      speakWithTtsFallback(word, rate, requestId);
+      return;
+    }
+
     void fetchPronunciationAudioUrl(word.word).then((audioUrl) => {
+      if (speakRequestIdRef.current !== requestId) return;
       if (!audioUrl) {
-        speakWithTtsFallback(word, rate);
+        speakWithTtsFallback(word, rate, requestId);
         return;
       }
       try {
@@ -2532,21 +2609,21 @@ function Index() {
         audioPlayerRef.current = audio;
         audio.onended = () => {
           if (audioPlayerRef.current === audio) audioPlayerRef.current = null;
-          setAudioPlayingId((cur) => cur === word.id ? null : cur);
+          if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
         };
         audio.onerror = () => {
           if (audioPlayerRef.current === audio) audioPlayerRef.current = null;
-          speakWithTtsFallback(word, rate);
+          speakWithTtsFallback(word, rate, requestId);
         };
         void audio.play().catch(() => {
           if (audioPlayerRef.current === audio) audioPlayerRef.current = null;
-          speakWithTtsFallback(word, rate);
+          speakWithTtsFallback(word, rate, requestId);
         });
       } catch {
-        speakWithTtsFallback(word, rate);
+        speakWithTtsFallback(word, rate, requestId);
       }
     }).catch(() => {
-      speakWithTtsFallback(word, rate);
+      speakWithTtsFallback(word, rate, requestId);
     });
   }
 
@@ -2762,6 +2839,9 @@ function Index() {
   }
 
   function stopSpeechRecognitionSafely() {
+    if (isNativeWordly()) {
+      void WordlySpeech.stopListening().catch(() => undefined);
+    }
     const recognition = speechRecognitionRef.current;
     // Clear the ref first. Some browser implementations throw InvalidStateError
     // when stop() is called after a recognition session has already ended.
@@ -3353,7 +3433,7 @@ function Index() {
               {app.preferences.pronunciation && <div className="worldly-pronunciation-row worldly-inline-audio-row">
                 {word.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
                 <button type="button" className={`worldly-inline-listen ${audioPlayingId === word.id ? "is-playing" : ""}`} title="Listen" aria-label={`Play pronunciation for ${word.word}`} onClick={() => speakWord(word, 1)}>
-                  <Volume2 size={17} strokeWidth={2.1} />
+                  {audioPlayingId === word.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={17} strokeWidth={2.1} />}
                 </button>
                 <button type="button" className="worldly-inline-slow" title="Slow speed" aria-label={`Play slow pronunciation for ${word.word}`} onClick={() => speakWord(word, 0.7)}>
                   0.7×
@@ -5206,7 +5286,26 @@ function Index() {
     setAppUpdateAvailable(false);
   };
 
-  if (!splashDone || !ready || !authReady || (authUser && !accountDataLoaded)) return <SplashScreen />;
+  if (!splashDone || !ready || !authReady || ((authUser || guestMode) && !accountDataLoaded)) return <SplashScreen />;
+
+  if (!isOnline) {
+    return (
+      <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"}>
+        <OfflineGate
+          onRetry={async () => {
+            const connected = typeof navigator === "undefined" ? true : navigator.onLine !== false;
+            if (!connected) {
+              setIsOnline(false);
+              return false;
+            }
+            setIsOnline(true);
+            setNetworkNotice("connected");
+            return true;
+          }}
+        />
+      </div>
+    );
+  }
 
   if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"}>
     <AuthScreen
