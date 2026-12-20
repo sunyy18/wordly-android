@@ -981,9 +981,26 @@ html.dark .worldly-conversation-progress-track {
   background: #090909;
   color: #f5f5f5;
 }
-.worldly-splash-center {
+.worldly-splash-stage {
+  position: relative;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-items: center;
+  gap: 10px;
+}
+.worldly-splash-halo {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 22%);
+  background: radial-gradient(circle, rgb(255 255 255 / 12%) 0%, transparent 66%);
+  pointer-events: none;
+  animation: wl-splash-halo 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-splash-word-reveal {
+  overflow: hidden;
+  padding: 6px 4px 8px;
 }
 .worldly-splash-word {
   margin: 0;
@@ -997,15 +1014,16 @@ html.dark .worldly-conversation-progress-track {
 }
 .worldly-splash-word-text {
   display: inline-block;
-  background: linear-gradient(110deg, #ffffff 36%, rgb(255 255 255 / 48%) 50%, #ffffff 64%);
-  background-size: 240% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation:
-    wl-splash-focus-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) both,
-    wl-splash-sheen 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  color: #ffffff;
+  animation: wl-splash-curtain-rise 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+.worldly-splash-horizon {
+  width: 64px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 85%), transparent);
+  transform-origin: center;
+  animation: wl-splash-horizon 0.64s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .worldly-splash-bottom-sub {
   position: fixed;
@@ -2546,8 +2564,9 @@ html.dark .worldly-account-danger { color: #d89b93; }
 @keyframes worldly-auth-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes worldly-auth-content-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes wl-splash-veil-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes wl-splash-focus-in { 0% { opacity: 0; filter: blur(10px); letter-spacing: 0.14em; transform: scale(1.08); } 100% { opacity: 1; filter: blur(0); letter-spacing: -0.02em; transform: scale(1); } }
-@keyframes wl-splash-sheen { 0% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+@keyframes wl-splash-halo { 0% { opacity: 0; transform: scale(0.42); } 45% { opacity: 0.85; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.32); } }
+@keyframes wl-splash-curtain-rise { 0% { opacity: 0; transform: translate3d(0, 108%, 0) scale(0.94); clip-path: inset(0 0 100% 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0); } }
+@keyframes wl-splash-horizon { 0% { opacity: 0; transform: scaleX(0); } 45% { opacity: 1; transform: scaleX(1.15); } 100% { opacity: 0; transform: scaleX(0.6); } }
 @keyframes wl-splash-bottom-in { 0% { opacity: 0; transform: translate3d(0, 14px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes wordly-brand-lift { 0% { transform: translate3d(0, 32vh, 0) scale(1.36); color: #ffffff; opacity: 1; } 45% { color: #ffffff; } 100% { transform: translate3d(0, 0, 0) scale(1); color: var(--foreground); opacity: 1; } }
 @keyframes wordly-auth-reveal-in { 0% { opacity: 0; transform: translate3d(0, 22px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -4061,4 +4080,260 @@ html.dark .worldly-quiz-option[data-state="incorrect"] .worldly-quiz-option-mark
   0% { transform: scale(0.985); }
   50% { transform: scale(1.008); }
   100% { transform: scale(1); }
+}
+/* ==========================================================================
+   17. v6.20.0: CONTINUE-STYLE OPTION TAP, CUSTOMISATION TONE FILTER,
+       LUMINOUS OLED VISUALS, FIXED MILESTONES SHEET, CRISP QUIZ & FLUIDITY
+   ========================================================================== */
+
+/* 2. Option buttons use the EXACT same press + diagonal light sweep animation as Continue */
+.worldly-onboard-choice,
+.worldly-onboarding-app .worldly-option-card {
+  position: relative;
+  overflow: hidden;
+  animation: none;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.18s ease, box-shadow 0.2s ease, filter 0.14s ease;
+}
+.worldly-onboard-choice::after,
+.worldly-onboarding-app .worldly-option-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgb(255 255 255 / 32%) 50%, transparent 78%);
+  transform: translate3d(-120%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.worldly-onboard-choice[aria-pressed="true"],
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"] {
+  background: var(--primary);
+  border: 1.5px solid var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--primary) 26%, transparent);
+  animation: none;
+}
+.worldly-onboard-choice:active,
+.worldly-onboard-choice.is-tapping,
+.worldly-onboarding-app .worldly-option-card:active,
+.worldly-onboarding-app .worldly-option-card.is-tapping {
+  transform: translate3d(0, 2px, 0) scale(0.954);
+  filter: brightness(0.92);
+  box-shadow: inset 0 2px 10px rgb(0 0 0 / 20%);
+}
+.worldly-onboard-choice:active::after,
+.worldly-onboard-choice.is-tapping::after,
+.worldly-onboarding-app .worldly-option-card:active::after,
+.worldly-onboarding-app .worldly-option-card.is-tapping::after {
+  opacity: 1;
+  animation: wl-cta-sweep 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 3. Customisation Bold / Warm / Cool filter bar & crisp modern swatches */
+.worldly-tone-filter-bar {
+  margin-bottom: 12px;
+  border-radius: 999px;
+}
+.worldly-tone-filter-bar.is-cols-4 {
+  border-radius: 999px;
+}
+.worldly-tone-filter-bar.is-cols-4 > .worldly-seg-indicator {
+  border-radius: 999px;
+}
+.worldly-tone-filter-bar > button {
+  min-height: 34px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.worldly-edition-grid,
+.worldly-background-swatches,
+.worldly-accent-swatches {
+  contain: layout style;
+  animation: wl-view-in 0.18s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-background-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.worldly-bg-swatch-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(255 255 255 / 45%);
+}
+.worldly-swatch-option.is-active,
+.worldly-accent-option.is-active {
+  border: 1.5px solid var(--primary);
+  background: var(--card);
+}
+
+/* 4. Luminous, High-Craft OLED Visuals (crisp separation + vibrant glowing focal accents) */
+html.dark.oled .worldly-tonal-group,
+html.dark.oled .worldly-tonal-tile,
+html.dark.oled .worldly-setting-row,
+html.dark.oled .worldly-settings-row,
+html.dark.oled .worldly-custom-accordion,
+html.dark.oled .worldly-practice-hero,
+html.dark.oled .worldly-profile-hero-v2,
+html.dark.oled .worldly-rhythm-card,
+html.dark.oled .worldly-wotd-editorial,
+html.dark.oled .worldly-compare-v2-composer,
+html.dark.oled .worldly-compare-v2-card,
+html.dark.oled .worldly-compare-popular-card,
+html.dark.oled .worldly-journal-v3-card,
+html.dark.oled .worldly-journal-v3-empty,
+html.dark.oled .worldly-levels-showcase,
+html.dark.oled .worldly-ms-medal,
+html.dark.oled .worldly-ms-grid-card {
+  background: #0d0d10;
+  border-color: rgb(255 255 255 / 11%);
+}
+html.dark.oled .worldly-ink-cta,
+html.dark.oled .worldly-auth-submit,
+html.dark.oled .worldly-onboard-next,
+html.dark.oled .worldly-streak-cta,
+html.dark.oled .worldly-journal-v3-new-pill {
+  box-shadow: 0 6px 24px color-mix(in oklab, var(--primary) 30%, transparent);
+}
+html.dark.oled .worldly-nav-track {
+  background: #0e0e12;
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 82%);
+}
+html.dark.oled .worldly-nav-icon.is-active {
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 55%, transparent));
+}
+html.dark.oled .worldly-home-streak {
+  background: #0f0f14;
+  border-color: color-mix(in oklab, var(--primary) 42%, rgb(255 255 255 / 12%));
+  box-shadow: 0 0 18px color-mix(in oklab, var(--primary) 24%, transparent);
+}
+html.dark.oled .worldly-ring-fill {
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 55%, transparent));
+}
+html.dark.oled .worldly-xp-segments span.is-filled {
+  box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 45%, transparent);
+}
+html.dark.oled .worldly-home-feed {
+  background: radial-gradient(circle at 50% 34%, color-mix(in oklab, var(--primary) 9%, var(--worldly-reel-bg)) 0%, var(--worldly-reel-bg) 68%);
+}
+
+/* 6. Fixed-Position Milestones Sheet (header + summary + tabs pinned, NEVER drops down when switching tabs!) */
+.worldly-milestones-sheet {
+  height: 78dvh;
+  max-height: 86dvh;
+}
+.worldly-ms-pinned-head {
+  display: grid;
+  gap: 12px;
+}
+.worldly-ms-pinned-head .worldly-ms-vault-summary {
+  margin: 0;
+}
+.worldly-ms-pinned-head .worldly-ms-filter-tabs {
+  margin: 0;
+}
+
+/* 7. Razor-Sharp, Non-Blurry Glowing Green & Red Quiz Options (fixes button:disabled opacity: 0.5 bug!) */
+.worldly-quiz-option {
+  transition: transform 0.14s cubic-bezier(0.2, 0.85, 0.25, 1), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, box-shadow 0.2s ease;
+}
+.worldly-quiz-option:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.worldly-quiz-option[data-state="correct"],
+.worldly-quiz-option[data-state="correct"]:disabled {
+  opacity: 1;
+  background: #dcfce7;
+  border: 2px solid #16a34a;
+  color: #14532d;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgb(22 163 74 / 18%), 0 4px 16px rgb(22 163 74 / 28%);
+  animation: wl-quiz-glow-ok 0.24s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-quiz-option[data-state="correct"] .worldly-quiz-letter {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: none;
+}
+.worldly-quiz-option[data-state="correct"] .worldly-quiz-option-mark {
+  color: #15803d;
+}
+html.dark .worldly-quiz-option[data-state="correct"],
+html.dark .worldly-quiz-option[data-state="correct"]:disabled {
+  opacity: 1;
+  background: #0c2c1b;
+  border: 2px solid #22c55e;
+  color: #dcfce7;
+  box-shadow: 0 0 0 2px rgb(34 197 94 / 24%), 0 0 18px rgb(34 197 94 / 42%);
+}
+html.dark.oled .worldly-quiz-option[data-state="correct"],
+html.dark.oled .worldly-quiz-option[data-state="correct"]:disabled {
+  background: #072617;
+  border-color: #2ee89b;
+  color: #ecfdf5;
+  box-shadow: 0 0 0 2px rgb(46 232 155 / 26%), 0 0 20px rgb(46 232 155 / 46%);
+}
+html.dark .worldly-quiz-option[data-state="correct"] .worldly-quiz-letter {
+  background: #22c55e;
+  color: #052e16;
+}
+html.dark .worldly-quiz-option[data-state="correct"] .worldly-quiz-option-mark {
+  color: #4ade80;
+}
+
+.worldly-quiz-option[data-state="incorrect"],
+.worldly-quiz-option[data-state="incorrect"]:disabled {
+  opacity: 1;
+  background: #fee2e2;
+  border: 2px solid #dc2626;
+  color: #7f1d1d;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgb(220 38 38 / 18%), 0 4px 16px rgb(220 38 38 / 28%);
+  animation: wl-quiz-glow-err 0.24s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-quiz-option[data-state="incorrect"] .worldly-quiz-letter {
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: none;
+}
+.worldly-quiz-option[data-state="incorrect"] .worldly-quiz-option-mark {
+  color: #b91c1c;
+}
+html.dark .worldly-quiz-option[data-state="incorrect"],
+html.dark .worldly-quiz-option[data-state="incorrect"]:disabled {
+  opacity: 1;
+  background: #2e1014;
+  border: 2px solid #ef4444;
+  color: #fee2e2;
+  box-shadow: 0 0 0 2px rgb(239 68 68 / 24%), 0 0 18px rgb(239 68 68 / 42%);
+}
+html.dark.oled .worldly-quiz-option[data-state="incorrect"],
+html.dark.oled .worldly-quiz-option[data-state="incorrect"]:disabled {
+  background: #290a10;
+  border-color: #ff4d6d;
+  color: #fff1f2;
+  box-shadow: 0 0 0 2px rgb(255 77 109 / 26%), 0 0 20px rgb(255 77 109 / 46%);
+}
+html.dark .worldly-quiz-option[data-state="incorrect"] .worldly-quiz-letter {
+  background: #ef4444;
+  color: #ffffff;
+}
+html.dark .worldly-quiz-option[data-state="incorrect"] .worldly-quiz-option-mark {
+  color: #f87171;
+}
+
+/* 8. Fluid Smoothness Polish (layout containment + responsive touch feel across lists & views) */
+.worldly-compare-popular-list,
+.worldly-journal-v3-list,
+.worldly-ms-medal-grid,
+.worldly-levels-timeline {
+  contain: layout style;
+}
+.worldly-seg-indicator,
+.worldly-nav-indicator,
+.worldly-auth-tab-indicator {
+  transition-timing-function: cubic-bezier(0.2, 0.85, 0.25, 1);
 }

@@ -43,6 +43,9 @@ export function Onboarding({
   const totalSteps = 6;
   const onboardScrollRef = useRef<HTMLDivElement | null>(null);
   const [continuePressed, setContinuePressed] = useState(false);
+  const [tappingOption, setTappingOption] = useState<string | null>(null);
+  const optionTapTimerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (optionTapTimerRef.current !== null) window.clearTimeout(optionTapTimerRef.current); }, []);
   useEffect(() => {
     if (onboardScrollRef.current) onboardScrollRef.current.scrollTop = 0;
   }, [step]);
@@ -59,8 +62,14 @@ export function Onboarding({
   const focusOptions = ["Daily talk", "College", "Jobs & interviews", "Reading", "Speaking", "Writing"];
   const styleOptions = ["Examples", "Hindi meaning", "Audio", "Similar words", "Quick quizzes"];
   const wordNeedOptions = ["Daily words", "Expressive words", "Work words", "Study words", "Feelings & people", "Modern phrases"];
-  const select = (element: HTMLButtonElement, action: () => void) => {
+  const select = (element: HTMLButtonElement, optionKey: string, action: () => void) => {
     onTap(element);
+    if (optionTapTimerRef.current !== null) window.clearTimeout(optionTapTimerRef.current);
+    setTappingOption(optionKey);
+    optionTapTimerRef.current = window.setTimeout(() => {
+      setTappingOption((cur) => (cur === optionKey ? null : cur));
+      optionTapTimerRef.current = null;
+    }, 240);
     action();
   };
   const goNext = () => setStep(Math.min(totalSteps - 1, step + 1));
@@ -88,10 +97,10 @@ export function Onboarding({
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice worldly-opt-stagger"
+                  className={`worldly-onboard-choice worldly-opt-stagger ${tappingOption === `focus:${label}` ? "is-tapping" : ""}`}
                   style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedFocus.includes(label)}
-                  onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}
+                  onClick={(event) => select(event.currentTarget, `focus:${label}`, () => onToggleFocus(label))}
                 >
                   <span>{label}</span>
                 </button>
@@ -111,10 +120,10 @@ export function Onboarding({
                 <button
                   key={option.value}
                   type="button"
-                  className="worldly-option-card worldly-opt-stagger"
+                  className={`worldly-option-card worldly-opt-stagger ${tappingOption === `level:${option.value}` ? "is-tapping" : ""}`}
                   style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedWordLevel === option.value}
-                  onClick={(event) => select(event.currentTarget, () => onSelectWordLevel(option.value))}
+                  onClick={(event) => select(event.currentTarget, `level:${option.value}`, () => onSelectWordLevel(option.value))}
                 >
                   <span className="worldly-onboard-level-copy">
                     <strong>{option.title}</strong>
@@ -131,10 +140,10 @@ export function Onboarding({
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice worldly-opt-stagger"
+                  className={`worldly-onboard-choice worldly-opt-stagger ${tappingOption === `style:${label}` ? "is-tapping" : ""}`}
                   style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedLearningStyle.includes(label)}
-                  onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
+                  onClick={(event) => select(event.currentTarget, `style:${label}`, () => onToggleLearningStyle(label))}
                 >
                   <span>{label}</span>
                 </button>
@@ -148,10 +157,10 @@ export function Onboarding({
                 <button
                   key={label}
                   type="button"
-                  className="worldly-onboard-choice worldly-opt-stagger"
+                  className={`worldly-onboard-choice worldly-opt-stagger ${tappingOption === `need:${label}` ? "is-tapping" : ""}`}
                   style={{ ["--opt-idx" as string]: idx }}
                   aria-pressed={selectedWordNeeds.includes(label)}
-                  onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}
+                  onClick={(event) => select(event.currentTarget, `need:${label}`, () => onToggleWordNeed(label))}
                 >
                   <span>{label}</span>
                 </button>
