@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Difficulty } from "@/lib/worldly-data";
 import { performHaptic } from "@/lib/native-engagement";
 
@@ -42,6 +42,7 @@ export function Onboarding({
 }) {
   const totalSteps = 6;
   const onboardScrollRef = useRef<HTMLDivElement | null>(null);
+  const [continuePressed, setContinuePressed] = useState(false);
   useEffect(() => {
     if (onboardScrollRef.current) onboardScrollRef.current.scrollTop = 0;
   }, [step]);
@@ -93,7 +94,6 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}
                 >
                   <span>{label}</span>
-                  <span className="worldly-onboard-check" aria-hidden="true">{selectedFocus.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -120,7 +120,6 @@ export function Onboarding({
                     <strong>{option.title}</strong>
                     <small>{option.note}</small>
                   </span>
-                  <span className="worldly-onboard-check" aria-hidden="true">{selectedWordLevel === option.value && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -138,7 +137,6 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
                 >
                   <span>{label}</span>
-                  <span className="worldly-onboard-check" aria-hidden="true">{selectedLearningStyle.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -156,7 +154,6 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}
                 >
                   <span>{label}</span>
-                  <span className="worldly-onboard-check" aria-hidden="true">{selectedWordNeeds.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -212,14 +209,16 @@ export function Onboarding({
         )}
         <button
           type="button"
-          className="worldly-onboard-next"
+          className={`worldly-onboard-next ${continuePressed ? "is-tapping" : ""}`}
           onClick={(event) => {
             void performHaptic(haptics, "medium");
             onTap(event.currentTarget);
+            setContinuePressed(true);
             window.setTimeout(() => {
+              setContinuePressed(false);
               if (step === totalSteps - 1) onFinish();
               else goNext();
-            }, 135);
+            }, 155);
           }}
           disabled={step === totalSteps - 1 && !name.trim()}
         >

@@ -193,7 +193,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.18.0";
+const SETTINGS_VERSION = "6.19.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -208,6 +208,13 @@ const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearan
 const REEL_BACKGROUNDS = [
   // Option 1 (Default): Pure Black & White
   { id: "pure-monochrome", label: "Black & White", light: "#F6F6F6", dark: "#0C0C0C", swatch: "#F6F6F6", terms: "black white monochrome default minimal neutral grey" },
+  // Bold Edition Backgrounds
+  { id: "bold-cobalt", label: "Electric Ice", light: "#F3F6FF", dark: "#090E1C", swatch: "#DCE7FF", terms: "bold electric cobalt blue vibrant" },
+  { id: "bold-crimson", label: "Crimson Tint", light: "#FFF4F5", dark: "#180A0D", swatch: "#FFDDE3", terms: "bold crimson red ruby vibrant" },
+  { id: "bold-emerald", label: "Mint Volt", light: "#F1FBF6", dark: "#071610", swatch: "#D1FAE5", terms: "bold emerald green vibrant fresh" },
+  { id: "bold-violet", label: "Ultraviolet Mist", light: "#F6F3FF", dark: "#100A1F", swatch: "#E6DCFF", terms: "bold royal violet purple ultraviolet" },
+  { id: "bold-ember", label: "Sunset Glow", light: "#FFF6F0", dark: "#190E07", swatch: "#FFE1CC", terms: "bold sunset orange ember amber" },
+  { id: "bold-gold", label: "Champagne Obsidian", light: "#FBF8EE", dark: "#131008", swatch: "#F7EAB8", terms: "bold gold obsidian luxury yellow" },
   // Optional Mineral Print-and-Ink Editions
   { id: "editorial-vermilion", label: "Warm Bone", light: "#F6F3EE", dark: "#141312", swatch: "#F6F3EE", terms: "warm clay bone paper muted vermilion" },
   { id: "swiss-cobalt", label: "Cool Mist", light: "#F4F5F7", dark: "#121417", swatch: "#F4F5F7", terms: "smoked slate cool mist blue" },
@@ -240,6 +247,67 @@ const ACCENT_THEMES = [
     ctaLight: "#111111", ctaFgLight: "#FFFFFF", ctaDark: "#F2F2F2", ctaFgDark: "#111111",
     primaryFgLight: "#FFFFFF", primaryFgDark: "#111111",
     swatch: "#111111", terms: "black white monochrome default minimal neutral grey",
+  },
+  // Bold Edition Accents (manually tuned for Light & Dark/OLED vibrancy)
+  {
+    id: "bold-cobalt", label: "Electric Cobalt",
+    light: "#2563EB", dark: "#60A5FA", start: "#1D4ED8", end: "#2563EB",
+    softLight: "#E6EEFF", softDark: "#152240", accentLight: "#2563EB", accentDark: "#60A5FA",
+    bgLight: "#F3F6FF", surfaceLight: "#FFFFFF", textLight: "#0F172A", mutedLight: "#5B6B88",
+    bgDark: "#090E1C", surfaceDark: "#11192D", textDark: "#F1F5FF", mutedDark: "#93A4C3",
+    ctaLight: "#2563EB", ctaFgLight: "#FFFFFF", ctaDark: "#3B82F6", ctaFgDark: "#FFFFFF",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#061026",
+    swatch: "#2563EB", terms: "bold electric cobalt blue vibrant",
+  },
+  {
+    id: "bold-crimson", label: "Crimson Pulse",
+    light: "#E11D48", dark: "#FB7185", start: "#BE123C", end: "#E11D48",
+    softLight: "#FFE8EE", softDark: "#31121B", accentLight: "#E11D48", accentDark: "#FB7185",
+    bgLight: "#FFF4F5", surfaceLight: "#FFFFFF", textLight: "#1F0D12", mutedLight: "#7B5560",
+    bgDark: "#160A0D", surfaceDark: "#221015", textDark: "#FFF1F3", mutedDark: "#B98D97",
+    ctaLight: "#E11D48", ctaFgLight: "#FFFFFF", ctaDark: "#F43F5E", ctaFgDark: "#FFFFFF",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#24060C",
+    swatch: "#E11D48", terms: "bold crimson red rose ruby pulse",
+  },
+  {
+    id: "bold-emerald", label: "Emerald Volt",
+    light: "#059669", dark: "#34D399", start: "#047857", end: "#059669",
+    softLight: "#E2F8EE", softDark: "#0F2C21", accentLight: "#059669", accentDark: "#34D399",
+    bgLight: "#F1FBF6", surfaceLight: "#FFFFFF", textLight: "#0B1F17", mutedLight: "#4D6D60",
+    bgDark: "#071610", surfaceDark: "#0F221A", textDark: "#ECFDF5", mutedDark: "#8AB0A0",
+    ctaLight: "#059669", ctaFgLight: "#FFFFFF", ctaDark: "#10B981", ctaFgDark: "#042117",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#042117",
+    swatch: "#059669", terms: "bold emerald green mint volt",
+  },
+  {
+    id: "bold-violet", label: "Royal Violet",
+    light: "#7C3AED", dark: "#A78BFA", start: "#6D28D9", end: "#7C3AED",
+    softLight: "#EFEAFF", softDark: "#23173D", accentLight: "#7C3AED", accentDark: "#A78BFA",
+    bgLight: "#F6F3FF", surfaceLight: "#FFFFFF", textLight: "#170F29", mutedLight: "#665884",
+    bgDark: "#100A1F", surfaceDark: "#19112E", textDark: "#F5F2FF", mutedDark: "#A698C4",
+    ctaLight: "#7C3AED", ctaFgLight: "#FFFFFF", ctaDark: "#8B5CF6", ctaFgDark: "#FFFFFF",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#15092B",
+    swatch: "#7C3AED", terms: "bold royal violet purple ultraviolet",
+  },
+  {
+    id: "bold-ember", label: "Sunset Ember",
+    light: "#EA580C", dark: "#FB923C", start: "#C2410C", end: "#EA580C",
+    softLight: "#FFEDE0", softDark: "#331B0D", accentLight: "#EA580C", accentDark: "#FB923C",
+    bgLight: "#FFF6F0", surfaceLight: "#FFFFFF", textLight: "#211108", mutedLight: "#7B5B48",
+    bgDark: "#170E08", surfaceDark: "#24160D", textDark: "#FFF5ED", mutedDark: "#BA9882",
+    ctaLight: "#EA580C", ctaFgLight: "#FFFFFF", ctaDark: "#F97316", ctaFgDark: "#1A0A02",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#210D03",
+    swatch: "#EA580C", terms: "bold sunset ember orange flame",
+  },
+  {
+    id: "bold-gold", label: "Gold & Obsidian",
+    light: "#B45309", dark: "#FACC15", start: "#1C1917", end: "#B45309",
+    softLight: "#FDF2D6", softDark: "#2B2410", accentLight: "#B45309", accentDark: "#FACC15",
+    bgLight: "#FBF8EE", surfaceLight: "#FFFFFF", textLight: "#1C1810", mutedLight: "#71654C",
+    bgDark: "#110F0A", surfaceDark: "#1B1810", textDark: "#FEFCE8", mutedDark: "#B0A484",
+    ctaLight: "#1C1810", ctaFgLight: "#FDE047", ctaDark: "#FACC15", ctaFgDark: "#141108",
+    primaryFgLight: "#FFFFFF", primaryFgDark: "#141108",
+    swatch: "#EAB308", terms: "bold gold obsidian yellow luxury",
   },
   // Optional Mineral Print-and-Ink Editions
   {
@@ -358,6 +426,12 @@ const ACCENT_THEMES = [
 ];
 const THEME_COMBOS = [
   { id: "pure-monochrome", label: "Black & White", note: "Default · crisp", bg: "pure-monochrome", accent: "pure-monochrome", bgSwatch: "#F6F6F6", darkBgSwatch: "#0C0C0C", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#151515", accentSwatch: "#111111", darkAccentSwatch: "#F2F2F2", ctaSwatch: "#111111", darkCtaSwatch: "#F2F2F2" },
+  { id: "bold-cobalt", label: "Electric Cobalt", note: "Bold blue", bg: "bold-cobalt", accent: "bold-cobalt", bgSwatch: "#F3F6FF", darkBgSwatch: "#090E1C", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#11192D", accentSwatch: "#2563EB", darkAccentSwatch: "#60A5FA", ctaSwatch: "#2563EB", darkCtaSwatch: "#3B82F6" },
+  { id: "bold-crimson", label: "Crimson Pulse", note: "Bold ruby", bg: "bold-crimson", accent: "bold-crimson", bgSwatch: "#FFF4F5", darkBgSwatch: "#160A0D", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#221015", accentSwatch: "#E11D48", darkAccentSwatch: "#FB7185", ctaSwatch: "#E11D48", darkCtaSwatch: "#F43F5E" },
+  { id: "bold-emerald", label: "Emerald Volt", note: "Bold green", bg: "bold-emerald", accent: "bold-emerald", bgSwatch: "#F1FBF6", darkBgSwatch: "#071610", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#0F221A", accentSwatch: "#059669", darkAccentSwatch: "#34D399", ctaSwatch: "#059669", darkCtaSwatch: "#10B981" },
+  { id: "bold-violet", label: "Royal Violet", note: "Bold purple", bg: "bold-violet", accent: "bold-violet", bgSwatch: "#F6F3FF", darkBgSwatch: "#100A1F", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#19112E", accentSwatch: "#7C3AED", darkAccentSwatch: "#A78BFA", ctaSwatch: "#7C3AED", darkCtaSwatch: "#8B5CF6" },
+  { id: "bold-ember", label: "Sunset Ember", note: "Bold orange", bg: "bold-ember", accent: "bold-ember", bgSwatch: "#FFF6F0", darkBgSwatch: "#170E08", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#24160D", accentSwatch: "#EA580C", darkAccentSwatch: "#FB923C", ctaSwatch: "#EA580C", darkCtaSwatch: "#F97316" },
+  { id: "bold-gold", label: "Gold & Obsidian", note: "Bold gold", bg: "bold-gold", accent: "bold-gold", bgSwatch: "#FBF8EE", darkBgSwatch: "#110F0A", surfaceSwatch: "#FFFFFF", darkSurfaceSwatch: "#1B1810", accentSwatch: "#B45309", darkAccentSwatch: "#FACC15", ctaSwatch: "#1C1810", darkCtaSwatch: "#FACC15" },
   { id: "editorial-vermilion", label: "Warm Clay", note: "Bone & clay", bg: "editorial-vermilion", accent: "editorial-vermilion", bgSwatch: "#F6F3EE", darkBgSwatch: "#000000", surfaceSwatch: "#FCFBF9", darkSurfaceSwatch: "#1C1B19", accentSwatch: "#A85A4E", darkAccentSwatch: "#CE8E84", ctaSwatch: "#2D2A26", darkCtaSwatch: "#D2CCC2" },
   { id: "swiss-cobalt", label: "Smoked Slate", note: "Mist & steel", bg: "swiss-cobalt", accent: "swiss-cobalt", bgSwatch: "#F4F5F7", darkBgSwatch: "#000000", surfaceSwatch: "#FBFBFC", darkSurfaceSwatch: "#1A1D21", accentSwatch: "#4A6482", darkAccentSwatch: "#8EA6C2", ctaSwatch: "#272C34", darkCtaSwatch: "#C9CED6" },
   { id: "oxford-pine", label: "Muted Cypress", note: "Stone & moss", bg: "oxford-pine", accent: "oxford-pine", bgSwatch: "#F4F5F2", darkBgSwatch: "#000000", surfaceSwatch: "#FBFCFA", darkSurfaceSwatch: "#1A1E1B", accentSwatch: "#486355", darkAccentSwatch: "#86A494", ctaSwatch: "#262D29", darkCtaSwatch: "#CBD0CA" },
@@ -1857,7 +1931,7 @@ function Index() {
         progress: `${Math.min(1, disc)}/1`,
         actionTab: "Home" as MainTab,
         actionLabel: "Open Home reel",
-        icon: BookOpen,
+        icon: TextAaIcon as UiIcon,
       },
       {
         id: "rhythm-7",
@@ -1885,7 +1959,7 @@ function Index() {
         progress: `${Math.min(25, disc)}/25`,
         actionTab: "Explore" as MainTab,
         actionLabel: "Explore words",
-        icon: Compass,
+        icon: BooksIcon as UiIcon,
       },
       {
         id: "words-100",
@@ -4078,15 +4152,10 @@ function Index() {
             const BadgeIcon = badge.icon;
             const pct = Math.min(100, Math.round((badge.current / Math.max(1, badge.target)) * 100));
             return <button type="button" key={badge.id} className={`worldly-ms-medal ${badge.unlocked ? "is-unlocked" : "is-locked"}`} onClick={() => setMilestoneSheet(badge.id)}>
-              <span className="worldly-ms-medal-ring">
-                <svg viewBox="0 0 46 46" aria-hidden="true">
-                  <circle className="worldly-ring-bg" cx="23" cy="23" r="19" />
-                  <circle className="worldly-ring-fill" cx="23" cy="23" r="19" strokeDasharray={119.4} strokeDashoffset={119.4 - (119.4 * pct) / 100} />
-                </svg>
-                <span className="worldly-ms-medal-core"><BadgeIcon size={17} strokeWidth={1.9} /></span>
-              </span>
+              <span className="worldly-ms-clean-icon" aria-hidden="true"><BadgeIcon size={25} strokeWidth={1.85} /></span>
               <strong>{badge.title}</strong>
-              <small>{badge.unlocked ? "Unlocked" : `${pct}%`}</small>
+              <small>{badge.unlocked ? "Unlocked" : badge.progress}</small>
+              <span className="worldly-ms-mini-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
             </button>;
           })}
         </div>
@@ -4571,8 +4640,9 @@ function Index() {
             </div>
 
             <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Word difficulty</div>
-            <div className="worldly-text-size-options">
-              {DIFFICULTIES.map((lvl) => <button type="button" key={lvl} className="worldly-text-size-option" aria-pressed={app.level === lvl} onClick={() => { updateApp({ level: lvl }); showToast(`Difficulty set to ${lvl}`, "success"); }}>
+            <div className="worldly-seg-control is-cols-3 worldly-text-size-seg" role="radiogroup" aria-label="Word difficulty">
+              <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${Math.max(0, DIFFICULTIES.indexOf(app.level)) * 100}%, 0, 0)` }} />
+              {DIFFICULTIES.map((lvl) => <button type="button" key={lvl} className={app.level === lvl ? "is-active" : ""} aria-pressed={app.level === lvl} onClick={() => { updateApp({ level: lvl }); showToast(`Difficulty set to ${lvl}`, "success"); }}>
                 <strong>{lvl}</strong>
               </button>)}
             </div>
@@ -4783,11 +4853,12 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               <div className={`worldly-accordion-collapse ${isOpen("mode") ? "is-open" : ""}`} aria-hidden={!isOpen("mode")}><div className="worldly-custom-accordion-body">
-                <div className="worldly-theme-options worldly-theme-options-4">
-                  <button type="button" className="worldly-theme-option" aria-pressed={app.theme === "system"} onClick={() => updateApp({ theme: "system" })}><Monitor size={20} /><span>System</span></button>
-                  <button type="button" className="worldly-theme-option" aria-pressed={app.theme === "light"} onClick={() => updateApp({ theme: "light" })}><Sun size={20} /><span>Light</span></button>
-                  <button type="button" className="worldly-theme-option" aria-pressed={app.theme === "dark"} onClick={() => updateApp({ theme: "dark" })}><Moon size={20} /><span>Dark</span></button>
-                  <button type="button" className="worldly-theme-option" aria-pressed={app.theme === "oled"} onClick={() => updateApp({ theme: "oled" })}><Moon size={20} fill="currentColor" /><span>OLED</span></button>
+                <div className="worldly-seg-control is-cols-4 worldly-theme-seg" role="radiogroup" aria-label="App mode">
+                  <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${(app.theme === "light" ? 1 : app.theme === "dark" ? 2 : app.theme === "oled" ? 3 : 0) * 100}%, 0, 0)` }} />
+                  <button type="button" className={app.theme === "system" ? "is-active" : ""} aria-pressed={app.theme === "system"} onClick={() => updateApp({ theme: "system" })}><Monitor size={18} /><span>System</span></button>
+                  <button type="button" className={app.theme === "light" ? "is-active" : ""} aria-pressed={app.theme === "light"} onClick={() => updateApp({ theme: "light" })}><Sun size={18} /><span>Light</span></button>
+                  <button type="button" className={app.theme === "dark" ? "is-active" : ""} aria-pressed={app.theme === "dark"} onClick={() => updateApp({ theme: "dark" })}><Moon size={18} /><span>Dark</span></button>
+                  <button type="button" className={app.theme === "oled" ? "is-active" : ""} aria-pressed={app.theme === "oled"} onClick={() => updateApp({ theme: "oled" })}><Moon size={18} fill="currentColor" /><span>OLED</span></button>
                 </div>
               </div></div>
             </div>}
@@ -4854,7 +4925,7 @@ function Index() {
                             <span className="worldly-edition-mini-cta" style={{ background: prevCta }} />
                           </span>
                           {active && (
-                            <span className="worldly-edition-check" style={{ background: prevAccent, color: isDarkAppearance && combo.id === "pure-monochrome" ? "#111111" : "#FFFFFF" }} aria-hidden="true">
+                            <span className="worldly-edition-check" style={{ background: prevAccent, color: isDarkAppearance && (combo.id === "pure-monochrome" || combo.id === "bold-gold" || combo.id === "bold-emerald") ? "#111111" : "#FFFFFF" }} aria-hidden="true">
                               <Check size={11} strokeWidth={3} />
                             </span>
                           )}
@@ -4922,7 +4993,10 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               <div className={`worldly-accordion-collapse ${isOpen("textSize") ? "is-open" : ""}`} aria-hidden={!isOpen("textSize")}><div className="worldly-custom-accordion-body">
-                <div className="worldly-text-size-options">{TEXT_SIZE_OPTIONS.map((item) => <button type="button" className="worldly-text-size-option" aria-pressed={(app.textSize ?? "medium") === item.id} key={item.id} onClick={() => updateApp({ textSize: item.id })}><strong>{item.label}</strong><small>{item.note}</small></button>)}</div>
+                <div className="worldly-seg-control is-cols-3 worldly-text-size-seg" role="radiogroup" aria-label="Text size">
+                  <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${Math.max(0, TEXT_SIZE_OPTIONS.findIndex((o) => o.id === (app.textSize ?? "medium"))) * 100}%, 0, 0)` }} />
+                  {TEXT_SIZE_OPTIONS.map((item) => <button type="button" className={(app.textSize ?? "medium") === item.id ? "is-active" : ""} aria-pressed={(app.textSize ?? "medium") === item.id} key={item.id} onClick={() => updateApp({ textSize: item.id })}><strong>{item.label}</strong><small>{item.note}</small></button>)}
+                </div>
               </div></div>
             </div>}
           </div>
@@ -5038,7 +5112,8 @@ function Index() {
     </Modal>;
     if (!modal) return null;
     if (modal === "share" && shareWord) return <Modal title="Share word" onClose={() => setModal(null)}>
-      <div className="worldly-share-format-tabs" role="tablist" aria-label="Card format">
+      <div className="worldly-seg-control is-cols-2 worldly-share-format-tabs" role="tablist" aria-label="Card format">
+        <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${shareCardFormat === "post" ? 100 : 0}%, 0, 0)` }} />
         <button type="button" role="tab" aria-selected={shareCardFormat === "story"} className={shareCardFormat === "story" ? "is-active" : ""} onClick={() => setShareCardFormat("story")}>9:16 Story</button>
         <button type="button" role="tab" aria-selected={shareCardFormat === "post"} className={shareCardFormat === "post" ? "is-active" : ""} onClick={() => setShareCardFormat("post")}>4:5 Card</button>
       </div>
@@ -5373,15 +5448,10 @@ function Index() {
           const pct = Math.min(100, Math.round((selected.current / Math.max(1, selected.target)) * 100));
           return <div className="worldly-ms-detail">
             <div className={`worldly-ms-hero-ring-card ${selected.unlocked ? "is-unlocked" : ""}`}>
-              <div className="worldly-ms-big-ring">
-                <svg viewBox="0 0 88 88" aria-hidden="true">
-                  <circle className="worldly-ring-bg" cx="44" cy="44" r="36" />
-                  <circle className="worldly-ring-fill" cx="44" cy="44" r="36" strokeDasharray={226.2} strokeDashoffset={226.2 - (226.2 * pct) / 100} />
-                </svg>
-                <span className="worldly-ms-big-core"><Icon size={26} strokeWidth={1.9} /></span>
-              </div>
+              <span className="worldly-ms-hero-clean-icon" aria-hidden="true"><Icon size={36} strokeWidth={1.85} /></span>
               <strong>{selected.summary}</strong>
               <span className="worldly-ms-pill-stat">{selected.unlocked ? "Unlocked" : `${selected.progress} · ${pct}%`}</span>
+              <div className="worldly-ms-hero-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
             </div>
             <div className="worldly-ms-howto-box">
               <span className="worldly-subtle-label">How to unlock</span>
@@ -5418,26 +5488,26 @@ function Index() {
               </div>
               <span className="worldly-tag">{Math.round((unlockedTotal / Math.max(1, milestonesList.length)) * 100)}%</span>
             </div>
-            <div className="worldly-ms-filter-tabs" role="tablist" aria-label="Filter milestones">
+            <div className="worldly-seg-control is-cols-3 worldly-ms-filter-tabs" role="tablist" aria-label="Filter milestones">
+              <span
+                className="worldly-seg-indicator"
+                aria-hidden="true"
+                style={{ transform: `translate3d(${(milestoneFilter === "all" ? 0 : milestoneFilter === "unlocked" ? 1 : 2) * 100}%, 0, 0)` }}
+              />
               <button type="button" role="tab" aria-selected={milestoneFilter === "all"} className={milestoneFilter === "all" ? "is-active" : ""} onClick={() => setMilestoneFilter("all")}>All</button>
               <button type="button" role="tab" aria-selected={milestoneFilter === "unlocked"} className={milestoneFilter === "unlocked" ? "is-active" : ""} onClick={() => setMilestoneFilter("unlocked")}>Unlocked</button>
               <button type="button" role="tab" aria-selected={milestoneFilter === "locked"} className={milestoneFilter === "locked" ? "is-active" : ""} onClick={() => setMilestoneFilter("locked")}>In progress</button>
             </div>
             {shown.length > 0 ? (
-              <div className="worldly-ms-medal-grid">
+              <div className="worldly-ms-medal-grid" key={`ms-${milestoneFilter}`}>
                 {shown.map((m) => {
                   const Icon = m.icon;
                   const pct = Math.min(100, Math.round((m.current / Math.max(1, m.target)) * 100));
                   return <button type="button" key={m.id} className={`worldly-ms-grid-card ${m.unlocked ? "is-unlocked" : ""}`} onClick={() => setMilestoneSheet(m.id)}>
-                    <span className="worldly-ms-medal-ring">
-                      <svg viewBox="0 0 46 46" aria-hidden="true">
-                        <circle className="worldly-ring-bg" cx="23" cy="23" r="19" />
-                        <circle className="worldly-ring-fill" cx="23" cy="23" r="19" strokeDasharray={119.4} strokeDashoffset={119.4 - (119.4 * pct) / 100} />
-                      </svg>
-                      <span className="worldly-ms-medal-core"><Icon size={17} strokeWidth={1.9} /></span>
-                    </span>
+                    <span className="worldly-ms-clean-icon" aria-hidden="true"><Icon size={28} strokeWidth={1.85} /></span>
                     <strong>{m.title}</strong>
                     <small>{m.unlocked ? "Done" : m.progress}</small>
+                    <span className="worldly-ms-mini-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
                   </button>;
                 })}
               </div>

@@ -155,7 +155,12 @@ export function FlashcardSwipeDeck({
         </span>
       </div>
 
-      <div className="worldly-flashcards-pools" role="tablist" aria-label="Flashcard deck">
+      <div className="worldly-seg-control is-cols-3 worldly-flashcards-pools" role="tablist" aria-label="Flashcard deck">
+        <span
+          className="worldly-seg-indicator"
+          aria-hidden="true"
+          style={{ transform: `translate3d(${(poolKind === "today" ? 0 : poolKind === "saved" ? 1 : 2) * 100}%, 0, 0)` }}
+        />
         <button type="button" role="tab" aria-selected={poolKind === "today"} className={poolKind === "today" ? "is-active" : ""} onClick={() => switchPool("today")}>
           Today ({Math.min(20, todayWords.length)})
         </button>

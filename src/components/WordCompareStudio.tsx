@@ -47,8 +47,8 @@ export function WordCompareStudio({
     if (!q) return dailyOrderedPairs;
     return dailyOrderedPairs.filter(
       (item) =>
-        item.left.word.toLowerCase().includes(q) ||
-        item.right.word.toLowerCase().includes(q) ||
+        item.left.toLowerCase().includes(q) ||
+        item.right.toLowerCase().includes(q) ||
         item.keyDifference.toLowerCase().includes(q),
     );
   }, [dailyOrderedPairs, popularQuery]);
@@ -62,8 +62,13 @@ export function WordCompareStudio({
     setBusy(true);
     setError("");
     void compareCustomWords(initialPair.left, initialPair.right, catalogue)
-      .then((pair) => {
-        if (!cancelled) setActivePair(pair);
+      .then((res) => {
+        if (cancelled) return;
+        if (res.ok) {
+          setActivePair(res.pair);
+        } else {
+          setError(res.error);
+        }
       })
       .catch(() => {
         if (!cancelled) setError("Could not compare those words right now.");
@@ -91,9 +96,13 @@ export function WordCompareStudio({
     setBusy(true);
     setError("");
     try {
-      const pair = await compareCustomWords(first, second, catalogue);
-      setActivePair(pair);
-      window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+      const res = await compareCustomWords(first, second, catalogue);
+      if (res.ok) {
+        setActivePair(res.pair);
+        window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+      } else {
+        setError(res.error);
+      }
     } catch {
       setError("Could not compare those words right now.");
     } finally {
@@ -108,12 +117,29 @@ export function WordCompareStudio({
 
   function selectPopularPair(pair: WordComparisonPair) {
     setActivePair(pair);
-    setWordA(pair.left.word);
-    setWordB(pair.right.word);
+    setWordA(pair.left);
+    setWordB(pair.right);
     setError("");
     setView("compare");
     window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
   }
+
+  const sides = [
+    {
+      word: activePair.left,
+      phonetic: activePair.leftPhonetic,
+      meaning: activePair.leftMeaning,
+      hindi: activePair.leftHindi,
+      example: activePair.leftExample,
+    },
+    {
+      word: activePair.right,
+      phonetic: activePair.rightPhonetic,
+      meaning: activePair.rightMeaning,
+      hindi: activePair.rightHindi,
+      example: activePair.rightExample,
+    },
+  ];
 
   return (
     <div className="worldly-section worldly-compare-v2">
@@ -177,9 +203,9 @@ export function WordCompareStudio({
                     onClick={() => selectPopularPair(pair)}
                   >
                     <div className="worldly-compare-popular-pair">
-                      <strong>{pair.left.word}</strong>
+                      <strong>{pair.left}</strong>
                       <span className="worldly-compare-vs-pill">vs</span>
-                      <strong>{pair.right.word}</strong>
+                      <strong>{pair.right}</strong>
                     </div>
                     <p>{pair.keyDifference}</p>
                     <span className="worldly-compare-popular-go" aria-hidden="true">
@@ -200,9 +226,9 @@ export function WordCompareStudio({
               <input
                 value={wordA}
                 onChange={(event) => setWordA(event.target.value)}
-                placeholder="First word"
+                placeholder="First word (e.g. Affect)"
                 aria-label="First word"
-                maxLength={32}
+                maxLength={40}
               />
               <button
                 type="button"
@@ -215,9 +241,9 @@ export function WordCompareStudio({
               <input
                 value={wordB}
                 onChange={(event) => setWordB(event.target.value)}
-                placeholder="Second word"
+                placeholder="Second word (e.g. Effect)"
                 aria-label="Second word"
-                maxLength={32}
+                maxLength={40}
               />
             </div>
             <button type="submit" className="worldly-ink-cta worldly-full-cta" disabled={busy}>
@@ -234,17 +260,18 @@ export function WordCompareStudio({
 
           <section ref={resultRef} className="worldly-compare-v2-result" key={activePair.id} aria-live="polite">
             <div className="worldly-compare-v2-banner">
-              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.left.word)}>
-                {activePair.left.word}
+              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.left)}>
+                {activePair.left}
               </button>
               <span className="worldly-compare-vs-pill">vs</span>
-              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.right.word)}>
-                {activePair.right.word}
+              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.right)}>
+                {activePair.right}
               </button>
+              {activePair.isCustom && <span className="worldly-tag">Custom</span>}
             </div>
 
             <div className="worldly-compare-v2-sides">
-              {[activePair.left, activePair.right].map((side, idx) => (
+              {sides.map((side, idx) => (
                 <article className="worldly-compare-v2-card" key={`${activePair.id}-${idx}`}>
                   <div className="worldly-compare-v2-card-top">
                     <button
@@ -263,7 +290,7 @@ export function WordCompareStudio({
                       <Volume2 size={15} />
                     </button>
                   </div>
-                  {side.pronunciation && <span className="worldly-compare-phonetic">{side.pronunciation}</span>}
+                  {side.phonetic && <span className="worldly-compare-phonetic">{side.phonetic}</span>}
                   <p className="worldly-compare-meaning">{side.meaning}</p>
                   {showHindi && side.hindi && <span className="worldly-compare-hindi" lang="hi">{side.hindi}</span>}
                   {side.example && <blockquote className="worldly-compare-ex">“{side.example}”</blockquote>}

@@ -20,7 +20,9 @@ export function SplashScreen() {
   return (
     <div className="worldly-splash-screen" aria-label="Wordly loading">
       <div className="worldly-splash-center">
-        <h1 className="worldly-splash-word" aria-label="wordly">wordly</h1>
+        <h1 className="worldly-splash-word" aria-label="wordly">
+          <span className="worldly-splash-word-text">wordly</span>
+        </h1>
       </div>
       <p className="worldly-splash-bottom-sub">scroll smartly</p>
     </div>

@@ -125,7 +125,12 @@ export function DailyMicroStory({
         </p>
       </header>
 
-      <div className="worldly-story-mode-tabs" role="tablist" aria-label="Reading mode">
+      <div className="worldly-seg-control is-cols-2 worldly-story-mode-tabs" role="tablist" aria-label="Reading mode">
+        <span
+          className="worldly-seg-indicator"
+          aria-hidden="true"
+          style={{ transform: `translate3d(${mode === "fill" ? 100 : 0}%, 0, 0)` }}
+        />
         <button
           type="button"
           role="tab"
