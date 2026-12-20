@@ -88,9 +88,14 @@ export function createDailyLearningSet(
   const order = new Map(shuffled.map((word, index) => [word.id, index]));
 
   const ranked = [...available].sort((left, right) => {
+    const isDailyFriendly = (cat: string) =>
+      cat === "Everyday English" || cat === "Communication & Speaking" || cat === "Modern Slang & Expressions";
     const score = (word: VocabularyWord) =>
       (preferred.has(word.category) ? 100 : 0)
-      + (word.difficulty === options.level ? 24 : 0);
+      + (word.difficulty === options.level ? 24 : 0)
+      + (word.hindi && word.example ? 18 : word.english && !word.english.includes("— tap to load") ? 6 : 0)
+      + (word.popularity >= 89 ? 14 : word.popularity >= 84 ? 6 : 0)
+      + (isDailyFriendly(word.category) ? 8 : 0);
     const difference = score(right) - score(left);
     return difference || (order.get(left.id) ?? 0) - (order.get(right.id) ?? 0);
   });

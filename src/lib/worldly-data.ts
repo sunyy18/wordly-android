@@ -1,3 +1,5 @@
+import EXPANDED_WORDBANK_RAW from "@/lib/wordbank-5k.json";
+
 export const VOCABULARY_CATEGORIES = [
   { name: "Everyday English", icon: "sparkles", tint: "lavender", count: "Everyday" },
   { name: "Advanced English", icon: "gem", tint: "pink", count: "Level up" },
@@ -29,15 +31,15 @@ export interface VocabularyWord {
   popularity: number;
 }
 
-export const VOCABULARY: VocabularyWord[] = [
-  { id: "ephemeral", word: "Ephemeral", pronunciation: "/ɪˈfem.ər.əl/", english: "Lasting for a very short period of time.", hindi: "क्षणिक / थोड़े समय के लिए।", example: "Fame can be ephemeral, but kindness leaves a mark.", synonyms: ["Temporary", "Brief", "Fleeting"], antonyms: ["Permanent", "Eternal"], category: "Advanced English", difficulty: "Intermediate", daysAgo: 0, popularity: 98 },
-  { id: "serendipity", word: "Serendipity", pronunciation: "/ˌser.ənˈdɪp.ə.ti/", english: "Finding something lovely when you weren't looking for it.", hindi: "बिना खोजे कोई अच्छी चीज़ मिल जाना।", example: "Meeting her on that train was pure serendipity.", synonyms: ["Chance", "Fortuity", "Luck"], antonyms: ["Misfortune", "Design"], category: "Everyday English", difficulty: "Advanced", daysAgo: 0, popularity: 100 },
-  { id: "resilient", word: "Resilient", pronunciation: "/rɪˈzɪl.i.ənt/", english: "Able to recover quickly after something difficult.", hindi: "मुश्किल के बाद फिर से संभल जाने वाला।", example: "Plants are remarkably resilient after the rain.", synonyms: ["Strong", "Adaptable", "Tough"], antonyms: ["Fragile", "Vulnerable"], category: "Personality & Emotions", difficulty: "Intermediate", daysAgo: 1, popularity: 94 },
-  { id: "articulate", word: "Articulate", pronunciation: "/ɑːrˈtɪk.jə.lət/", english: "Able to express thoughts clearly and confidently.", hindi: "अपने विचार साफ़ और प्रभावशाली ढंग से कहने वाला।", example: "She gave an articulate answer in the interview.", synonyms: ["Eloquent", "Expressive", "Clear"], antonyms: ["Inarticulate", "Unclear"], category: "Communication & Speaking", difficulty: "Intermediate", daysAgo: 1, popularity: 92 },
-  { id: "solitude", word: "Solitude", pronunciation: "/ˈsɑː.lə.tuːd/", english: "The peaceful state of being alone by choice.", hindi: "अपनी इच्छा से अकेले बिताई गई शांत अवस्था।", example: "A slow walk gave her a little solitude.", synonyms: ["Aloneness", "Seclusion", "Privacy"], antonyms: ["Company", "Togetherness"], category: "Personality & Emotions", difficulty: "Beginner", daysAgo: 2, popularity: 87 },
-  { id: "eloquence", word: "Eloquence", pronunciation: "/ˈel.ə.kwəns/", english: "The ability to speak or write in a beautiful, persuasive way.", hindi: "सुंदर और असरदार ढंग से बोलने या लिखने की कला।", example: "His quiet eloquence made everyone listen.", synonyms: ["Fluency", "Expression", "Persuasiveness"], antonyms: ["Inarticulacy", "Hesitation"], category: "Communication & Speaking", difficulty: "Advanced", daysAgo: 2, popularity: 90 },
-  { id: "prudent", word: "Prudent", pronunciation: "/ˈpruː.dənt/", english: "Careful to make sensible decisions and avoid unnecessary risk.", hindi: "सोच-समझकर और सावधानी से फैसला करने वाला।", example: "Saving a little each month is a prudent move.", synonyms: ["Wise", "Sensible", "Cautious"], antonyms: ["Reckless", "Careless"], category: "Professional English", difficulty: "Intermediate", daysAgo: 3, popularity: 76 },
-  { id: "mellifluous", word: "Mellifluous", pronunciation: "/məˈlɪf.lu.əs/", english: "Pleasantly smooth and musical to hear.", hindi: "सुनने में बहुत मधुर और सुरीला।", example: "A mellifluous voice floated through the room.", synonyms: ["Melodious", "Sweet-sounding", "Harmonious"], antonyms: ["Harsh", "Grating"], category: "Creative & Literary Words", difficulty: "Advanced", daysAgo: 4, popularity: 89 },
+const CORE_VOCABULARY: VocabularyWord[] = [
+  { id: "ephemeral", word: "Ephemeral", pronunciation: "/ɪˈfem.ər.əl/", english: "Lasting for a very short time.", hindi: "क्षणिक / थोड़े समय के लिए।", example: "Fame can be ephemeral, but kindness leaves a mark.", synonyms: ["Temporary", "Brief", "Fleeting"], antonyms: ["Permanent", "Eternal"], category: "Advanced English", difficulty: "Intermediate", daysAgo: 0, popularity: 98 },
+  { id: "serendipity", word: "Serendipity", pronunciation: "/ˌser.ənˈdɪp.ə.ti/", english: "Finding something great by happy chance.", hindi: "बिना खोजे कोई अच्छी चीज़ मिल जाना।", example: "Meeting her on that train was pure serendipity.", synonyms: ["Chance", "Fortuity", "Luck"], antonyms: ["Misfortune", "Design"], category: "Everyday English", difficulty: "Advanced", daysAgo: 0, popularity: 100 },
+  { id: "resilient", word: "Resilient", pronunciation: "/rɪˈzɪl.i.ənt/", english: "Quick to bounce back after a tough time.", hindi: "मुश्किल के बाद फिर से संभल जाने वाला।", example: "Plants are remarkably resilient after the rain.", synonyms: ["Strong", "Adaptable", "Tough"], antonyms: ["Fragile", "Vulnerable"], category: "Personality & Emotions", difficulty: "Intermediate", daysAgo: 1, popularity: 94 },
+  { id: "articulate", word: "Articulate", pronunciation: "/ɑːrˈtɪk.jə.lət/", english: "Good at putting thoughts into clear words.", hindi: "अपने विचार साफ़ और प्रभावशाली ढंग से कहने वाला।", example: "She gave an articulate answer in the interview.", synonyms: ["Eloquent", "Expressive", "Clear"], antonyms: ["Inarticulate", "Unclear"], category: "Communication & Speaking", difficulty: "Intermediate", daysAgo: 1, popularity: 92 },
+  { id: "solitude", word: "Solitude", pronunciation: "/ˈsɑː.lə.tuːd/", english: "Peaceful alone time you choose for yourself.", hindi: "अपनी इच्छा से अकेले बिताई गई शांत अवस्था।", example: "A slow walk gave her a little solitude.", synonyms: ["Aloneness", "Seclusion", "Privacy"], antonyms: ["Company", "Togetherness"], category: "Personality & Emotions", difficulty: "Beginner", daysAgo: 2, popularity: 87 },
+  { id: "eloquence", word: "Eloquence", pronunciation: "/ˈel.ə.kwəns/", english: "Speaking or writing in a smooth, moving way.", hindi: "सुंदर और असरदार ढंग से बोलने या लिखने की कला।", example: "His quiet eloquence made everyone listen.", synonyms: ["Fluency", "Expression", "Persuasiveness"], antonyms: ["Inarticulacy", "Hesitation"], category: "Communication & Speaking", difficulty: "Advanced", daysAgo: 2, popularity: 90 },
+  { id: "prudent", word: "Prudent", pronunciation: "/ˈpruː.dənt/", english: "Smart and careful with decisions.", hindi: "सोच-समझकर और सावधानी से फैसला करने वाला।", example: "Saving a little each month is a prudent move.", synonyms: ["Wise", "Sensible", "Cautious"], antonyms: ["Reckless", "Careless"], category: "Professional English", difficulty: "Intermediate", daysAgo: 3, popularity: 76 },
+  { id: "mellifluous", word: "Mellifluous", pronunciation: "/məˈlɪf.lu.əs/", english: "Sweet, smooth, and pleasant to listen to.", hindi: "सुनने में बहुत मधुर और सुरीला।", example: "A mellifluous voice floated through the room.", synonyms: ["Melodious", "Sweet-sounding", "Harmonious"], antonyms: ["Harsh", "Grating"], category: "Creative & Literary Words", difficulty: "Advanced", daysAgo: 4, popularity: 89 },
   { id: "ubiquitous", word: "Ubiquitous", pronunciation: "/juːˈbɪk.wə.təs/", english: "Present, or seeming to be present, everywhere.", hindi: "जो लगभग हर जगह मौजूद हो।", example: "Wireless earbuds have become ubiquitous on the metro.", synonyms: ["Omnipresent", "Universal", "Widespread"], antonyms: ["Rare", "Scarce"], category: "Academic Vocabulary", difficulty: "Advanced", daysAgo: 4, popularity: 82 },
   { id: "empathy", word: "Empathy", pronunciation: "/ˈem.pə.θi/", english: "Understanding how another person feels by imagining their experience.", hindi: "दूसरे की भावनाओं को समझने की क्षमता।", example: "A little empathy can change the whole conversation.", synonyms: ["Understanding", "Compassion", "Sensitivity"], antonyms: ["Indifference", "Apathy"], category: "Personality & Emotions", difficulty: "Beginner", daysAgo: 5, popularity: 96 },
   { id: "pragmatic", word: "Pragmatic", pronunciation: "/præɡˈmæt.ɪk/", english: "Focused on what works in real situations.", hindi: "व्यावहारिक रूप से काम आने वाली बात पर ध्यान देने वाला।", example: "We found a pragmatic solution that worked for everyone.", synonyms: ["Practical", "Realistic", "Sensible"], antonyms: ["Idealistic", "Impractical"], category: "Professional English", difficulty: "Intermediate", daysAgo: 5, popularity: 79 },
@@ -339,6 +341,67 @@ export const VOCABULARY: VocabularyWord[] = [
   { id: "velvety", word: "Velvety", pronunciation: "/\u02c8vel.v\u0259.ti/", english: "Exceptionally smooth, soft, and pleasing to the touch or ear.", hindi: "मखमली, बेहद मुलायम और सहज।", example: "Spring deceleration gives every sheet a velvety settle.", synonyms: ["Silky", "Smooth", "Soft"], antonyms: ["Rough", "Harsh"], category: "Creative & Literary Words", difficulty: "Beginner", daysAgo: 299, popularity: 87 },
   { id: "verve", word: "Verve", pronunciation: "/vɜːrv/", english: "Lively energy, spark, and creative enthusiasm.", hindi: "जीवंत ऊर्जा, जोश और रचनात्मक उत्साह।", example: "She pitched the new app layout with unmistakable verve.", synonyms: ["Energy", "Spark", "Vigour"], antonyms: ["Apathy", "Lethargy"], category: "Creative & Literary Words", difficulty: "Intermediate", daysAgo: 300, popularity: 88 },
 ];
+
+
+type CompactBankRow = [string, string, number, number, number, string, string];
+
+const POS_FULL_NAME: Record<string, string> = {
+  n: "noun",
+  v: "verb",
+  adj: "adjective",
+  adv: "adverb",
+};
+
+const DIFFICULTY_BY_INDEX: readonly Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
+
+const EXPANDED_VOCABULARY: VocabularyWord[] = (EXPANDED_WORDBANK_RAW as CompactBankRow[]).map(
+  (row, index) => {
+    const word = row[0] ?? "";
+    const pos = POS_FULL_NAME[row[1] ?? "n"] ?? "word";
+    const category = VOCABULARY_CATEGORIES[row[2] ?? 0]?.name ?? "Everyday English";
+    const difficulty = DIFFICULTY_BY_INDEX[row[3] ?? 1] ?? "Intermediate";
+    const popularity = typeof row[4] === "number" ? row[4] : 65;
+    const pronunciation = row[5] ?? "";
+    const rawEnglish = (row[6] ?? "").trim();
+    const id = word.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `word-${index}`;
+    return {
+      id,
+      word,
+      pronunciation,
+      english: rawEnglish || `Common English ${pos} — tap to load full meaning, Hindi & example.`,
+      hindi: "",
+      example: "",
+      synonyms: [],
+      antonyms: [],
+      category,
+      difficulty,
+      daysAgo: 310 + index,
+      popularity,
+    };
+  },
+);
+
+export const VOCABULARY: VocabularyWord[] = (() => {
+  const seen = new Set<string>();
+  const combined: VocabularyWord[] = [];
+  for (const item of CORE_VOCABULARY) {
+    const key = item.id.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    combined.push(item);
+  }
+  for (const item of EXPANDED_VOCABULARY) {
+    const key = item.id.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    combined.push(item);
+  }
+  return combined;
+})();
+
+export const VOCABULARY_BY_ID: ReadonlyMap<string, VocabularyWord> = new Map(
+  VOCABULARY.map((item) => [item.id, item]),
+);
 
 export const QUIZ_ACTIVITY_IDS = ["meaning", "hindi", "fill", "match", "challenge", "revision", "daily"] as const;
 

@@ -22,6 +22,7 @@
 -keep class com.wordly.app.WordlyWidgetProvider { *; }
 -keep class com.wordly.app.WordlyUpdaterPlugin { *; }
 -keep class com.wordly.app.WordlySpeechPlugin { *; }
+-keep class com.wordly.app.WordlyIconPlugin { *; }
 
 # Keep Android WebView JavascriptInterface methods
 -keepclassmembers class * {

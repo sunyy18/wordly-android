@@ -161,6 +161,38 @@ manifest = manifest.replace(/<activity\b([^>]*android:name="\.MainActivity"[^>]*
   if (!/android:hardwareAccelerated=/.test(next)) next += ' android:hardwareAccelerated="true"';
   return `<activity${next}${selfClosing ? " /" : ""}>`;
 });
+// Configure switchable launcher icon aliases so Appearance -> App icon updates the Android home-screen icon.
+if (!manifest.includes('android:name=".LauncherDefault"')) {
+  // Move MAIN/LAUNCHER intent-filter off .MainActivity onto .LauncherDefault while keeping .MainActivity exported & enabled.
+  manifest = manifest.replace(
+    /<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*\/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*\/>\s*<\/intent-filter>/,
+    ""
+  );
+  const iconAliases = [
+    { name: ".LauncherDefault", icon: "@drawable/wordly_launcher", enabled: "true" },
+    { name: ".LauncherCobalt", icon: "@drawable/wordly_launcher_cobalt", enabled: "false" },
+    { name: ".LauncherCrimson", icon: "@drawable/wordly_launcher_crimson", enabled: "false" },
+    { name: ".LauncherEmerald", icon: "@drawable/wordly_launcher_emerald", enabled: "false" },
+    { name: ".LauncherViolet", icon: "@drawable/wordly_launcher_violet", enabled: "false" },
+    { name: ".LauncherGold", icon: "@drawable/wordly_launcher_gold", enabled: "false" },
+  ];
+  const aliasXml = iconAliases.map((a) => `
+        <activity-alias
+            android:name="${a.name}"
+            android:enabled="${a.enabled}"
+            android:exported="true"
+            android:icon="${a.icon}"
+            android:roundIcon="${a.icon}"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>`).join("\n");
+  manifest = manifest.replace("</application>", `${aliasXml}\n    </application>`);
+}
+
 await writeFile(manifestPath, manifest);
 
 // Replace Capacitor's default boxed launch splash screen with a plain brand background

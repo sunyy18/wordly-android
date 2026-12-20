@@ -130,7 +130,8 @@ export function OptionPicker({
               )}
               <div className="worldly-picker-list" role="listbox" aria-label={ariaLabel ?? title}>
                 {filteredOptions.length > 0 ? (
-                  filteredOptions.map((item) => {
+                  <>
+                  {filteredOptions.slice(0, 80).map((item) => {
                     const selected = item.value === value;
                     return (
                       <button
@@ -153,7 +154,11 @@ export function OptionPicker({
                         </span>
                       </button>
                     );
-                  })
+                  })}
+                  {filteredOptions.length > 80 && (
+                    <p className="worldly-picker-empty">Showing top 80 of {filteredOptions.length} — type above to search all.</p>
+                  )}
+                  </>
                 ) : (
                   <p className="worldly-picker-empty">No matching options.</p>
                 )}

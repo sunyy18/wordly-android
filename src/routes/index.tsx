@@ -95,6 +95,7 @@ import { getWordUsageDetails } from "@/lib/word-learning-details";
 import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { OfflineGate } from "@/components/OfflineGate";
+import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
 import { AppUpdatePrompt, SplashScreen, StartingGuide } from "@/components/AppGuide";
@@ -126,7 +127,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, WordlySpeech, WordlyWidget, type NotificationFrequency, type NotificationType, type NotificationWord } from "@/lib/native-engagement";
+import { APP_ICON_PRESETS, isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -172,7 +173,7 @@ type AppState = {
   reminder: boolean; reminderTime: string; avatar: string;
   recallStats: Record<string, RecallStat>; reviewSchedule: Record<string, ReviewScheduleEntry>;
   quizHistory: QuizHistoryEntry[]; offlinePacks: string[]; xp: number; xpAwardLog: string[];
-  knownTodayLog: string[]; reelBackground: string; accentTheme: string; fontStyle: string; textSize: "small" | "medium" | "large";
+  knownTodayLog: string[]; reelBackground: string; accentTheme: string; fontStyle: string; textSize: "small" | "medium" | "large"; voiceModel?: VoiceModelId; appIcon?: AppIconId;
   widgetBackground: "frosted" | "wordly" | "aurora" | "ocean" | "forest" | "sunset" | "obsidian" | "paper" | "midnight" | "lavender" | "sage" | "blush"; widgetContent: "word" | "meaning" | "example"; widgetTextSize: "small" | "medium" | "large"; widgetTheme: "system" | "light" | "dark"; widgetShowDate: boolean;
   notificationEnabled: boolean; notificationTime: string; notificationType: NotificationType; notificationFrequency: NotificationFrequency; notificationShowMeaning: boolean;
   notificationWordsPerDay: number; notificationStreakReminder: boolean; notificationQuizReminder: boolean;
@@ -187,14 +188,14 @@ const DEFAULT_STATE: AppState = {
   needsPractice: [], totalDiscovered: 0, discovered: [], discoveredTerms: [], collections: { "Daily English": [], "Difficult Words": [], "Interview Vocabulary": [], "New Discoveries": [] },
   struggles: [], learningStyle: [], wordNeeds: [], reminder: false, reminderTime: "08:00", avatar: "",
   recallStats: {}, reviewSchedule: {}, quizHistory: [], offlinePacks: [], xp: 0, xpAwardLog: [], knownTodayLog: [],
-  reelBackground: "pure-monochrome", accentTheme: "pure-monochrome", fontStyle: "rounded", textSize: "medium",
+  reelBackground: "pure-monochrome", accentTheme: "pure-monochrome", fontStyle: "rounded", textSize: "medium", voiceModel: "emma-us", appIcon: "default",
   widgetBackground: "wordly", widgetContent: "meaning", widgetTextSize: "medium", widgetTheme: "system", widgetShowDate: true,
   notificationEnabled: false, notificationTime: "08:30", notificationType: "mixed", notificationFrequency: "daily", notificationShowMeaning: true,
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.22.0";
+const SETTINGS_VERSION = "6.24.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -475,6 +476,8 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         reelBackground: parsed.reelBackground ?? "pure-monochrome",
         accentTheme: parsed.accentTheme ?? "pure-monochrome",
         fontStyle: parsed.fontStyle ?? "rounded",
+        voiceModel: (parsed.voiceModel as VoiceModelId | undefined) ?? "emma-us",
+        appIcon: (parsed.appIcon as AppIconId | undefined) ?? "default",
         textSize: parsed.textSize === "small" || parsed.textSize === "large" ? parsed.textSize : "medium",
         widgetBackground: parsed.widgetBackground === "frosted" || parsed.widgetBackground === "wordly" || parsed.widgetBackground === "aurora" || parsed.widgetBackground === "ocean" || parsed.widgetBackground === "forest" || parsed.widgetBackground === "sunset" || parsed.widgetBackground === "obsidian" || parsed.widgetBackground === "midnight" || parsed.widgetBackground === "lavender" || parsed.widgetBackground === "sage" || parsed.widgetBackground === "blush" ? parsed.widgetBackground : "wordly",
         widgetContent: parsed.widgetContent === "word" || parsed.widgetContent === "example" ? parsed.widgetContent : "meaning",
@@ -557,7 +560,8 @@ function Index() {
   const [saveBurst, setSaveBurst] = useState<{ wordId: string; saved: boolean; key: number } | null>(null);
   const lastSlideTapRef = useRef<{ time: number; wordId: string }>({ time: 0, wordId: "" });
   const saveBurstTimerRef = useRef<number | null>(null);
-  const [customisationOpen, setCustomisationOpen] = useState<"mode" | "combos" | "background" | "accent" | "font" | "textSize" | null>(null);
+  const [customisationOpen, setCustomisationOpen] = useState<"mode" | "combos" | "background" | "accent" | "voice" | "icon" | "font" | "textSize" | null>(null);
+  const [testingVoiceId, setTestingVoiceId] = useState<VoiceModelId | null>(null);
   const [comboToneFilter, setComboToneFilter] = useState<"all" | PaletteTone>("all");
   const [bgToneFilter, setBgToneFilter] = useState<"all" | PaletteTone>("all");
   const [accentToneFilter, setAccentToneFilter] = useState<"all" | PaletteTone>("all");
@@ -597,6 +601,7 @@ function Index() {
   const [collectionWordId, setCollectionWordId] = useState<string | null>(null);
   const [feedIndex, setFeedIndex] = useState(0);
   const [exploreQuery, setExploreQuery] = useState("");
+  const [exploreVisibleLimit, setExploreVisibleLimit] = useState(50);
   const [exploreCategory, setExploreCategory] = useState<string | null>(null);
   const [exploreDifficulty, setExploreDifficulty] = useState("All levels");
   const [recentOnly, setRecentOnly] = useState(false);
@@ -1509,7 +1514,7 @@ function Index() {
   const updateApp = useCallback((updates: Partial<AppState>) => setApp((current) => ({ ...current, ...updates })), []);
   const giveHaptic = useCallback((style: "light" | "medium" | "success" | "selection" = "light") => { void performHaptic(app.preferences.haptics, style); }, [app.preferences.haptics]);
   const dayNumber = Math.floor(new Date(`${todayKey}T12:00:00`).getTime() / 86_400_000);
-  const wordCatalogue = useMemo(() => mergeVocabularyWords(app.customWords ?? [], VOCABULARY, app.remoteWords ?? []).slice(0, 1500), [app.customWords, app.remoteWords]);
+  const wordCatalogue = useMemo(() => mergeVocabularyWords(app.customWords ?? [], VOCABULARY, app.remoteWords ?? []).slice(0, 8000), [app.customWords, app.remoteWords]);
   const feedWords = useMemo(() => {
     const priority = [...(app.learningFocus ?? []), ...(app.interests ?? [])].flatMap((item) => FOCUS_CATEGORY_MAP[item] ?? [item]);
     const rank = (word: VocabularyWord) => {
@@ -1830,7 +1835,7 @@ function Index() {
         id: "rhythm-7",
         title: "7-Day Rhythm",
         summary: "Keep an active streak for 7 days",
-        howTo: "Mark at least one word as Known or complete a quiz/flashcard round on 7 consecutive days.",
+        howTo: "Practice or mark a word known for 7 days in a row.",
         tip: "Your weekly Streak Freeze automatically protects 1 missed day so your streak stays safe.",
         current: Math.min(7, learningStreak),
         target: 7,
@@ -1858,7 +1863,7 @@ function Index() {
         id: "words-100",
         title: "Century Club",
         summary: "Discover 100 unique words",
-        howTo: "Stay consistent with your daily word reel and explore new topics until you reach 100 discovered words.",
+        howTo: "View 100 unique words across Home and Explore.",
         tip: "Try adding a new topic in Profile → Topics & focus to keep fresh words flowing.",
         current: Math.min(100, disc),
         target: 100,
@@ -1872,7 +1877,7 @@ function Index() {
         id: "quiz-5",
         title: "Sharp Recall",
         summary: "Finish 5 practice quizzes",
-        howTo: "Open Practice → Quick quiz (Meaning, Hindi, Fill in the blanks, Timed sprint, or Daily test) and complete 5 rounds.",
+        howTo: "Finish 5 quick quizzes in Practice.",
         tip: "Quizzes also award bonus XP and update your spaced-repetition schedule.",
         current: Math.min(5, quizzes),
         target: 5,
@@ -1927,7 +1932,7 @@ function Index() {
   const filteredExplore = useMemo(() => {
     const query = exploreQuery.trim().toLowerCase();
     const searchSource = exploreCustomOnly ? (app.customWords ?? []) : query ? wordCatalogue : recentOnly ? dailyExploreWords : wordCatalogue;
-    const matchesQuery = (word: VocabularyWord) => `${word.word} ${word.english} ${word.hindi} ${word.category} ${word.difficulty} ${word.example} ${word.synonyms.join(" ")} ${word.antonyms.join(" ")}`.toLowerCase().includes(query);
+    const matchesQuery = (word: VocabularyWord) => word.word.toLowerCase().includes(query) || word.english.toLowerCase().includes(query) || (word.hindi && word.hindi.toLowerCase().includes(query)) || word.category.toLowerCase().includes(query) || word.synonyms.some((s) => s.toLowerCase().includes(query));
     const localMatches = searchSource.filter((word) =>
       (!exploreCategory || word.category === exploreCategory)
       && (!difficulty || word.difficulty === difficulty)
@@ -1939,6 +1944,7 @@ function Index() {
   }, [exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
 
   useEffect(() => {
+    setExploreVisibleLimit(50);
     const query = exploreQuery.trim();
     setOnlineSearchResults([]);
     setOnlineSearchNotice("");
@@ -2540,40 +2546,103 @@ function Index() {
     setToast("Collection deleted. Your saved words are unchanged.");
   }
 
-  function speakWithWebTts(word: VocabularyWord, rate: number, requestId: number) {
+  function getActiveVoiceModel(overrideId?: VoiceModelId) {
+    const id = overrideId ?? app.voiceModel ?? "emma-us";
+    return VOICE_MODELS.find((v) => v.id === id) ?? VOICE_MODELS[0]!;
+  }
+
+  function speakWithWebTts(word: VocabularyWord, rate: number, requestId: number, voiceOverride?: VoiceModelId) {
     if (typeof window === "undefined" || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      if (speakRequestIdRef.current === requestId) setAudioPlayingId(null);
+      if (speakRequestIdRef.current === requestId) { setAudioPlayingId(null); setTestingVoiceId(null); }
       showToast("Pronunciation audio isn't available on this device.", "error");
       return;
     }
+    const model = getActiveVoiceModel(voiceOverride);
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(word.word);
-    utterance.lang = "en-US";
-    utterance.rate = Math.max(0.55, Math.min(1.05, rate < 0.85 ? rate : 0.92));
-    utterance.pitch = 1;
+    utterance.lang = model.lang;
+    utterance.rate = Math.max(0.55, Math.min(1.15, rate < 0.85 ? rate : model.rate));
+    utterance.pitch = model.pitch;
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find((v) => v.lang.toLowerCase() === model.lang.toLowerCase())
+        ?? voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+      if (matched) utterance.voice = matched;
+    } catch { /* fallback to default voice */ }
     utterance.onend = () => {
-      if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
+      if (speakRequestIdRef.current === requestId) {
+        setAudioPlayingId((cur) => cur === word.id ? null : cur);
+        setTestingVoiceId(null);
+      }
     };
     utterance.onerror = () => {
-      if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
+      if (speakRequestIdRef.current === requestId) {
+        setAudioPlayingId((cur) => cur === word.id ? null : cur);
+        setTestingVoiceId(null);
+      }
       showToast("Couldn't play pronunciation.", "error");
     };
     window.speechSynthesis.speak(utterance);
   }
 
-  function speakWithTtsFallback(word: VocabularyWord, rate: number, requestId: number) {
+  function speakWithTtsFallback(word: VocabularyWord, rate: number, requestId: number, voiceOverride?: VoiceModelId) {
     if (speakRequestIdRef.current !== requestId) return;
+    const model = getActiveVoiceModel(voiceOverride);
     if (isNativeWordly()) {
-      const nativeRate = Math.max(0.55, Math.min(1.15, rate < 0.85 ? rate : 0.94));
-      void WordlySpeech.speak({ text: word.word, rate: nativeRate, lang: "en-US" }).then(() => {
-        if (speakRequestIdRef.current === requestId) setAudioPlayingId((cur) => cur === word.id ? null : cur);
+      const nativeRate = Math.max(0.55, Math.min(1.15, rate < 0.85 ? rate : model.rate));
+      void WordlySpeech.speak({ text: word.word, rate: nativeRate, pitch: model.pitch, lang: model.lang, voiceModel: model.id }).then(() => {
+        if (speakRequestIdRef.current === requestId) {
+          setAudioPlayingId((cur) => cur === word.id ? null : cur);
+          setTestingVoiceId(null);
+        }
       }).catch(() => {
         if (speakRequestIdRef.current !== requestId) return;
-        speakWithWebTts(word, rate, requestId);
+        speakWithWebTts(word, rate, requestId, voiceOverride);
       });
       return;
     }
-    speakWithWebTts(word, rate, requestId);
+    speakWithWebTts(word, rate, requestId, voiceOverride);
+  }
+
+  function testVoiceModel(modelId: VoiceModelId) {
+    const model = getActiveVoiceModel(modelId);
+    const requestId = ++speakRequestIdRef.current;
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current = null;
+    }
+    setTestingVoiceId(model.id);
+    speakWithTtsFallback({
+      id: `voice-test-${model.id}`,
+      word: model.sampleLine,
+      pronunciation: "",
+      english: "",
+      hindi: "",
+      example: "",
+      synonyms: [],
+      antonyms: [],
+      category: "Everyday English",
+      difficulty: "Beginner",
+      daysAgo: 0,
+      popularity: 100,
+    }, model.rate, requestId, model.id);
+  }
+
+  async function applyAppIcon(iconId: AppIconId) {
+    giveHaptic("light");
+    updateApp({ appIcon: iconId });
+    const preset = APP_ICON_PRESETS.find((item) => item.id === iconId);
+    if (isNativeWordly()) {
+      try {
+        await WordlyIcon.setIcon({ iconId });
+        showToast(`${preset?.label ?? "App"} icon applied`, "success");
+        return;
+      } catch {
+        showToast("Icon saved — restart launcher if it takes a moment to refresh", "info");
+        return;
+      }
+    }
+    showToast(`${preset?.label ?? "App"} icon selected`, "success");
   }
 
   function speakWord(word: VocabularyWord, rate = 1) {
@@ -2591,8 +2660,8 @@ function Index() {
     }
     setAudioPlayingId(word.id);
 
-    // Offline? Use instant on-device Android/browser TTS without waiting on network.
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
+    // Use the selected voice model immediately on native Android or when offline/custom voice is chosen.
+    if (isNativeWordly() || (app.voiceModel && app.voiceModel !== "emma-us") || (typeof navigator !== "undefined" && !navigator.onLine)) {
       speakWithTtsFallback(word, rate, requestId);
       return;
     }
@@ -3188,6 +3257,26 @@ function Index() {
       };
     });
     setModalWord(word);
+    const needsEnrich = !word.hindi || !word.example || word.english.includes("— tap to load");
+    if (needsEnrich && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+      void lookupCustomWordDetails(word.word).then((details) => {
+        if (!details) return;
+        const enriched: VocabularyWord = {
+          ...word,
+          pronunciation: details.pronunciation || word.pronunciation,
+          english: details.english || word.english,
+          hindi: details.hindi || word.hindi,
+          example: details.example || word.example,
+          synonyms: details.synonyms.length ? details.synonyms : word.synonyms,
+          antonyms: details.antonyms.length ? details.antonyms : word.antonyms,
+        };
+        setModalWord((cur) => (cur?.id === word.id ? enriched : cur));
+        setApp((prev) => ({
+          ...prev,
+          remoteWords: mergeVocabularyWords([enriched], prev.remoteWords ?? []).slice(0, 600),
+        }));
+      }).catch(() => undefined);
+    }
   }
 
   function shuffleItems<T,>(items: T[]) {
@@ -3570,7 +3659,7 @@ function Index() {
         </div>
         <label className="worldly-search worldly-explore-search"><Search size={19} /><input ref={exploreCatSearchRef} enterKeyHint="search" aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") dismissActiveKeyboard(); }} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
         <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}</div>
-        <div className="worldly-clean-word-list">{words.map((word) => renderWordRow(word))}</div>{!words.length && <div className="worldly-empty">No words found for this category yet.</div>}
+        <div className="worldly-clean-word-list">{words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}</div>{!words.length && <div className="worldly-empty">No words found for this category yet.</div>}
       </div>;
     }
 
@@ -3706,8 +3795,13 @@ function Index() {
           <span>{filteredExplore.length}</span>
         </div>
         <div className="worldly-clean-word-list">
-          {filteredExplore.map((word) => renderWordRow(word))}
+          {filteredExplore.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
         </div>
+        {filteredExplore.length > exploreVisibleLimit && (
+          <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
+            Show more words ({Math.min(exploreVisibleLimit, filteredExplore.length)} of {filteredExplore.length.toLocaleString()})
+          </button>
+        )}
         {!filteredExplore.length && <div className="worldly-empty">No matching words.</div>}
       </>}
     </div>;
@@ -3801,7 +3895,7 @@ function Index() {
           <button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); stopSpeechRecognitionSafely(); setPronunciationListening(false); setPronunciationWord(null); setPronunciationTranscript(""); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Practice</span></button>
           <p className="worldly-kicker">SPEAKING PRACTICE</p>
           <h1 className="worldly-page-heading">Pronounce it naturally.</h1>
-          <p className="worldly-speaking-subtitle">Listen, break it down, then say it aloud.</p>
+          <p className="worldly-speaking-subtitle">Listen once, then say it aloud.</p>
         </header>
         <section className="worldly-speaking-card" aria-label={`Pronunciation practice for ${pronunciationWord.word}`}>
           <div className="worldly-speaking-card-top"><span>{pronunciationWord.category}</span><span>{pronunciationWord.difficulty}</span></div>
@@ -3835,7 +3929,7 @@ function Index() {
       if (quizCompleted) return <div className="worldly-section" style={{ maxWidth: 440, paddingTop: 30 }}>
         <div style={{ textAlign: "center", padding: "42px 10px 22px" }}><div className="worldly-quiz-trophy"><Trophy size={28} strokeWidth={1.85} /></div><p className="worldly-subtle-label">Summary</p><h1 className="worldly-page-heading" style={{ marginTop: 6 }}>Round complete</h1><p className="worldly-onboard-copy" style={{ marginTop: 10 }}>You got <strong style={{ color: "var(--foreground)" }}>{quizScore} of {quizQuestions.length}</strong> right. Your review schedule has been updated.</p></div>
         <div className="worldly-stat" style={{ padding: 20 }}><strong style={{ fontSize: 37 }}>{Math.round((quizScore / Math.max(quizQuestions.length, 1)) * 100)}%</strong><span>this round</span></div>
-        {activeQuiz === "daily" && <p className="worldly-daily-test-summary">Today's test is saved in your learning history. Your next review dates have been updated from your answers.</p>}
+        {activeQuiz === "daily" && <p className="worldly-daily-test-summary">Saved to your progress.</p>}
         <div className="worldly-flashcards-done-actions">{activeQuiz !== "daily" && <button type="button" className="worldly-flashcards-primary" onClick={() => beginQuiz(activeQuiz)}><RotateCcw size={16} /> Try again</button>}<button type="button" className="worldly-flashcards-secondary" onClick={() => { setActiveQuiz(null); setQuizCompleted(false); }}>Back to Practice</button></div></div>;
       const question = quizQuestions[quizIndex];
       if (!question) return <div className="worldly-section" style={{ maxWidth: 520 }}><p className="worldly-kicker">PRACTICE</p><h1 className="worldly-page-heading">This session couldn't be restored.</h1><p className="worldly-card-copy">Your Practice home is still available. Return there to start a new session.</p><Button className="mt-4 rounded-full" onClick={() => { setActiveQuiz(null); setQuizQuestions([]); setQuizIndex(0); setQuizSelected(null); setQuizCompleted(false); }}>Back to Practice</Button></div>;
@@ -4800,8 +4894,12 @@ function Index() {
         const sizeName = TEXT_SIZE_OPTIONS.find((item) => item.id === (app.textSize ?? "medium"))?.label ?? "Medium";
         const modeName = app.theme === "oled" ? "OLED Black" : app.theme === "dark" ? "Dark" : app.theme === "light" ? "Light" : "System";
         const comboName = THEME_COMBOS.find((c) => c.bg === (app.reelBackground ?? "pure-monochrome") && c.accent === (app.accentTheme ?? "pure-monochrome"))?.label ?? "Custom mix";
-        const isOpen = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => Boolean(query) || customisationOpen === id;
-        const toggleGroup = (id: "mode" | "combos" | "background" | "accent" | "font" | "textSize") => setCustomisationOpen((cur) => cur === id ? null : id);
+        const voiceName = VOICE_MODELS.find((v) => v.id === (app.voiceModel ?? "emma-us"))?.name ?? "Emma";
+        const iconName = APP_ICON_PRESETS.find((i) => i.id === (app.appIcon ?? "default"))?.label ?? "Obsidian";
+        const activeAccentObj = ACCENT_THEMES.find((item) => item.id === (app.accentTheme ?? "pure-monochrome")) ?? ACCENT_THEMES[0]!;
+        const activeAccentDot = isOledAppearance ? activeAccentObj.oled : isDarkAppearance ? activeAccentObj.dark : activeAccentObj.light;
+        const isOpen = (id: "mode" | "combos" | "background" | "accent" | "voice" | "icon" | "font" | "textSize") => Boolean(query) || customisationOpen === id;
+        const toggleGroup = (id: "mode" | "combos" | "background" | "accent" | "voice" | "icon" | "font" | "textSize") => setCustomisationOpen((cur) => cur === id ? null : id);
         return <section className="worldly-settings-group">
           <div className="worldly-settings-panel worldly-customisation-panel">
             {settingMatches("theme mode", "system", "light mode", "dark mode", "oled", "black", "amoled") && <div className={`worldly-custom-accordion ${isOpen("mode") ? "is-open" : ""}`}>
@@ -4838,7 +4936,7 @@ function Index() {
                     </button>
                   ))}
                 </div>
-                <div className="worldly-edition-grid" key={`combos-${comboToneFilter}`}>
+                <div className="worldly-color-scroll-box"><div className="worldly-edition-grid" key={`combos-${comboToneFilter}`}>
                   {THEME_COMBOS.filter((combo) => comboToneFilter === "all" || combo.tone === comboToneFilter).map((combo) => {
                     const active = (app.reelBackground ?? "pure-monochrome") === combo.bg && (app.accentTheme ?? "pure-monochrome") === combo.accent;
                     const prevBg = isOledAppearance ? "#000000" : isDarkAppearance ? "#0C0C0C" : "#F6F6F6";
@@ -4882,7 +4980,7 @@ function Index() {
                       </button>
                     );
                   })}
-                </div>
+                </div></div>
               </div></div>
             </div>}
 
@@ -4904,7 +5002,7 @@ function Index() {
                     </button>
                   ))}
                 </div>
-                <div className="worldly-swatch-grid worldly-background-swatches" key={`bg-${bgToneFilter}`}>
+                <div className="worldly-color-scroll-box"><div className="worldly-swatch-grid worldly-background-swatches" key={`bg-${bgToneFilter}`}>
                   {REEL_BACKGROUNDS.filter((item) => !item.legacy && (bgToneFilter === "all" || item.tone === bgToneFilter)).map((item) => {
                     const active = (app.reelBackground ?? "pure-monochrome") === item.id;
                     const bgFill = isOledAppearance ? item.oled : isDarkAppearance ? item.dark : item.light;
@@ -4917,13 +5015,13 @@ function Index() {
                       </button>
                     );
                   })}
-                </div>
+                </div></div>
               </div></div>
             </div>}
 
             {settingMatches("accent colour", "accent color", "colour theme", "color theme", "theme colour", "theme color", "bold", "warm", "cool", ...ACCENT_THEMES.map((item) => item.terms)) && <div className={`worldly-custom-accordion ${isOpen("accent") ? "is-open" : ""}`}>
               <button type="button" className="worldly-custom-accordion-head" aria-expanded={isOpen("accent")} onClick={() => toggleGroup("accent")}>
-                <span><strong>Accent colour</strong><small>{accentName}</small></span>
+                <span><strong>Accent colour</strong><small className="worldly-accent-head-preview"><span className="worldly-head-color-pip" style={{ background: activeAccentDot }} />{accentName}</small></span>
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               <div className={`worldly-accordion-collapse ${isOpen("accent") ? "is-open" : ""}`} aria-hidden={!isOpen("accent")}><div className="worldly-custom-accordion-body">
@@ -4939,7 +5037,7 @@ function Index() {
                     </button>
                   ))}
                 </div>
-                <div className="worldly-swatch-grid worldly-accent-swatches" key={`acc-${accentToneFilter}`}>
+                <div className="worldly-color-scroll-box"><div className="worldly-swatch-grid worldly-accent-swatches" key={`acc-${accentToneFilter}`}>
                   {ACCENT_THEMES.filter((item) => !item.legacy && (accentToneFilter === "all" || item.tone === accentToneFilter)).map((item) => {
                     const active = (app.accentTheme ?? "pure-monochrome") === item.id;
                     const dotColor = isOledAppearance ? item.oled : isDarkAppearance ? item.dark : item.light;
@@ -4947,6 +5045,75 @@ function Index() {
                       <button type="button" className={`worldly-accent-option ${active ? "is-active" : ""}`} aria-pressed={active} key={item.id} onClick={() => { giveHaptic("light"); updateApp({ accentTheme: item.id }); }}>
                         <span className="worldly-accent-swatch" style={{ background: dotColor }} />
                         <strong>{item.label}</strong>
+                      </button>
+                    );
+                  })}
+                </div></div>
+              </div></div>
+            </div>}
+
+            {settingMatches("voice", "voice model", "speech", "pronunciation", "listen", "audio", "accent", ...VOICE_MODELS.map((v) => v.name.toLowerCase())) && <div className={`worldly-custom-accordion ${isOpen("voice") ? "is-open" : ""}`}>
+              <button type="button" className="worldly-custom-accordion-head" aria-expanded={isOpen("voice")} onClick={() => toggleGroup("voice")}>
+                <span><strong>Voice model</strong><small>{voiceName}</small></span>
+                <ChevronDown size={19} className="worldly-custom-chevron" />
+              </button>
+              <div className={`worldly-accordion-collapse ${isOpen("voice") ? "is-open" : ""}`} aria-hidden={!isOpen("voice")}><div className="worldly-custom-accordion-body">
+                <div className="worldly-voice-list">
+                  {VOICE_MODELS.map((model) => {
+                    const active = (app.voiceModel ?? "emma-us") === model.id;
+                    const isTesting = testingVoiceId === model.id;
+                    return (
+                      <div key={model.id} className={`worldly-voice-row ${active ? "is-active" : ""}`}>
+                        <button
+                          type="button"
+                          className="worldly-voice-select"
+                          aria-pressed={active}
+                          onClick={() => {
+                            giveHaptic("light");
+                            updateApp({ voiceModel: model.id });
+                            showToast(`Voice set to ${model.name}`, "success");
+                          }}
+                        >
+                          <span className="worldly-voice-copy">
+                            <strong>{model.name}</strong>
+                            <small>{model.accent} · {model.note}</small>
+                          </span>
+                          {active && <span className="worldly-voice-check" aria-hidden="true"><Check size={14} strokeWidth={2.8} /></span>}
+                        </button>
+                        <button
+                          type="button"
+                          className={`worldly-voice-test-btn ${isTesting ? "is-playing" : ""}`}
+                          aria-label={`Test ${model.name} voice`}
+                          onClick={() => testVoiceModel(model.id)}
+                        >
+                          {isTesting ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <><Volume2 size={14} /><span>Test</span></>}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div></div>
+            </div>}
+
+            {settingMatches("app icon", "icon", "logo", "launcher", "colour", "color", ...APP_ICON_PRESETS.map((i) => i.label.toLowerCase())) && <div className={`worldly-custom-accordion ${isOpen("icon") ? "is-open" : ""}`}>
+              <button type="button" className="worldly-custom-accordion-head" aria-expanded={isOpen("icon")} onClick={() => toggleGroup("icon")}>
+                <span><strong>App icon</strong><small>{iconName}</small></span>
+                <ChevronDown size={19} className="worldly-custom-chevron" />
+              </button>
+              <div className={`worldly-accordion-collapse ${isOpen("icon") ? "is-open" : ""}`} aria-hidden={!isOpen("icon")}><div className="worldly-custom-accordion-body">
+                <div className="worldly-app-icon-grid">
+                  {APP_ICON_PRESETS.map((preset) => {
+                    const active = (app.appIcon ?? "default") === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`worldly-app-icon-tile ${active ? "is-active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => void applyAppIcon(preset.id)}
+                      >
+                        <img src={preset.preview} alt={`${preset.label} Wordly icon`} className="worldly-app-icon-img" />
+                        <strong>{preset.label}</strong>
                       </button>
                     );
                   })}
@@ -5412,7 +5579,7 @@ function Index() {
         <div className="worldly-goal-complete-icon"><Trophy size={25} /></div>
         
         <h2 id="worldly-goal-complete-title">Today's goal is complete!</h2>
-        <p>You discovered <strong>{todayGoalCount} different words</strong> today. That completes your {app.dailyGoal}-word goal. Each word counts once when it appears on your Home feed.</p>
+        <p>You viewed <strong>{todayGoalCount} words</strong> today and hit your daily goal.</p>
         <button type="button" className="worldly-goal-complete-primary" onClick={() => { setDailyGoalCompleteOpen(false); setExploreQuery(""); setExploreCategory(null); selectTab("Explore"); }}>Explore more words <ArrowRight size={17} /></button>
         <button type="button" className="worldly-goal-complete-secondary" onClick={() => { setDailyGoalCompleteOpen(false); selectTab("Practice"); }}>Practice learned words <BookOpenCheck size={17} /></button>
         <button type="button" className="worldly-goal-complete-dismiss" onClick={() => closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false))}>Maybe later</button>
@@ -5640,7 +5807,7 @@ function Index() {
         </div>
         <label className="worldly-add-word-field">
           <span>English meaning *</span>
-          <textarea rows={2} placeholder="Clear meaning in English" maxLength={240} value={customMeaningDraft} onChange={(e) => setCustomMeaningDraft(e.target.value)} />
+          <AutoGrowTextarea minRows={2} maxHeight={150} placeholder="Simple meaning in English" maxLength={240} value={customMeaningDraft} onChange={(e) => setCustomMeaningDraft(e.target.value)} />
         </label>
         <div className="worldly-add-word-grid-2">
           <label className="worldly-add-word-field">
@@ -5654,7 +5821,7 @@ function Index() {
         </div>
         <label className="worldly-add-word-field">
           <span>Example sentence</span>
-          <textarea rows={2} placeholder="How you would use it in a sentence…" maxLength={240} value={customExampleDraft} onChange={(e) => setCustomExampleDraft(e.target.value)} />
+          <AutoGrowTextarea minRows={2} maxHeight={150} placeholder="A short everyday sentence…" maxLength={240} value={customExampleDraft} onChange={(e) => setCustomExampleDraft(e.target.value)} />
         </label>
         <div className="worldly-add-word-grid-2">
           <div className="worldly-add-word-field">

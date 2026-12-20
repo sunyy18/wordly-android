@@ -1,39 +1,73 @@
-import { useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, ChevronLeft, MessageCircle, RotateCcw, Send } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  Bot,
+  CheckCircle2,
+  ChevronLeft,
+  History,
+  MessageCircle,
+  RotateCcw,
+  Send,
+  SlidersHorizontal,
+  Square,
+  Trash2,
+} from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
-import { assessConversationReply } from "@/lib/conversation-practice";
+import { evaluateConversationReply, type ReplyEvaluation } from "@/lib/conversation-practice";
+import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
+import {
+  BOT_NATURES,
+  BOT_RELATIONS,
+  BOT_SITUATIONS,
+  evaluateUserChatReply,
+  generateBotReply,
+  makeBotGreeting,
+  readChatHistory,
+  saveChatHistory,
+  type BotConfig,
+  type ChatMessage,
+  type SavedChatSession,
+} from "@/lib/chatbot-engine";
 
-type Turn = { prompt: string; intent: string; keywords: string[]; modelAnswer: string; naturalTip: string };
+type Turn = {
+  prompt: string;
+  intent: string;
+  keywords: string[];
+  contextHints: string[];
+  turnKind: "context" | "example" | "related";
+  modelAnswer: string;
+  naturalTip: string;
+};
 type Scenario = { id: string; title: string; setting: string; level: VocabularyWord["difficulty"]; word: VocabularyWord; turns: Turn[] };
 type SavedProgress = { completed: string[]; bestScores: Record<string, number> };
-type ScenarioTemplate = { id: string; title: string; setting: string; prompt: string };
+type ScenarioTemplate = { id: string; title: string; setting: string; prompt: string; hints: string[] };
 const STORAGE_KEY = "worldly-conversation-progress-v3";
 
 const SCENARIO_TEMPLATES: ScenarioTemplate[] = [
-  { id: "new-friend", title: "Meeting someone new", setting: "College · Making connections", prompt: "You have just met a new classmate. Introduce the idea in a friendly, natural way." },
-  { id: "classroom", title: "Speaking with a teacher", setting: "Education · Asking a question", prompt: "Your teacher asks you to explain your point during a class discussion." },
-  { id: "group-project", title: "Working on a group project", setting: "College · Teamwork", prompt: "Your group is stuck and you want to suggest a useful next step." },
-  { id: "interview", title: "Answering an interview question", setting: "Career · Interview practice", prompt: "An interviewer asks how you would handle a difficult situation at work." },
-  { id: "phone-call", title: "Making a polite phone call", setting: "Everyday English · Phone etiquette", prompt: "You need to explain a small problem clearly over the phone." },
-  { id: "customer", title: "Helping a customer", setting: "Workplace · Customer service", prompt: "A customer is confused and you need to explain the next step calmly." },
-  { id: "feedback", title: "Giving constructive feedback", setting: "Communication · Feedback", prompt: "A friend asks for your honest opinion about something they created." },
-  { id: "apology", title: "Apologising naturally", setting: "Everyday English · Relationships", prompt: "You made a small mistake and want to take responsibility without making excuses." },
-  { id: "weekend", title: "Planning the weekend", setting: "Social English · Making plans", prompt: "Your friends are choosing what to do together this weekend." },
-  { id: "travel", title: "Asking for travel help", setting: "Travel · Getting information", prompt: "You are at a station and need help understanding a travel announcement." },
-  { id: "restaurant", title: "Ordering at a restaurant", setting: "Everyday English · Dining", prompt: "You are speaking to a server and need to make a clear, polite request." },
-  { id: "shopping", title: "Talking while shopping", setting: "Everyday English · Shopping", prompt: "You are comparing two products and asking a shop assistant for advice." },
-  { id: "team-update", title: "Sharing a team update", setting: "Workplace · Clear updates", prompt: "Your team lead asks what you have completed and what still needs attention." },
-  { id: "misunderstanding", title: "Resolving a misunderstanding", setting: "Communication · Conflict resolution", prompt: "Someone has misunderstood what you meant. Clarify your point respectfully." },
-  { id: "presentation", title: "Starting a presentation", setting: "Academic · Public speaking", prompt: "You are opening a short presentation and want to introduce your main point." },
-  { id: "social", title: "Joining a group conversation", setting: "Social English · Confidence", prompt: "A few people are discussing a topic you know something about. Join in politely." },
-  { id: "study-partner", title: "Studying with a partner", setting: "Academic · Study skills", prompt: "Your study partner is finding a topic difficult. Explain your approach." },
-  { id: "deadline", title: "Discussing a deadline", setting: "Professional English · Planning", prompt: "A colleague asks whether a task can be completed by the planned date." },
-  { id: "disagreement", title: "Disagreeing respectfully", setting: "Communication · Expressing opinions", prompt: "You disagree with an idea in a meeting but want to keep the discussion positive." },
-  { id: "asking-help", title: "Asking someone for help", setting: "Everyday English · Asking clearly", prompt: "You need a little help and want to ask without sounding demanding." },
-  { id: "compliment", title: "Giving a genuine compliment", setting: "Social English · Positive communication", prompt: "Someone has done something well and you want to acknowledge it naturally." },
-  { id: "plans-change", title: "Changing a plan", setting: "Everyday English · Flexibility", prompt: "You need to change a plan at the last moment and explain why." },
-  { id: "photo-story", title: "Describing a photograph", setting: "Creative English · Describing details", prompt: "A friend shows you a photograph and asks what stands out to you." },
-  { id: "goal", title: "Talking about a personal goal", setting: "Personal growth · Motivation", prompt: "Someone asks what skill you are trying to improve and how you practise it." },
+  { id: "new-friend", title: "Meeting someone new", setting: "College · Friendly", prompt: "You just met a new classmate. Say something friendly and natural.", hints: ["hi", "hey", "nice", "meet", "class", "glad", "friend", "hello"] },
+  { id: "classroom", title: "Talking to a teacher", setting: "Study · Question", prompt: "Your teacher asks you to explain your idea during class.", hints: ["think", "point", "idea", "mean", "because", "feel", "class", "question"] },
+  { id: "group-project", title: "Group project", setting: "College · Teamwork", prompt: "Your group is stuck. Suggest a simple next step.", hints: ["let", "we", "should", "can", "try", "step", "plan", "help", "start"] },
+  { id: "interview", title: "Job interview", setting: "Career · Interview", prompt: "An interviewer asks how you handle tough situations.", hints: ["i", "calm", "problem", "work", "stay", "handle", "focus", "team", "solution"] },
+  { id: "phone-call", title: "Polite phone call", setting: "Daily · Call", prompt: "Explain a small issue politely over the phone.", hints: ["hi", "hello", "calling", "help", "issue", "problem", "please", "could", "check"] },
+  { id: "customer", title: "Helping someone", setting: "Work · Support", prompt: "Someone looks confused. Explain the next step calmly.", hints: ["don't", "worry", "can", "let", "help", "step", "just", "here", "easy"] },
+  { id: "feedback", title: "Giving feedback", setting: "Daily · Honest", prompt: "A friend asks for your honest opinion on their work.", hints: ["like", "good", "work", "really", "think", "nice", "better", "love", "great"] },
+  { id: "apology", title: "Saying sorry", setting: "Daily · Care", prompt: "You made a small mistake. Apologise honestly without excuses.", hints: ["sorry", "apologise", "fault", "mistake", "won't", "next", "forgive", "wrong"] },
+  { id: "weekend", title: "Weekend plans", setting: "Friends · Plans", prompt: "Your friends are deciding what to do this weekend.", hints: ["let", "we", "weekend", "go", "plan", "fun", "should", "sounds", "time"] },
+  { id: "travel", title: "Travel help", setting: "Travel · Quick help", prompt: "You are at a station and need quick help from staff.", hints: ["excuse", "please", "could", "help", "train", "platform", "where", "tell"] },
+  { id: "restaurant", title: "Ordering food", setting: "Daily · Café", prompt: "Make a clear, polite order to the server.", hints: ["could", "please", "like", "have", "get", "order", "would", "can"] },
+  { id: "shopping", title: "While shopping", setting: "Daily · Store", prompt: "Ask a shop assistant which option is better.", hints: ["which", "better", "think", "recommend", "prefer", "looking", "help", "between"] },
+  { id: "team-update", title: "Team update", setting: "Work · Update", prompt: "Share what you finished and what is left.", hints: ["finished", "done", "working", "next", "today", "completed", "almost", "ready"] },
+  { id: "misunderstanding", title: "Clearing confusion", setting: "Daily · Calm", prompt: "Someone misunderstood you. Clarify calmly.", hints: ["meant", "sorry", "actually", "clear", "point", "understand", "not", "didn't"] },
+  { id: "presentation", title: "Opening a talk", setting: "Study · Speaking", prompt: "Open a short talk and introduce your topic.", hints: ["today", "talk", "share", "hello", "everyone", "topic", "main", "start"] },
+  { id: "social", title: "Joining a chat", setting: "Friends · Social", prompt: "Politely join a group talking about a topic you like.", hints: ["agree", "interesting", "think", "also", "really", "point", "heard", "mind"] },
+  { id: "study-partner", title: "Studying together", setting: "Study · Tips", prompt: "Your study partner is stuck. Share how you study it.", hints: ["try", "start", "way", "helps", "easier", "break", "practice", "first"] },
+  { id: "deadline", title: "Discussing a deadline", setting: "Work · Time", prompt: "Reply honestly on whether a task can finish on time.", hints: ["can", "will", "finish", "time", "need", "by", "ready", "schedule", "today"] },
+  { id: "disagreement", title: "Polite disagreement", setting: "Daily · Respect", prompt: "Disagree politely while keeping the mood positive.", hints: ["see", "point", "but", "however", "think", "another", "way", "respect"] },
+  { id: "asking-help", title: "Asking for help", setting: "Daily · Polite", prompt: "Ask someone for a quick favour politely.", hints: ["could", "please", "help", "mind", "minute", "favour", "favor", "would"] },
+  { id: "compliment", title: "Giving a compliment", setting: "Friends · Kind", prompt: "Praise someone naturally for doing a great job.", hints: ["great", "really", "amazing", "loved", "well", "job", "impressed", "good"] },
+  { id: "plans-change", title: "Changing plans", setting: "Daily · Update", prompt: "Explain politely why you need to shift a plan.", hints: ["sorry", "move", "later", "came", "instead", "change", "reschedule", "can"] },
+  { id: "photo-story", title: "Describing a photo", setting: "Creative · Visual", prompt: "Tell a friend what stands out in their photo.", hints: ["looks", "love", "light", "photo", "shot", "really", "feels", "stands"] },
+  { id: "goal", title: "Personal goal", setting: "Growth · Daily", prompt: "Share one skill you are improving and how.", hints: ["trying", "every", "day", "practice", "goal", "learn", "better", "improve"] },
 ];
 
 function readProgress(): SavedProgress {
@@ -43,15 +77,15 @@ function readProgress(): SavedProgress {
     return { completed: Array.isArray(value.completed) ? value.completed : [], bestScores: value.bestScores && typeof value.bestScores === "object" ? value.bestScores : {} };
   } catch { return { completed: [], bestScores: {} }; }
 }
-function saveProgress(progress: SavedProgress) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* local storage may be unavailable */ } }
+function saveProgress(progress: SavedProgress) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch { /* storage optional */ } }
 
 export function makeDailyScenarios(words: VocabularyWord[], dailySeed: string): Scenario[] {
   if (!words.length) return [];
   return SCENARIO_TEMPLATES.map((template, index) => {
     const word = words[index % words.length]!;
-    const similar = word.synonyms[0] ?? "a related expression";
-    const opposite = word.antonyms[0] ?? "an opposite idea";
-    const example = word.example || `I used “${word.word}” to describe a situation that matched its meaning.`;
+    const similar = word.synonyms[0] ?? "clear";
+    const opposite = word.antonyms[0] ?? "unclear";
+    const example = word.example || `I stayed ${word.word.toLowerCase()} during the talk.`;
     return {
       id: `daily-${dailySeed}-${template.id}-${word.id}`,
       title: `${template.title} · ${word.word}`,
@@ -60,50 +94,116 @@ export function makeDailyScenarios(words: VocabularyWord[], dailySeed: string): 
       word,
       turns: [
         {
-          prompt: `${template.prompt} Try to include “${word.word}” naturally.`,
-          intent: `Explain or use “${word.word}” in your reply`,
+          prompt: `${template.prompt} Use “${word.word}” in a full reply.`,
+          intent: `Reply naturally using “${word.word}”`,
           keywords: [word.word.toLowerCase(), ...word.synonyms.slice(0, 1).map((item) => item.toLowerCase())],
-          modelAnswer: `I would use “${word.word}” here because it means ${word.english.toLowerCase()}`,
-          naturalTip: "Answer the situation first. Then use the new word only where it fits naturally.",
-        },
-        {
-          prompt: `The other person asks: “Can you give me a real example of ${word.word}?”`,
-          intent: `Write a natural sentence with “${word.word}”`,
-          keywords: [word.word.toLowerCase()],
+          contextHints: template.hints,
+          turnKind: "context",
           modelAnswer: example,
-          naturalTip: "Make the sentence sound like something you would genuinely say, not a memorised definition.",
+          naturalTip: "Answer the person directly first, then fit the word into a real sentence.",
         },
         {
-          prompt: `The conversation continues: “Is there another word that expresses a similar idea, or an opposite one?”`,
-          intent: "Suggest a similar or opposite word",
+          prompt: `They ask: “Can you give me a quick everyday example with ${word.word}?”`,
+          intent: `Write a short real-life sentence with “${word.word}”`,
+          keywords: [word.word.toLowerCase()],
+          contextHints: [],
+          turnKind: "example",
+          modelAnswer: example,
+          naturalTip: "Keep it simple and personal, like something you'd actually text a friend.",
+        },
+        {
+          prompt: `They ask: “What's another similar word — or an opposite one?”`,
+          intent: `Mention a similar or opposite word in a sentence`,
           keywords: [similar.toLowerCase(), opposite.toLowerCase()],
-          modelAnswer: `A similar word is “${similar}”. An opposite is “${opposite}”.`,
-          naturalTip: "Choose a synonym for a close meaning or an antonym when you want to show a clear contrast.",
+          contextHints: [],
+          turnKind: "related",
+          modelAnswer: `A similar word is “${similar}”, and the opposite is “${opposite}”.`,
+          naturalTip: "Linking a new word to a familiar synonym or opposite locks it in fast.",
         },
       ],
     };
   });
 }
 
-/** This checker is a simple target-word rubric, not an AI grammar evaluator. */
-export function ConversationPractice({ words, dailySeed, onBack, onEarnXp }: { words: VocabularyWord[]; dailySeed: string; onBack: () => void; onEarnXp?: (eventId: string, amount: number) => void }) {
+function makeChatId() {
+  return `chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+const DEFAULT_BOT_CONFIG: BotConfig = {
+  relation: "Best Friend",
+  nature: "Warm & Supportive",
+  situation: "Everyday catch-up",
+  customNote: "",
+};
+
+export function ConversationPractice({
+  words,
+  dailySeed,
+  onBack,
+  onEarnXp,
+}: {
+  words: VocabularyWord[];
+  dailySeed: string;
+  onBack: () => void;
+  onEarnXp?: (eventId: string, amount: number) => void;
+}) {
+  const [sectionMode, setSectionMode] = useState<"drills" | "chatbot">("drills");
+
+  // --- Guided Drills state ---
   const scenarios = useMemo(() => makeDailyScenarios(words, dailySeed), [words, dailySeed]);
   const [progress, setProgress] = useState<SavedProgress>(readProgress);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [turnIndex, setTurnIndex] = useState(0);
   const [reply, setReply] = useState("");
-  const [feedback, setFeedback] = useState<{ passed: boolean; modelAnswer: string; tip: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ evalResult: ReplyEvaluation; modelAnswer: string; tip: string } | null>(null);
   const [sessionScore, setSessionScore] = useState(0);
   const scenario = useMemo(() => scenarios.find((item) => item.id === scenarioId) ?? null, [scenarioId, scenarios]);
   const turn = scenario?.turns[turnIndex];
   const completedToday = scenarios.filter((item) => progress.completed.includes(item.id)).length;
+
+  // --- Customizable AI Chatbot state ---
+  const [botConfig, setBotConfig] = useState<BotConfig>(DEFAULT_BOT_CONFIG);
+  const [botView, setBotView] = useState<"setup" | "chat" | "history">("setup");
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [activeStartedAt, setActiveStartedAt] = useState<string>("");
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatDraft, setChatDraft] = useState("");
+  const [botTyping, setBotTyping] = useState(false);
+  const [chatHistory, setChatHistory] = useState<SavedChatSession[]>(readChatHistory);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const botTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (botView === "chat") {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [chatMessages, botTyping, botView]);
+
   const startScenario = (id: string) => { setScenarioId(id); setTurnIndex(0); setReply(""); setFeedback(null); setSessionScore(0); };
+
   const submitReply = () => {
-    if (!turn || feedback || !reply.trim()) return;
-    const passed = assessConversationReply(reply, turn.keywords);
-    setSessionScore((score) => score + Number(passed));
-    setFeedback({ passed, modelAnswer: turn.modelAnswer, tip: turn.naturalTip });
+    if (!turn || !scenario || feedback || !reply.trim()) return;
+    const evalResult = evaluateConversationReply(reply, {
+      targetWord: scenario.word.word,
+      keywords: turn.keywords,
+      prompt: turn.prompt,
+      contextHints: turn.contextHints,
+      turnKind: turn.turnKind,
+    });
+    if (evalResult.passed) {
+      setSessionScore((score) => score + 1);
+    }
+    setFeedback({ evalResult, modelAnswer: turn.modelAnswer, tip: turn.naturalTip });
   };
+
+  const retryTurn = () => {
+    setFeedback(null);
+  };
+
   const continueScenario = () => {
     if (!scenario || !feedback) return;
     if (turnIndex < scenario.turns.length - 1) { setTurnIndex((index) => index + 1); setReply(""); setFeedback(null); return; }
@@ -115,27 +215,430 @@ export function ConversationPractice({ words, dailySeed, onBack, onEarnXp }: { w
     setProgress(nextProgress); saveProgress(nextProgress); setScenarioId(null); setFeedback(null);
   };
 
-  const autoGrow = (element: HTMLTextAreaElement) => {
-    element.style.height = "auto";
-    element.style.height = `${Math.max(88, element.scrollHeight)}px`;
+  // --- Chatbot actions ---
+  const persistSession = (sessionId: string, cfg: BotConfig, msgs: ChatMessage[], started: string) => {
+    const userMsgs = msgs.filter((m) => m.sender === "user");
+    if (userMsgs.length === 0) return;
+    const record: SavedChatSession = {
+      id: sessionId,
+      config: cfg,
+      messages: msgs,
+      startedAt: started,
+      endedAt: new Date().toISOString(),
+      userTurns: userMsgs.length,
+      summary: userMsgs[userMsgs.length - 1]?.text.slice(0, 76) ?? cfg.situation,
+    };
+    setChatHistory((prev) => {
+      const next = [record, ...prev.filter((s) => s.id !== sessionId)].slice(0, 40);
+      saveChatHistory(next);
+      return next;
+    });
   };
 
-  if (!scenarios.length) return <div className="worldly-section worldly-conversation-page"><button type="button" className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button><h1 className="worldly-page-heading">No words yet</h1><p>Check Home first to load today's words.</p></div>;
+  const startNewBotChat = () => {
+    const id = makeChatId();
+    const now = new Date().toISOString();
+    const firstMsg: ChatMessage = {
+      id: `m-${Date.now()}`,
+      sender: "bot",
+      text: makeBotGreeting(botConfig),
+      timestamp: now,
+    };
+    setActiveSessionId(id);
+    setActiveStartedAt(now);
+    setChatMessages([firstMsg]);
+    setChatDraft("");
+    setBotTyping(false);
+    setBotView("chat");
+  };
 
-  if (!scenario) return <div className="worldly-section worldly-conversation-page">
-    <button type="button" className="worldly-conversation-back" onClick={onBack}><ChevronLeft size={17} strokeWidth={2.1} /> Practice</button>
-    <div className="worldly-conversation-intro"><span className="worldly-conversation-mark"><MessageCircle size={24} /></span><h1 className="worldly-page-heading">Conversations</h1><p>Use today's words in short replies.</p></div>
-    <div className="worldly-conversation-progress"><strong>{completedToday} / {scenarios.length}</strong><span>completed today</span></div>
-    <div className="worldly-conversation-scenarios">{scenarios.map((item, index) => <button type="button" key={item.id} className="worldly-conversation-scenario" onClick={() => startScenario(item.id)}><span className="worldly-conversation-scenario-number">{String(index + 1).padStart(2, "0")}</span><span className="worldly-conversation-scenario-copy"><strong>{item.title}</strong><small>{item.setting} · {item.level}</small>{progress.completed.includes(item.id) && <em><CheckCircle2 size={13} /> Done · {progress.bestScores[item.id] ?? 0}/{item.turns.length}</em>}</span><ArrowRight size={19} /></button>)}</div>
-  </div>;
+  const sendBotMessage = () => {
+    const text = chatDraft.trim();
+    if (!text || botTyping || !activeSessionId) return;
+    const now = new Date().toISOString();
+    const fb = evaluateUserChatReply(text);
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: "user",
+      text,
+      timestamp: now,
+      feedback: fb,
+    };
+    const nextWithUser = [...chatMessages, userMsg];
+    setChatMessages(nextWithUser);
+    setChatDraft("");
+    setBotTyping(true);
 
-  if (!turn) return null;
-  return <div className="worldly-section worldly-conversation-page">
-    <button type="button" className="worldly-conversation-back" onClick={() => { setScenarioId(null); setFeedback(null); }}><ChevronLeft size={17} strokeWidth={2.1} /> Scenarios</button>
-    <div className="worldly-conversation-session-head"><span className="worldly-kicker">{scenario.title.toUpperCase()}</span><span>{turnIndex + 1} / {scenario.turns.length}</span></div>
-    <div className="worldly-conversation-progress-track"><span style={{ width: `${((turnIndex + 1) / scenario.turns.length) * 100}%` }} /></div>
-    <div className="worldly-conversation-chat"><div className="worldly-conversation-bubble worldly-conversation-other"><small>PROMPT</small><p>{turn.prompt}</p></div>{feedback && <div className="worldly-conversation-bubble worldly-conversation-you"><small>YOU</small><p>{reply}</p></div>}</div>
-    {!feedback ? <form className="worldly-conversation-compose" onSubmit={(event) => { event.preventDefault(); submitReply(); }}><label htmlFor="worldly-conversation-reply">{turn.intent}</label><textarea id="worldly-conversation-reply" rows={3} value={reply} onChange={(event) => { setReply(event.target.value); autoGrow(event.currentTarget); }} placeholder="Type your reply…" maxLength={280} /><button type="submit" disabled={!reply.trim()}><span>Check reply</span><Send size={16} /></button></form> : <section className={`worldly-conversation-feedback ${feedback.passed ? "is-good" : "is-coach"}`}><div className="worldly-conversation-feedback-title"><CheckCircle2 size={18} /><strong>{feedback.passed ? "Good reply" : "Try this way"}</strong></div><p className="worldly-conversation-model-label">Example</p><blockquote>“{feedback.modelAnswer}”</blockquote><p>{feedback.tip}</p><button type="button" onClick={continueScenario}>{turnIndex === scenario.turns.length - 1 ? "Finish" : "Next"}<ArrowRight size={16} /></button></section>}
-    <div className="worldly-conversation-session-foot"><span>{sessionScore} / {scenario.turns.length} strong</span><button type="button" onClick={() => startScenario(scenario.id)}><RotateCcw size={14} /> Restart</button></div>
-  </div>;
+    const userTurnCount = nextWithUser.filter((m) => m.sender === "user").length;
+    const vocabHint = words.length ? words[userTurnCount % words.length]?.word : undefined;
+
+    if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
+    botTimerRef.current = window.setTimeout(() => {
+      const botText = generateBotReply(text, botConfig, userTurnCount, vocabHint);
+      const botMsg: ChatMessage = {
+        id: `b-${Date.now()}`,
+        sender: "bot",
+        text: botText,
+        timestamp: new Date().toISOString(),
+      };
+      const updated = [...nextWithUser, botMsg];
+      setChatMessages(updated);
+      setBotTyping(false);
+      persistSession(activeSessionId, botConfig, updated, activeStartedAt);
+      if (userTurnCount === 3) {
+        onEarnXp?.(`botchat:${activeSessionId}`, 15);
+      }
+      botTimerRef.current = null;
+    }, 420);
+  };
+
+  const endBotChat = () => {
+    if (botTimerRef.current !== null) {
+      window.clearTimeout(botTimerRef.current);
+      botTimerRef.current = null;
+    }
+    setBotTyping(false);
+    if (activeSessionId && chatMessages.some((m) => m.sender === "user")) {
+      persistSession(activeSessionId, botConfig, chatMessages, activeStartedAt);
+    }
+    setActiveSessionId(null);
+    setChatMessages([]);
+    setBotView("history");
+  };
+
+  const reopenSavedChat = (session: SavedChatSession) => {
+    setBotConfig(session.config);
+    setActiveSessionId(session.id);
+    setActiveStartedAt(session.startedAt);
+    setChatMessages(session.messages);
+    setChatDraft("");
+    setBotTyping(false);
+    setBotView("chat");
+  };
+
+  const deleteSavedChat = (id: string) => {
+    setChatHistory((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveChatHistory(next);
+      return next;
+    });
+  };
+
+  // --- Render active Guided Drill ---
+  if (sectionMode === "drills" && scenario && turn) {
+    return (
+      <div className="worldly-section worldly-conversation-page">
+        <button type="button" className="worldly-conversation-back" onClick={() => { setScenarioId(null); setFeedback(null); }}>
+          <ChevronLeft size={17} strokeWidth={2.1} /> Scenarios
+        </button>
+        <div className="worldly-conversation-session-head">
+          <span className="worldly-kicker">{scenario.title.toUpperCase()}</span>
+          <span>{turnIndex + 1} / {scenario.turns.length}</span>
+        </div>
+        <div className="worldly-conversation-progress-track">
+          <span style={{ width: `${((turnIndex + 1) / scenario.turns.length) * 100}%` }} />
+        </div>
+        <div className="worldly-conversation-chat">
+          <div className="worldly-conversation-bubble worldly-conversation-other">
+            <small>PROMPT</small>
+            <p>{turn.prompt}</p>
+          </div>
+          {feedback && (
+            <div className="worldly-conversation-bubble worldly-conversation-you">
+              <small>YOU</small>
+              <p>{reply}</p>
+            </div>
+          )}
+        </div>
+        {!feedback ? (
+          <form className="worldly-conversation-compose" onSubmit={(event) => { event.preventDefault(); submitReply(); }}>
+            <label htmlFor="worldly-conversation-reply">{turn.intent}</label>
+            <AutoGrowTextarea
+              id="worldly-conversation-reply"
+              minRows={2}
+              maxHeight={180}
+              value={reply}
+              onChange={(event) => setReply(event.target.value)}
+              placeholder="Write a full, natural reply…"
+              maxLength={280}
+            />
+            <button type="submit" disabled={!reply.trim()}>
+              <span>Check reply</span>
+              <Send size={16} />
+            </button>
+          </form>
+        ) : (
+          <section className={`worldly-conversation-feedback ${feedback.evalResult.passed ? "is-good" : "is-coach"}`}>
+            <div className="worldly-conversation-feedback-title">
+              <CheckCircle2 size={18} />
+              <strong>{feedback.evalResult.headline}</strong>
+            </div>
+            <p>{feedback.evalResult.reason}</p>
+            <p className="worldly-conversation-model-label">Natural example</p>
+            <blockquote>“{feedback.modelAnswer}”</blockquote>
+            <div className="worldly-conv-fb-actions">
+              {!feedback.evalResult.passed && (
+                <button type="button" className="worldly-tonal-btn" onClick={retryTurn}>
+                  Edit reply
+                </button>
+              )}
+              <button type="button" onClick={continueScenario}>
+                {turnIndex === scenario.turns.length - 1 ? "Finish" : "Next"}
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </section>
+        )}
+        <div className="worldly-conversation-session-foot">
+          <span>{sessionScore} / {scenario.turns.length} strong</span>
+          <button type="button" onClick={() => startScenario(scenario.id)}>
+            <RotateCcw size={14} /> Restart
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Render active Chatbot live chat screen ---
+  if (sectionMode === "chatbot" && botView === "chat") {
+    return (
+      <div className="worldly-section worldly-bot-chat-screen">
+        <header className="worldly-bot-chat-topbar">
+          <button type="button" className="worldly-bot-back-pill" onClick={() => setBotView("setup")}>
+            <ChevronLeft size={16} /> Setup
+          </button>
+          <div className="worldly-bot-chat-persona">
+            <strong>{botConfig.relation}</strong>
+            <small>{botConfig.nature} · {botConfig.situation}</small>
+          </div>
+          <button type="button" className="worldly-bot-end-btn" onClick={endBotChat}>
+            <Square size={12} fill="currentColor" /> End chat
+          </button>
+        </header>
+
+        <div className="worldly-bot-thread" aria-live="polite">
+          {chatMessages.map((msg) => (
+            <div key={msg.id} className={`worldly-bot-msg-group is-${msg.sender}`}>
+              <div className={`worldly-bot-bubble is-${msg.sender}`}>
+                <p>{msg.text}</p>
+              </div>
+              {msg.sender === "user" && msg.feedback && (
+                <div className={`worldly-reply-mini-box is-${msg.feedback.rating === "Great" ? "great" : msg.feedback.rating === "Good" ? "good" : "tip"}`}>
+                  <span className="worldly-reply-mini-badge">{msg.feedback.rating}</span>
+                  <div className="worldly-reply-mini-copy">
+                    <span>{msg.feedback.note}</span>
+                    {msg.feedback.suggestion && <small>{msg.feedback.suggestion}</small>}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+          {botTyping && (
+            <div className="worldly-bot-msg-group is-bot">
+              <div className="worldly-bot-bubble is-bot is-typing">
+                <span className="worldly-btn-pulse-loader is-muted" aria-label="Typing">
+                  <span /><span /><span />
+                </span>
+              </div>
+            </div>
+          )}
+          <div ref={chatEndRef} />
+        </div>
+
+        <form
+          className="worldly-bot-composer"
+          onSubmit={(event) => {
+            event.preventDefault();
+            sendBotMessage();
+          }}
+        >
+          <AutoGrowTextarea
+            minRows={1}
+            maxHeight={130}
+            value={chatDraft}
+            onChange={(event) => setChatDraft(event.target.value)}
+            placeholder={`Reply to ${botConfig.relation.toLowerCase()}…`}
+            maxLength={320}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendBotMessage();
+              }
+            }}
+          />
+          <button type="submit" className="worldly-bot-send-btn" disabled={!chatDraft.trim() || botTyping} aria-label="Send reply">
+            <Send size={17} />
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="worldly-section worldly-conversation-page">
+      <button type="button" className="worldly-conversation-back" onClick={onBack}>
+        <ChevronLeft size={17} strokeWidth={2.1} /> Practice
+      </button>
+
+      <div className="worldly-conversation-intro">
+        <span className="worldly-conversation-mark">
+          {sectionMode === "chatbot" ? <Bot size={23} /> : <MessageCircle size={23} />}
+        </span>
+        <h1 className="worldly-page-heading">Conversations</h1>
+        <p>{sectionMode === "chatbot" ? "Chat naturally with a custom AI persona." : "Use today's words in real replies."}</p>
+      </div>
+
+      <div className="worldly-seg-control is-cols-2 worldly-conv-mode-tabs" role="tablist" aria-label="Conversation mode">
+        <span
+          className="worldly-seg-indicator"
+          aria-hidden="true"
+          style={{ transform: `translate3d(${sectionMode === "chatbot" ? 100 : 0}%, 0, 0)` }}
+        />
+        <button type="button" role="tab" aria-selected={sectionMode === "drills"} className={sectionMode === "drills" ? "is-active" : ""} onClick={() => setSectionMode("drills")}>
+          <MessageCircle size={15} /> Guided drills
+        </button>
+        <button type="button" role="tab" aria-selected={sectionMode === "chatbot"} className={sectionMode === "chatbot" ? "is-active" : ""} onClick={() => setSectionMode("chatbot")}>
+          <Bot size={15} /> Chat with bot
+        </button>
+      </div>
+
+      {sectionMode === "drills" ? (
+        scenarios.length ? (
+          <>
+            <div className="worldly-conversation-progress">
+              <strong>{completedToday} / {scenarios.length}</strong>
+              <span>completed today</span>
+            </div>
+            <div className="worldly-conversation-scenarios">
+              {scenarios.map((item, index) => (
+                <button type="button" key={item.id} className="worldly-conversation-scenario" onClick={() => startScenario(item.id)}>
+                  <span className="worldly-conversation-scenario-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="worldly-conversation-scenario-copy">
+                    <strong>{item.title}</strong>
+                    <small>{item.setting} · {item.level}</small>
+                    {progress.completed.includes(item.id) && (
+                      <em><CheckCircle2 size={13} /> Done · {progress.bestScores[item.id] ?? 0}/{item.turns.length}</em>
+                    )}
+                  </span>
+                  <ArrowRight size={19} />
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="worldly-empty">Open Home first to load today's words.</div>
+        )
+      ) : (
+        <div className="worldly-bot-hub" key={`bot-${botView}`}>
+          <div className="worldly-seg-control is-cols-2 worldly-bot-subtabs" role="tablist" aria-label="Bot view">
+            <span
+              className="worldly-seg-indicator"
+              aria-hidden="true"
+              style={{ transform: `translate3d(${botView === "history" ? 100 : 0}%, 0, 0)` }}
+            />
+            <button type="button" role="tab" aria-selected={botView !== "history"} className={botView !== "history" ? "is-active" : ""} onClick={() => setBotView("setup")}>
+              <SlidersHorizontal size={14} /> Customise bot
+            </button>
+            <button type="button" role="tab" aria-selected={botView === "history"} className={botView === "history" ? "is-active" : ""} onClick={() => setBotView("history")}>
+              <History size={14} /> Chat history ({chatHistory.length})
+            </button>
+          </div>
+
+          {botView === "history" ? (
+            chatHistory.length > 0 ? (
+              <div className="worldly-bot-history-list">
+                {chatHistory.map((session) => (
+                  <article key={session.id} className="worldly-bot-history-card">
+                    <button type="button" className="worldly-bot-history-main" onClick={() => reopenSavedChat(session)}>
+                      <div className="worldly-bot-history-top">
+                        <strong>{session.config.relation}</strong>
+                        <small>{new Date(session.endedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</small>
+                      </div>
+                      <span className="worldly-bot-history-meta">{session.config.nature} · {session.config.situation} · {session.userTurns} replies</span>
+                      <p>“{session.summary}”</p>
+                    </button>
+                    <button type="button" className="worldly-bot-history-del" aria-label="Delete chat" onClick={() => deleteSavedChat(session.id)}>
+                      <Trash2 size={15} />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="worldly-empty">No saved chats yet. Start a conversation and tap End chat to save it here.</div>
+            )
+          ) : (
+            <div className="worldly-bot-setup">
+              <section className="worldly-bot-setup-card">
+                <span className="worldly-subtle-label">Relation</span>
+                <div className="worldly-bot-chip-wrap">
+                  {BOT_RELATIONS.map((rel) => (
+                    <button
+                      key={rel}
+                      type="button"
+                      className={`worldly-bot-chip ${botConfig.relation === rel ? "is-active" : ""}`}
+                      aria-pressed={botConfig.relation === rel}
+                      onClick={() => setBotConfig((prev) => ({ ...prev, relation: rel }))}
+                    >
+                      {rel}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="worldly-bot-setup-card">
+                <span className="worldly-subtle-label">Nature & vibe</span>
+                <div className="worldly-bot-chip-wrap">
+                  {BOT_NATURES.map((nat) => (
+                    <button
+                      key={nat}
+                      type="button"
+                      className={`worldly-bot-chip ${botConfig.nature === nat ? "is-active" : ""}`}
+                      aria-pressed={botConfig.nature === nat}
+                      onClick={() => setBotConfig((prev) => ({ ...prev, nature: nat }))}
+                    >
+                      {nat}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="worldly-bot-setup-card">
+                <span className="worldly-subtle-label">Special situation</span>
+                <div className="worldly-bot-chip-wrap">
+                  {BOT_SITUATIONS.map((sit) => (
+                    <button
+                      key={sit}
+                      type="button"
+                      className={`worldly-bot-chip ${botConfig.situation === sit ? "is-active" : ""}`}
+                      aria-pressed={botConfig.situation === sit}
+                      onClick={() => setBotConfig((prev) => ({ ...prev, situation: sit }))}
+                    >
+                      {sit}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="worldly-bot-setup-card">
+                <span className="worldly-subtle-label">Extra context (optional)</span>
+                <AutoGrowTextarea
+                  minRows={1}
+                  maxHeight={110}
+                  value={botConfig.customNote}
+                  onChange={(event) => setBotConfig((prev) => ({ ...prev, customNote: event.target.value }))}
+                  placeholder="e.g. Preparing for a college interview or planning a Goa trip…"
+                  maxLength={140}
+                />
+              </section>
+
+              <button type="button" className="worldly-ink-cta worldly-full-cta" onClick={startNewBotChat}>
+                <span>Start chat as {botConfig.relation}</span>
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

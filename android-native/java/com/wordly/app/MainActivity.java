@@ -52,6 +52,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WordlyWidgetPlugin.class);
         registerPlugin(WordlyUpdaterPlugin.class);
         registerPlugin(WordlySpeechPlugin.class);
+        registerPlugin(WordlyIconPlugin.class);
         super.onCreate(savedInstanceState);
 
         int brandPurple = Color.parseColor("#090909");

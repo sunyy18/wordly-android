@@ -6,8 +6,10 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -21,6 +23,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @CapacitorPlugin(
@@ -39,7 +42,9 @@ public class WordlySpeechPlugin extends Plugin {
     private PluginCall pendingSpeakCall;
     private String pendingText;
     private float pendingRate = 0.95f;
+    private float pendingPitch = 1.0f;
     private String pendingLang = "en-US";
+    private String pendingVoiceModel = "emma-us";
 
     private SpeechRecognizer speechRecognizer;
     private PluginCall activeListenCall;
@@ -59,7 +64,9 @@ public class WordlySpeechPlugin extends Plugin {
                     PluginCall queuedCall = null;
                     String queuedText = null;
                     float queuedRate = 0.95f;
+                    float queuedPitch = 1.0f;
                     String queuedLang = "en-US";
+                    String queuedVoiceModel = "emma-us";
                     boolean ok = (status == TextToSpeech.SUCCESS);
 
                     synchronized (ttsLock) {
@@ -70,7 +77,9 @@ public class WordlySpeechPlugin extends Plugin {
                             queuedCall = pendingSpeakCall;
                             queuedText = pendingText;
                             queuedRate = pendingRate;
+                            queuedPitch = pendingPitch;
                             queuedLang = pendingLang;
+                            queuedVoiceModel = pendingVoiceModel;
                         } else {
                             queuedCall = pendingSpeakCall;
                         }
@@ -80,7 +89,7 @@ public class WordlySpeechPlugin extends Plugin {
 
                     if (queuedCall != null) {
                         if (ok && queuedText != null) {
-                            dispatchSpeak(queuedCall, queuedText, queuedRate, queuedLang);
+                            dispatchSpeak(queuedCall, queuedText, queuedRate, queuedPitch, queuedLang, queuedVoiceModel);
                         } else {
                             queuedCall.reject("Android Text-to-Speech engine is unavailable on this device.");
                         }
@@ -159,7 +168,52 @@ public class WordlySpeechPlugin extends Plugin {
         }
     }
 
-    private void dispatchSpeak(PluginCall call, String text, float rate, String langTag) {
+    private void applyVoiceModel(TextToSpeech engine, String langTag, String voiceModel) {
+        Locale desired = Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "en-US");
+        int langResult = engine.setLanguage(desired);
+        if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+            langResult = engine.setLanguage(Locale.US);
+            if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                engine.setLanguage(Locale.ENGLISH);
+            }
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return;
+        try {
+            Set<Voice> voices = engine.getVoices();
+            if (voices == null || voices.isEmpty()) return;
+            String wantCountry = desired.getCountry().toLowerCase(Locale.ROOT);
+            String model = voiceModel == null ? "emma-us" : voiceModel.toLowerCase(Locale.ROOT);
+            boolean preferMale = model.contains("oliver") || model.contains("aarav") || model.contains("liam");
+            Voice best = null;
+            int bestScore = -1;
+            for (Voice v : voices) {
+                if (v == null || v.getLocale() == null) continue;
+                Locale vl = v.getLocale();
+                if (!"en".equalsIgnoreCase(vl.getLanguage())) continue;
+                int score = 10;
+                if (!wantCountry.isEmpty() && wantCountry.equalsIgnoreCase(vl.getCountry())) score += 40;
+                if (!v.isNetworkConnectionRequired()) score += 12;
+                String vn = v.getName() == null ? "" : v.getName().toLowerCase(Locale.ROOT);
+                // Google Android TTS voice IDs use deterministic suffixes (-sfg, -iol, -tpf, -iom, -tpd, -rjs, -fis, etc.)
+                boolean looksMale = vn.contains("male") || vn.contains("iom") || vn.contains("tpd") || vn.contains("rjs") || vn.contains("gba") || vn.contains("ind-network");
+                boolean looksFemale = vn.contains("female") || vn.contains("sfg") || vn.contains("iol") || vn.contains("tpf") || vn.contains("fis") || vn.contains("iob");
+                if (preferMale && looksMale) score += 22;
+                if (!preferMale && looksFemale) score += 22;
+                if (v.getQuality() >= Voice.QUALITY_HIGH) score += 8;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = v;
+                }
+            }
+            if (best != null) {
+                engine.setVoice(best);
+            }
+        } catch (Exception ignored) {
+            // Fall back cleanly to setLanguage + calibrated pitch/rate.
+        }
+    }
+
+    private void dispatchSpeak(PluginCall call, String text, float rate, float pitch, String langTag, String voiceModel) {
         PluginCall previousCall = null;
         String utteranceId = "wordly-" + UUID.randomUUID().toString();
         int status;
@@ -173,17 +227,11 @@ public class WordlySpeechPlugin extends Plugin {
             activeSpeakCall = call;
             activeUtteranceId = utteranceId;
 
-            Locale desired = Locale.forLanguageTag(langTag != null && !langTag.isEmpty() ? langTag : "en-US");
-            int langResult = tts.setLanguage(desired);
-            if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                langResult = tts.setLanguage(Locale.US);
-                if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts.setLanguage(Locale.ENGLISH);
-                }
-            }
+            applyVoiceModel(tts, langTag, voiceModel);
             float clampedRate = Math.max(0.5f, Math.min(1.25f, rate));
+            float clampedPitch = Math.max(0.72f, Math.min(1.28f, pitch));
             tts.setSpeechRate(clampedRate);
-            tts.setPitch(1.0f);
+            tts.setPitch(clampedPitch);
             status = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
             if (status == TextToSpeech.ERROR) {
                 activeSpeakCall = null;
@@ -213,7 +261,10 @@ public class WordlySpeechPlugin extends Plugin {
         }
         Float rateVal = call.getFloat("rate", 0.95f);
         float rate = rateVal == null ? 0.95f : rateVal;
+        Float pitchVal = call.getFloat("pitch", 1.0f);
+        float pitch = pitchVal == null ? 1.0f : pitchVal;
         String lang = call.getString("lang", "en-US");
+        String voiceModel = call.getString("voiceModel", "emma-us");
 
         boolean readyNow;
         PluginCall replacedPending = null;
@@ -224,7 +275,9 @@ public class WordlySpeechPlugin extends Plugin {
                 pendingSpeakCall = call;
                 pendingText = text;
                 pendingRate = rate;
+                pendingPitch = pitch;
                 pendingLang = lang == null ? "en-US" : lang;
+                pendingVoiceModel = voiceModel == null ? "emma-us" : voiceModel;
             }
         }
 
@@ -236,7 +289,7 @@ public class WordlySpeechPlugin extends Plugin {
         }
 
         if (readyNow) {
-            dispatchSpeak(call, text, rate, lang);
+            dispatchSpeak(call, text, rate, pitch, lang, voiceModel);
         } else {
             ensureTtsInitialized();
         }

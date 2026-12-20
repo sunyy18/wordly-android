@@ -29,15 +29,61 @@ interface WordlyWidgetPlugin {
   updateWidget(options: NativeWidgetUpdate): Promise<{ updated: boolean }>;
 }
 
+export type VoiceModelId = "emma-us" | "oliver-uk" | "aarav-in" | "maya-calm" | "liam-deep";
+
+export interface VoiceModelOption {
+  id: VoiceModelId;
+  name: string;
+  accent: string;
+  note: string;
+  lang: string;
+  rate: number;
+  pitch: number;
+  sampleLine: string;
+}
+
+export const VOICE_MODELS: readonly VoiceModelOption[] = [
+  { id: "emma-us", name: "Emma", accent: "US English", note: "Clear & natural", lang: "en-US", rate: 0.96, pitch: 1.04, sampleLine: "Clarity makes every new word easy to remember." },
+  { id: "oliver-uk", name: "Oliver", accent: "UK English", note: "Warm British", lang: "en-GB", rate: 0.94, pitch: 0.92, sampleLine: "A calm voice helps you hear each syllable clearly." },
+  { id: "aarav-in", name: "Aarav", accent: "Indian English", note: "Crisp & familiar", lang: "en-IN", rate: 0.95, pitch: 0.96, sampleLine: "Practice one simple word each day to build fluency." },
+  { id: "maya-calm", name: "Maya", accent: "Soft Studio", note: "Gentle & slower", lang: "en-US", rate: 0.86, pitch: 1.08, sampleLine: "Take your time, listen closely, and speak naturally." },
+  { id: "liam-deep", name: "Liam", accent: "Deep Broadcast", note: "Rich & steady", lang: "en-AU", rate: 0.91, pitch: 0.84, sampleLine: "Strong vocabulary turns simple ideas into confident speech." },
+];
+
+export type AppIconId = "default" | "cobalt" | "crimson" | "emerald" | "violet" | "gold";
+
+export interface AppIconOption {
+  id: AppIconId;
+  label: string;
+  bg: string;
+  fg: string;
+  preview: string;
+}
+
+export const APP_ICON_PRESETS: readonly AppIconOption[] = [
+  { id: "default", label: "Obsidian", bg: "#000000", fg: "#FFFFFF", preview: "/icons/icon-default.png" },
+  { id: "cobalt", label: "Cobalt", bg: "#1D4ED8", fg: "#FFFFFF", preview: "/icons/icon-cobalt.png" },
+  { id: "crimson", label: "Crimson", bg: "#BE123C", fg: "#FFFFFF", preview: "/icons/icon-crimson.png" },
+  { id: "emerald", label: "Emerald", bg: "#047857", fg: "#FFFFFF", preview: "/icons/icon-emerald.png" },
+  { id: "violet", label: "Violet", bg: "#6D28D9", fg: "#FFFFFF", preview: "/icons/icon-violet.png" },
+  { id: "gold", label: "Gold Noir", bg: "#12100A", fg: "#FACC15", preview: "/icons/icon-gold.png" },
+];
+
 export interface WordlySpeechPlugin {
-  speak(options: { text: string; rate?: number; lang?: string }): Promise<{ spoken: boolean; interrupted?: boolean }>;
+  speak(options: { text: string; rate?: number; pitch?: number; lang?: string; voiceModel?: string }): Promise<{ spoken: boolean; interrupted?: boolean }>;
   stopSpeaking(): Promise<{ stopped: boolean }>;
   startListening(options?: { lang?: string }): Promise<{ transcript: string; matches?: string[]; cancelled?: boolean }>;
   stopListening(): Promise<{ stopped: boolean }>;
 }
 
+export interface WordlyIconPlugin {
+  getActiveIcon(): Promise<{ iconId: AppIconId }>;
+  setIcon(options: { iconId: AppIconId }): Promise<{ applied: boolean; iconId: AppIconId }>;
+}
+
 export const WordlyWidget = registerPlugin<WordlyWidgetPlugin>("WordlyWidget");
 export const WordlySpeech = registerPlugin<WordlySpeechPlugin>("WordlySpeech");
+export const WordlyIcon = registerPlugin<WordlyIconPlugin>("WordlyIcon");
 export const isNativeWordly = () => Capacitor.isNativePlatform();
 
 export async function syncNativeSystemBars(isDark: boolean): Promise<void> {

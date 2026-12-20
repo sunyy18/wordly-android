@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { BookMarked, Check, ChevronLeft, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { OptionPicker } from "@/components/OptionPicker";
+import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 
 type JournalEntry = {
   id: string;
@@ -232,7 +233,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
           <header className="worldly-journal-v3-head">
             <div>
               <h1 className="worldly-page-heading">{editingId ? "Edit note" : "Add journal note"}</h1>
-              <p className="worldly-journal-v2-sub">Write how this word sounds and feels in your own voice.</p>
+              <p className="worldly-journal-v2-sub">Save a simple meaning and example.</p>
             </div>
           </header>
 
@@ -265,8 +266,9 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
           <section className="worldly-journal-v3-fields">
             <label className="worldly-journal-v3-field-card">
               <span>Meaning in your own words</span>
-              <textarea
-                rows={2}
+              <AutoGrowTextarea
+                minRows={2}
+                maxHeight={180}
                 value={personalMeaning}
                 onChange={(event) => {
                   setPersonalMeaning(event.target.value);
@@ -278,8 +280,9 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
 
             <label className="worldly-journal-v3-field-card">
               <span>Your own sentence</span>
-              <textarea
-                rows={2}
+              <AutoGrowTextarea
+                minRows={2}
+                maxHeight={180}
                 value={mySentence}
                 onChange={(event) => {
                   setMySentence(event.target.value);
@@ -291,8 +294,9 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
 
             <label className="worldly-journal-v3-field-card">
               <span>Memory hook or note <small>(optional)</small></span>
-              <textarea
-                rows={2}
+              <AutoGrowTextarea
+                minRows={2}
+                maxHeight={180}
                 value={notes}
                 onChange={(event) => {
                   setNotes(event.target.value);

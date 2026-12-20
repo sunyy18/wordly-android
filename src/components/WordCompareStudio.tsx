@@ -6,8 +6,16 @@ import { seededShuffle } from "@/lib/daily-learning";
 import {
   PRELOADED_COMPARISONS,
   compareCustomWords,
+  getComparisonGroup,
+  type ComparisonGroup,
   type WordComparisonPair,
 } from "@/lib/word-comparisons";
+
+const GROUP_TABS: { id: ComparisonGroup; label: string }[] = [
+  { id: "common", label: "Common" },
+  { id: "popular", label: "Popular" },
+  { id: "most-used", label: "Most used" },
+];
 
 export function WordCompareStudio({
   catalogue,
@@ -31,27 +39,30 @@ export function WordCompareStudio({
     [dailySeed],
   );
 
-  const [view, setView] = useState<"compare" | "popular">("compare");
+  const [view, setView] = useState<"compare" | "examples">("compare");
+  const [groupTab, setGroupTab] = useState<ComparisonGroup>("common");
   const [wordA, setWordA] = useState(initialPair?.left ?? "");
   const [wordB, setWordB] = useState(initialPair?.right ?? "");
-  const [popularQuery, setPopularQuery] = useState("");
-  const [activePair, setActivePair] = useState<WordComparisonPair>(
-    () => dailyOrderedPairs[0] ?? PRELOADED_COMPARISONS[0]!,
-  );
+  const [exampleQuery, setExampleQuery] = useState("");
+  // Keep main compare screen clean & blank by default until user searches or selects a pair.
+  const [activePair, setActivePair] = useState<WordComparisonPair | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const resultRef = useRef<HTMLElement | null>(null);
 
-  const filteredPopular = useMemo(() => {
-    const q = popularQuery.trim().toLowerCase();
-    if (!q) return dailyOrderedPairs;
-    return dailyOrderedPairs.filter(
-      (item) =>
-        item.left.toLowerCase().includes(q) ||
-        item.right.toLowerCase().includes(q) ||
-        item.keyDifference.toLowerCase().includes(q),
-    );
-  }, [dailyOrderedPairs, popularQuery]);
+  const filteredExamples = useMemo(() => {
+    const q = exampleQuery.trim().toLowerCase();
+    // Searching looks across ALL 100 pairs so any word is easy to find immediately.
+    if (q) {
+      return dailyOrderedPairs.filter(
+        (item) =>
+          item.left.toLowerCase().includes(q) ||
+          item.right.toLowerCase().includes(q) ||
+          item.keyDifference.toLowerCase().includes(q),
+      );
+    }
+    return dailyOrderedPairs.filter((item) => getComparisonGroup(item) === groupTab);
+  }, [dailyOrderedPairs, exampleQuery, groupTab]);
 
   useEffect(() => {
     if (!initialPair?.left || !initialPair?.right) return;
@@ -64,11 +75,8 @@ export function WordCompareStudio({
     void compareCustomWords(initialPair.left, initialPair.right, catalogue)
       .then((res) => {
         if (cancelled) return;
-        if (res.ok) {
-          setActivePair(res.pair);
-        } else {
-          setError(res.error);
-        }
+        if (res.ok) setActivePair(res.pair);
+        else setError(res.error);
       })
       .catch(() => {
         if (!cancelled) setError("Could not compare those words right now.");
@@ -115,7 +123,7 @@ export function WordCompareStudio({
     setWordB(wordA);
   }
 
-  function selectPopularPair(pair: WordComparisonPair) {
+  function selectExamplePair(pair: WordComparisonPair) {
     setActivePair(pair);
     setWordA(pair.left);
     setWordB(pair.right);
@@ -124,83 +132,107 @@ export function WordCompareStudio({
     window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
   }
 
-  const sides = [
-    {
-      word: activePair.left,
-      phonetic: activePair.leftPhonetic,
-      meaning: activePair.leftMeaning,
-      hindi: activePair.leftHindi,
-      example: activePair.leftExample,
-    },
-    {
-      word: activePair.right,
-      phonetic: activePair.rightPhonetic,
-      meaning: activePair.rightMeaning,
-      hindi: activePair.rightHindi,
-      example: activePair.rightExample,
-    },
-  ];
+  const sides = activePair
+    ? [
+        {
+          word: activePair.left,
+          phonetic: activePair.leftPhonetic,
+          meaning: activePair.leftMeaning,
+          hindi: activePair.leftHindi,
+          example: activePair.leftExample,
+        },
+        {
+          word: activePair.right,
+          phonetic: activePair.rightPhonetic,
+          meaning: activePair.rightMeaning,
+          hindi: activePair.rightHindi,
+          example: activePair.rightExample,
+        },
+      ]
+    : [];
 
   return (
     <div className="worldly-section worldly-compare-v2">
       <button
         type="button"
         className="worldly-mastery-back"
-        onClick={view === "popular" ? () => setView("compare") : onBack}
+        onClick={view === "examples" ? () => setView("compare") : onBack}
       >
-        <ChevronLeft size={17} strokeWidth={2.1} /> {view === "popular" ? "Compare" : "Practice"}
+        <ChevronLeft size={17} strokeWidth={2.1} /> {view === "examples" ? "Compare" : "Practice"}
       </button>
 
       <header className="worldly-compare-v2-head">
         <div>
           <h1 className="worldly-page-heading">
-            {view === "popular" ? "Popular comparisons" : "Compare words"}
+            {view === "examples" ? "Word comparisons" : "Compare words"}
           </h1>
           <p className="worldly-card-copy">
-            {view === "popular"
-              ? `${dailyOrderedPairs.length} commonly confused pairs with real-life usage.`
-              : "Spot subtle meaning differences side by side."}
+            {view === "examples"
+              ? `${dailyOrderedPairs.length} clear everyday pairs.`
+              : "Type any two words to see how they differ."}
           </p>
         </div>
         {view === "compare" && (
           <button
             type="button"
             className="worldly-compare-popular-pill"
-            onClick={() => setView("popular")}
+            onClick={() => setView("examples")}
           >
             <OpenPageIcon size={15} strokeWidth={1.9} />
-            <span>Popular ({dailyOrderedPairs.length})</span>
+            <span>Examples</span>
           </button>
         )}
       </header>
 
-      {view === "popular" ? (
-        <div className="worldly-compare-popular-view" key="popular-view">
+      {view === "examples" ? (
+        <div className="worldly-compare-popular-view" key="examples-view">
           <label className="worldly-search">
             <Search size={17} />
             <input
-              value={popularQuery}
-              onChange={(event) => setPopularQuery(event.target.value)}
-              placeholder="Search pairs (e.g. affect, quiet)…"
-              aria-label="Search popular word comparisons"
+              value={exampleQuery}
+              onChange={(event) => setExampleQuery(event.target.value)}
+              placeholder="Search any pair (e.g. say, affect, bring)…"
+              aria-label="Search word comparisons"
             />
-            {popularQuery && (
-              <button type="button" className="worldly-search-clear-btn" aria-label="Clear search" onClick={() => setPopularQuery("")}>
+            {exampleQuery && (
+              <button type="button" className="worldly-search-clear-btn" aria-label="Clear search" onClick={() => setExampleQuery("")}>
                 <X size={15} />
               </button>
             )}
           </label>
 
-          {filteredPopular.length > 0 ? (
-            <div className="worldly-compare-popular-list">
-              {filteredPopular.map((pair) => {
-                const isActive = pair.id === activePair.id;
+          {!exampleQuery.trim() && (
+            <div className="worldly-seg-control is-cols-3 worldly-compare-group-tabs" role="tablist" aria-label="Comparison categories">
+              <span
+                className="worldly-seg-indicator"
+                aria-hidden="true"
+                style={{ transform: `translate3d(${GROUP_TABS.findIndex((t) => t.id === groupTab) * 100}%, 0, 0)` }}
+              />
+              {GROUP_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={groupTab === t.id}
+                  className={groupTab === t.id ? "is-active" : ""}
+                  onClick={() => setGroupTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {filteredExamples.length > 0 ? (
+            <div className="worldly-compare-popular-list" key={`cmp-${groupTab}-${exampleQuery ? "q" : "tab"}`}>
+              {filteredExamples.map((pair) => {
+                const isActive = activePair?.id === pair.id;
                 return (
                   <button
                     type="button"
                     key={pair.id}
                     className={`worldly-compare-popular-card ${isActive ? "is-active" : ""}`}
-                    onClick={() => selectPopularPair(pair)}
+                    onClick={() => selectExamplePair(pair)}
                   >
                     <div className="worldly-compare-popular-pair">
                       <strong>{pair.left}</strong>
@@ -216,7 +248,7 @@ export function WordCompareStudio({
               })}
             </div>
           ) : (
-            <div className="worldly-empty">No popular pairs match "{popularQuery}".</div>
+            <div className="worldly-empty">No comparison pairs match “{exampleQuery}”.</div>
           )}
         </div>
       ) : (
@@ -226,7 +258,7 @@ export function WordCompareStudio({
               <input
                 value={wordA}
                 onChange={(event) => setWordA(event.target.value)}
-                placeholder="First word (e.g. Affect)"
+                placeholder="First word"
                 aria-label="First word"
                 maxLength={40}
               />
@@ -241,7 +273,7 @@ export function WordCompareStudio({
               <input
                 value={wordB}
                 onChange={(event) => setWordB(event.target.value)}
-                placeholder="Second word (e.g. Effect)"
+                placeholder="Second word"
                 aria-label="Second word"
                 maxLength={40}
               />
@@ -258,73 +290,75 @@ export function WordCompareStudio({
             {error && <p className="worldly-inline-banner is-error" role="alert">{error}</p>}
           </form>
 
-          <section ref={resultRef} className="worldly-compare-v2-result" key={activePair.id} aria-live="polite">
-            <div className="worldly-compare-v2-banner">
-              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.left)}>
-                {activePair.left}
-              </button>
-              <span className="worldly-compare-vs-pill">vs</span>
-              <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.right)}>
-                {activePair.right}
-              </button>
-              {activePair.isCustom && <span className="worldly-tag">Custom</span>}
-            </div>
+          {activePair && (
+            <section ref={resultRef} className="worldly-compare-v2-result" key={activePair.id} aria-live="polite">
+              <div className="worldly-compare-v2-banner">
+                <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.left)}>
+                  {activePair.left}
+                </button>
+                <span className="worldly-compare-vs-pill">vs</span>
+                <button type="button" className="worldly-compare-word-link" onClick={() => onInspectWord?.(activePair.right)}>
+                  {activePair.right}
+                </button>
+                {activePair.isCustom && <span className="worldly-tag">Custom</span>}
+              </div>
 
-            <div className="worldly-compare-v2-sides">
-              {sides.map((side, idx) => (
-                <article className="worldly-compare-v2-card" key={`${activePair.id}-${idx}`}>
-                  <div className="worldly-compare-v2-card-top">
-                    <button
-                      type="button"
-                      className="worldly-compare-card-word"
-                      onClick={() => onInspectWord?.(side.word)}
-                    >
-                      <strong>{side.word}</strong>
-                    </button>
-                    <button
-                      type="button"
-                      className="worldly-compare-audio"
-                      aria-label={`Listen to ${side.word}`}
-                      onClick={() => onSpeakWordText(side.word)}
-                    >
-                      <Volume2 size={15} />
-                    </button>
+              <div className="worldly-compare-v2-sides">
+                {sides.map((side, idx) => (
+                  <article className="worldly-compare-v2-card" key={`${activePair.id}-${idx}`}>
+                    <div className="worldly-compare-v2-card-top">
+                      <button
+                        type="button"
+                        className="worldly-compare-card-word"
+                        onClick={() => onInspectWord?.(side.word)}
+                      >
+                        <strong>{side.word}</strong>
+                      </button>
+                      <button
+                        type="button"
+                        className="worldly-compare-audio"
+                        aria-label={`Listen to ${side.word}`}
+                        onClick={() => onSpeakWordText(side.word)}
+                      >
+                        <Volume2 size={15} />
+                      </button>
+                    </div>
+                    {side.phonetic && <span className="worldly-compare-phonetic">{side.phonetic}</span>}
+                    <p className="worldly-compare-meaning">{side.meaning}</p>
+                    {showHindi && side.hindi && <span className="worldly-compare-hindi" lang="hi">{side.hindi}</span>}
+                    {side.example && <blockquote className="worldly-compare-ex">“{side.example}”</blockquote>}
+                  </article>
+                ))}
+              </div>
+
+              <div className="worldly-compare-v2-notes">
+                <div className="worldly-compare-insight">
+                  <div className="worldly-compare-insight-head">
+                    <Lightbulb size={16} />
+                    <strong>Key difference</strong>
                   </div>
-                  {side.phonetic && <span className="worldly-compare-phonetic">{side.phonetic}</span>}
-                  <p className="worldly-compare-meaning">{side.meaning}</p>
-                  {showHindi && side.hindi && <span className="worldly-compare-hindi" lang="hi">{side.hindi}</span>}
-                  {side.example && <blockquote className="worldly-compare-ex">“{side.example}”</blockquote>}
-                </article>
-              ))}
-            </div>
-
-            <div className="worldly-compare-v2-notes">
-              <div className="worldly-compare-insight">
-                <div className="worldly-compare-insight-head">
-                  <Lightbulb size={16} />
-                  <strong>Key difference</strong>
+                  <p>{activePair.keyDifference}</p>
                 </div>
-                <p>{activePair.keyDifference}</p>
-              </div>
-              <div className="worldly-compare-common">
-                <div className="worldly-compare-insight-head">
-                  <NoteTextIcon size={15} />
-                  <strong>In one sentence</strong>
+                <div className="worldly-compare-common">
+                  <div className="worldly-compare-insight-head">
+                    <NoteTextIcon size={15} />
+                    <strong>In one sentence</strong>
+                  </div>
+                  <p>{activePair.easyCommonExample}</p>
                 </div>
-                <p>{activePair.easyCommonExample}</p>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           <button
             type="button"
             className="worldly-compare-browse-card"
-            onClick={() => setView("popular")}
+            onClick={() => setView("examples")}
           >
             <span className="worldly-compare-browse-icon"><OpenPageIcon size={19} strokeWidth={1.85} /></span>
             <span className="worldly-compare-browse-copy">
-              <strong>See all popular comparison words</strong>
-              <small>Browse {dailyOrderedPairs.length} tricky English pairs & examples</small>
+              <strong>See all example comparison words</strong>
+              <small>Common, Popular & Most used ({dailyOrderedPairs.length} pairs)</small>
             </span>
             <ChevronRight size={18} className="worldly-row-chev" />
           </button>

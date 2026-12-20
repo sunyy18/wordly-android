@@ -1,4 +1,4 @@
-import { VOCABULARY, type VocabularyCategory } from "@/lib/worldly-data";
+import { VOCABULARY_BY_ID, type VocabularyCategory } from "@/lib/worldly-data";
 
 export type WordUsageDetails = {
   collocations: string[];
@@ -107,7 +107,7 @@ function buildSmartMemoryHook(word: string, english: string, synonyms: string[],
 }
 
 export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
-  const entry = VOCABULARY.find((item) => item.id === wordId);
+  const entry = VOCABULARY_BY_ID.get(wordId);
   const explicit = WORD_USAGE_DETAILS[wordId];
   if (explicit) {
     return {

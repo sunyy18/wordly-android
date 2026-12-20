@@ -4652,3 +4652,508 @@ html.dark .worldly-offline-card {
   color: var(--foreground);
   animation: wl-banner-in 0.2s var(--wl-ease) both;
 }
+/* ==========================================================================
+   19. v6.23.0: ACCENT SWATCHES, SCROLLABLE COLOUR PICKER, VOICE MODELS,
+       APP ICON PICKER, CLEAN QUOTE BOX, SOFTER QUIZ GLOW, MASTERY TIERS,
+       CUSTOM AI CHATBOT, AUTO-GROW INPUTS & SILKY PAGE TRANSITIONS
+   ========================================================================== */
+
+/* 2. Crisp visible Accent colour swatch + header preview pip */
+.worldly-accent-swatch {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(0 0 0 / 14%);
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 26%);
+  display: inline-block;
+}
+html.dark .worldly-accent-swatch {
+  border-color: rgb(255 255 255 / 22%);
+}
+.worldly-accent-head-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.worldly-head-color-pip {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 18%);
+  display: inline-block;
+}
+html.dark .worldly-head-color-pip {
+  border-color: rgb(255 255 255 / 28%);
+}
+
+/* 3. Fixed scrollable container inside expanded Colour combos, Reel bg & Accent colour */
+.worldly-color-scroll-box {
+  max-height: 296px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px 4px;
+  scrollbar-width: thin;
+}
+
+/* 4. Voice Model Selection inside Appearance */
+.worldly-voice-list {
+  display: grid;
+  gap: 8px;
+}
+.worldly-voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 16px;
+  background: var(--background);
+  border: 1px solid var(--wl-hairline);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.worldly-voice-row.is-active {
+  border: 1.5px solid var(--primary);
+  background: var(--card);
+}
+.worldly-voice-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.worldly-voice-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.worldly-voice-copy strong { font-size: 14px; font-weight: 700; }
+.worldly-voice-copy small { font-size: 12px; color: var(--muted-foreground); }
+.worldly-voice-check {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  display: grid;
+  place-items: center;
+}
+.worldly-voice-test-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  min-width: 66px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-elevated-border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.14s var(--wl-ease), background-color 0.16s ease;
+}
+.worldly-voice-test-btn:active { transform: scale(0.94); }
+.worldly-voice-test-btn.is-playing {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* 5. Clean Home example box — remove left vertical accent line */
+.worldly-editorial-quote {
+  text-align: center;
+  padding: 13px 16px;
+  border: 1px solid var(--wl-hairline);
+  border-left: 1px solid var(--wl-hairline);
+  border-radius: 18px;
+}
+html.dark .worldly-editorial-quote {
+  border-color: rgb(255 255 255 / 9%);
+  border-left-color: rgb(255 255 255 / 9%);
+}
+
+/* 6. Word Mastery Normal / Medium / Difficult sliding tiers & word list */
+.worldly-mastery-tiers {
+  margin-bottom: 4px;
+}
+.worldly-mastery-word-list {
+  display: grid;
+  gap: 9px;
+  contain: layout style;
+  animation: wl-page-glide 0.2s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-mastery-word-card {
+  width: 100%;
+  padding: 15px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--wl-elevated-border);
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  transition: transform 0.14s var(--wl-ease), border-color 0.16s ease;
+}
+.worldly-mastery-word-card:active { transform: scale(0.985); }
+.worldly-mastery-word-card.is-done {
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--wl-elevated-border));
+}
+.worldly-mastery-word-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.worldly-mastery-word-top strong { font-size: 16.5px; font-weight: 700; }
+.worldly-mastery-word-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wl-outline-border);
+  display: grid;
+  place-items: center;
+}
+.worldly-mastery-word-card.is-done .worldly-mastery-word-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+.worldly-mastery-word-card p { margin: 0; font-size: 13.5px; line-height: 1.42; color: var(--foreground); }
+.worldly-mastery-word-card small { font-size: 12.5px; color: var(--muted-foreground); line-height: 1.4; }
+
+/* 7. Refined, slightly softer Quiz green & red glow (still sharp & crisp, never over-glowing) */
+.worldly-quiz-option[data-state="correct"],
+.worldly-quiz-option[data-state="correct"]:disabled {
+  box-shadow: 0 0 0 1px rgb(22 163 74 / 16%), 0 2px 9px rgb(22 163 74 / 16%);
+}
+html.dark .worldly-quiz-option[data-state="correct"],
+html.dark .worldly-quiz-option[data-state="correct"]:disabled {
+  box-shadow: 0 0 0 1px rgb(34 197 94 / 22%), 0 0 10px rgb(34 197 94 / 22%);
+}
+html.dark.oled .worldly-quiz-option[data-state="correct"],
+html.dark.oled .worldly-quiz-option[data-state="correct"]:disabled {
+  box-shadow: 0 0 0 1px rgb(46 232 155 / 22%), 0 0 11px rgb(46 232 155 / 24%);
+}
+.worldly-quiz-option[data-state="incorrect"],
+.worldly-quiz-option[data-state="incorrect"]:disabled {
+  box-shadow: 0 0 0 1px rgb(220 38 38 / 16%), 0 2px 9px rgb(220 38 38 / 16%);
+}
+html.dark .worldly-quiz-option[data-state="incorrect"],
+html.dark .worldly-quiz-option[data-state="incorrect"]:disabled {
+  box-shadow: 0 0 0 1px rgb(239 68 68 / 22%), 0 0 10px rgb(239 68 68 / 22%);
+}
+html.dark.oled .worldly-quiz-option[data-state="incorrect"],
+html.dark.oled .worldly-quiz-option[data-state="incorrect"]:disabled {
+  box-shadow: 0 0 0 1px rgb(255 77 109 / 22%), 0 0 11px rgb(255 77 109 / 24%);
+}
+
+/* 8 & 9. Guided Drill Edit Action + Full Customizable AI Chatbot & Reply Feedback Pill */
+.worldly-conv-mode-tabs { margin-bottom: 4px; }
+.worldly-conv-fb-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.worldly-conv-fb-actions > button { flex: 1 1 auto; }
+
+.worldly-bot-hub,
+.worldly-bot-setup {
+  display: grid;
+  gap: 12px;
+  animation: wl-page-glide 0.2s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-bot-setup-card {
+  padding: 15px 16px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  display: grid;
+  gap: 10px;
+}
+.worldly-bot-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.worldly-bot-chip {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-elevated-border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.14s var(--wl-ease), background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.worldly-bot-chip:active { transform: scale(0.95); }
+.worldly-bot-chip.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.worldly-bot-chat-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: calc(100dvh - 140px);
+  animation: wl-page-glide 0.2s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-bot-chat-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+}
+.worldly-bot-back-pill {
+  height: 34px;
+  padding: 0 10px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.worldly-bot-chat-persona {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  display: grid;
+  gap: 1px;
+}
+.worldly-bot-chat-persona strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.worldly-bot-chat-persona small { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.worldly-bot-end-btn {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgb(220 38 38 / 28%);
+  background: rgb(220 38 38 / 10%);
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+html.dark .worldly-bot-end-btn {
+  color: #f87171;
+  border-color: rgb(248 113 113 / 30%);
+  background: rgb(239 68 68 / 14%);
+}
+.worldly-bot-thread {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+.worldly-bot-msg-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 88%;
+  animation: wl-page-glide 0.18s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.worldly-bot-msg-group.is-bot { align-self: flex-start; }
+.worldly-bot-msg-group.is-user { align-self: flex-end; align-items: flex-end; }
+.worldly-bot-bubble {
+  padding: 12px 15px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  line-height: 1.48;
+}
+.worldly-bot-bubble p { margin: 0; }
+.worldly-bot-bubble.is-bot {
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  border-bottom-left-radius: 6px;
+  color: var(--foreground);
+}
+.worldly-bot-bubble.is-user {
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  border-bottom-right-radius: 6px;
+}
+.worldly-bot-bubble.is-typing {
+  padding: 10px 16px;
+}
+
+/* Small feedback pill under every user reply */
+.worldly-reply-mini-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--wl-hairline);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  text-align: left;
+  max-width: 100%;
+}
+.worldly-reply-mini-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.worldly-reply-mini-box.is-great .worldly-reply-mini-badge { background: rgb(22 163 74 / 16%); color: #15803d; }
+html.dark .worldly-reply-mini-box.is-great .worldly-reply-mini-badge { background: rgb(34 197 94 / 18%); color: #4ade80; }
+.worldly-reply-mini-box.is-good .worldly-reply-mini-badge { background: var(--secondary); color: var(--foreground); }
+.worldly-reply-mini-box.is-tip .worldly-reply-mini-badge { background: rgb(234 88 12 / 14%); color: #c2410c; }
+html.dark .worldly-reply-mini-box.is-tip .worldly-reply-mini-badge { background: rgb(251 146 60 / 18%); color: #fdba74; }
+.worldly-reply-mini-copy { display: grid; gap: 2px; min-width: 0; }
+.worldly-reply-mini-copy span { color: var(--foreground); font-weight: 600; }
+.worldly-reply-mini-copy small { font-size: 11.5px; color: var(--muted-foreground); }
+
+.worldly-bot-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+}
+.worldly-bot-composer .worldly-autogrow-textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 7px 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--foreground);
+  outline: none;
+}
+.worldly-bot-send-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s var(--wl-ease);
+}
+.worldly-bot-send-btn:active:not(:disabled) { transform: scale(0.92); }
+
+.worldly-bot-history-list { display: grid; gap: 10px; }
+.worldly-bot-history-card {
+  display: flex;
+  align-items: stretch;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  overflow: hidden;
+}
+.worldly-bot-history-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 14px 12px 14px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+.worldly-bot-history-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.worldly-bot-history-top strong { font-size: 15px; font-weight: 700; }
+.worldly-bot-history-top small { font-size: 11.5px; color: var(--muted-foreground); }
+.worldly-bot-history-meta { font-size: 12px; color: var(--muted-foreground); }
+.worldly-bot-history-main p { margin: 2px 0 0; font-size: 13px; color: var(--foreground); opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.worldly-bot-history-del {
+  flex: 0 0 46px;
+  border: 0;
+  border-left: 1px solid var(--wl-hairline);
+  background: transparent;
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+}
+.worldly-bot-history-del:active { color: #dc2626; background: rgb(220 38 38 / 8%); }
+
+/* 11. Silky GPU Section & Page Transitions */
+.worldly-section {
+  animation: wl-page-glide 0.22s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+@keyframes wl-page-glide {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 12. App Icon Colour Picker inside Appearance */
+.worldly-app-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-app-icon-tile {
+  padding: 12px 8px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--background);
+  color: var(--foreground);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  transition: transform 0.14s var(--wl-ease), border-color 0.16s ease, background-color 0.16s ease;
+}
+.worldly-app-icon-tile:active { transform: scale(0.95); }
+.worldly-app-icon-tile.is-active {
+  border: 1.5px solid var(--primary);
+  background: var(--card);
+}
+.worldly-app-icon-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: block;
+  object-fit: cover;
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+}
+.worldly-app-icon-tile strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 13. Remove manual resize handles on ALL textareas everywhere (AutoGrowTextarea handles growth!) */
+textarea,
+.worldly-autogrow-textarea {
+  resize: none;
+  box-sizing: border-box;
+  transition: height 0.12s ease;
+}
+
+.worldly-load-more-btn { width: 100%; margin-top: 4px; }
