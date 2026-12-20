@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export function SwipeSheet({
@@ -11,8 +11,8 @@ export function SwipeSheet({
   sheetClassName = "",
 }: {
   children: ReactNode;
-  header?: ReactNode | undefined;
-  footer?: ReactNode | undefined;
+  header?: ReactNode | ((close: () => void) => ReactNode) | undefined;
+  footer?: ReactNode | ((close: () => void) => ReactNode) | undefined;
   onClose: () => void;
   ariaLabel?: string | undefined;
   labelledBy?: string | undefined;
@@ -20,6 +20,10 @@ export function SwipeSheet({
 }) {
   const sheetRef = useRef<HTMLElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
+  const [closing, setClosing] = useState(false);
+
   const dragStateRef = useRef({
     active: false,
     engaged: false,
@@ -29,15 +33,29 @@ export function SwipeSheet({
     lastDeltaY: 0,
   });
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, 165);
   }, [onClose]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") requestClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, [requestClose]);
+
   const onTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    if (closingRef.current) return;
     const touch = event.touches[0];
     if (!touch) return;
     const fromHandle = Boolean((event.target as HTMLElement | null)?.closest(".worldly-sheet-handle-zone"));
@@ -59,7 +77,7 @@ export function SwipeSheet({
 
   const onTouchMove = (event: React.TouchEvent<HTMLElement>) => {
     const st = dragStateRef.current;
-    if (!st.active) return;
+    if (!st.active || closingRef.current) return;
     const touch = event.touches[0];
     if (!touch) return;
     const dy = touch.clientY - st.startY;
@@ -103,21 +121,24 @@ export function SwipeSheet({
       sheetRef.current.style.transform = "";
     }
     if (wasEngaged && moved > 82) {
-      onClose();
+      requestClose();
     }
   };
 
+  const renderedHeader = typeof header === "function" ? header(requestClose) : header;
+  const renderedFooter = typeof footer === "function" ? footer(requestClose) : footer;
+
   return (
     <div
-      className="worldly-sheet-backdrop"
+      className={`worldly-sheet-backdrop ${closing ? "is-closing" : ""}`}
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <section
         ref={sheetRef}
-        className={`worldly-bottom-sheet ${sheetClassName}`}
+        className={`worldly-bottom-sheet ${sheetClassName} ${closing ? "is-closing" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
@@ -130,11 +151,11 @@ export function SwipeSheet({
         <div className="worldly-sheet-handle-zone" aria-hidden="true">
           <span className="worldly-sheet-handle" />
         </div>
-        {header && <div className="worldly-sheet-pinned-header">{header}</div>}
+        {renderedHeader && <div className="worldly-sheet-pinned-header">{renderedHeader}</div>}
         <div className="worldly-sheet-scroll" ref={bodyRef}>
           {children}
         </div>
-        {footer && <div className="worldly-sheet-pinned-footer">{footer}</div>}
+        {renderedFooter && <div className="worldly-sheet-pinned-footer">{renderedFooter}</div>}
       </section>
     </div>
   );
@@ -149,7 +170,7 @@ export function Modal({
 }: {
   title: string;
   children: ReactNode;
-  footer?: ReactNode | undefined;
+  footer?: ReactNode | ((close: () => void) => ReactNode) | undefined;
   onClose: () => void;
   sheetClassName?: string | undefined;
 }) {
@@ -158,14 +179,14 @@ export function Modal({
       onClose={onClose}
       ariaLabel={title}
       sheetClassName={`worldly-modal-sheet ${sheetClassName}`}
-      header={
+      header={(close) => (
         <div className="worldly-modal-top">
           <h2 className="worldly-modal-title">{title}</h2>
-          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={onClose}>
+          <button type="button" className="worldly-icon-button" aria-label="Close" onClick={close}>
             <X size={18} strokeWidth={2} />
           </button>
         </div>
-      }
+      )}
       footer={footer}
     >
       {children}

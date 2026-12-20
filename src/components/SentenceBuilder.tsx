@@ -21,10 +21,16 @@ export function SentenceBuilder({ words, dailySeed, onBack, onEarnXp }: { words:
       return count >= 5 && count <= 14 && /[.!?]$/.test(word.example.trim());
     })
     .map((word) => {
-      const tokens = word.example.trim().split(/\s+/);
+      // Remove trailing sentence periods from word chips so the last word is not a giveaway.
+      const tokens = word.example
+        .trim()
+        .split(/\s+/)
+        .map((part) => part.replace(/\.+$/g, ""))
+        .filter(Boolean);
       const dailyWordSeed = `${dailySeed}:${word.id}`.split("").reduce((sum, char) => (Math.imul(sum, 31) + char.charCodeAt(0)) >>> 0, 7);
       const pool = createSentencePool(tokens, dailyWordSeed);
-      return { word, tokens, pool };
+      const expected = tokens.join(" ");
+      return { word, tokens, pool, expected };
     }), [words, dailySeed]);
   const [saved, setSaved] = useState<SavedState>(readSaved);
   const [index, setIndex] = useState(0);
@@ -36,7 +42,7 @@ export function SentenceBuilder({ words, dailySeed, onBack, onEarnXp }: { words:
   const [draggingToken, setDraggingToken] = useState<number | null>(null);
   const exercise = exercises.length ? exercises[index % exercises.length] : null;
   const answer = selected.map((tokenIndex) => exercise?.pool[tokenIndex] ?? "").join(" ");
-  const correct = Boolean(exercise && isSentenceCorrect(answer, exercise.word.example));
+  const correct = Boolean(exercise && isSentenceCorrect(answer, exercise.expected));
   const finished = Boolean(checked && correct);
 
   const addToken = (tokenIndex: number) => {
@@ -71,7 +77,7 @@ export function SentenceBuilder({ words, dailySeed, onBack, onEarnXp }: { words:
   const checkAnswer = () => {
     if (!exercise || selected.length !== exercise.pool.length) return;
     setChecked(true);
-    if (isSentenceCorrect(answer, exercise.word.example)) {
+    if (isSentenceCorrect(answer, exercise.expected)) {
       const next = { completed: saved.completed.includes(exercise.word.id) ? saved.completed : [...saved.completed, exercise.word.id], best: Math.max(saved.best, saved.completed.length + (saved.completed.includes(exercise.word.id) ? 0 : 1)) };
       onEarnXp?.(`sentence:${exercise.word.id}`, 10);
       setSaved(next);

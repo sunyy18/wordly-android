@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import type { Difficulty } from "@/lib/worldly-data";
 import { performHaptic } from "@/lib/native-engagement";
 
@@ -68,10 +68,10 @@ export function Onboarding({
   return (
     <div className="worldly-onboarding">
       <header className="worldly-onboard-top">
-        <div className="worldly-onboard-wordmark">wordly</div>
-        <span className="worldly-onboard-step-count">
-          {String(step + 1).padStart(2, "0")} / {String(totalSteps).padStart(2, "0")}
-        </span>
+        <div className="worldly-onboard-brand-lockup">
+          <img src="/worldly-icon-192.png" alt="" className="worldly-onboard-app-icon" />
+          <span className="worldly-onboard-wordmark">wordly</span>
+        </div>
       </header>
       <div className="worldly-onboard-progress" aria-label={`Step ${step + 1} of ${totalSteps}`}>
         <span style={{ width: `${((step + 1) / totalSteps) * 100}%` }} />
@@ -93,6 +93,7 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleFocus(label))}
                 >
                   <span>{label}</span>
+                  <span className="worldly-onboard-check" aria-hidden="true">{selectedFocus.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -119,6 +120,7 @@ export function Onboarding({
                     <strong>{option.title}</strong>
                     <small>{option.note}</small>
                   </span>
+                  <span className="worldly-onboard-check" aria-hidden="true">{selectedWordLevel === option.value && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -136,6 +138,7 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleLearningStyle(label))}
                 >
                   <span>{label}</span>
+                  <span className="worldly-onboard-check" aria-hidden="true">{selectedLearningStyle.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>
@@ -153,6 +156,7 @@ export function Onboarding({
                   onClick={(event) => select(event.currentTarget, () => onToggleWordNeed(label))}
                 >
                   <span>{label}</span>
+                  <span className="worldly-onboard-check" aria-hidden="true">{selectedWordNeeds.includes(label) && <Check size={13} strokeWidth={3} />}</span>
                 </button>
               ))}
             </div>

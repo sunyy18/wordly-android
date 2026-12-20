@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 
@@ -32,7 +32,20 @@ export function OptionPicker({
   searchable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [search, setSearch] = useState("");
+  const closeTimerRef = useRef<number | null>(null);
+
+  const closeAnimated = useCallback(() => {
+    if (!open || closing) return;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setOpen(false);
+      setClosing(false);
+      setSearch("");
+    }, 155);
+  }, [open, closing]);
 
   const activeOption = useMemo(
     () => options.find((item) => item.value === value) ?? options[0],
@@ -52,15 +65,14 @@ export function OptionPicker({
   useEffect(() => {
     if (!open || typeof window === "undefined") return;
     const closeFn = () => {
-      setOpen(false);
-      setSearch("");
+      closeAnimated();
       return true;
     };
     window.__wordlyClosePicker = closeFn;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        closeFn();
+        closeAnimated();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -70,7 +82,11 @@ export function OptionPicker({
         delete window.__wordlyClosePicker;
       }
     };
-  }, [open]);
+  }, [open, closeAnimated]);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+  }, []);
 
   const showSearch = searchable || options.length > 18;
 
@@ -78,39 +94,27 @@ export function OptionPicker({
     open && typeof document !== "undefined"
       ? createPortal(
           <div
-            className="worldly-picker-backdrop"
+            className={`worldly-picker-backdrop ${closing ? "is-closing" : ""}`}
             role="presentation"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) {
-                setOpen(false);
-                setSearch("");
-              }
+              if (event.target === event.currentTarget) closeAnimated();
             }}
           >
             <section
-              className="worldly-picker-card"
+              className={`worldly-picker-card ${closing ? "is-closing" : ""}`}
               role="dialog"
               aria-modal="true"
-              aria-label={title}
+              aria-label={ariaLabel ?? title}
             >
-              <header className="worldly-picker-head">
+              <div className="worldly-picker-head">
                 <h3>{title}</h3>
-                <button
-                  type="button"
-                  className="worldly-picker-close"
-                  aria-label="Close options"
-                  onClick={() => {
-                    setOpen(false);
-                    setSearch("");
-                  }}
-                >
-                  <X size={18} />
+                <button type="button" className="worldly-picker-close" aria-label="Close" onClick={closeAnimated}>
+                  <X size={17} strokeWidth={2.2} />
                 </button>
-              </header>
-
+              </div>
               {showSearch && (
                 <label className="worldly-picker-search">
-                  <Search size={16} />
+                  <Search size={15} />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -118,44 +122,39 @@ export function OptionPicker({
                     aria-label={`Search ${title}`}
                   />
                   {search && (
-                    <button
-                      type="button"
-                      aria-label="Clear filter"
-                      onClick={() => setSearch("")}
-                    >
-                      <X size={15} />
+                    <button type="button" aria-label="Clear" onClick={() => setSearch("")}>
+                      <X size={14} />
                     </button>
                   )}
                 </label>
               )}
-
-              <div className="worldly-picker-list" role="listbox" aria-label={title}>
-                {filteredOptions.map((item) => {
-                  const selected = item.value === value;
-                  return (
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      key={item.value}
-                      className={`worldly-picker-option ${selected ? "is-selected" : ""}`}
-                      onClick={() => {
-                        onChange(item.value);
-                        setOpen(false);
-                        setSearch("");
-                      }}
-                    >
-                      <span className="worldly-picker-option-copy">
-                        <strong>{item.label}</strong>
-                        {item.note && <small>{item.note}</small>}
-                      </span>
-                      <span className="worldly-picker-check" aria-hidden="true">
-                        {selected && <Check size={15} strokeWidth={2.7} />}
-                      </span>
-                    </button>
-                  );
-                })}
-                {filteredOptions.length === 0 && (
+              <div className="worldly-picker-list" role="listbox" aria-label={ariaLabel ?? title}>
+                {filteredOptions.length > 0 ? (
+                  filteredOptions.map((item) => {
+                    const selected = item.value === value;
+                    return (
+                      <button
+                        type="button"
+                        key={item.value}
+                        role="option"
+                        aria-selected={selected}
+                        className={`worldly-picker-option ${selected ? "is-selected" : ""}`}
+                        onClick={() => {
+                          onChange(item.value);
+                          closeAnimated();
+                        }}
+                      >
+                        <span className="worldly-picker-option-copy">
+                          <strong>{item.label}</strong>
+                          {item.note && <small>{item.note}</small>}
+                        </span>
+                        <span className="worldly-picker-check" aria-hidden="true">
+                          {selected && <Check size={15} strokeWidth={2.7} />}
+                        </span>
+                      </button>
+                    );
+                  })
+                ) : (
                   <p className="worldly-picker-empty">No matching options.</p>
                 )}
               </div>
@@ -169,14 +168,21 @@ export function OptionPicker({
     <>
       <button
         type="button"
-        className={`worldly-picker-trigger is-${variant}`}
-        aria-label={ariaLabel ?? title}
+        className={`worldly-picker-trigger ${variant === "field" ? "is-field" : "is-compact"} ${open && !closing ? "is-open" : ""}`}
         aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
+        aria-expanded={open && !closing}
+        aria-label={ariaLabel ?? title}
+        onClick={() => {
+          if (closeTimerRef.current !== null) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+          }
+          setClosing(false);
+          setOpen(true);
+        }}
       >
         <span className="worldly-picker-trigger-label">{activeOption?.label ?? value}</span>
-        <ChevronDown size={16} strokeWidth={2.1} className="worldly-picker-trigger-icon" aria-hidden="true" />
+        <ChevronDown size={15} strokeWidth={2.2} className="worldly-picker-trigger-icon" />
       </button>
       {popup}
     </>

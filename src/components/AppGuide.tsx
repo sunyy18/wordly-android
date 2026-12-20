@@ -20,22 +20,9 @@ export function SplashScreen() {
   return (
     <div className="worldly-splash-screen" aria-label="Wordly loading">
       <div className="worldly-splash-center">
-        <div className="worldly-splash-word-mask">
-          <h1 className="worldly-splash-word" aria-label="wordly">
-            {"wordly".split("").map((letter, index) => (
-              <span
-                className="worldly-splash-letter"
-                style={{ ["--letter-idx" as string]: index }}
-                key={`${letter}-${index}`}
-              >
-                {letter}
-              </span>
-            ))}
-          </h1>
-        </div>
-        <span className="worldly-splash-rule" aria-hidden="true" />
-        <p className="worldly-splash-tagline">Scroll smarter.</p>
+        <h1 className="worldly-splash-word" aria-label="wordly">wordly</h1>
       </div>
+      <p className="worldly-splash-bottom-sub">scroll smartly</p>
     </div>
   );
 }
