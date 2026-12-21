@@ -15,6 +15,7 @@ import {
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { evaluateConversationReply, type ReplyEvaluation } from "@/lib/conversation-practice";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   BOT_NATURES,
   BOT_RELATIONS,
@@ -170,6 +171,7 @@ export function ConversationPractice({
   const [chatDraft, setChatDraft] = useState("");
   const [botTyping, setBotTyping] = useState(false);
   const [chatHistory, setChatHistory] = useState<SavedChatSession[]>(readChatHistory);
+  const [pendingDeleteChat, setPendingDeleteChat] = useState<SavedChatSession | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const botTimerRef = useRef<number | null>(null);
 
@@ -378,12 +380,12 @@ export function ConversationPractice({
             <blockquote>“{feedback.modelAnswer}”</blockquote>
             <div className="worldly-conv-fb-actions">
               {!feedback.evalResult.passed && (
-                <button type="button" className="worldly-tonal-btn" onClick={retryTurn}>
+                <button type="button" className="worldly-conv-edit-btn" onClick={retryTurn}>
                   Edit reply
                 </button>
               )}
-              <button type="button" onClick={continueScenario}>
-                {turnIndex === scenario.turns.length - 1 ? "Finish" : "Next"}
+              <button type="button" className="worldly-conv-next-btn" onClick={continueScenario}>
+                <span>{turnIndex === scenario.turns.length - 1 ? "Finish" : "Next"}</span>
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -485,7 +487,7 @@ export function ConversationPractice({
           {sectionMode === "chatbot" ? <Bot size={23} /> : <MessageCircle size={23} />}
         </span>
         <h1 className="worldly-page-heading">Conversations</h1>
-        <p>{sectionMode === "chatbot" ? "Chat naturally with a custom AI persona." : "Use today's words in real replies."}</p>
+        <p>{sectionMode === "chatbot" ? "Practice real chats in any role or mood." : "Use today's words in real replies."}</p>
       </div>
 
       <div className="worldly-seg-control is-cols-2 worldly-conv-mode-tabs" role="tablist" aria-label="Conversation mode">
@@ -498,7 +500,7 @@ export function ConversationPractice({
           <MessageCircle size={15} /> Guided drills
         </button>
         <button type="button" role="tab" aria-selected={sectionMode === "chatbot"} className={sectionMode === "chatbot" ? "is-active" : ""} onClick={() => setSectionMode("chatbot")}>
-          <Bot size={15} /> Chat with bot
+          <Bot size={15} /> Chat practice
         </button>
       </div>
 
@@ -537,7 +539,7 @@ export function ConversationPractice({
               style={{ transform: `translate3d(${botView === "history" ? 100 : 0}%, 0, 0)` }}
             />
             <button type="button" role="tab" aria-selected={botView !== "history"} className={botView !== "history" ? "is-active" : ""} onClick={() => setBotView("setup")}>
-              <SlidersHorizontal size={14} /> Customise bot
+              <SlidersHorizontal size={14} /> Setup
             </button>
             <button type="button" role="tab" aria-selected={botView === "history"} className={botView === "history" ? "is-active" : ""} onClick={() => setBotView("history")}>
               <History size={14} /> Chat history ({chatHistory.length})
@@ -557,7 +559,7 @@ export function ConversationPractice({
                       <span className="worldly-bot-history-meta">{session.config.nature} · {session.config.situation} · {session.userTurns} replies</span>
                       <p>“{session.summary}”</p>
                     </button>
-                    <button type="button" className="worldly-bot-history-del" aria-label="Delete chat" onClick={() => deleteSavedChat(session.id)}>
+                    <button type="button" className="worldly-bot-history-del" aria-label="Delete chat" onClick={() => setPendingDeleteChat(session)}>
                       <Trash2 size={15} />
                     </button>
                   </article>
@@ -639,6 +641,16 @@ export function ConversationPractice({
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDeleteChat)}
+        title="Delete chat?"
+        message={pendingDeleteChat ? `Delete your ${pendingDeleteChat.config.relation} chat from history?` : ""}
+        onCancel={() => setPendingDeleteChat(null)}
+        onConfirm={() => {
+          if (pendingDeleteChat) deleteSavedChat(pendingDeleteChat.id);
+          setPendingDeleteChat(null);
+        }}
+      />
     </div>
   );
 }

@@ -43,11 +43,11 @@ export interface VoiceModelOption {
 }
 
 export const VOICE_MODELS: readonly VoiceModelOption[] = [
-  { id: "emma-us", name: "Emma", accent: "US English", note: "Clear & natural", lang: "en-US", rate: 0.96, pitch: 1.04, sampleLine: "Clarity makes every new word easy to remember." },
-  { id: "oliver-uk", name: "Oliver", accent: "UK English", note: "Warm British", lang: "en-GB", rate: 0.94, pitch: 0.92, sampleLine: "A calm voice helps you hear each syllable clearly." },
-  { id: "aarav-in", name: "Aarav", accent: "Indian English", note: "Crisp & familiar", lang: "en-IN", rate: 0.95, pitch: 0.96, sampleLine: "Practice one simple word each day to build fluency." },
-  { id: "maya-calm", name: "Maya", accent: "Soft Studio", note: "Gentle & slower", lang: "en-US", rate: 0.86, pitch: 1.08, sampleLine: "Take your time, listen closely, and speak naturally." },
-  { id: "liam-deep", name: "Liam", accent: "Deep Broadcast", note: "Rich & steady", lang: "en-AU", rate: 0.91, pitch: 0.84, sampleLine: "Strong vocabulary turns simple ideas into confident speech." },
+  { id: "emma-us", name: "Emma", accent: "US English", note: "Bright & clear", lang: "en-US", rate: 0.97, pitch: 1.14, sampleLine: "Simple words make daily English effortless." },
+  { id: "oliver-uk", name: "Oliver", accent: "UK English", note: "Calm British", lang: "en-GB", rate: 0.90, pitch: 0.78, sampleLine: "Listen closely to hear each crisp syllable." },
+  { id: "aarav-in", name: "Aarav", accent: "Indian English", note: "Crisp & steady", lang: "en-IN", rate: 0.96, pitch: 0.93, sampleLine: "One useful word a day builds real fluency." },
+  { id: "maya-calm", name: "Maya", accent: "Soft Studio", note: "Warm & gentle", lang: "en-US", rate: 0.83, pitch: 1.26, sampleLine: "Take a breath, listen slowly, and speak clearly." },
+  { id: "liam-deep", name: "Liam", accent: "Deep Studio", note: "Low & rich", lang: "en-AU", rate: 0.87, pitch: 0.66, sampleLine: "Great speaking starts with clear pronunciation." },
 ];
 
 export type AppIconId = "default" | "cobalt" | "crimson" | "emerald" | "violet" | "gold";
@@ -409,48 +409,51 @@ export async function scheduleDailyCuriosityNotifications(
       const [year, month, day] = dateKey.split("-").map(Number);
       const dayNumber = Math.floor(Date.UTC(year!, month! - 1, day!) / 86_400_000);
 
-      // 1) Multiple daily-goal Word + Meaning Drops (pure word & meaning, super scannable!)
+      // 1) Varied non-repeating daily mix: rotate styles across every slot & day so no two consecutive notifications share the same format.
       if (wordDropSlots.length > 0) {
+        const rotationKinds: NotificationType[] = ["word_drop", "meaning", "comparison", "usage", "quiz"];
+        let lastSentKind = "";
         wordDropSlots.forEach((slot, slotIdx) => {
-          // For today (dayOffset === 0), pull directly from the leading daily-goal words in order;
-          // for upcoming days, stride cleanly through the word pool with zero repeats.
           const wordIdx = dayOffset === 0
             ? slotIdx % words.length
             : (learnerSeed + dayNumber * 7 + slotIdx) % words.length;
           const word = words[wordIdx]!;
           const scheduledAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), slot.hour, slot.minute, 0, 0);
-          if (settings.type === "word_drop" || slotIdx > 0 || wordsPerDay >= 2) {
-            // Clean Word + Meaning card right in the notification shade!
+
+          let slotKind: NotificationType = settings.type;
+          if (settings.type === "mixed") {
+            let pickIdx = (dayNumber + slotIdx * 2 + learnerSeed) % rotationKinds.length;
+            slotKind = rotationKinds[pickIdx]!;
+            if (slotKind === lastSentKind) {
+              pickIdx = (pickIdx + 1) % rotationKinds.length;
+              slotKind = rotationKinds[pickIdx]!;
+            }
+          }
+          lastSentKind = slotKind;
+
+          if (slotKind === "word_drop") {
+            pushNotif(scheduledAt, word.word, word.english, "wordly-word-drops", word.id, dateKey, "word_drop", {
+              actionTypeId: "WORDLY_WORD_ACTIONS",
+            });
+          } else if (slotKind === "comparison" && PRELOADED_COMPARISONS.length > 0) {
+            const pair = PRELOADED_COMPARISONS[(dayNumber + slotIdx + learnerSeed) % PRELOADED_COMPARISONS.length]!;
             pushNotif(
               scheduledAt,
-              word.word,
-              word.english,
-              "wordly-word-drops",
-              word.id,
-              dateKey,
-              "word_drop",
-              { actionTypeId: "WORDLY_WORD_ACTIONS" },
-            );
-          } else {
-            const hook = makeEngagingHook(settings.type, word, dayOffset + slotIdx, settings.showMeaning);
-            pushNotif(
-              scheduledAt,
-              hook.title,
-              hook.body,
+              `${pair.left} vs ${pair.right}`,
+              pair.keyDifference,
               "wordly-daily-word",
               word.id,
               dateKey,
-              "curiosity",
+              "comparison",
+              { compareLeft: pair.left, compareRight: pair.right },
             );
+          } else {
+            const hook = makeEngagingHook(slotKind, word, dayNumber * 3 + slotIdx + learnerSeed, settings.showMeaning);
+            pushNotif(scheduledAt, hook.title, hook.body, "wordly-daily-word", word.id, dateKey, slotKind, {
+              actionTypeId: "WORDLY_WORD_ACTIONS",
+            });
           }
         });
-      } else {
-        // Fallback single engaging prompt at base time if wordsPerDay is 0
-        const wordIdx = (learnerSeed + dayNumber) % words.length;
-        const word = words[wordIdx]!;
-        const scheduledAt = new Date(dayCursor.getFullYear(), dayCursor.getMonth(), dayCursor.getDate(), baseHour, baseMinute, 0, 0);
-        const hook = makeEngagingHook(settings.type, word, dayOffset, settings.showMeaning);
-        pushNotif(scheduledAt, hook.title, hook.body, "wordly-daily-word", word.id, dateKey, "prompt");
       }
 
       // 2) Afternoon slot (17:15): Alternate between engaging "Difference between X & Y" comparisons and Quiz nudges!
@@ -557,5 +560,40 @@ export async function registerNotificationListeners(
     };
   } catch {
     return () => undefined;
+  }
+}
+
+const APP_UPDATE_NOTIFICATION_ID = 73999;
+
+export async function notifyAppUpdateAvailable(versionName: string, releaseNotes?: string): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    const perms = await LocalNotifications.checkPermissions();
+    if (perms.display !== "granted") return;
+    await LocalNotifications.createChannel({
+      id: "wordly-app-updates",
+      name: "App updates",
+      description: "Alerts when a new Wordly update is ready to install.",
+      importance: 4 as never,
+      vibration: true,
+      lights: true,
+    });
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: APP_UPDATE_NOTIFICATION_ID,
+          title: `Wordly ${versionName} is ready`,
+          body: releaseNotes?.trim() || "Tap to open Wordly and install the latest update.",
+          channelId: "wordly-app-updates",
+          smallIcon: "ic_stat_wordly",
+          color: "#111111",
+          autoCancel: true,
+          schedule: { at: new Date(Date.now() + 1500) },
+          extra: { kind: "app_update", versionName },
+        },
+      ],
+    });
+  } catch {
+    // Update alert notification is best-effort; in-app update dialog still shows.
   }
 }

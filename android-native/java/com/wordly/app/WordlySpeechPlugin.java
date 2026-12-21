@@ -183,23 +183,42 @@ public class WordlySpeechPlugin extends Plugin {
             if (voices == null || voices.isEmpty()) return;
             String wantCountry = desired.getCountry().toLowerCase(Locale.ROOT);
             String model = voiceModel == null ? "emma-us" : voiceModel.toLowerCase(Locale.ROOT);
-            boolean preferMale = model.contains("oliver") || model.contains("aarav") || model.contains("liam");
-            Voice best = null;
-            int bestScore = -1;
+            int modelSlot = model.contains("oliver") ? 1 : model.contains("aarav") ? 2 : model.contains("maya") ? 3 : model.contains("liam") ? 4 : 0;
+            boolean preferMale = (modelSlot == 1 || modelSlot == 2 || modelSlot == 4);
+
+            ArrayList<Voice> englishVoices = new ArrayList<>();
             for (Voice v : voices) {
                 if (v == null || v.getLocale() == null) continue;
+                if (!"en".equalsIgnoreCase(v.getLocale().getLanguage())) continue;
+                englishVoices.add(v);
+            }
+            if (englishVoices.isEmpty()) return;
+            englishVoices.sort((a, b) -> {
+                String na = a.getName() == null ? "" : a.getName();
+                String nb = b.getName() == null ? "" : b.getName();
+                return na.compareToIgnoreCase(nb);
+            });
+
+            // 1) Look for an installed voice matching BOTH desired country and gender signature
+            Voice best = null;
+            int bestScore = -1;
+            for (int i = 0; i < englishVoices.size(); i++) {
+                Voice v = englishVoices.get(i);
                 Locale vl = v.getLocale();
-                if (!"en".equalsIgnoreCase(vl.getLanguage())) continue;
-                int score = 10;
-                if (!wantCountry.isEmpty() && wantCountry.equalsIgnoreCase(vl.getCountry())) score += 40;
-                if (!v.isNetworkConnectionRequired()) score += 12;
                 String vn = v.getName() == null ? "" : v.getName().toLowerCase(Locale.ROOT);
-                // Google Android TTS voice IDs use deterministic suffixes (-sfg, -iol, -tpf, -iom, -tpd, -rjs, -fis, etc.)
-                boolean looksMale = vn.contains("male") || vn.contains("iom") || vn.contains("tpd") || vn.contains("rjs") || vn.contains("gba") || vn.contains("ind-network");
-                boolean looksFemale = vn.contains("female") || vn.contains("sfg") || vn.contains("iol") || vn.contains("tpf") || vn.contains("fis") || vn.contains("iob");
-                if (preferMale && looksMale) score += 22;
-                if (!preferMale && looksFemale) score += 22;
-                if (v.getQuality() >= Voice.QUALITY_HIGH) score += 8;
+                boolean sameCountry = !wantCountry.isEmpty() && wantCountry.equalsIgnoreCase(vl.getCountry());
+                boolean looksMale = vn.contains("male") || vn.contains("iom") || vn.contains("tpd") || vn.contains("rjs") || vn.contains("gbb") || vn.contains("gbd") || vn.contains("end") || vn.contains("aud") || vn.contains("aub");
+                boolean looksFemale = vn.contains("female") || vn.contains("sfg") || vn.contains("iol") || vn.contains("tpf") || vn.contains("iob") || vn.contains("gba") || vn.contains("gbc") || vn.contains("enc") || vn.contains("ene") || vn.contains("aua") || vn.contains("auc");
+
+                int score = 0;
+                if (sameCountry) score += 50;
+                if (!v.isNetworkConnectionRequired()) score += 16;
+                if (preferMale && looksMale) score += 32;
+                if (!preferMale && looksFemale) score += 32;
+                if (preferMale && looksFemale) score -= 18;
+                if (!preferMale && looksMale) score -= 18;
+                // Deterministic slot tie-breaker so Emma vs Maya and Oliver vs Liam pick different installed voices!
+                if (englishVoices.size() >= 5 && (i % 5) == modelSlot) score += 14;
                 if (score > bestScore) {
                     bestScore = score;
                     best = v;
@@ -229,7 +248,7 @@ public class WordlySpeechPlugin extends Plugin {
 
             applyVoiceModel(tts, langTag, voiceModel);
             float clampedRate = Math.max(0.5f, Math.min(1.25f, rate));
-            float clampedPitch = Math.max(0.72f, Math.min(1.28f, pitch));
+            float clampedPitch = Math.max(0.58f, Math.min(1.38f, pitch));
             tts.setSpeechRate(clampedRate);
             tts.setPitch(clampedPitch);
             status = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);

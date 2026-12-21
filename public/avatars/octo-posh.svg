@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="gOrb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="52%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="34" fill="url(#bg)"/>
+  <circle cx="60" cy="56" r="29" fill="#C084FC" stroke="#1A1A1F" stroke-width="3"/>
+      <path d="M35 76 Q32 95 43 92 Q47 82 52 93 Q58 96 60 85 Q62 96 68 93 Q73 82 77 92 Q88 95 85 76" fill="#C084FC" stroke="#1A1A1F" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="49" cy="56" r="4" fill="#1A1A1F"/>
+      <circle cx="71" cy="56" r="8" fill="rgba(255,255,255,0.35)" stroke="#FACC15" stroke-width="2.8"/>
+      <circle cx="71" cy="56" r="3.5" fill="#1A1A1F"/>
+      <path d="M46 69 Q54 64 60 69 Q66 64 74 69" fill="none" stroke="#1A1A1F" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

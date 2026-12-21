@@ -5,21 +5,6 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const bankPath = path.join(root, "src", "lib", "wordbank-5k.json");
 
-const PREFIXES = [
-  "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
-  "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
-  "co", "re", "in", "un", "de", "pr", "st", "tr", "ma", "ca", "se", "ex",
-  "di", "pa", "su", "al", "ac", "be", "ch", "fl", "gr", "sp", "sh", "br",
-  "cr", "pl", "en", "im", "ad", "ap", "ar", "at", "ba", "bo", "cl", "fa",
-  "fo", "ha", "la", "lo", "mo", "pe", "po", "ra", "sc", "so", "ta", "te",
-  "vi", "wa", "an", "as", "bi", "bl", "bu", "ce", "ci", "cu", "da", "do",
-  "dr", "el", "em", "ep", "ev", "fe", "fi", "fr", "ga", "ge", "gl", "gu",
-  "he", "hi", "ho", "hu", "id", "il", "ir", "li", "lu", "me", "mi", "mu",
-  "na", "ne", "no", "ob", "oc", "of", "op", "or", "ov", "ph", "pi", "pu",
-  "qu", "ri", "ro", "ru", "sa", "si", "sl", "sm", "sn", "sw", "th", "ti",
-  "to", "tu", "va", "ve", "vo", "wh", "wi", "wo",
-];
-
 function cleanDef(defs) {
   if (!Array.isArray(defs) || !defs.length) return "";
   for (const raw of defs) {
@@ -29,7 +14,7 @@ function cleanDef(defs) {
       .replace(/^\([^)]+\)\s*/, "")
       .replace(/\s+/g, " ")
       .trim();
-    if (stripped.length >= 8 && stripped.length <= 150) {
+    if (stripped.length >= 8 && stripped.length <= 145) {
       const cap = stripped.charAt(0).toUpperCase() + stripped.slice(1);
       return /[.!?]$/.test(cap) ? cap : `${cap}.`;
     }
@@ -65,17 +50,20 @@ async function main() {
   let rows;
   try {
     rows = JSON.parse(await readFile(bankPath, "utf8"));
-  } catch (err) {
+  } catch {
     console.warn("[wordbank] Could not read wordbank-5k.json, skipping enrichment.");
     return;
   }
   if (!Array.isArray(rows) || !rows.length) return;
 
   const missingIndex = new Map();
+  const neededPrefixes = new Set();
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     if (Array.isArray(row) && typeof row[0] === "string" && (!row[6] || !String(row[6]).trim())) {
-      missingIndex.set(row[0].toLowerCase(), i);
+      const lower = row[0].toLowerCase();
+      missingIndex.set(lower, i);
+      if (lower.length >= 2) neededPrefixes.add(lower.slice(0, 2));
     }
   }
 
@@ -84,13 +72,14 @@ async function main() {
     return;
   }
 
-  console.log(`[wordbank] Enriching ${missingIndex.size} of ${rows.length} words with WordNet definitions...`);
+  const prefixes = [...neededPrefixes].sort();
+  console.log(`[wordbank] Enriching ${missingIndex.size} of ${rows.length} words across ${prefixes.length} 2-letter prefixes...`);
   let filled = 0;
-  const concurrency = 8;
+  const concurrency = 10;
 
-  for (let offset = 0; offset < PREFIXES.length; offset += concurrency) {
+  for (let offset = 0; offset < prefixes.length; offset += concurrency) {
     if (missingIndex.size === 0) break;
-    const batch = PREFIXES.slice(offset, offset + concurrency);
+    const batch = prefixes.slice(offset, offset + concurrency);
     const lists = await Promise.all(batch.map(fetchPrefix));
     for (const items of lists) {
       for (const item of items) {

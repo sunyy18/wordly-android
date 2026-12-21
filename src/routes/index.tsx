@@ -59,6 +59,8 @@ import {
   type LucideIcon,
   BookMarked,
   Bell,
+  History,
+  Camera,
   Smartphone,
   CalendarClock,
 } from "lucide-react";
@@ -96,6 +98,8 @@ import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { OfflineGate } from "@/components/OfflineGate";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
 import { AppUpdatePrompt, SplashScreen, StartingGuide } from "@/components/AppGuide";
@@ -127,7 +131,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { APP_ICON_PRESETS, isNativeWordly, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
+import { APP_ICON_PRESETS, isNativeWordly, notifyAppUpdateAvailable, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -156,7 +160,7 @@ export const Route = createFileRoute("/")({
 });
 
 type MainTab = "Home" | "Explore" | "Practice" | "Profile";
-type ProfileView = "main" | "saved" | "settings" | "collection";
+type ProfileView = "main" | "saved" | "settings" | "collection" | "history";
 type SettingsCategory = "account" | "levels" | "learning" | "widget" | "notification" | "appearance" | "offline" | "privacy" | "about";
 type ToastNotice = { text: string; kind: "success" | "error" | "info"; position?: "top" | "bottom" };
 type SettingsDocument = "about-wordly" | "data-safety" | "privacy-policy" | "terms";
@@ -195,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.24.0";
+const SETTINGS_VERSION = "6.25.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -574,6 +578,13 @@ function Index() {
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
   const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
+  const [levelsReturnToProfile, setLevelsReturnToProfile] = useState(false);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [avatarCategory, setAvatarCategory] = useState<AvatarCategory>("All");
+  const [confirmAction, setConfirmAction] = useState<{ title: string; message: string; confirmLabel?: string; onConfirm: () => void } | null>(null);
+  const [manualUpdateChecking, setManualUpdateChecking] = useState(false);
+  const notifiedUpdateVersionRef = useRef<number | null>(null);
+  const profileAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const [milestoneFilter, setMilestoneFilter] = useState<"all" | "unlocked" | "locked">("all");
   const [closingDialog, setClosingDialog] = useState<"streak" | "widget" | "levelup" | "goal" | "delete" | null>(null);
   const dialogCloseTimerRef = useRef<number | null>(null);
@@ -1102,6 +1113,10 @@ function Index() {
         if (!disposed && update && update.versionCode !== nativeUpdateDismissedVersionRef.current) {
           setNativeUpdateInfo(update);
           setAppUpdateAvailable(true);
+          if (notifiedUpdateVersionRef.current !== update.versionCode) {
+            notifiedUpdateVersionRef.current = update.versionCode;
+            void notifyAppUpdateAvailable(update.versionName, update.releaseNotes);
+          }
         }
       } catch {
         // Update checks are optional. Keep the installed app fully usable offline.
@@ -1514,7 +1529,7 @@ function Index() {
   const updateApp = useCallback((updates: Partial<AppState>) => setApp((current) => ({ ...current, ...updates })), []);
   const giveHaptic = useCallback((style: "light" | "medium" | "success" | "selection" = "light") => { void performHaptic(app.preferences.haptics, style); }, [app.preferences.haptics]);
   const dayNumber = Math.floor(new Date(`${todayKey}T12:00:00`).getTime() / 86_400_000);
-  const wordCatalogue = useMemo(() => mergeVocabularyWords(app.customWords ?? [], VOCABULARY, app.remoteWords ?? []).slice(0, 8000), [app.customWords, app.remoteWords]);
+  const wordCatalogue = useMemo(() => mergeVocabularyWords(app.customWords ?? [], VOCABULARY, app.remoteWords ?? []).slice(0, 12000), [app.customWords, app.remoteWords]);
   const feedWords = useMemo(() => {
     const priority = [...(app.learningFocus ?? []), ...(app.interests ?? [])].flatMap((item) => FOCUS_CATEGORY_MAP[item] ?? [item]);
     const rank = (word: VocabularyWord) => {
@@ -3082,6 +3097,8 @@ function Index() {
     if (milestoneSheet) { giveHaptic("light"); setMilestoneSheet(null); return true; }
     if (practiceSheet) { giveHaptic("light"); setPracticeSheet(null); return true; }
     if (addWordOpen) { giveHaptic("light"); setAddWordOpen(false); return true; }
+    if (confirmAction) { giveHaptic("light"); setConfirmAction(null); return true; }
+    if (avatarPickerOpen) { giveHaptic("light"); setAvatarPickerOpen(false); return true; }
     if (exploreFilterOpen) { giveHaptic("light"); setExploreFilterOpen(false); return true; }
     if (modalWord) { giveHaptic("light"); setModalWord(null); return true; }
     if (modal) { giveHaptic("light"); setModal(null); return true; }
@@ -3090,6 +3107,13 @@ function Index() {
     if (tab === "Profile") {
       if (profileView === "settings") {
         if (settingsDocument) { giveHaptic("light"); setSettingsDocument(null); return true; }
+        if (settingsCategory === "levels" && levelsReturnToProfile) {
+          giveHaptic("light");
+          setLevelsReturnToProfile(false);
+          setSettingsCategory(null);
+          setProfileView("main");
+          return true;
+        }
         if (settingsCategory) { giveHaptic("light"); setSettingsCategory(null); return true; }
         giveHaptic("light"); setProfileView("main"); return true;
       }
@@ -4088,6 +4112,7 @@ function Index() {
     if (profileView === "settings") return renderSettings();
     if (profileView === "saved") return renderSavedWords();
     if (profileView === "collection") return renderCollection();
+    if (profileView === "history") return renderTrackRecord();
     const weeklyDates = Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setDate(date.getDate() - (6 - index)); return date; });
     const week = weeklyDates.map((date) => date.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2));
     const weeklyProgress = weeklyDates.map((date) => countLearnedOnDate(app.learningLog ?? [], getLocalDateKey(date)));
@@ -4112,28 +4137,38 @@ function Index() {
     return <div className="worldly-section worldly-profile-page worldly-profile-v2">
       <header className="worldly-clean-page-head">
         <h1 className="worldly-page-heading">Profile</h1>
-        <button type="button" className="worldly-header-icon-btn" aria-label="Open settings" title="Settings" onClick={() => { setSettingsQuery(""); setSettingsCategory(null); setSettingsDocument(null); setProfileView("settings"); }}>
+        <button type="button" className="worldly-header-icon-btn" aria-label="Open settings" title="Settings" onClick={() => { setLevelsReturnToProfile(false); setSettingsQuery(""); setSettingsCategory(null); setSettingsDocument(null); setProfileView("settings"); }}>
           <SettingsIcon size={20} strokeWidth={1.85} />
         </button>
       </header>
 
       <section className="worldly-profile-hero-v2" aria-label="Profile overview">
         <div className="worldly-profile-hero-row">
-          <span className="worldly-avatar worldly-profile-avatar">{app.avatar ? <img src={app.avatar} alt={`${app.name || "Your"} profile`} /> : (app.name || "W").slice(0, 1).toUpperCase()}</span>
+          <button
+            type="button"
+            className="worldly-avatar-btn"
+            aria-label="Change profile picture"
+            onClick={() => { giveHaptic("light"); setAvatarPickerOpen(true); }}
+          >
+            <span className="worldly-avatar worldly-profile-avatar">
+              {app.avatar ? <img src={app.avatar} alt={`${app.name || "Your"} profile`} /> : (app.name || "W").slice(0, 1).toUpperCase()}
+            </span>
+            <span className="worldly-avatar-edit-pip" aria-hidden="true"><Camera size={11} strokeWidth={2.4} /></span>
+          </button>
           <div className="worldly-profile-hero-copy">
             <h2>{app.name || "Learner"}</h2>
             <p>{app.level} · {(app.learningFocus ?? [])[0] || "Daily vocabulary"}</p>
           </div>
-          <button type="button" className="worldly-xp-ring-badge" aria-label={`Level ${rank.level} ${rank.title}`} onClick={() => { setSettingsQuery(""); setSettingsDocument(null); setSettingsCategory("levels"); setProfileView("settings"); }}>
-            <svg viewBox="0 0 44 44" aria-hidden="true">
-              <circle className="worldly-ring-bg" cx="22" cy="22" r="18" />
-              <circle className="worldly-ring-fill" cx="22" cy="22" r="18" strokeDasharray={113.1} strokeDashoffset={113.1 - (113.1 * xpProg.percent) / 100} />
+          <button type="button" className="worldly-xp-ring-badge" aria-label={`Level ${rank.level} ${rank.title}`} onClick={() => { setLevelsReturnToProfile(true); setSettingsQuery(""); setSettingsDocument(null); setSettingsCategory("levels"); setProfileView("settings"); }}>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle className="worldly-ring-bg" cx="24" cy="24" r="20" />
+              <circle className="worldly-ring-fill" cx="24" cy="24" r="20" strokeDasharray={125.7} strokeDashoffset={125.7 - (125.7 * xpProg.percent) / 100} />
             </svg>
-            <span>L{rank.level}</span>
+            <span>Lv.{rank.level}</span>
           </button>
         </div>
 
-        <button type="button" className="worldly-profile-xp-card" onClick={() => { setSettingsQuery(""); setSettingsDocument(null); setSettingsCategory("levels"); setProfileView("settings"); }}>
+        <button type="button" className="worldly-profile-xp-card" onClick={() => { setLevelsReturnToProfile(true); setSettingsQuery(""); setSettingsDocument(null); setSettingsCategory("levels"); setProfileView("settings"); }}>
           <div className="worldly-profile-xp-meta">
             <span className="worldly-profile-xp-rank"><strong>{rank.title}</strong><small>{app.xp ?? 0} XP</small></span>
             <span className="worldly-profile-xp-next">{xpProg.needed ? `${xpProg.remaining} XP left` : "Max rank"} <ChevronRight size={14} /></span>
@@ -4225,7 +4260,15 @@ function Index() {
           <span className="worldly-mono-icon"><Plus size={19} strokeWidth={1.85} /></span>
           <span className="worldly-grouped-row-copy">
             <strong>New collection</strong>
-            <small>{masteryCounts.Mastered} mastered · {recallSummary.attempts ? `${recallSummary.accuracy}% accuracy` : "Start practising"}</small>
+            <small>Group your favourite words</small>
+          </span>
+          <ChevronRight size={18} className="worldly-row-chev" />
+        </button>
+        <button type="button" className="worldly-grouped-row" onClick={() => { giveHaptic("light"); setProfileView("history"); }}>
+          <span className="worldly-mono-icon"><History size={19} strokeWidth={1.85} /></span>
+          <span className="worldly-grouped-row-copy">
+            <strong>Track record & history</strong>
+            <small>{discoveredCount} words · {recallSummary.attempts ? `${recallSummary.accuracy}% accuracy` : `${(app.quizHistory ?? []).length} quizzes`}</small>
           </span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
@@ -4233,12 +4276,141 @@ function Index() {
     </div>;
   }
 
+  function renderTrackRecord() {
+    const discoveredCount = Math.max(app.totalDiscovered, app.discovered.length);
+    const quizEntries = [...(app.quizHistory ?? [])].reverse();
+    const totalQuizQuestions = quizEntries.reduce((sum, q) => sum + (q.total || 0), 0);
+    const totalQuizCorrect = quizEntries.reduce((sum, q) => sum + (q.score || 0), 0);
+    const totalRight = Math.max(recallSummary.correct, totalQuizCorrect);
+    const totalAnswered = Math.max(recallSummary.attempts, totalQuizQuestions);
+    const overallAccuracy = totalAnswered > 0 ? Math.round((totalRight / totalAnswered) * 100) : 0;
+    const recentLearnedEntries = [...(app.learningLog ?? [])].reverse().slice(0, 24);
+    const categoryStats = VOCABULARY_CATEGORIES.map((cat) => {
+      const catWords = wordCatalogue.filter((w) => w.category === cat.name);
+      const seenInCat = catWords.filter((w) => app.discovered.includes(w.id)).length;
+      const knownInCat = catWords.filter((w) => app.learned.includes(w.id)).length;
+      return { name: cat.name, seen: seenInCat, known: knownInCat };
+    }).filter((c) => c.seen > 0 || c.known > 0).sort((a, b) => (b.known + b.seen) - (a.known + a.seen));
+
+    const quizNameMap: Record<QuizKind, string> = {
+      meaning: "Meaning quiz",
+      hindi: "Hindi to English",
+      fill: "Fill in the blanks",
+      match: "Hindi check",
+      challenge: "Timed sprint",
+      revision: "Smart revision",
+      daily: "Daily test",
+    };
+
+    return (
+      <div className="worldly-section worldly-history-page">
+        <button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}>
+          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
+          <span>Profile</span>
+        </button>
+        <header className="worldly-clean-page-head">
+          <div>
+            <h1 className="worldly-page-heading">Track record</h1>
+            <p className="worldly-card-copy">Your complete learning stats and history.</p>
+          </div>
+          <span className="worldly-tag">Lv.{getXpRank(app.xp ?? 0).level}</span>
+        </header>
+
+        <section className="worldly-history-grid" aria-label="Overall statistics">
+          <div className="worldly-history-stat-card"><strong>{discoveredCount}</strong><span>Words viewed</span></div>
+          <div className="worldly-history-stat-card"><strong>{app.learned.length}</strong><span>Words known</span></div>
+          <div className="worldly-history-stat-card"><strong>{totalRight}/{totalAnswered}</strong><span>Right answers</span></div>
+          <div className="worldly-history-stat-card"><strong>{overallAccuracy}%</strong><span>Accuracy</span></div>
+          <div className="worldly-history-stat-card"><strong>{quizEntries.length}</strong><span>Quizzes done</span></div>
+          <div className="worldly-history-stat-card"><strong>{app.xp ?? 0}</strong><span>Total XP</span></div>
+        </section>
+
+        {categoryStats.length > 0 && (
+          <section className="worldly-history-section">
+            <div className="worldly-editorial-list-head">
+              <h2>By topic</h2>
+              <span>{categoryStats.length} active</span>
+            </div>
+            <div className="worldly-tonal-group worldly-history-topic-list">
+              {categoryStats.map((cat) => (
+                <div key={cat.name} className="worldly-history-topic-row">
+                  <div className="worldly-history-topic-top">
+                    <strong>{cat.name}</strong>
+                    <small>{cat.known} known · {cat.seen} seen</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="worldly-history-section">
+          <div className="worldly-editorial-list-head">
+            <h2>Quiz history</h2>
+            <span>{quizEntries.length}</span>
+          </div>
+          {quizEntries.length > 0 ? (
+            <div className="worldly-tonal-group worldly-history-log-list">
+              {quizEntries.slice(0, 20).map((entry, idxEntry) => {
+                const pct = entry.total > 0 ? Math.round((entry.score / entry.total) * 100) : 0;
+                return (
+                  <div key={`${entry.completedAt}-${idxEntry}`} className="worldly-history-log-row">
+                    <div className="worldly-history-log-copy">
+                      <strong>{quizNameMap[entry.kind] ?? "Quiz"}</strong>
+                      <small>{entry.date}</small>
+                    </div>
+                    <span className="worldly-history-score-pill">{entry.score}/{entry.total} · {pct}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="worldly-empty">Complete a quiz in Practice to see your scores here.</div>
+          )}
+        </section>
+
+        <section className="worldly-history-section">
+          <div className="worldly-editorial-list-head">
+            <h2>Recent known words</h2>
+            <span>{recentLearnedEntries.length}</span>
+          </div>
+          {recentLearnedEntries.length > 0 ? (
+            <div className="worldly-tonal-group worldly-history-log-list">
+              {recentLearnedEntries.map((entry, idxEntry) => {
+                const sep = entry.lastIndexOf("@");
+                const wordId = sep > 0 ? entry.slice(0, sep) : entry;
+                const dateLabel = sep > 0 ? entry.slice(sep + 1) : "";
+                const found = wordCatalogue.find((w) => w.id === wordId);
+                return (
+                  <button
+                    key={`${entry}-${idxEntry}`}
+                    type="button"
+                    className="worldly-history-log-row is-clickable"
+                    onClick={() => { if (found) showWord(found); }}
+                  >
+                    <div className="worldly-history-log-copy">
+                      <strong>{found?.word ?? wordId}</strong>
+                      <small>{found?.english ?? "Learned word"}</small>
+                    </div>
+                    <span className="worldly-history-date">{dateLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="worldly-empty">Mark words as Known on Home to build your word timeline.</div>
+          )}
+        </section>
+      </div>
+    );
+  }
+
   function renderSavedWords() {
     const categories = ["All categories", ...Array.from(new Set(savedWords.map((word) => word.category)))];
     return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
       <label className="worldly-search"><Search size={17} /><input aria-label="Search saved words" placeholder="Search your words…" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} /></label>
       <div className="worldly-pill-row">{categories.map((category) => <FilterPill label={category === "All categories" ? category : category.replace(" & Speaking", "")} value={category} current={savedFilter} onChange={setSavedFilter} key={category} />)}</div>
-      {filteredSaved.length ? <div className="worldly-clean-word-list">{filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 6 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={18} strokeWidth={1.9} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => toggleSaved(word)}><X size={17} strokeWidth={1.9} /></button></span>))}</div> : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "No saved words yet."}</div>}
+      {filteredSaved.length ? <div className="worldly-clean-word-list">{filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 6 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={18} strokeWidth={1.9} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => setConfirmAction({ title: "Remove saved word?", message: `Remove “${word.word}” from your saved words?`, confirmLabel: "Remove", onConfirm: () => toggleSaved(word) })}><X size={17} strokeWidth={1.9} /></button></span>))}</div> : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "No saved words yet."}</div>}
       <div className="worldly-saved-footer-actions">
         {savedWords.length > 0 && <Button className="rounded-full" onClick={() => { setFlashcardsPool("saved"); setTab("Practice"); setProfileView("main"); setFlashcardsOpen(true); }}><Layers size={17} className="mr-2" />Flashcard drill</Button>}
         <Button variant="outline" className="rounded-full" onClick={() => openAddCustomWord()}><Plus size={18} className="mr-1" />Add custom word</Button>
@@ -4249,7 +4421,7 @@ function Index() {
 
   function renderCollection() {
     const collectionWords = wordCatalogue.filter((word) => (app.collections[collectionName] ?? []).includes(word.id));
-    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">{collectionName}</h1></div><FolderHeart size={22} strokeWidth={1.8} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note">{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? <div className="worldly-clean-word-list">{collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); setToast(`Removed ${word.word} from ${collectionName}`); }}><X size={18} strokeWidth={2} /></button>))}</div> : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="w-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
+    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">{collectionName}</h1></div><FolderHeart size={22} strokeWidth={1.8} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note">{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? <div className="worldly-clean-word-list">{collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); setConfirmAction({ title: "Remove from collection?", message: `Remove “${word.word}” from ${collectionName}?`, confirmLabel: "Remove", onConfirm: () => { updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); showToast(`Removed ${word.word}`, "info"); } }); }}><X size={18} strokeWidth={2} /></button>))}</div> : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="w-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
   }
 
   function getFirebaseErrorCode(error: unknown): string {
@@ -4505,7 +4677,11 @@ function Index() {
     const pageBack = () => {
       giveHaptic("light");
       if (settingsDocument) setSettingsDocument(null);
-      else if (settingsCategory) setSettingsCategory(null);
+      else if (settingsCategory === "levels" && levelsReturnToProfile) {
+        setLevelsReturnToProfile(false);
+        setSettingsCategory(null);
+        setProfileView("main");
+      } else if (settingsCategory) setSettingsCategory(null);
       else setProfileView("main");
     };
     const pageTitle = settingsDocument === "about-wordly" ? "About Wordly" : settingsDocument === "data-safety" ? "Data safety" : settingsDocument === "privacy-policy" ? "Privacy policy" : settingsDocument === "terms" ? "Terms & conditions" : categoryInfo?.title ?? "Settings";
@@ -4522,7 +4698,7 @@ function Index() {
           </div>
           <div className="worldly-about-doc-card">
             <h3>What is Wordly?</h3>
-            <p>Wordly is a calm, distraction-free English vocabulary app built around one simple idea: replacing mindless scrolling with a quick daily word habit. Each swipe introduces one useful word with its clear English definition, Hindi meaning, real-life example, similar and opposite words, and audio pronunciation.</p>
+            <p>Wordly turns quick daily scrolling into a simple English vocabulary habit. Swipe through clear words, Hindi meanings, everyday examples, and voice audio.</p>
           </div>
           <div className="worldly-about-doc-card">
             <h3>How it helps you grow</h3>
@@ -5222,7 +5398,8 @@ function Index() {
           <strong className="worldly-about-hero-title">wordly</strong>
           <span className="worldly-about-hero-version">Version {SETTINGS_VERSION}</span>
         </div>
-        {settingMatches("about", "version", "app information") && <SettingRow title="About Wordly" note="Full app overview & features" onClick={() => setSettingsDocument("about-wordly")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("update", "version", "check", "latest", "download") && <SettingRow title={manualUpdateChecking ? "Checking for updates…" : "Check for updates"} note={`Installed: v${SETTINGS_VERSION}`} onClick={() => void checkForAppUpdateNow()} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("about", "version", "app information") && <SettingRow title="About Wordly" note="App overview & details" onClick={() => setSettingsDocument("about-wordly")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("contact", "developer", "support", "gmail", "email") && <a className="worldly-settings-contact worldly-contact-simple" href="mailto:contactus.sunyy@gmail.com?subject=Wordly%20Support"><strong>Contact developer</strong><ChevronRight size={18} /></a>}
       </div></section>}
 
@@ -5252,7 +5429,7 @@ function Index() {
         <div className="worldly-usage-mistake"><strong>Common mistake</strong><p>{usageDetails.commonMistake}</p></div>
       </section>}
       <div className="worldly-word-action-row"><Button className={`worldly-word-action-icon ${app.saved.includes(modalWord.id) ? "is-active" : ""}`} aria-label={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} title={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} onClick={() => toggleSaved(modalWord)}><Bookmark size={21} fill={app.saved.includes(modalWord.id) ? "currentColor" : "none"} /></Button><Button variant="outline" aria-label="Hear pronunciation" title="Hear pronunciation" className="worldly-word-action-icon" onClick={() => speakWord(modalWord, 1)}><Volume2 size={21} /></Button><Button variant="outline" aria-label="Slow pronunciation" title="0.7x slow pronunciation" className="worldly-word-action-icon worldly-word-slow-icon" onClick={() => speakWord(modalWord, 0.7)}>0.7×</Button><Button variant="outline" aria-label={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} title={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} className={`worldly-word-action-icon ${app.learned.includes(modalWord.id) ? "is-active" : ""}`} onClick={() => app.learned.includes(modalWord.id) ? unmarkLearned(modalWord) : recordLearned(modalWord)}><Check size={21} /></Button><Button variant="outline" aria-label="Share this word" title="Share this word" className="worldly-word-action-icon" onClick={() => { setShareWord(modalWord); setModalWord(null); setModal("share"); }}><Share2 size={21} /></Button></div><Button variant="outline" className="worldly-word-collection-button" onClick={() => { setCollectionWordId(modalWord.id); setCollectionName(""); setModalWord(null); setModal("collection"); }}><FolderHeart size={19} />Add to collection</Button>
-      {(app.customWords ?? []).some((w) => w.id === modalWord.id) && <Button variant="ghost" className="mt-2 w-full rounded-full worldly-danger-text" onClick={() => deleteCustomWord(modalWord.id)}>Remove custom word</Button>}
+      {(app.customWords ?? []).some((w) => w.id === modalWord.id) && <Button variant="ghost" className="mt-2 w-full rounded-full worldly-danger-text" onClick={() => setConfirmAction({ title: "Delete custom word?", message: `Permanently delete “${modalWord.word}” from your custom words?`, confirmLabel: "Delete", onConfirm: () => deleteCustomWord(modalWord.id) })}>Remove custom word</Button>}
     </Modal>;
     if (!modal) return null;
     if (modal === "share" && shareWord) return <Modal title="Share word" onClose={() => setModal(null)}>
@@ -5444,6 +5621,34 @@ function Index() {
     waitingWorker.postMessage({ type: "SKIP_WAITING" });
   };
 
+  const checkForAppUpdateNow = async () => {
+    if (manualUpdateChecking) return;
+    if (!isNativeWordly()) {
+      showToast("In-app APK updates work inside the installed Android app.", "info");
+      return;
+    }
+    if (!nativeUpdatesConfigured()) {
+      showToast("Update feed is not configured on this build.", "info");
+      return;
+    }
+    setManualUpdateChecking(true);
+    try {
+      const update = await checkNativeAppUpdate();
+      if (update) {
+        nativeUpdateDismissedVersionRef.current = null;
+        setNativeUpdateInfo(update);
+        setAppUpdateAvailable(true);
+        void notifyAppUpdateAvailable(update.versionName, update.releaseNotes);
+      } else {
+        showToast(`You're on the latest version (${SETTINGS_VERSION}).`, "success");
+      }
+    } catch {
+      showToast("Couldn't check for updates right now.", "error");
+    } finally {
+      setManualUpdateChecking(false);
+    }
+  };
+
   const dismissAppUpdate = () => {
     if (isNativeWordly()) {
       nativeUpdateDismissedVersionRef.current = nativeUpdateInfo?.versionCode ?? null;
@@ -5552,7 +5757,7 @@ function Index() {
       <section className={`worldly-widget-welcome-card ${closingDialog === "widget" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-widget-welcome-title">
         <div className="worldly-widget-welcome-mark"><Smartphone size={23} /></div>
         <h2 id="worldly-widget-welcome-title">Add the Wordly widget</h2>
-        <p>See today's word right on your home screen.</p>
+        <p>Put today's word right on your home screen.</p>
         <div className="worldly-widget-welcome-preview worldly-widget-centered"><strong>{wordOfTheDay.word}</strong><small>{wordOfTheDay.english}</small></div>
         <button type="button" className="worldly-widget-welcome-primary" onClick={() => { setWidgetWelcomeOpen(false); void addWidgetToHomeScreen(); }}>Add to home screen <ArrowRight size={16} /></button>
         <button type="button" className="worldly-widget-welcome-secondary" onClick={() => closeDialogAnimated("widget", () => setWidgetWelcomeOpen(false))}>Not now</button>
@@ -5925,6 +6130,108 @@ function Index() {
         </div>
       </section>
     </div>}
+    {avatarPickerOpen && <SwipeSheet
+      onClose={() => { giveHaptic("light"); setAvatarPickerOpen(false); }}
+      ariaLabel="Choose profile picture"
+      sheetClassName="worldly-avatar-sheet"
+      header={(close) => (
+        <div className="worldly-ms-pinned-head">
+          <div className="worldly-modal-top">
+            <h2 className="worldly-modal-title">Profile picture</h2>
+            <button type="button" className="worldly-icon-button" aria-label="Close" onClick={close}><X size={18} strokeWidth={2} /></button>
+          </div>
+          <div className="worldly-avatar-cat-rail" role="tablist" aria-label="Avatar style">
+            {AVATAR_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={avatarCategory === cat}
+                className={`worldly-bot-chip ${avatarCategory === cat ? "is-active" : ""}`}
+                onClick={() => setAvatarCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      footer={(close) => (
+        <div className="worldly-avatar-sheet-footer">
+          <input
+            ref={profileAvatarInputRef}
+            type="file"
+            accept="image/*"
+            className="worldly-sr-file"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (typeof reader.result === "string") {
+                  updateApp({ avatar: reader.result });
+                  showToast("Profile photo updated", "success");
+                  close();
+                }
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+          <button type="button" className="worldly-tonal-btn" onClick={() => profileAvatarInputRef.current?.click()}>
+            <Upload size={15} /> Upload photo
+          </button>
+          {app.avatar && (
+            <button
+              type="button"
+              className="worldly-tonal-btn worldly-danger-text"
+              onClick={() => {
+                updateApp({ avatar: "" });
+                showToast("Avatar cleared", "info");
+                close();
+              }}
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      )}
+    >
+      <div className="worldly-avatar-grid" key={`av-${avatarCategory}`}>
+        {PROFILE_AVATARS.filter((av) => avatarCategory === "All" || av.category === avatarCategory).map((av) => {
+          const active = app.avatar === av.src;
+          return (
+            <button
+              key={av.id}
+              type="button"
+              className={`worldly-avatar-tile ${active ? "is-active" : ""}`}
+              aria-pressed={active}
+              onClick={() => {
+                giveHaptic("light");
+                updateApp({ avatar: av.src });
+                showToast(`${av.label} selected`, "success");
+                setAvatarPickerOpen(false);
+              }}
+            >
+              <img src={av.src} alt={av.label} loading="lazy" />
+              <span>{av.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </SwipeSheet>}
+    <ConfirmDialog
+      open={Boolean(confirmAction)}
+      title={confirmAction?.title ?? "Confirm delete?"}
+      message={confirmAction?.message ?? ""}
+      confirmLabel={confirmAction?.confirmLabel ?? "Delete"}
+      onCancel={() => setConfirmAction(null)}
+      onConfirm={() => {
+        const fn = confirmAction?.onConfirm;
+        setConfirmAction(null);
+        fn?.();
+      }}
+    />
     {renderModals()}
     {toastNotice && <button type="button" className={`worldly-hud-toast is-${toastNotice.kind} ${toastNotice.position === "bottom" ? "is-bottom" : ""} ${toastLeaving ? "is-leaving" : ""}`} role={toastNotice.kind === "error" ? "alert" : "status"} onClick={dismissToast}>
       <span className="worldly-hud-toast-badge" aria-hidden="true">

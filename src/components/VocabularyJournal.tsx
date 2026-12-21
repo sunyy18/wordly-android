@@ -3,6 +3,7 @@ import { BookMarked, Check, ChevronLeft, Pencil, Plus, Search, Trash2, X } from 
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { OptionPicker } from "@/components/OptionPicker";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type JournalEntry = {
   id: string;
@@ -51,6 +52,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
   const [mySentence, setMySentence] = useState("");
   const [notes, setNotes] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<JournalEntry | null>(null);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -198,7 +200,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
                       <button type="button" onClick={() => openEdit(entry)} aria-label={`Edit ${entry.word}`}>
                         <Pencil size={15} />
                       </button>
-                      <button type="button" onClick={() => remove(entry.id)} aria-label={`Delete ${entry.word}`}>
+                      <button type="button" onClick={() => setPendingDelete(entry)} aria-label={`Delete ${entry.word}`}>
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -218,7 +220,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
               <p>
                 {query
                   ? "Try another word or phrase from your notes."
-                  : "Capture meanings in your own words, write a sentence, and lock new vocabulary into memory."}
+                  : "Save simple meanings and examples in your own words."}
               </p>
               {!query && (
                 <button type="button" className="worldly-ink-cta" onClick={openNew}>
@@ -319,6 +321,16 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete note?"
+        message={pendingDelete ? `Remove your journal note for “${pendingDelete.word}”?` : ""}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) remove(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }
