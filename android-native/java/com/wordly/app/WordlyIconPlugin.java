@@ -23,6 +23,10 @@ public class WordlyIconPlugin extends Plugin {
         ALIASES.put("emerald", "com.wordly.app.LauncherEmerald");
         ALIASES.put("violet", "com.wordly.app.LauncherViolet");
         ALIASES.put("gold", "com.wordly.app.LauncherGold");
+        ALIASES.put("snow", "com.wordly.app.LauncherSnow");
+        ALIASES.put("sunset", "com.wordly.app.LauncherSunset");
+        ALIASES.put("ocean", "com.wordly.app.LauncherOcean");
+        ALIASES.put("rose", "com.wordly.app.LauncherRose");
     }
 
     @PluginMethod

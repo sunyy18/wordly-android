@@ -168,15 +168,22 @@ if (!manifest.includes('android:name=".LauncherDefault"')) {
     /<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*\/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*\/>\s*<\/intent-filter>/,
     ""
   );
-  const iconAliases = [
-    { name: ".LauncherDefault", icon: "@drawable/wordly_launcher", enabled: "true" },
-    { name: ".LauncherCobalt", icon: "@drawable/wordly_launcher_cobalt", enabled: "false" },
-    { name: ".LauncherCrimson", icon: "@drawable/wordly_launcher_crimson", enabled: "false" },
-    { name: ".LauncherEmerald", icon: "@drawable/wordly_launcher_emerald", enabled: "false" },
-    { name: ".LauncherViolet", icon: "@drawable/wordly_launcher_violet", enabled: "false" },
-    { name: ".LauncherGold", icon: "@drawable/wordly_launcher_gold", enabled: "false" },
-  ];
-  const aliasXml = iconAliases.map((a) => `
+}
+const iconAliases = [
+  { name: ".LauncherDefault", icon: "@drawable/wordly_launcher", enabled: "true" },
+  { name: ".LauncherCobalt", icon: "@drawable/wordly_launcher_cobalt", enabled: "false" },
+  { name: ".LauncherCrimson", icon: "@drawable/wordly_launcher_crimson", enabled: "false" },
+  { name: ".LauncherEmerald", icon: "@drawable/wordly_launcher_emerald", enabled: "false" },
+  { name: ".LauncherViolet", icon: "@drawable/wordly_launcher_violet", enabled: "false" },
+  { name: ".LauncherGold", icon: "@drawable/wordly_launcher_gold", enabled: "false" },
+  { name: ".LauncherSnow", icon: "@drawable/wordly_launcher_snow", enabled: "false" },
+  { name: ".LauncherSunset", icon: "@drawable/wordly_launcher_sunset", enabled: "false" },
+  { name: ".LauncherOcean", icon: "@drawable/wordly_launcher_ocean", enabled: "false" },
+  { name: ".LauncherRose", icon: "@drawable/wordly_launcher_rose", enabled: "false" },
+];
+const missingAliases = iconAliases.filter((a) => !manifest.includes(`android:name="${a.name}"`));
+if (missingAliases.length) {
+  const aliasXml = missingAliases.map((a) => `
         <activity-alias
             android:name="${a.name}"
             android:enabled="${a.enabled}"

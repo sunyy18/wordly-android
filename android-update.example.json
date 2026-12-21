@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.28.1",
-  "versionCode": 6028001,
+  "versionName": "6.29.0",
+  "versionCode": 6029000,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 6.28.1 is ready.",
+  "releaseNotes": "Version 6.29.0 is ready.",
   "changes": [
-    "Automatic live in-app updates published on every push to main",
-    "Centered delete confirmation popup and clean update dialog"
+    "Faster and smoother scrolling, tab switching, and sheet animations",
+    "Smarter chat replies that understand your message in simple words",
+    "4 new app icons: Snow White, Sunset, Ocean, and Rose Pink"
   ]
 }

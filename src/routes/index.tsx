@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.28.1";
+const SETTINGS_VERSION = "6.29.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -1960,15 +1960,28 @@ function Index() {
       },
     ];
   }, [app.totalDiscovered, app.discovered.length, app.quizHistory, app.saved.length, app.customWords, learningStreak]);
-  const dueReviewWords = wordCatalogue.filter((word) => {
-    const due = app.reviewSchedule?.[word.id]?.dueDate;
-    return Boolean(due && due <= todayKey);
-  });
-  const weakWords = wordCatalogue.filter((word) => {
-    const recall = app.recallStats?.[word.id];
-    return (app.needsPractice ?? []).includes(word.id) || Boolean(recall && recall.attempts >= 2 && recall.correct / recall.attempts < 0.6);
-  });
-  const savedWords = useMemo(() => wordCatalogue.filter((word) => app.saved.includes(word.id)), [app.saved, wordCatalogue]);
+  const dueReviewWords = useMemo(() => {
+    const schedule = app.reviewSchedule;
+    if (!schedule) return [] as VocabularyWord[];
+    return wordCatalogue.filter((word) => {
+      const due = schedule[word.id]?.dueDate;
+      return Boolean(due && due <= todayKey);
+    });
+  }, [wordCatalogue, app.reviewSchedule, todayKey]);
+  const weakWords = useMemo(() => {
+    const needsSet = new Set(app.needsPractice ?? []);
+    const stats = app.recallStats;
+    if (!needsSet.size && !stats) return [] as VocabularyWord[];
+    return wordCatalogue.filter((word) => {
+      const recall = stats?.[word.id];
+      return needsSet.has(word.id) || Boolean(recall && recall.attempts >= 2 && recall.correct / recall.attempts < 0.6);
+    });
+  }, [wordCatalogue, app.needsPractice, app.recallStats]);
+  const savedWords = useMemo(() => {
+    if (!app.saved.length) return [] as VocabularyWord[];
+    const savedSet = new Set(app.saved);
+    return wordCatalogue.filter((word) => savedSet.has(word.id));
+  }, [app.saved, wordCatalogue]);
   const filteredSaved = useMemo(() => savedWords.filter((word) =>
     (savedFilter === "All categories" || word.category === savedFilter)
     && (`${word.word} ${word.english} ${word.hindi}`.toLowerCase().includes(savedQuery.toLowerCase()))), [savedWords, savedFilter, savedQuery]);
@@ -4191,18 +4204,7 @@ function Index() {
     const maxWeeklyProgress = Math.max(1, ...weeklyProgress);
     const dailyPercent = Math.min(100, Math.round((todayGoalCount / Math.max(app.dailyGoal, 1)) * 100));
     const weeklyTotal = weeklyProgress.reduce((total, value) => total + value, 0);
-    const categoryInsights = VOCABULARY_CATEGORIES.map((category) => {
-      const categoryWords = wordCatalogue.filter((word) => word.category === category.name);
-      const records = categoryWords.map((word) => app.recallStats?.[word.id]).filter((record): record is RecallStat => Boolean(record && record.attempts));
-      const attempts = records.reduce((total, record) => total + record.attempts, 0);
-      const correct = records.reduce((total, record) => total + record.correct, 0);
-      return { name: category.name, attempts, accuracy: attempts ? Math.round((correct / attempts) * 100) : 0, mastered: categoryWords.filter((word) => getMasteryLevel(app.recallStats?.[word.id]) === "Mastered").length };
-    }).filter((item) => item.attempts > 0).sort((a, b) => b.accuracy - a.accuracy);
-    const strongestCategory = categoryInsights[0];
-    const growthCategory = [...categoryInsights].sort((a, b) => a.accuracy - b.accuracy)[0];
-    const personalPathCategory = [...(app.interests ?? []), ...(app.learningFocus ?? []).flatMap((focus) => FOCUS_CATEGORY_MAP[focus] ?? [])].find((category) => wordCatalogue.some((word) => word.category === category)) ?? "Everyday English";
-    const personalPathWords = wordCatalogue.filter((word) => word.category === personalPathCategory);
-    const personalPathMastered = personalPathWords.filter((word) => getMasteryLevel(app.recallStats?.[word.id]) === "Mastered").length;
+    const personalPathCategory = [...(app.interests ?? []), ...(app.learningFocus ?? []).flatMap((focus) => FOCUS_CATEGORY_MAP[focus] ?? [])][0] ?? "Everyday English";
     const discoveredCount = Math.max(app.totalDiscovered, app.discovered.length);
     const rank = getXpRank(app.xp ?? 0);
     const xpProg = getXpProgress(app.xp ?? 0);
@@ -4357,12 +4359,21 @@ function Index() {
     const totalAnswered = Math.max(recallSummary.attempts, totalQuizQuestions);
     const overallAccuracy = totalAnswered > 0 ? Math.round((totalRight / totalAnswered) * 100) : 0;
     const recentLearnedEntries = [...(app.learningLog ?? [])].reverse().slice(0, 24);
-    const categoryStats = VOCABULARY_CATEGORIES.map((cat) => {
-      const catWords = wordCatalogue.filter((w) => w.category === cat.name);
-      const seenInCat = catWords.filter((w) => app.discovered.includes(w.id)).length;
-      const knownInCat = catWords.filter((w) => app.learned.includes(w.id)).length;
-      return { name: cat.name, seen: seenInCat, known: knownInCat };
-    }).filter((c) => c.seen > 0 || c.known > 0).sort((a, b) => (b.known + b.seen) - (a.known + a.seen));
+    const discoveredSet = new Set(app.discovered);
+    const learnedSet = new Set(app.learned);
+    const catCountMap = new Map<string, { seen: number; known: number }>();
+    for (const w of wordCatalogue) {
+      const isSeen = discoveredSet.has(w.id);
+      const isKnown = learnedSet.has(w.id);
+      if (!isSeen && !isKnown) continue;
+      const bucket = catCountMap.get(w.category) ?? { seen: 0, known: 0 };
+      if (isSeen) bucket.seen += 1;
+      if (isKnown) bucket.known += 1;
+      catCountMap.set(w.category, bucket);
+    }
+    const categoryStats = Array.from(catCountMap.entries())
+      .map(([name, counts]) => ({ name, seen: counts.seen, known: counts.known }))
+      .sort((a, b) => (b.known + b.seen) - (a.known + a.seen));
 
     const quizNameMap: Record<QuizKind, string> = {
       meaning: "Meaning quiz",

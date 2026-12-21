@@ -64,5 +64,5 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/cli": "^8.6.3"
   },
-  "version": "6.28.1"
+  "version": "6.29.0"
 }

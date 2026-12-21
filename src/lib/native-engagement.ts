@@ -50,7 +50,7 @@ export const VOICE_MODELS: readonly VoiceModelOption[] = [
   { id: "liam-deep", name: "Liam", accent: "Deep Studio", note: "Low & rich", lang: "en-AU", rate: 0.87, pitch: 0.66, sampleLine: "Great speaking starts with clear pronunciation." },
 ];
 
-export type AppIconId = "default" | "cobalt" | "crimson" | "emerald" | "violet" | "gold";
+export type AppIconId = "default" | "snow" | "cobalt" | "crimson" | "emerald" | "violet" | "gold" | "sunset" | "ocean" | "rose";
 
 export interface AppIconOption {
   id: AppIconId;
@@ -62,11 +62,15 @@ export interface AppIconOption {
 
 export const APP_ICON_PRESETS: readonly AppIconOption[] = [
   { id: "default", label: "Obsidian", bg: "#000000", fg: "#FFFFFF", preview: "/icons/icon-default.png" },
+  { id: "snow", label: "Snow White", bg: "#FFFFFF", fg: "#111111", preview: "/icons/icon-snow.png" },
   { id: "cobalt", label: "Cobalt", bg: "#1D4ED8", fg: "#FFFFFF", preview: "/icons/icon-cobalt.png" },
   { id: "crimson", label: "Crimson", bg: "#BE123C", fg: "#FFFFFF", preview: "/icons/icon-crimson.png" },
   { id: "emerald", label: "Emerald", bg: "#047857", fg: "#FFFFFF", preview: "/icons/icon-emerald.png" },
   { id: "violet", label: "Violet", bg: "#6D28D9", fg: "#FFFFFF", preview: "/icons/icon-violet.png" },
   { id: "gold", label: "Gold Noir", bg: "#12100A", fg: "#FACC15", preview: "/icons/icon-gold.png" },
+  { id: "sunset", label: "Sunset", bg: "#EA580C", fg: "#FFFFFF", preview: "/icons/icon-sunset.png" },
+  { id: "ocean", label: "Ocean", bg: "#0891B2", fg: "#FFFFFF", preview: "/icons/icon-ocean.png" },
+  { id: "rose", label: "Rose Pink", bg: "#DB2777", fg: "#FFFFFF", preview: "/icons/icon-rose.png" },
 ];
 
 export interface WordlySpeechPlugin {
