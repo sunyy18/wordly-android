@@ -25,7 +25,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 
 @CapacitorPlugin(name = "WordlyGoogleAuth")
 public class WordlyGoogleAuthPlugin extends Plugin {
@@ -156,7 +155,7 @@ public class WordlyGoogleAuthPlugin extends Plugin {
                     out.put("photoUrl", photo.toString());
                 }
                 call.resolve(out);
-            } catch (GoogleIdTokenParsingException parseError) {
+            } catch (Exception parseError) {
                 call.reject("Could not parse Google account details.", "PARSE_ERROR");
             }
         } else {

@@ -1,9 +1,9 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.0.1",
-  "versionCode": 7000001,
+  "versionName": "7.0.2",
+  "versionCode": 7000002,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.0.1 \u2014 native Google account picker.",
+  "releaseNotes": "Version 7.0.2 \u2014 native Google account picker.",
   "changes": [
     "Native Android Gmail account picker for one-tap Google login",
     "Shows all Gmail accounts already signed in on your phone"
