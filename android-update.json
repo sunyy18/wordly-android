@@ -1,0 +1,14 @@
+{
+  "appId": "com.wordly.app",
+  "versionName": "6.28.1",
+  "versionCode": 6028001,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/latest/download/wordly-release.apk",
+  "releaseNotes": "Version 6.28.1 is ready.",
+  "changes": [
+    "enable automatic live updates",
+    "center delete confirmation modal, clean update status & remove technical wording",
+    "48 avatars, non-repeating simple chat with professions & places, remove setup guide, pull-to-refresh & changelog updates",
+    "fix AI chat send & keyboard layout, auto-hide scrollbars, pull-to-refresh guard, App Mode boxes & midnight WOTD",
+    "24 funny avatars, 10,600+ words, track record, distinct voices, delete confirms & UI fixes"
+  ]
+}
