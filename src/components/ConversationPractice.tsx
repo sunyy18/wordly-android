@@ -18,7 +18,8 @@ import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   BOT_NATURES,
-  BOT_RELATIONS,
+  BOT_PLACES,
+  BOT_ROLE_GROUPS,
   BOT_SITUATIONS,
   evaluateUserChatReply,
   generateBotReply,
@@ -26,6 +27,7 @@ import {
   readChatHistory,
   saveChatHistory,
   type BotConfig,
+  type BotRoleCategory,
   type ChatMessage,
   type SavedChatSession,
 } from "@/lib/chatbot-engine";
@@ -132,10 +134,13 @@ function makeChatId() {
 
 const DEFAULT_BOT_CONFIG: BotConfig = {
   relation: "Best Friend",
-  nature: "Warm & Supportive",
-  situation: "Everyday catch-up",
+  nature: "Warm & Kind",
+  place: "Café",
+  situation: "Daily catch-up",
   customNote: "",
 };
+
+const ROLE_CATEGORIES: readonly BotRoleCategory[] = ["Family & Friends", "Professions"];
 
 export function ConversationPractice({
   words,
@@ -162,7 +167,8 @@ export function ConversationPractice({
   const turn = scenario?.turns[turnIndex];
   const completedToday = scenarios.filter((item) => progress.completed.includes(item.id)).length;
 
-  // --- Customizable AI Chatbot state ---
+  // --- Chat Practice state ---
+  const [roleCategory, setRoleCategory] = useState<BotRoleCategory>("Family & Friends");
   const [botConfig, setBotConfig] = useState<BotConfig>(DEFAULT_BOT_CONFIG);
   const [botView, setBotView] = useState<"setup" | "chat" | "history">("setup");
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -183,7 +189,7 @@ export function ConversationPractice({
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
   }, []);
 
-  // Gemini-style live chat viewport tracking: keeps header, messages, and typing box ALL visible above keyboard.
+  // Gemini-style viewport tracking: keeps header, messages, and typing box ALL visible above keyboard.
   useEffect(() => {
     if (sectionMode !== "chatbot" || botView !== "chat" || typeof window === "undefined") {
       setChatFrameStyle(null);
@@ -211,9 +217,7 @@ export function ConversationPractice({
         }
         setChatFrameStyle((prev) => (prev && prev.top === top && prev.height === height ? prev : { top, height }));
         const thread = chatThreadRef.current;
-        if (thread) {
-          thread.scrollTop = thread.scrollHeight;
-        }
+        if (thread) thread.scrollTop = thread.scrollHeight;
       });
     };
     syncViewport();
@@ -233,11 +237,8 @@ export function ConversationPractice({
   useEffect(() => {
     if (sectionMode === "chatbot" && botView === "chat") {
       const thread = chatThreadRef.current;
-      if (thread) {
-        thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
-      } else {
-        chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-      }
+      if (thread) thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+      else chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [chatMessages, botTyping, botView, sectionMode]);
 
@@ -252,15 +253,11 @@ export function ConversationPractice({
       contextHints: turn.contextHints,
       turnKind: turn.turnKind,
     });
-    if (evalResult.passed) {
-      setSessionScore((score) => score + 1);
-    }
+    if (evalResult.passed) setSessionScore((score) => score + 1);
     setFeedback({ evalResult, modelAnswer: turn.modelAnswer, tip: turn.naturalTip });
   };
 
-  const retryTurn = () => {
-    setFeedback(null);
-  };
+  const retryTurn = () => setFeedback(null);
 
   const continueScenario = () => {
     if (!scenario || !feedback) return;
@@ -273,7 +270,6 @@ export function ConversationPractice({
     setProgress(nextProgress); saveProgress(nextProgress); setScenarioId(null); setFeedback(null);
   };
 
-  // --- Chatbot actions ---
   const persistSession = (sessionId: string, cfg: BotConfig, msgs: ChatMessage[], started: string) => {
     const userMsgs = msgs.filter((m) => m.sender === "user");
     if (userMsgs.length === 0) return;
@@ -302,6 +298,7 @@ export function ConversationPractice({
       text: makeBotGreeting(botConfig),
       timestamp: now,
     };
+    chatMessagesRef.current = [firstMsg];
     setActiveSessionId(id);
     setActiveStartedAt(now);
     setChatMessages([firstMsg]);
@@ -329,18 +326,17 @@ export function ConversationPractice({
     setBotTyping(true);
 
     const userTurnCount = nextWithUser.filter((m) => m.sender === "user").length;
-    const vocabHint = words.length ? words[userTurnCount % words.length]?.word : undefined;
-
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
     botTimerRef.current = window.setTimeout(() => {
-      const botText = generateBotReply(text, botConfig, userTurnCount, vocabHint);
+      const botText = generateBotReply(text, botConfig, nextWithUser);
       const botMsg: ChatMessage = {
-        id: `b-${Date.now()}`,
+        id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         sender: "bot",
         text: botText,
         timestamp: new Date().toISOString(),
       };
       const updated = [...nextWithUser, botMsg];
+      chatMessagesRef.current = updated;
       setChatMessages(updated);
       setBotTyping(false);
       persistSession(activeSessionId, botConfig, updated, activeStartedAt);
@@ -348,7 +344,7 @@ export function ConversationPractice({
         onEarnXp?.(`botchat:${activeSessionId}`, 15);
       }
       botTimerRef.current = null;
-    }, 420);
+    }, 360);
   };
 
   const endBotChat = () => {
@@ -357,18 +353,20 @@ export function ConversationPractice({
       botTimerRef.current = null;
     }
     setBotTyping(false);
-    if (activeSessionId && chatMessages.some((m) => m.sender === "user")) {
-      persistSession(activeSessionId, botConfig, chatMessages, activeStartedAt);
+    if (activeSessionId && chatMessagesRef.current.some((m) => m.sender === "user")) {
+      persistSession(activeSessionId, botConfig, chatMessagesRef.current, activeStartedAt);
     }
     setActiveSessionId(null);
+    chatMessagesRef.current = [];
     setChatMessages([]);
     setBotView("history");
   };
 
   const reopenSavedChat = (session: SavedChatSession) => {
-    setBotConfig(session.config);
+    setBotConfig({ ...DEFAULT_BOT_CONFIG, ...session.config });
     setActiveSessionId(session.id);
     setActiveStartedAt(session.startedAt);
+    chatMessagesRef.current = session.messages;
     setChatMessages(session.messages);
     setChatDraft("");
     setBotTyping(false);
@@ -383,7 +381,7 @@ export function ConversationPractice({
     });
   };
 
-  // --- Render active Guided Drill ---
+  // --- Active Guided Drill ---
   if (sectionMode === "drills" && scenario && turn) {
     return (
       <div className="worldly-section worldly-conversation-page">
@@ -458,7 +456,7 @@ export function ConversationPractice({
     );
   }
 
-  // --- Render active Chatbot live chat screen (fixed Gemini-style viewport above bottom nav & keyboard) ---
+  // --- Active Live Chat (fixed Gemini-style viewport above bottom nav & keyboard) ---
   if (sectionMode === "chatbot" && botView === "chat") {
     return (
       <div
@@ -471,7 +469,7 @@ export function ConversationPractice({
           </button>
           <div className="worldly-bot-chat-persona">
             <strong>{botConfig.relation}</strong>
-            <small>{botConfig.nature} · {botConfig.situation}</small>
+            <small>{botConfig.place ?? "Home"} · {botConfig.nature}</small>
           </div>
           <button type="button" className="worldly-bot-end-btn" onClick={endBotChat}>
             <Square size={12} fill="currentColor" /> End chat
@@ -555,7 +553,7 @@ export function ConversationPractice({
           {sectionMode === "chatbot" ? <Bot size={23} /> : <MessageCircle size={23} />}
         </span>
         <h1 className="worldly-page-heading">Conversations</h1>
-        <p>{sectionMode === "chatbot" ? "Practice real chats in any role or mood." : "Use today's words in real replies."}</p>
+        <p>{sectionMode === "chatbot" ? "Chat freely in real everyday situations." : "Use today's words in short replies."}</p>
       </div>
 
       <div className="worldly-seg-control is-cols-2 worldly-conv-mode-tabs" role="tablist" aria-label="Conversation mode">
@@ -600,7 +598,7 @@ export function ConversationPractice({
         )
       ) : (
         <div className="worldly-bot-hub" key={`bot-${botView}`}>
-          <div className="worldly-seg-control is-cols-2 worldly-bot-subtabs" role="tablist" aria-label="Bot view">
+          <div className="worldly-seg-control is-cols-2 worldly-bot-subtabs" role="tablist" aria-label="Chat view">
             <span
               className="worldly-seg-indicator"
               aria-hidden="true"
@@ -610,7 +608,7 @@ export function ConversationPractice({
               <SlidersHorizontal size={14} /> Setup
             </button>
             <button type="button" role="tab" aria-selected={botView === "history"} className={botView === "history" ? "is-active" : ""} onClick={() => setBotView("history")}>
-              <History size={14} /> Chat history ({chatHistory.length})
+              <History size={14} /> History ({chatHistory.length})
             </button>
           </div>
 
@@ -624,7 +622,9 @@ export function ConversationPractice({
                         <strong>{session.config.relation}</strong>
                         <small>{new Date(session.endedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</small>
                       </div>
-                      <span className="worldly-bot-history-meta">{session.config.nature} · {session.config.situation} · {session.userTurns} replies</span>
+                      <span className="worldly-bot-history-meta">
+                        {session.config.place ? `${session.config.place} · ` : ""}{session.config.nature} · {session.userTurns} replies
+                      </span>
                       <p>“{session.summary}”</p>
                     </button>
                     <button type="button" className="worldly-bot-history-del" aria-label="Delete chat" onClick={() => setPendingDeleteChat(session)}>
@@ -634,20 +634,45 @@ export function ConversationPractice({
                 ))}
               </div>
             ) : (
-              <div className="worldly-empty">No saved chats yet. Start a conversation and tap End chat to save it here.</div>
+              <div className="worldly-empty">No saved chats yet. Tap End chat anytime to save a session here.</div>
             )
           ) : (
             <div className="worldly-bot-setup">
               <section className="worldly-bot-setup-card">
-                <span className="worldly-subtle-label">Relation</span>
-                <div className="worldly-bot-chip-wrap">
-                  {BOT_RELATIONS.map((rel) => (
+                <span className="worldly-subtle-label">Who are you talking to?</span>
+                <div className="worldly-seg-control is-cols-2 worldly-role-cat-tabs" role="tablist" aria-label="Role category">
+                  <span
+                    className="worldly-seg-indicator"
+                    aria-hidden="true"
+                    style={{ transform: `translate3d(${roleCategory === "Professions" ? 100 : 0}%, 0, 0)` }}
+                  />
+                  {ROLE_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={roleCategory === cat}
+                      className={roleCategory === cat ? "is-active" : ""}
+                      onClick={() => setRoleCategory(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+                <div className="worldly-bot-chip-wrap" key={roleCategory}>
+                  {BOT_ROLE_GROUPS[roleCategory].map((rel) => (
                     <button
                       key={rel}
                       type="button"
                       className={`worldly-bot-chip ${botConfig.relation === rel ? "is-active" : ""}`}
                       aria-pressed={botConfig.relation === rel}
-                      onClick={() => setBotConfig((prev) => ({ ...prev, relation: rel }))}
+                      onClick={() => {
+                        setBotConfig((prev) => ({
+                          ...prev,
+                          relation: rel,
+                          place: rel === "Doctor" ? "Clinic" : rel === "Teacher" ? "College" : rel === "Boss" || rel === "Interviewer" ? "Office" : rel === "Chef" ? "Restaurant" : rel === "Shopkeeper" ? "Market" : prev.place,
+                        }));
+                      }}
                     >
                       {rel}
                     </button>
@@ -656,7 +681,7 @@ export function ConversationPractice({
               </section>
 
               <section className="worldly-bot-setup-card">
-                <span className="worldly-subtle-label">Nature & vibe</span>
+                <span className="worldly-subtle-label">Nature</span>
                 <div className="worldly-bot-chip-wrap">
                   {BOT_NATURES.map((nat) => (
                     <button
@@ -673,7 +698,24 @@ export function ConversationPractice({
               </section>
 
               <section className="worldly-bot-setup-card">
-                <span className="worldly-subtle-label">Special situation</span>
+                <span className="worldly-subtle-label">Place</span>
+                <div className="worldly-bot-chip-wrap">
+                  {BOT_PLACES.map((pl) => (
+                    <button
+                      key={pl}
+                      type="button"
+                      className={`worldly-bot-chip ${botConfig.place === pl ? "is-active" : ""}`}
+                      aria-pressed={botConfig.place === pl}
+                      onClick={() => setBotConfig((prev) => ({ ...prev, place: pl }))}
+                    >
+                      {pl}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="worldly-bot-setup-card">
+                <span className="worldly-subtle-label">Situation</span>
                 <div className="worldly-bot-chip-wrap">
                   {BOT_SITUATIONS.map((sit) => (
                     <button
@@ -690,19 +732,19 @@ export function ConversationPractice({
               </section>
 
               <section className="worldly-bot-setup-card">
-                <span className="worldly-subtle-label">Extra context (optional)</span>
+                <span className="worldly-subtle-label">Extra detail (optional)</span>
                 <AutoGrowTextarea
                   minRows={1}
                   maxHeight={110}
                   value={botConfig.customNote}
                   onChange={(event) => setBotConfig((prev) => ({ ...prev, customNote: event.target.value }))}
-                  placeholder="e.g. Preparing for a college interview or planning a Goa trip…"
+                  placeholder="e.g. Fever since morning, or preparing for an interview…"
                   maxLength={140}
                 />
               </section>
 
               <button type="button" className="worldly-ink-cta worldly-full-cta" onClick={startNewBotChat}>
-                <span>Start chat as {botConfig.relation}</span>
+                <span>Start chat with {botConfig.relation}</span>
                 <ArrowRight size={17} />
               </button>
             </div>

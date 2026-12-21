@@ -513,6 +513,7 @@ export interface NotificationActionHandlers {
   onOpenCompare: (left: string, right: string) => void;
   onOpenQuiz: () => void;
   onOpenStreak: () => void;
+  onOpenUpdate?: () => void;
 }
 
 export async function registerNotificationListeners(
@@ -546,6 +547,10 @@ export async function registerNotificationListeners(
           handlers.onOpenQuiz();
           return;
         }
+        if (extra.kind === "app_update") {
+          handlers.onOpenUpdate?.();
+          return;
+        }
         if (extra.kind === "streak") {
           handlers.onOpenStreak();
           return;
@@ -565,7 +570,7 @@ export async function registerNotificationListeners(
 
 const APP_UPDATE_NOTIFICATION_ID = 73999;
 
-export async function notifyAppUpdateAvailable(versionName: string, releaseNotes?: string): Promise<void> {
+export async function notifyAppUpdateAvailable(versionName: string, releaseNotes?: string, changes?: string[]): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   try {
     const perms = await LocalNotifications.checkPermissions();
@@ -583,7 +588,7 @@ export async function notifyAppUpdateAvailable(versionName: string, releaseNotes
         {
           id: APP_UPDATE_NOTIFICATION_ID,
           title: `Wordly ${versionName} is ready`,
-          body: releaseNotes?.trim() || "Tap to open Wordly and install the latest update.",
+          body: (changes && changes.length ? `What's new: ${changes.slice(0, 2).join(" · ")}` : releaseNotes?.trim()) || "Tap to see changes and update Wordly.",
           channelId: "wordly-app-updates",
           smallIcon: "ic_stat_wordly",
           color: "#111111",

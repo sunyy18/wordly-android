@@ -1411,7 +1411,7 @@ html.dark.oled .worldly-nav-track {
 
 .worldly-hud-toast {
   position: fixed;
-  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) + 10px);
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 38px) + 12px);
   left: 50%; z-index: 600; transform: translateX(-50%);
   width: max-content; max-width: min(92vw, 390px); min-height: 42px;
   padding: 8px 17px 8px 10px;
@@ -5780,4 +5780,97 @@ html.worldly-keyboard-open .worldly-bot-chat-screen {
 .worldly-onboard-choice[aria-pressed="true"],
 .worldly-onboarding-app .worldly-option-card[aria-pressed="true"] {
   padding: 15px 18px;
+}
+
+/* v6.26.1: Check-for-Updates Dialog */
+.worldly-update-check-dialog { justify-items: center; gap: 12px; }
+.worldly-update-icon.is-ok { background: rgb(22 163 74 / 14%); color: #16a34a; }
+html.dark .worldly-update-icon.is-ok { background: rgb(34 197 94 / 18%); color: #4ade80; }
+.worldly-update-check-actions { width: 100%; display: grid; gap: 8px; margin-top: 4px; }
+/* ==========================================================================
+   22. v6.27.0: CLEAN SINGLE-LINE AVATAR PILLS, CHAT ROLE TABS,
+       PULL-TO-REFRESH LOADER & UPDATE CHANGELOG LIST
+   ========================================================================== */
+
+/* 1. Fix "Food & Fun" pill wrapping in Profile Picture & Chat chips (Screenshot 290518.jpg) */
+.worldly-bot-chip {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.worldly-avatar-cat-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.worldly-avatar-cat-rail > .worldly-bot-chip {
+  padding: 7px 15px;
+  min-height: 36px;
+  line-height: 1;
+}
+.worldly-role-cat-tabs {
+  margin-bottom: 2px;
+}
+
+/* 4. Crisp Pull-to-Refresh Loader Pill positioned cleanly below status bar */
+.worldly-page-refresh-indicator {
+  position: fixed;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 38px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 560;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  color: var(--foreground);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 22%);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  animation: wl-hud-drop 0.2s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+/* 5. Structured "What's new" Changelog List inside Update Available Popup */
+.worldly-update-changelog {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--background);
+  border: 1px solid var(--wl-hairline);
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.worldly-update-changelog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+.worldly-update-changelog li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.worldly-update-changelog li svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--primary);
 }

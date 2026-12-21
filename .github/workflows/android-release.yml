@@ -98,22 +98,27 @@ jobs:
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           const [major, minor, patch] = pkg.version.split('.').map(Number);
           const versionCode = major * 1000000 + minor * 1000 + patch;
+          const { execSync } = await import('node:child_process');
+          let changes = [];
+          try {
+            const log = execSync('git log -n 5 --pretty=format:%s', { encoding: 'utf8' });
+            changes = log.split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('chore: publish'));
+          } catch {}
+          if (!changes.length) changes = [`New features, smoother speed, and bug fixes in v${pkg.version}.`];
           const manifest = {
             appId: 'com.wordly.app',
             versionName: pkg.version,
             versionCode,
             apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/wordly-release.apk`,
-            releaseNotes: `Wordly ${pkg.version} includes the latest app improvements.`
+            releaseNotes: `Version ${pkg.version} is ready to install.`,
+            changes
           };
-          fs.writeFileSync('android-update.json', JSON.stringify(manifest, null, 2) + '
-');
+          fs.writeFileSync('android-update.json', JSON.stringify(manifest, null, 2) + '\n');
           if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `v${pkg.version}`) {
             console.error(`The git tag must match package.json version (v${pkg.version}).`);
             process.exit(1);
           }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}
-version_code=${versionCode}
-`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\nversion_code=${versionCode}\n`);
           NODE
 
       - name: Publish GitHub release and update manifest

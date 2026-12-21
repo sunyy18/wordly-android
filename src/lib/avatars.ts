@@ -153,5 +153,149 @@ export const PROFILE_AVATARS: readonly ProfileAvatarPreset[] = [
     "label": "Sunset Orb",
     "category": "Material",
     "src": "/avatars/material-orb.svg"
+  },
+  {
+    "id": "bunny-happy",
+    "label": "Happy Bunny",
+    "category": "Animals",
+    "src": "/avatars/bunny-happy.svg"
+  },
+  {
+    "id": "tiger-cool",
+    "label": "Cool Tiger",
+    "category": "Animals",
+    "src": "/avatars/tiger-cool.svg"
+  },
+  {
+    "id": "monkey-cheeky",
+    "label": "Cheeky Ape",
+    "category": "Animals",
+    "src": "/avatars/monkey-cheeky.svg"
+  },
+  {
+    "id": "elephant-cute",
+    "label": "Baby Jumbo",
+    "category": "Animals",
+    "src": "/avatars/elephant-cute.svg"
+  },
+  {
+    "id": "hamster-snack",
+    "label": "Snack Hammy",
+    "category": "Animals",
+    "src": "/avatars/hamster-snack.svg"
+  },
+  {
+    "id": "frog-tea",
+    "label": "Tea Frog",
+    "category": "Animals",
+    "src": "/avatars/frog-tea.svg"
+  },
+  {
+    "id": "donut-sprinkle",
+    "label": "Glaze Donut",
+    "category": "Food & Fun",
+    "src": "/avatars/donut-sprinkle.svg"
+  },
+  {
+    "id": "boba-cup",
+    "label": "Boba Buddy",
+    "category": "Food & Fun",
+    "src": "/avatars/boba-cup.svg"
+  },
+  {
+    "id": "burger-king",
+    "label": "Happy Burger",
+    "category": "Food & Fun",
+    "src": "/avatars/burger-king.svg"
+  },
+  {
+    "id": "sushi-smile",
+    "label": "Sushi Roll",
+    "category": "Food & Fun",
+    "src": "/avatars/sushi-smile.svg"
+  },
+  {
+    "id": "ramen-bowl",
+    "label": "Hot Ramen",
+    "category": "Food & Fun",
+    "src": "/avatars/ramen-bowl.svg"
+  },
+  {
+    "id": "mango-sunny",
+    "label": "Sunny Mango",
+    "category": "Food & Fun",
+    "src": "/avatars/mango-sunny.svg"
+  },
+  {
+    "id": "icecream-chill",
+    "label": "Chill Scoop",
+    "category": "Food & Fun",
+    "src": "/avatars/icecream-chill.svg"
+  },
+  {
+    "id": "ninja-shadow",
+    "label": "Shadow Ninja",
+    "category": "Cartoons",
+    "src": "/avatars/ninja-shadow.svg"
+  },
+  {
+    "id": "wizard-star",
+    "label": "Star Wizard",
+    "category": "Cartoons",
+    "src": "/avatars/wizard-star.svg"
+  },
+  {
+    "id": "pirate-grin",
+    "label": "Captain Grin",
+    "category": "Cartoons",
+    "src": "/avatars/pirate-grin.svg"
+  },
+  {
+    "id": "dino-tiny",
+    "label": "Tiny Dino",
+    "category": "Cartoons",
+    "src": "/avatars/dino-tiny.svg"
+  },
+  {
+    "id": "astro-helmet",
+    "label": "Space Kid",
+    "category": "Cartoons",
+    "src": "/avatars/astro-helmet.svg"
+  },
+  {
+    "id": "sun-shades",
+    "label": "Cool Sun",
+    "category": "Cartoons",
+    "src": "/avatars/sun-shades.svg"
+  },
+  {
+    "id": "material-cube",
+    "label": "Neon Cube",
+    "category": "Material",
+    "src": "/avatars/material-cube.svg"
+  },
+  {
+    "id": "material-wave",
+    "label": "Ocean Wave",
+    "category": "Material",
+    "src": "/avatars/material-wave.svg"
+  },
+  {
+    "id": "material-gem",
+    "label": "Ruby Gem",
+    "category": "Material",
+    "src": "/avatars/material-gem.svg"
+  },
+  {
+    "id": "material-ring",
+    "label": "Gold Halo",
+    "category": "Material",
+    "src": "/avatars/material-ring.svg"
+  },
+  {
+    "id": "material-blob",
+    "label": "Mint Blob",
+    "category": "Material",
+    "src": "/avatars/material-blob.svg"
   }
 ];

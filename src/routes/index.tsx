@@ -102,7 +102,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
-import { AppUpdatePrompt, SplashScreen, StartingGuide } from "@/components/AppGuide";
+import { AppUpdatePrompt, SplashScreen } from "@/components/AppGuide";
 
 const ConversationPractice = lazy(() => import("@/components/ConversationPractice").then((m) => ({ default: m.ConversationPractice })));
 const SentenceBuilder = lazy(() => import("@/components/SentenceBuilder").then((m) => ({ default: m.SentenceBuilder })));
@@ -132,7 +132,7 @@ import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/l
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
 import { APP_ICON_PRESETS, isNativeWordly, notifyAppUpdateAvailable, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
-import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, nativeUpdatesConfigured, type NativeUpdateInfo } from "@/lib/native-updater";
+import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, inspectNativeAppUpdate, nativeUpdatesConfigured, type NativeUpdateCheckResult, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function withStartupTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.26.0";
+const SETTINGS_VERSION = "6.27.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -542,8 +542,6 @@ function Index() {
   const [systemDark, setSystemDark] = useState(false);
   const [tab, setTab] = useState<MainTab>("Home");
   const [onboarded, setOnboarded] = useState(false);
-  const [tutorial, setTutorial] = useState(false);
-  const [tutorialStep, setTutorialStep] = useState(0);
   const [onboardStep, setOnboardStep] = useState(0);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedFocus, setSelectedFocus] = useState<string[]>([]);
@@ -583,6 +581,7 @@ function Index() {
   const [avatarCategory, setAvatarCategory] = useState<AvatarCategory>("All");
   const [confirmAction, setConfirmAction] = useState<{ title: string; message: string; confirmLabel?: string; onConfirm: () => void } | null>(null);
   const [manualUpdateChecking, setManualUpdateChecking] = useState(false);
+  const [updateCheckDialog, setUpdateCheckDialog] = useState<{ open: boolean; checking: boolean; result: NativeUpdateCheckResult | null }>({ open: false, checking: false, result: null });
   const notifiedUpdateVersionRef = useRef<number | null>(null);
   const profileAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const [milestoneFilter, setMilestoneFilter] = useState<"all" | "unlocked" | "locked">("all");
@@ -705,6 +704,7 @@ function Index() {
     onOpenCompare: (left: string, right: string) => void;
     onOpenQuiz: () => void;
     onOpenStreak: () => void;
+    onOpenUpdate?: () => void;
   } | null>(null);
   const [addWordOpen, setAddWordOpen] = useState(false);
   const [customWordDraft, setCustomWordDraft] = useState("");
@@ -972,23 +972,6 @@ function Index() {
     };
   }, [app, onboarded, ready, accountDataLoaded, authUserId, guestMode, cloudHydrationComplete]);
 
-  // Every learner sees the guided tour once after completing their own first-run setup.
-  // The completion flag is scoped to the guest profile or Firebase UID, not shared globally.
-  useEffect(() => {
-    if (!ready || !authReady || !accountDataLoaded || (!authUser && !guestMode) || (authUser && !cloudHydrationComplete) || !onboarded) return;
-    const ownerId = authUser?.uid ?? "guest";
-    const tutorialKey = getTutorialStorageKey(ownerId);
-    let status: string | null = null;
-    try {
-      status = window.localStorage.getItem(tutorialKey);
-      if (status === "done") return;
-      if (status !== "pending") window.localStorage.setItem(tutorialKey, "pending");
-    } catch { /* the tour still works when local storage is unavailable */ }
-    setStreakSheetOpen(false);
-    setTutorialStep(0);
-    setTutorial(true);
-  }, [ready, authReady, accountDataLoaded, cloudHydrationComplete, onboarded, authUserId, guestMode]);
-
   useEffect(() => {
     if (!authUser || !db || !accountDataLoaded || !cloudHydrationComplete || !cloudWriteEnabled) return;
     const timer = window.setTimeout(async () => {
@@ -1106,6 +1089,7 @@ function Index() {
       onOpenCompare: (l, r) => notifActionsRef.current?.onOpenCompare(l, r),
       onOpenQuiz: () => notifActionsRef.current?.onOpenQuiz(),
       onOpenStreak: () => notifActionsRef.current?.onOpenStreak(),
+      onOpenUpdate: () => notifActionsRef.current?.onOpenUpdate?.(),
     }).then((remove) => {
       if (cancelled) remove();
       else cleanup = remove;
@@ -1132,7 +1116,7 @@ function Index() {
           setAppUpdateAvailable(true);
           if (notifiedUpdateVersionRef.current !== update.versionCode) {
             notifiedUpdateVersionRef.current = update.versionCode;
-            void notifyAppUpdateAvailable(update.versionName, update.releaseNotes);
+            void notifyAppUpdateAvailable(update.versionName, update.releaseNotes, update.changes);
           }
         }
       } catch {
@@ -1402,10 +1386,7 @@ function Index() {
   }, [tab, profileView, activeQuiz, ready, splashDone, onboarded]);
 
   useEffect(() => {
-    if (tutorial) {
-      setStreakSheetOpen(false);
-      return;
-    }
+
     if (!ready || !splashDone || !onboarded || tab !== "Home" || streakShownThisRun.current) return;
     streakShownThisRun.current = true;
     const today = getLocalDateKey();
@@ -1418,11 +1399,11 @@ function Index() {
     } catch {
       setStreakSheetOpen(true);
     }
-  }, [ready, splashDone, onboarded, tab, tutorial]);
+  }, [ready, splashDone, onboarded, tab]);
 
   // The first-run widget invitation is deliberately queued after the streak sheet and the app tour.
   useEffect(() => {
-    if (!ready || !splashDone || !onboarded || tab !== "Home" || streakSheetOpen || tutorial || !isNativeWordly()) return;
+    if (!ready || !splashDone || !onboarded || tab !== "Home" || streakSheetOpen || !isNativeWordly()) return;
     const ownerId = authUser?.uid ?? "guest";
     const key = `wordly-widget-invite-${ownerId}`;
     try {
@@ -1436,7 +1417,7 @@ function Index() {
       if (!added) setWidgetWelcomeOpen(true);
     }).catch(() => undefined);
     return () => { cancelled = true; };
-  }, [ready, splashDone, onboarded, tab, streakSheetOpen, tutorial, authUser?.uid]);
+  }, [ready, splashDone, onboarded, tab, streakSheetOpen, authUser?.uid]);
 
   useEffect(() => {
     if (!streakSheetOpen) return;
@@ -2283,17 +2264,18 @@ function Index() {
     );
     if (inSubScreen) return;
 
-    // Never trigger pull-to-refresh when touch starts inside a card, option box, input, or nested scrollable container.
+    // Only block pull-to-refresh inside truly scrollable nested containers, horizontal rails, or text inputs.
     let node = event.target as HTMLElement | null;
     while (node && node !== main) {
       if (
         node.matches(
-          ".worldly-color-scroll-box, .worldly-custom-accordion, .worldly-sheet-scroll, .worldly-bottom-sheet, .worldly-picker-list, .worldly-bot-thread, .worldly-milestones-scroll, .worldly-tonal-group, .worldly-tonal-tile, .worldly-practice-hero, .worldly-profile-hero-v2, .worldly-rhythm-card, .worldly-wotd-editorial, .worldly-search, .worldly-category-strip, [role='dialog'], [role='listbox'], input, textarea, select",
+          ".worldly-color-scroll-box, .worldly-sheet-scroll, .worldly-bottom-sheet, .worldly-picker-list, .worldly-bot-thread, .worldly-milestones-scroll, .worldly-category-strip, [role='dialog'], [role='listbox'], input, textarea, select",
         )
       ) {
         return;
       }
-      if (node.scrollHeight > node.clientHeight + 2) {
+      if (node.scrollTop > 0) return;
+      if (node.scrollHeight > node.clientHeight + 8) {
         const overflowY = window.getComputedStyle(node).overflowY;
         if (overflowY === "auto" || overflowY === "scroll") return;
       }
@@ -2312,12 +2294,12 @@ function Index() {
     pageTouchStartY.current = null;
     pageTouchStartX.current = null;
     const main = mainContentRef.current;
-    if (!main || main.scrollTop > 1) return;
+    if (!main || main.scrollTop > 2) return;
     const touch = event.changedTouches[0];
     if (startY === null || startX === null || !touch) return;
     const dy = touch.clientY - startY;
     const dx = Math.abs(touch.clientX - startX);
-    if (dy < 110 || dx > dy * 0.5) return;
+    if (dy < 82 || dx > dy * 0.55) return;
     refreshCurrentPage();
   }
 
@@ -3191,7 +3173,6 @@ function Index() {
       giveHaptic("light");
       return true;
     }
-    if (tutorial) { giveHaptic("light"); finishTutorial(); return true; }
     if (levelUpRank) { giveHaptic("light"); setLevelUpRank(null); return true; }
     if (deleteAccountDialogOpen && !accountActionBusy) { giveHaptic("light"); setDeleteAccountDialogOpen(false); return true; }
     if (dailyGoalCompleteOpen) { giveHaptic("light"); setDailyGoalCompleteOpen(false); return true; }
@@ -3201,6 +3182,7 @@ function Index() {
     if (milestoneSheet) { giveHaptic("light"); setMilestoneSheet(null); return true; }
     if (practiceSheet) { giveHaptic("light"); setPracticeSheet(null); return true; }
     if (addWordOpen) { giveHaptic("light"); setAddWordOpen(false); return true; }
+    if (updateCheckDialog.open) { giveHaptic("light"); setUpdateCheckDialog({ open: false, checking: false, result: null }); return true; }
     if (confirmAction) { giveHaptic("light"); setConfirmAction(null); return true; }
     if (avatarPickerOpen) { giveHaptic("light"); setAvatarPickerOpen(false); return true; }
     if (exploreFilterOpen) { giveHaptic("light"); setExploreFilterOpen(false); return true; }
@@ -3263,7 +3245,7 @@ function Index() {
     // Already on Home reel with no modals open -> return false so Android exits the app cleanly.
     return false;
   }, [
-    tutorial, levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
+    levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
     widgetWelcomeOpen, streakSheetOpen, exploreFilterOpen, modalWord, modal,
     tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
@@ -3278,22 +3260,6 @@ function Index() {
       if (win.__wordlyHandleBack === handleGlobalBack) delete win.__wordlyHandleBack;
     };
   }, [handleGlobalBack]);
-
-  function startTutorial() { setTab("Home"); setProfileView("main"); setSettingsCategory(null); setSettingsDocument(null); setTutorialStep(0); setTutorial(true); }
-
-  function finishTutorial() {
-    setTutorial(false);
-    try { window.localStorage.setItem(getTutorialStorageKey(authUser?.uid ?? "guest"), "done"); } catch { /* no-op */ }
-    if (authUser && db && cloudHydrationComplete && cloudWriteEnabled) {
-      void setDoc(doc(db, "users", authUser.uid), {
-        tutorialComplete: true,
-        updatedAt: serverTimestamp(),
-      }, { merge: true }).catch((error: unknown) => {
-        setAccountMessage(`The guide is marked complete on this device, but could not sync to your account: ${error instanceof Error ? error.message : "Cloud sync unavailable"}`);
-      });
-    }
-    setToast("You're all set. Let's start learning!");
-  }
 
   function finishOnboarding() {
     const name = nameInput.trim();
@@ -3318,11 +3284,8 @@ function Index() {
     const ownerId = authUser?.uid ?? "guest";
     try {
       window.localStorage.setItem(getOnboardingStorageKey(ownerId), "yes");
-      window.localStorage.setItem(getTutorialStorageKey(ownerId), "pending");
     } catch { /* in-memory flow continues */ }
     setStreakSheetOpen(false);
-    setTutorialStep(0);
-    setTutorial(true);
   }
 
   function closeDialogAnimated(kind: "streak" | "widget" | "levelup" | "goal" | "delete", finish: () => void) {
@@ -3537,6 +3500,11 @@ function Index() {
     onOpenStreak: () => {
       setTab("Home");
       setStreakSheetOpen(true);
+    },
+    onOpenUpdate: () => {
+      nativeUpdateDismissedVersionRef.current = null;
+      if (nativeUpdateInfo) setAppUpdateAvailable(true);
+      else void checkForAppUpdateNow();
     },
   };
 
@@ -5726,27 +5694,33 @@ function Index() {
 
   const checkForAppUpdateNow = async () => {
     if (manualUpdateChecking) return;
-    if (!isNativeWordly()) {
-      showToast("In-app APK updates work inside the installed Android app.", "info");
-      return;
-    }
-    if (!nativeUpdatesConfigured()) {
-      showToast("Update feed is not configured on this build.", "info");
-      return;
-    }
+    giveHaptic("light");
     setManualUpdateChecking(true);
+    setUpdateCheckDialog({ open: true, checking: true, result: null });
+
+    const startedAt = Date.now();
     try {
-      const update = await checkNativeAppUpdate();
-      if (update) {
+      const result = await inspectNativeAppUpdate(SETTINGS_VERSION);
+      // Keep the checking animation visible for at least 420ms so the user sees live progress cleanly.
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 420) {
+        await new Promise((resolve) => window.setTimeout(resolve, 420 - elapsed));
+      }
+      if (result.status === "available") {
         nativeUpdateDismissedVersionRef.current = null;
-        setNativeUpdateInfo(update);
+        setNativeUpdateInfo(result.update);
+        setUpdateCheckDialog({ open: false, checking: false, result });
         setAppUpdateAvailable(true);
-        void notifyAppUpdateAvailable(update.versionName, update.releaseNotes);
+        void notifyAppUpdateAvailable(result.update.versionName, result.update.releaseNotes, result.update.changes);
       } else {
-        showToast(`You're on the latest version (${SETTINGS_VERSION}).`, "success");
+        setUpdateCheckDialog({ open: true, checking: false, result });
       }
     } catch {
-      showToast("Couldn't check for updates right now.", "error");
+      setUpdateCheckDialog({
+        open: true,
+        checking: false,
+        result: { status: "error", detail: "Couldn't check for updates right now. Please try again." },
+      });
     } finally {
       setManualUpdateChecking(false);
     }
@@ -5823,7 +5797,7 @@ function Index() {
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
-  return <div className="worldly-app" style={appStyle} data-worldly-tutorial={tutorial ? String(tutorialStep) : undefined} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
+  return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
     <div className="worldly-shell">
       <main
         ref={mainContentRef}
@@ -5879,6 +5853,70 @@ function Index() {
       </section>
     </div>}
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {updateCheckDialog.open && (
+      <div
+        className="worldly-update-backdrop"
+        role="presentation"
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !updateCheckDialog.checking) {
+            setUpdateCheckDialog({ open: false, checking: false, result: null });
+          }
+        }}
+      >
+        <section className="worldly-update-dialog worldly-update-check-dialog" role="dialog" aria-modal="true" aria-labelledby="worldly-update-check-title">
+          {updateCheckDialog.checking ? (
+            <>
+              <div className="worldly-update-icon">
+                <Download size={24} strokeWidth={2} />
+              </div>
+              <h2 id="worldly-update-check-title">Checking for updates</h2>
+              <p>Checking for a newer version of Wordly…</p>
+              <div className="worldly-three-dot-loader" aria-label="Checking">
+                <span /><span /><span />
+              </div>
+            </>
+          ) : (() => {
+            const res = updateCheckDialog.result;
+            const isUpToDate = res?.status === "up-to-date";
+            const isNotPublished = res?.status === "not-published";
+            const title = isUpToDate
+              ? "You're up to date"
+              : isNotPublished
+                ? "No release published yet"
+                : res?.status === "web-only"
+                  ? "Android app feature"
+                  : "Update check failed";
+            const body = isUpToDate
+              ? `Wordly v${res.installedVersion} is already the latest version.`
+              : (res && "detail" in res ? res.detail : "Couldn't reach the update server right now.");
+            return (
+              <>
+                <div className={`worldly-update-icon ${isUpToDate ? "is-ok" : ""}`}>
+                  {isUpToDate ? <Check size={24} strokeWidth={2.5} /> : <AlertCircle size={24} strokeWidth={2} />}
+                </div>
+                <h2 id="worldly-update-check-title">{title}</h2>
+                <p>{body}</p>
+                <span className="worldly-tag">Installed · v{SETTINGS_VERSION}</span>
+                <div className="worldly-update-check-actions">
+                  {!isUpToDate && res?.status !== "web-only" && (
+                    <button type="button" className="worldly-update-primary" onClick={() => void checkForAppUpdateNow()}>
+                      Try again
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={isUpToDate || res?.status === "web-only" ? "worldly-update-primary" : "worldly-widget-welcome-secondary"}
+                    onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
+                  >
+                    Done
+                  </button>
+                </div>
+              </>
+            );
+          })()}
+        </section>
+      </div>
+    )}
     {globalLoading && <div className="worldly-loading-backdrop" role="status" aria-label="Loading">
       <div className="worldly-three-dot-loader"><span /><span /><span /></div>
     </div>}
@@ -6203,7 +6241,6 @@ function Index() {
         </div>
       </div>
     </SwipeSheet>}
-    {tutorial && <StartingGuide onFinish={finishTutorial} onHaptic={() => giveHaptic("light")} />}
     {deleteAccountDialogOpen && <div className={`worldly-account-delete-backdrop ${closingDialog === "delete" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !accountActionBusy) closeDialogAnimated("delete", () => { setDeletePasswordDraft(""); setDeleteAccountDialogOpen(false); }); }}>
       <section className={`worldly-account-delete-dialog ${closingDialog === "delete" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="delete-account-title" aria-describedby="delete-account-description">
         <div className="worldly-account-delete-icon"><X size={22} /></div>

@@ -1,7 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.26.0",
-  "versionCode": 6026000,
+  "versionName": "6.27.0",
+  "versionCode": 6027000,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Wordly app improvements and fixes."
+  "releaseNotes": "Version 6.27.0 is ready to install.",
+  "changes": [
+    "48 illustrated profile avatars with clean category pills",
+    "Smarter, natural chat practice with Teacher, Doctor, Boss, Chef & more",
+    "Restored pull-to-refresh loader and smoother overall speed"
+  ]
 }
