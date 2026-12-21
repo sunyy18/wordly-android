@@ -61,7 +61,7 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
             nextMidnight.add(Calendar.DAY_OF_YEAR, 1);
             nextMidnight.set(Calendar.HOUR_OF_DAY, 0);
             nextMidnight.set(Calendar.MINUTE, 0);
-            nextMidnight.set(Calendar.SECOND, 5);
+            nextMidnight.set(Calendar.SECOND, 1);
             nextMidnight.set(Calendar.MILLISECOND, 0);
 
             Intent intent = new Intent(context, WordlyWidgetProvider.class);

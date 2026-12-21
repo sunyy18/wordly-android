@@ -45,6 +45,7 @@ public class MainActivity extends BridgeActivity {
     private Dialog oauthDialog;
     private WebView oauthWebView;
     private boolean lastImeVisible = false;
+    private int lastImeHeightDp = -1;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -105,9 +106,16 @@ public class MainActivity extends BridgeActivity {
         View decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, insets) -> {
             boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
-            if (imeVisible != lastImeVisible) {
+            int imeBottomPx = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            float density = getResources().getDisplayMetrics().density;
+            int imeDp = (imeVisible && density > 0f) ? Math.max(0, Math.round(imeBottomPx / density)) : 0;
+            if (imeVisible != lastImeVisible || imeDp != lastImeHeightDp) {
                 lastImeVisible = imeVisible;
-                String js = "document.documentElement.classList.toggle('worldly-keyboard-open', " + (imeVisible ? "true" : "false") + ");";
+                lastImeHeightDp = imeDp;
+                String js = "window.__wordlyImeHeight=" + imeDp
+                        + ";document.documentElement.style.setProperty('--ime-height','" + imeDp + "px');"
+                        + "document.documentElement.classList.toggle('worldly-keyboard-open'," + (imeVisible ? "true" : "false") + ");"
+                        + "window.dispatchEvent(new Event('wordly-ime-change'));";
                 mainWebView.post(() -> mainWebView.evaluateJavascript(js, null));
             }
             return ViewCompat.onApplyWindowInsets(v, insets);

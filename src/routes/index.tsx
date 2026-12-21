@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.25.0";
+const SETTINGS_VERSION = "6.26.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -750,6 +750,7 @@ function Index() {
   const nativeUpdateDismissedVersionRef = useRef<number | null>(null);
   const feedTouchStartY = useRef<number | null>(null);
   const pageTouchStartY = useRef<number | null>(null);
+  const pageTouchStartX = useRef<number | null>(null);
   const pageRefreshTimer = useRef<number | null>(null);
   const suppressSaveClick = useRef(false);
   const speechRecognitionRef = useRef<{ stop: () => void } | null>(null);
@@ -1042,19 +1043,35 @@ function Index() {
 
   // Mandatory midnight / new-day detection: fires immediately on resume, focus, or 30s tick.
   useEffect(() => {
+    let midnightTimer: number | null = null;
+    const scheduleMidnightFlip = () => {
+      if (midnightTimer !== null) window.clearTimeout(midnightTimer);
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 250);
+      const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      midnightTimer = window.setTimeout(() => {
+        checkDate();
+        scheduleMidnightFlip();
+      }, delayMs);
+    };
     const checkDate = () => {
       const nextDate = getLocalDateKey();
       setTodayKey((current) => (current === nextDate ? current : nextDate));
     };
     const onVisibility = () => {
-      if (document.visibilityState === "visible") checkDate();
+      if (document.visibilityState === "visible") {
+        checkDate();
+        scheduleMidnightFlip();
+      }
     };
+    scheduleMidnightFlip();
     const timer = window.setInterval(checkDate, 30_000);
-    window.addEventListener("focus", checkDate);
+    window.addEventListener("focus", onVisibility);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      if (midnightTimer !== null) window.clearTimeout(midnightTimer);
       window.clearInterval(timer);
-      window.removeEventListener("focus", checkDate);
+      window.removeEventListener("focus", onVisibility);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -1249,8 +1266,8 @@ function Index() {
       setEnteredAuthFromSplash(true);
       setSplashDone(true);
     };
-    // Smooth GPU splash animation; uplift wordly seamlessly into login at 820ms.
-    const timer = window.setTimeout(finishSplash, reducedMotion ? 220 : 820);
+    // Crisp, silky GPU splash animation; uplift wordly seamlessly into login at 780ms.
+    const timer = window.setTimeout(finishSplash, reducedMotion ? 200 : 780);
     return () => window.clearTimeout(timer);
   }, [ready, splashDone]);
 
@@ -1285,6 +1302,34 @@ function Index() {
       window.visualViewport?.removeEventListener("resize", syncKeyboard);
       window.removeEventListener("resize", syncKeyboard);
       document.documentElement.classList.remove("worldly-keyboard-open");
+    };
+  }, []);
+
+  // Auto-show rounded line scrollbar ONLY while scrolling genuinely scrollable card containers; hide right when scrolling stops.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const timers = new WeakMap<Element, number>();
+    const TRACKED_SCROLL_SELECTOR = ".worldly-color-scroll-box, .worldly-picker-list, .worldly-bot-thread, .worldly-sheet-scroll";
+    const NO_SCROLLBAR_SELECTOR = ".worldly-milestones-sheet .worldly-sheet-scroll, .worldly-add-word-sheet .worldly-sheet-scroll, .worldly-filter-popup .worldly-sheet-scroll";
+
+    const onScrollCapture = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.matches(TRACKED_SCROLL_SELECTOR) || target.matches(NO_SCROLLBAR_SELECTOR)) return;
+      if (target.scrollHeight <= target.clientHeight + 4) return;
+      target.classList.add("is-scrolling");
+      const prev = timers.get(target);
+      if (prev !== undefined) window.clearTimeout(prev);
+      const id = window.setTimeout(() => {
+        target.classList.remove("is-scrolling");
+        timers.delete(target);
+      }, 620);
+      timers.set(target, id);
+    };
+
+    document.addEventListener("scroll", onScrollCapture, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("scroll", onScrollCapture, { capture: true });
     };
   }, []);
 
@@ -1617,7 +1662,9 @@ function Index() {
     if (wotdPinRef.current && wotdPinRef.current.key === pinScopeKey) {
       return wotdPinRef.current.word;
     }
-    const pool = feedWords.length ? feedWords : VOCABULARY;
+    const basePool = feedWords.length ? feedWords : VOCABULARY;
+    const richPool = basePool.filter((word) => Boolean(word.english && word.hindi && word.example));
+    const pool = richPool.length ? richPool : basePool;
     // Step 2: Check persisted AppState pin for today
     if (app.wotdDateKey === todayKey && app.wotdWordId) {
       const fromApp = wordCatalogue.find((word) => word.id === app.wotdWordId);
@@ -2203,17 +2250,74 @@ function Index() {
   }
 
   function handlePageTouchStart(event: React.TouchEvent<HTMLElement>) {
+    pageTouchStartY.current = null;
+    pageTouchStartX.current = null;
     const main = mainContentRef.current;
-    pageTouchStartY.current = main && main.scrollTop <= 2
-      ? (event.touches[0]?.clientY ?? null)
-      : null;
+    if (!main || main.scrollTop > 1) return;
+
+    // Never trigger pull-to-refresh inside any studio, sub-page, settings, sheet, or dialog.
+    const inSubScreen = Boolean(
+      conversationPracticeOpen ||
+      sentenceBuilderOpen ||
+      wordMasteryOpen ||
+      wordCompareOpen ||
+      microStoryOpen ||
+      flashcardsOpen ||
+      vocabularyJournalOpen ||
+      pronunciationWord ||
+      reviewMode ||
+      activeQuiz ||
+      profileView !== "main" ||
+      exploreCategory !== null ||
+      modal ||
+      modalWord ||
+      milestoneSheet ||
+      practiceSheet ||
+      synonymLookup ||
+      addWordOpen ||
+      exploreFilterOpen ||
+      avatarPickerOpen ||
+      streakSheetOpen ||
+      confirmAction ||
+      deleteAccountDialogOpen,
+    );
+    if (inSubScreen) return;
+
+    // Never trigger pull-to-refresh when touch starts inside a card, option box, input, or nested scrollable container.
+    let node = event.target as HTMLElement | null;
+    while (node && node !== main) {
+      if (
+        node.matches(
+          ".worldly-color-scroll-box, .worldly-custom-accordion, .worldly-sheet-scroll, .worldly-bottom-sheet, .worldly-picker-list, .worldly-bot-thread, .worldly-milestones-scroll, .worldly-tonal-group, .worldly-tonal-tile, .worldly-practice-hero, .worldly-profile-hero-v2, .worldly-rhythm-card, .worldly-wotd-editorial, .worldly-search, .worldly-category-strip, [role='dialog'], [role='listbox'], input, textarea, select",
+        )
+      ) {
+        return;
+      }
+      if (node.scrollHeight > node.clientHeight + 2) {
+        const overflowY = window.getComputedStyle(node).overflowY;
+        if (overflowY === "auto" || overflowY === "scroll") return;
+      }
+      node = node.parentElement;
+    }
+
+    const touch = event.touches[0];
+    if (!touch) return;
+    pageTouchStartY.current = touch.clientY;
+    pageTouchStartX.current = touch.clientX;
   }
 
   function handlePageTouchEnd(event: React.TouchEvent<HTMLElement>) {
     const startY = pageTouchStartY.current;
+    const startX = pageTouchStartX.current;
     pageTouchStartY.current = null;
-    const endY = event.changedTouches[0]?.clientY;
-    if (startY === null || endY === undefined || endY - startY < 76) return;
+    pageTouchStartX.current = null;
+    const main = mainContentRef.current;
+    if (!main || main.scrollTop > 1) return;
+    const touch = event.changedTouches[0];
+    if (startY === null || startX === null || !touch) return;
+    const dy = touch.clientY - startY;
+    const dx = Math.abs(touch.clientX - startX);
+    if (dy < 110 || dx > dy * 0.5) return;
     refreshCurrentPage();
   }
 
@@ -3856,7 +3960,7 @@ function Index() {
       onEarnXp={awardExperience}
       onBack={() => { giveHaptic("light"); setMicroStoryOpen(false); }}
     /></Suspense>;
-    if (conversationPracticeOpen) return <Suspense fallback={lazyFallback}><ConversationPractice key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setConversationPracticeOpen(false); }} /></Suspense>;
+    if (conversationPracticeOpen) return <Suspense fallback={lazyFallback}><ConversationPractice words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setConversationPracticeOpen(false); }} /></Suspense>;
     if (sentenceBuilderOpen) return <Suspense fallback={lazyFallback}><SentenceBuilder key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setSentenceBuilderOpen(false); }} /></Suspense>;
     if (wordMasteryOpen) return <Suspense fallback={lazyFallback}><WordMasteryStudio key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setWordMasteryOpen(false); }} /></Suspense>;
     if (flashcardsOpen) return <Suspense fallback={lazyFallback}><FlashcardSwipeDeck
@@ -5084,12 +5188,11 @@ function Index() {
                 <ChevronDown size={19} className="worldly-custom-chevron" />
               </button>
               <div className={`worldly-accordion-collapse ${isOpen("mode") ? "is-open" : ""}`} aria-hidden={!isOpen("mode")}><div className="worldly-custom-accordion-body">
-                <div className="worldly-seg-control is-cols-4 worldly-theme-seg" role="radiogroup" aria-label="App mode">
-                  <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${(app.theme === "light" ? 1 : app.theme === "dark" ? 2 : app.theme === "oled" ? 3 : 0) * 100}%, 0, 0)` }} />
-                  <button type="button" className={app.theme === "system" ? "is-active" : ""} aria-pressed={app.theme === "system"} onClick={() => updateApp({ theme: "system" })}><Monitor size={18} /><span>System</span></button>
-                  <button type="button" className={app.theme === "light" ? "is-active" : ""} aria-pressed={app.theme === "light"} onClick={() => updateApp({ theme: "light" })}><Sun size={18} /><span>Light</span></button>
-                  <button type="button" className={app.theme === "dark" ? "is-active" : ""} aria-pressed={app.theme === "dark"} onClick={() => updateApp({ theme: "dark" })}><Moon size={18} /><span>Dark</span></button>
-                  <button type="button" className={app.theme === "oled" ? "is-active" : ""} aria-pressed={app.theme === "oled"} onClick={() => updateApp({ theme: "oled" })}><Moon size={18} fill="currentColor" /><span>OLED</span></button>
+                <div className="worldly-theme-options worldly-theme-options-4" role="radiogroup" aria-label="App mode">
+                  <button type="button" className={`worldly-theme-option ${app.theme === "system" ? "is-active" : ""}`} aria-pressed={app.theme === "system"} onClick={() => { giveHaptic("light"); updateApp({ theme: "system" }); }}><Monitor size={19} /><span>System</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "light" ? "is-active" : ""}`} aria-pressed={app.theme === "light"} onClick={() => { giveHaptic("light"); updateApp({ theme: "light" }); }}><Sun size={19} /><span>Light</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "dark" ? "is-active" : ""}`} aria-pressed={app.theme === "dark"} onClick={() => { giveHaptic("light"); updateApp({ theme: "dark" }); }}><Moon size={19} /><span>Dark</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "oled" ? "is-active" : ""}`} aria-pressed={app.theme === "oled"} onClick={() => { giveHaptic("light"); updateApp({ theme: "oled" }); }}><Moon size={19} fill="currentColor" /><span>OLED</span></button>
                 </div>
               </div></div>
             </div>}

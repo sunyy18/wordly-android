@@ -1005,7 +1005,7 @@ html.dark .worldly-conversation-progress-track {
 .worldly-splash-word {
   margin: 0;
   font-family: var(--font-brand);
-  font-size: clamp(54px, 15vw, 70px);
+  font-size: 58px;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -1059,7 +1059,7 @@ html.dark .worldly-conversation-progress-track {
   z-index: 0;
   background: #090909;
   pointer-events: none;
-  animation: wl-splash-veil-out 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+  animation: wl-splash-veil-out 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
 }
 .worldly-auth-content {
   position: relative;
@@ -1083,7 +1083,7 @@ html.dark .worldly-conversation-progress-track {
   place-items: center;
   text-align: center;
   font-family: var(--font-brand);
-  font-size: 46px;
+  font-size: 44px;
   font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1;
@@ -1172,11 +1172,11 @@ html.dark .worldly-auth-tabs button.is-active { color: #ffffff; }
 .worldly-auth-screen.is-from-splash { animation: none; }
 .worldly-auth-screen.is-from-splash .worldly-auth-content { animation: none; }
 .worldly-auth-screen.is-from-splash .worldly-auth-brand-lift {
-  animation: wordly-brand-lift 0.76s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: wordly-brand-lift 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 .worldly-auth-screen.is-from-splash .worldly-auth-reveal {
-  animation: wordly-auth-reveal-in 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+  animation: wordly-auth-reveal-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
   will-change: transform, opacity;
 }
 
@@ -2568,7 +2568,7 @@ html.dark .worldly-account-danger { color: #d89b93; }
 @keyframes wl-splash-curtain-rise { 0% { opacity: 0; transform: translate3d(0, 108%, 0) scale(0.94); clip-path: inset(0 0 100% 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); clip-path: inset(0 0 0 0); } }
 @keyframes wl-splash-horizon { 0% { opacity: 0; transform: scaleX(0); } 45% { opacity: 1; transform: scaleX(1.15); } 100% { opacity: 0; transform: scaleX(0.6); } }
 @keyframes wl-splash-bottom-in { 0% { opacity: 0; transform: translate3d(0, 14px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
-@keyframes wordly-brand-lift { 0% { transform: translate3d(0, 32vh, 0) scale(1.36); color: #ffffff; opacity: 1; } 45% { color: #ffffff; } 100% { transform: translate3d(0, 0, 0) scale(1); color: var(--foreground); opacity: 1; } }
+@keyframes wordly-brand-lift { 0% { transform: translate3d(0, calc(50dvh - 106px), 0) scale(1.318); color: #ffffff; opacity: 1; } 40% { color: #ffffff; } 100% { transform: translate3d(0, 0, 0) scale(1); color: var(--foreground); opacity: 1; } }
 @keyframes wordly-auth-reveal-in { 0% { opacity: 0; transform: translate3d(0, 22px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes wordly-step-in { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 @keyframes wl-splash-rise { from { opacity: 0; transform: translate3d(0, 105%, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
@@ -5635,4 +5635,149 @@ html.dark .worldly-confirm-icon {
   font-size: 11.5px;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
+}
+/* ==========================================================================
+   21. v6.26.0: ZERO MILESTONE/FILTER/ADD-WORD SCROLLBARS, AUTO-HIDE SCROLLBAR,
+       SEPARATE APP MODE BOXES, GEMINI-STYLE FIXED CHAT & CLEAN ONBOARDING
+   ========================================================================== */
+
+/* 1 & 2a. Remove scrollbars COMPLETELY from Milestones (outside & inside), Add Custom Word, and Filter */
+.worldly-milestones-scroll,
+.worldly-milestones-sheet .worldly-sheet-scroll,
+.worldly-add-word-sheet .worldly-sheet-scroll,
+.worldly-filter-popup .worldly-sheet-scroll {
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.worldly-milestones-scroll::-webkit-scrollbar,
+.worldly-milestones-sheet .worldly-sheet-scroll::-webkit-scrollbar,
+.worldly-add-word-sheet .worldly-sheet-scroll::-webkit-scrollbar,
+.worldly-filter-popup .worldly-sheet-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 2b. Auto-hide rounded-corner line scrollbar: invisible at rest, appears ONLY while scrolling */
+.worldly-color-scroll-box,
+.worldly-sheet-scroll,
+.worldly-picker-list,
+.worldly-bot-thread {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.worldly-color-scroll-box::-webkit-scrollbar,
+.worldly-sheet-scroll::-webkit-scrollbar,
+.worldly-picker-list::-webkit-scrollbar,
+.worldly-bot-thread::-webkit-scrollbar {
+  display: block;
+  width: 4px;
+}
+.worldly-color-scroll-box::-webkit-scrollbar-thumb,
+.worldly-sheet-scroll::-webkit-scrollbar-thumb,
+.worldly-picker-list::-webkit-scrollbar-thumb,
+.worldly-bot-thread::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background-color 0.25s ease;
+}
+.worldly-color-scroll-box.is-scrolling,
+.worldly-sheet-scroll.is-scrolling,
+.worldly-picker-list.is-scrolling,
+.worldly-bot-thread.is-scrolling {
+  scrollbar-color: color-mix(in oklab, var(--foreground) 30%, transparent) transparent;
+}
+.worldly-color-scroll-box.is-scrolling::-webkit-scrollbar-thumb,
+.worldly-sheet-scroll.is-scrolling::-webkit-scrollbar-thumb,
+.worldly-picker-list.is-scrolling::-webkit-scrollbar-thumb,
+.worldly-bot-thread.is-scrolling::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+
+/* 4. Simple separate selectable App Mode boxes (no sliding box) */
+.worldly-theme-options-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.worldly-theme-option {
+  min-height: 62px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--background);
+  border: 1px solid var(--wl-elevated-border);
+  color: var(--muted-foreground);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.14s var(--wl-ease), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.worldly-theme-option:active { transform: scale(0.96); }
+.worldly-theme-option.is-active,
+.worldly-theme-option[aria-pressed="true"] {
+  background: var(--card);
+  border: 1.5px solid var(--primary);
+  color: var(--foreground);
+}
+
+/* 5. Gemini-style Full-Viewport Live Chat Overlay (top bar + messages + input ALL visible while typing!) */
+.worldly-bot-chat-screen {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100dvh;
+  z-index: 260;
+  width: 100%;
+  max-width: 660px;
+  margin-inline: auto;
+  padding: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 24px) + 8px) 16px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  animation: wl-page-glide 0.2s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+html.worldly-keyboard-open .worldly-bot-chat-screen {
+  padding-bottom: 10px;
+}
+.worldly-bot-chat-topbar {
+  flex: 0 0 auto;
+  z-index: 2;
+}
+.worldly-bot-thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px 10px 0;
+}
+.worldly-bot-composer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
+}
+
+/* 6. Remove left vertical line completely inside Onboarding option boxes; keep smooth clean highlight */
+.worldly-onboard-choice,
+.worldly-onboarding-app .worldly-option-card {
+  padding: 15px 18px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.18s ease, box-shadow 0.22s ease;
+}
+.worldly-onboard-choice::before,
+.worldly-onboarding-app .worldly-option-card::before,
+.worldly-onboard-choice[aria-pressed="true"]::before,
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"]::before {
+  content: none;
+  display: none;
+}
+.worldly-onboard-choice[aria-pressed="true"],
+.worldly-onboarding-app .worldly-option-card[aria-pressed="true"] {
+  padding: 15px 18px;
 }

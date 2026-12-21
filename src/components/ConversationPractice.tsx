@@ -173,17 +173,73 @@ export function ConversationPractice({
   const [chatHistory, setChatHistory] = useState<SavedChatSession[]>(readChatHistory);
   const [pendingDeleteChat, setPendingDeleteChat] = useState<SavedChatSession | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const chatThreadRef = useRef<HTMLDivElement | null>(null);
   const botTimerRef = useRef<number | null>(null);
+  const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
+  chatMessagesRef.current = chatMessages;
+  const [chatFrameStyle, setChatFrameStyle] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => () => {
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
   }, []);
 
+  // Gemini-style live chat viewport tracking: keeps header, messages, and typing box ALL visible above keyboard.
   useEffect(() => {
-    if (botView === "chat") {
-      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (sectionMode !== "chatbot" || botView !== "chat" || typeof window === "undefined") {
+      setChatFrameStyle(null);
+      return;
     }
-  }, [chatMessages, botTyping, botView]);
+    let rafId: number | null = null;
+    const syncViewport = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const vv = window.visualViewport;
+        const innerH = window.innerHeight;
+        const nativeIme = Number((window as unknown as { __wordlyImeHeight?: number }).__wordlyImeHeight ?? 0) || 0;
+        let top = 0;
+        let height = innerH;
+        if (vv && vv.height > 180 && vv.height < innerH - 40) {
+          top = Math.max(0, Math.round(vv.offsetTop));
+          height = Math.round(vv.height);
+        } else if (nativeIme > 40 && innerH - nativeIme > 220) {
+          top = 0;
+          height = Math.round(innerH - nativeIme);
+        } else if (vv && vv.height > 180) {
+          top = Math.max(0, Math.round(vv.offsetTop));
+          height = Math.round(vv.height);
+        }
+        setChatFrameStyle((prev) => (prev && prev.top === top && prev.height === height ? prev : { top, height }));
+        const thread = chatThreadRef.current;
+        if (thread) {
+          thread.scrollTop = thread.scrollHeight;
+        }
+      });
+    };
+    syncViewport();
+    window.visualViewport?.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
+    window.addEventListener("wordly-ime-change", syncViewport);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+      window.removeEventListener("wordly-ime-change", syncViewport);
+    };
+  }, [sectionMode, botView]);
+
+  useEffect(() => {
+    if (sectionMode === "chatbot" && botView === "chat") {
+      const thread = chatThreadRef.current;
+      if (thread) {
+        thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+      } else {
+        chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    }
+  }, [chatMessages, botTyping, botView, sectionMode]);
 
   const startScenario = (id: string) => { setScenarioId(id); setTurnIndex(0); setReply(""); setFeedback(null); setSessionScore(0); };
 
@@ -260,13 +316,14 @@ export function ConversationPractice({
     const now = new Date().toISOString();
     const fb = evaluateUserChatReply(text);
     const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       sender: "user",
       text,
       timestamp: now,
       feedback: fb,
     };
-    const nextWithUser = [...chatMessages, userMsg];
+    const nextWithUser = [...chatMessagesRef.current, userMsg];
+    chatMessagesRef.current = nextWithUser;
     setChatMessages(nextWithUser);
     setChatDraft("");
     setBotTyping(true);
@@ -401,10 +458,13 @@ export function ConversationPractice({
     );
   }
 
-  // --- Render active Chatbot live chat screen ---
+  // --- Render active Chatbot live chat screen (fixed Gemini-style viewport above bottom nav & keyboard) ---
   if (sectionMode === "chatbot" && botView === "chat") {
     return (
-      <div className="worldly-section worldly-bot-chat-screen">
+      <div
+        className="worldly-bot-chat-screen"
+        style={chatFrameStyle ? { top: `${chatFrameStyle.top}px`, height: `${chatFrameStyle.height}px` } : undefined}
+      >
         <header className="worldly-bot-chat-topbar">
           <button type="button" className="worldly-bot-back-pill" onClick={() => setBotView("setup")}>
             <ChevronLeft size={16} /> Setup
@@ -418,7 +478,7 @@ export function ConversationPractice({
           </button>
         </header>
 
-        <div className="worldly-bot-thread" aria-live="polite">
+        <div className="worldly-bot-thread" ref={chatThreadRef} aria-live="polite">
           {chatMessages.map((msg) => (
             <div key={msg.id} className={`worldly-bot-msg-group is-${msg.sender}`}>
               <div className={`worldly-bot-bubble is-${msg.sender}`}>
@@ -447,31 +507,39 @@ export function ConversationPractice({
           <div ref={chatEndRef} />
         </div>
 
-        <form
-          className="worldly-bot-composer"
-          onSubmit={(event) => {
-            event.preventDefault();
-            sendBotMessage();
-          }}
-        >
+        <div className="worldly-bot-composer" role="group" aria-label="Message composer">
           <AutoGrowTextarea
             minRows={1}
-            maxHeight={130}
+            maxHeight={120}
             value={chatDraft}
             onChange={(event) => setChatDraft(event.target.value)}
             placeholder={`Reply to ${botConfig.relation.toLowerCase()}…`}
             maxLength={320}
+            enterKeyHint="send"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
+                event.stopPropagation();
                 sendBotMessage();
               }
             }}
           />
-          <button type="submit" className="worldly-bot-send-btn" disabled={!chatDraft.trim() || botTyping} aria-label="Send reply">
+          <button
+            type="button"
+            className="worldly-bot-send-btn"
+            disabled={!chatDraft.trim() || botTyping}
+            aria-label="Send reply"
+            onPointerDown={(event) => event.preventDefault()}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              sendBotMessage();
+            }}
+          >
             <Send size={17} />
           </button>
-        </form>
+        </div>
       </div>
     );
   }
