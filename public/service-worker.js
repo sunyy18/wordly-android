@@ -1,4 +1,4 @@
-const APP_CACHE = "worldly-app-shell-v6-28-0"; // Bump this cache version with every published app release.
+const APP_CACHE = "worldly-app-shell-v6-28-1"; // Bump this cache version with every published app release.
 const PACK_CACHE = "worldly-vocabulary-packs-v1";
 const CORE_URLS = ["/", "/site.webmanifest", "/worldly-icon.png", "/worldly-icon-192.png"];
 const IS_LOCAL_DEV = self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1";

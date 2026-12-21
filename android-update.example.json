@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.28.0",
-  "versionCode": 6028000,
+  "versionName": "6.28.1",
+  "versionCode": 6028001,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 6.28.0 is ready.",
+  "releaseNotes": "Version 6.28.1 is ready.",
   "changes": [
-    "Centered delete confirmation popup across chat history and journal",
-    "Clean Check for updates dialog with simple status text",
-    "Removed technical and AI-style wording across the app"
+    "Automatic live in-app updates published on every push to main",
+    "Centered delete confirmation popup and clean update dialog"
   ]
 }
