@@ -25,7 +25,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException;
 
 @CapacitorPlugin(name = "WordlyGoogleAuth")
 public class WordlyGoogleAuthPlugin extends Plugin {
@@ -138,27 +137,23 @@ public class WordlyGoogleAuthPlugin extends Plugin {
         Credential credential = response != null ? response.getCredential() : null;
         if (credential instanceof CustomCredential
                 && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
-            try {
-                GoogleIdTokenCredential googleCred = GoogleIdTokenCredential.createFrom(credential.getData());
-                String idToken = googleCred.getIdToken();
-                if (idToken == null || idToken.trim().isEmpty()) {
-                    call.reject("Could not read Google sign-in token.", "EMPTY_TOKEN");
-                    return;
-                }
-                JSObject out = new JSObject();
-                out.put("idToken", idToken);
-                out.put("email", googleCred.getId());
-                if (googleCred.getDisplayName() != null) {
-                    out.put("displayName", googleCred.getDisplayName());
-                }
-                Uri photo = googleCred.getProfilePictureUri();
-                if (photo != null) {
-                    out.put("photoUrl", photo.toString());
-                }
-                call.resolve(out);
-            } catch (GoogleIdTokenParsingException parseError) {
-                call.reject("Could not parse Google account details.", "PARSE_ERROR");
+            GoogleIdTokenCredential googleCred = GoogleIdTokenCredential.createFrom(credential.getData());
+            String idToken = googleCred.getIdToken();
+            if (idToken == null || idToken.trim().isEmpty()) {
+                call.reject("Could not read Google sign-in token.", "EMPTY_TOKEN");
+                return;
             }
+            JSObject out = new JSObject();
+            out.put("idToken", idToken);
+            out.put("email", googleCred.getId());
+            if (googleCred.getDisplayName() != null) {
+                out.put("displayName", googleCred.getDisplayName());
+            }
+            Uri photo = googleCred.getProfilePictureUri();
+            if (photo != null) {
+                out.put("photoUrl", photo.toString());
+            }
+            call.resolve(out);
         } else {
             call.reject("Unsupported credential returned.", "UNSUPPORTED_CREDENTIAL");
         }
