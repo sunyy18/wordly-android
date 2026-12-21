@@ -1,14 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.29.0",
-  "versionCode": 6029000,
+  "versionName": "7.0.2",
+  "versionCode": 7000002,
   "apkUrl": "https://github.com/sunyy18/wordly-android/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 6.29.0 is ready.",
+  "releaseNotes": "Version 7.0.2 is ready.",
   "changes": [
+    "fix WordlyGoogleAuthPlugin Java compilation error",
+    "native Android Google account picker for Gmail login",
     "smoother performance, smarter simple-word chat replies & 4 new app icons",
-    "enable automatic live updates",
-    "center delete confirmation modal, clean update status & remove technical wording",
-    "48 avatars, non-repeating simple chat with professions & places, remove setup guide, pull-to-refresh & changelog updates",
-    "fix AI chat send & keyboard layout, auto-hide scrollbars, pull-to-refresh guard, App Mode boxes & midnight WOTD"
+    "enable automatic live updates"
   ]
 }
