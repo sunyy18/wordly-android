@@ -29,7 +29,6 @@ export function AppUpdatePrompt({
   onUpdate: () => void;
   onLater: () => void;
 }) {
-  const native = Boolean(nativeUpdate);
   const changes = nativeUpdate?.changes ?? [];
 
   return (
@@ -39,22 +38,17 @@ export function AppUpdatePrompt({
         role="dialog"
         aria-modal="true"
         aria-labelledby="worldly-update-title"
-        aria-describedby="worldly-update-description"
       >
         <div className="worldly-update-icon">
           <Download size={24} strokeWidth={2.1} />
         </div>
-        <h2 id="worldly-update-title">
-          {native ? `Wordly v${nativeUpdate?.versionName} is ready` : "Update available"}
-        </h2>
-        <p id="worldly-update-description">
-          {native
-            ? (nativeUpdate?.releaseNotes || "A newer version is ready. Your saved progress stays safe.")
-            : "A newer version of Wordly is ready. Your saved progress stays safe."}
-        </p>
+        <h2 id="worldly-update-title">Update available</h2>
+        {nativeUpdate?.versionName && (
+          <p className="worldly-update-ver-note">Version {nativeUpdate.versionName}</p>
+        )}
 
         {changes.length > 0 && (
-          <div className="worldly-update-changelog" aria-label="What's new in this update">
+          <div className="worldly-update-changelog" aria-label="What's new">
             <span className="worldly-subtle-label">What's new</span>
             <ul>
               {changes.map((item, idx) => (
@@ -75,7 +69,7 @@ export function AppUpdatePrompt({
             </>
           ) : (
             <>
-              {native ? "Download & update" : "Update now"} <ArrowRight size={17} />
+              Update now <ArrowRight size={17} />
             </>
           )}
         </button>
@@ -86,9 +80,7 @@ export function AppUpdatePrompt({
         )}
         {updating && (
           <p className="worldly-update-progress" role="status">
-            {native
-              ? "Android installer will open once download finishes."
-              : "Refreshing Wordly…"}
+            Installing update…
           </p>
         )}
       </section>

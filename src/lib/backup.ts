@@ -38,7 +38,7 @@ export function parseWordlyBackup(rawJson: string):
   try {
     parsed = JSON.parse(rawJson);
   } catch {
-    return { ok: false, error: "This file is not valid JSON." };
+    return { ok: false, error: "This file could not be read." };
   }
 
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -47,7 +47,7 @@ export function parseWordlyBackup(rawJson: string):
 
   const record = parsed as Record<string, unknown>;
   if (record.app !== "wordly") {
-    return { ok: false, error: "This JSON file is not a Wordly backup." };
+    return { ok: false, error: "This is not a valid Wordly backup file." };
   }
 
   const appState = record.appState;

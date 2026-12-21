@@ -131,7 +131,7 @@ export function VocabularyJournal({ words, onBack }: { words: VocabularyWord[]; 
       ? entries.map((item) => (item.id === editingId ? nextEntry : item))
       : [nextEntry, ...entries];
     if (!persist(next)) {
-      setSaveError("Could not save to device storage.");
+      setSaveError("Could not save your note. Please try again.");
       return;
     }
     resetForm();

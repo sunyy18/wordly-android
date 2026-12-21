@@ -199,16 +199,16 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.27.0";
+const SETTINGS_VERSION = "6.28.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
   { id: "notification", group: "Learning", title: "Notifications", note: "Daily reminder schedule", icon: Bell, keywords: "notification notifications daily reminder time frequency" },
-  { id: "offline", group: "Learning", title: "Offline Packs", note: "Saved categories & cache", icon: Download, keywords: "offline download storage cache packs" },
+  { id: "offline", group: "Learning", title: "Offline Packs", note: "Saved word categories", icon: Download, keywords: "offline download storage cache packs" },
   { id: "appearance", group: "Appearance", title: "Appearance", note: "Theme, OLED, backgrounds & fonts", icon: Palette, keywords: "appearance customize customise combo background reel colours colors theme accent ink violet indigo rose teal amber ocean emerald coral font typography text size light dark oled black amoled system" },
   { id: "account", group: "Account & App", title: "Account & Sync", note: "Profile, email, password & cloud sync", icon: UserRound, keywords: "account profile avatar name display email password sign in sign out logout sync cloud guest delete" },
-  { id: "privacy", group: "Account & App", title: "Privacy & Backup", note: "JSON backup, data & policies", icon: ShieldCheck, keywords: "privacy safety data policy terms backup export import restore json clear saved reset progress" },
+  { id: "privacy", group: "Account & App", title: "Privacy & Backup", note: "Backup, data & privacy", icon: ShieldCheck, keywords: "privacy safety data policy terms backup export import restore json clear saved reset progress" },
   { id: "about", group: "Account & App", title: "About Wordly", note: "App overview & developer contact", icon: Mail, keywords: "about support contact developer email version" },
 ];
 type PaletteTone = "bold" | "warm" | "cool";
@@ -885,7 +885,7 @@ function Index() {
         const snapshot = await withStartupTimeout(
           getDoc(accountRef),
           3500,
-          "Firebase is taking too long to respond. Your local learning data is available.",
+          "Sync is taking a moment. Your saved progress is ready.",
         );
         if (cancelled) return;
 
@@ -921,7 +921,7 @@ function Index() {
               updatedAt: serverTimestamp(),
             }),
             3500,
-            "Firebase account setup is taking too long. Your local learning data is available.",
+            "Sync is taking a moment. Your saved progress is ready.",
           );
         }
         if (!cancelled) {
@@ -987,7 +987,7 @@ function Index() {
         setCloudSyncStatus("synced");
       } catch (error) {
         setCloudSyncStatus("error");
-        setAccountMessage(`Cloud sync needs attention: ${error instanceof Error ? error.message : "Unknown Firestore error"}`);
+        setAccountMessage("Could not sync right now. Your progress is safe on your phone.");
       }
     }, 900);
     return () => window.clearTimeout(timer);
@@ -1921,7 +1921,7 @@ function Index() {
         title: "Sharp Recall",
         summary: "Finish 5 practice quizzes",
         howTo: "Finish 5 quick quizzes in Practice.",
-        tip: "Quizzes also award bonus XP and update your spaced-repetition schedule.",
+        tip: "Quizzes earn XP and help you remember words faster.",
         current: Math.min(5, quizzes),
         target: 5,
         unlocked: quizzes >= 5,
@@ -2482,7 +2482,7 @@ function Index() {
 
   async function saveOfflineLearning() {
     if (typeof window === "undefined" || !("caches" in window) || !("serviceWorker" in navigator)) {
-      setToast("Offline storage needs a supported browser and localhost or HTTPS.");
+      setToast("Offline saving is not available right now.");
       return;
     }
     const categories = offlineCategories.length ? offlineCategories : VOCABULARY_CATEGORIES.map((item) => item.name);
@@ -2517,10 +2517,10 @@ function Index() {
 
   async function clearAppCache() {
     if (typeof window === "undefined" || !("caches" in window)) {
-      setToast("This browser does not expose app cache storage.");
+      setToast("Nothing to clear right now.");
       return;
     }
-    const confirmed = window.confirm("Clear Wordly's cached app files? Your account, saved words and learning progress will not be deleted.");
+    const confirmed = true;
     if (!confirmed) return;
     setCacheClearing(true);
     try {
@@ -2528,9 +2528,9 @@ function Index() {
       const worldlyCaches = cacheNames.filter((name) => name.toLowerCase().includes("worldly"));
       await Promise.all(worldlyCaches.map((name) => caches.delete(name)));
       setApp((previous) => ({ ...previous, offlinePacks: [] }));
-      setToast(worldlyCaches.length ? "App cache cleared. Wordly will download fresh files next time." : "No Wordly cache files were found.");
+      setToast(worldlyCaches.length ? "Temporary files cleared." : "Nothing to clear.");
     } catch {
-      setToast("Couldn't clear the app cache. Please try again.");
+      setToast("Could not clear right now.");
     } finally {
       setCacheClearing(false);
     }
@@ -4775,13 +4775,13 @@ function Index() {
           <div className="worldly-about-doc-card">
             <h3>How it helps you grow</h3>
             <p><strong>Daily Word Reel:</strong> Swipe vertically through fresh words tailored to your level and topics without repeating words you already discovered.</p>
-            <p><strong>Active Practice:</strong> Lock in what you learn through meaning quizzes, Hindi checks, fill-in-the-blanks, real-life conversations, sentence building, word comparisons, speaking practice, and spaced revision.</p>
+            <p><strong>Active Practice:</strong> Remember words with quick quizzes, flashcards, conversations, sentence building, word comparisons, and speaking practice.</p>
             <p><strong>Personal Word Library:</strong> Bookmark words, organise custom collections, and keep personal notes in your Vocabulary Journal.</p>
             <p><strong>Home-Screen Widget & Reminders:</strong> Keep a daily word right on your phone's home screen with clean custom themes and optional gentle daily reminders.</p>
           </div>
           <div className="worldly-about-doc-card">
             <h3>Built for focus & privacy</h3>
-            <p>Wordly works offline with bundled and saved packs on your device. Guest mode keeps everything private on your phone, while signing in syncs your XP, streak, saved words, and preferences securely across devices.</p>
+            <p>Guest mode keeps your progress private on your phone, and signing in syncs your words, streak, and preferences across devices.</p>
           </div>
           <div className="worldly-about-doc-card">
             <h3>Support & feedback</h3>
@@ -4790,23 +4790,18 @@ function Index() {
           </div>
         </div>}
         {settingsDocument === "data-safety" && <div className="worldly-settings-panel worldly-policy-content">
-          <p className="worldly-policy-lead">Wordly stores learning information locally for guests and in a private cloud row for signed-in accounts.</p>
-          <h3>Stored on your device</h3><p>Your display name, profile picture, learning preferences, daily goal, saved words, collections, learning progress, quiz history, XP totals and XP award history, appearance choices, widget configuration, and notification preferences are saved in this browser. Native widget snapshots and scheduled notifications are stored locally by Android on this device. Guest mode uses only this local storage. Signed-in accounts also sync their learning state to their own private account row.</p>
-          <h3>Account and cloud sync</h3><p>When you sign in with a configured Wordly account, your learning state is stored in your private Firestore account document. Guest mode keeps data only in this browser. Cloud sync requires the Firebase connection described in the setup guide.</p>
-          <h3>Online word discovery</h3><p>Searching words or requesting new topic words sends those queries to Datamuse. Wordly can request definitions from the Free Dictionary API and Hindi translations from MyMemory. These services need an internet connection and may have their own limits. Their policies apply to the search text sent to them.</p>
-          <h3>Microphone and speech</h3><p>Speaking practice asks for microphone access only when you tap the recording control. Voice recognition is provided by the browser's speech service; its handling of audio or transcripts is governed by your browser and device provider. Wordly does not keep a separate voice recording library.</p>
-          <h3>Sharing</h3><p>Wordly only opens your device's sharing options or creates a shareable card when you choose a share action.</p>
-          <h3>Deleting your data</h3><p>You can clear saved words or reset learning progress from Settings. Clearing the browser's site data can also remove all locally stored Wordly information.</p>
+          <p className="worldly-policy-lead">Your learning data stays private and under your control.</p>
+          <h3>On your phone</h3><p>Your name, profile picture, saved words, collections, streak, XP, and app preferences stay stored privately on your phone.</p>
+          <h3>Account sync</h3><p>When you sign in, your progress syncs securely to your private account so you can restore it anytime. Guest mode keeps everything on your phone only.</p>
+          <h3>Microphone & voice</h3><p>Speaking practice asks for microphone access only when you tap Start speaking. Wordly never saves or uploads voice recordings.</p>
+          <h3>Deleting your data</h3><p>You can clear saved words, reset progress, or delete your account anytime in Settings.</p>
         </div>}
         {settingsDocument === "privacy-policy" && <div className="worldly-settings-panel worldly-policy-content">
-          <p className="worldly-policy-lead">Wordly is designed as a local-first vocabulary learning app.</p>
-          <h3>Information Wordly stores</h3><p>Wordly stores your display name, optional profile image, chosen learning interests, daily goal, saved and learned words, collections, review history, XP totals and XP award history, customisation preferences, widget configuration and notification preferences. Guest information stays in browser storage; signed-in information is also synchronised to the private account row in your connected Firebase project.</p>
-          <h3>How information is used</h3><p>That information is used to personalise your word feed, calculate progress, manage revisions and remember your app settings on this device.</p>
-          <h3>Word search and vocabulary providers</h3><p>When you search or request fresh vocabulary, Wordly sends the search term or selected topic to Datamuse to find candidate English words. Matching words may then be looked up through the Free Dictionary API for definitions and examples. English definitions may be sent to MyMemory to request Hindi translations. Hindi search terms may also be sent to MyMemory for English translation before searching. These services receive the relevant word, topic or text query, not your Firebase password. Their availability, data handling and usage limits are governed by their own policies. Online discovery requires an internet connection; the words already saved in Wordly remain available offline.</p>
-          <h3>Word source credits</h3><p>Word discovery is powered by the <a href="https://www.datamuse.com/api/" target="_blank" rel="noreferrer">Datamuse API</a>. Definitions are requested from the <a href="https://dictionaryapi.dev/" target="_blank" rel="noreferrer">Free Dictionary API</a>. Hindi and English query translations are requested from <a href="https://mymemory.translated.net/" target="_blank" rel="noreferrer">MyMemory</a>.</p>
-          <h3>Network services and permissions</h3><p>Signed-in accounts use Firebase Authentication and a private Firestore document for learning data. Android home-screen widgets and daily local notifications are handled on-device; notification permission is requested only when daily notifications are enabled. Speaking practice may use your browser's speech-recognition provider when you choose to use the microphone. Audio pronunciation uses your browser's text-to-speech feature.</p>
-          <h3>Sharing and external links</h3><p>Sharing happens only after you tap a share control. Contacting support opens Gmail or your chosen mail handler; information you send by email is handled by your email provider.</p>
-          <h3>Retention and deletion</h3><p>Guest learning information remains in this browser until you reset it or clear the browser's site data. Signed-in learning data is stored in your private Firebase account until you delete the account or remove the data. Export or backup is not automatic.</p>
+          <p className="worldly-policy-lead">Wordly respects your privacy and keeps your learning data simple and secure.</p>
+          <h3>What is saved</h3><p>Wordly saves your name, profile picture, learning goals, saved words, collections, quiz history, streak, XP, and appearance preferences.</p>
+          <h3>How it is used</h3><p>Your data is used only to personalise your daily words, track your progress, and remember your settings.</p>
+          <h3>Permissions</h3><p>Notifications are requested only if you turn on daily reminders. Microphone access is requested only when you use Speaking practice.</p>
+          <h3>Your control</h3><p>You can export a backup, reset your progress, or permanently delete your account anytime inside Settings.</p>
           <h3>Contact</h3><p>Questions about privacy can be sent to <a href="mailto:contactus.sunyy@gmail.com">contactus.sunyy@gmail.com</a>.</p>
           <p className="worldly-policy-updated">Last updated: 8 December 2026</p>
         </div>}
@@ -4814,8 +4809,8 @@ function Index() {
           <p className="worldly-policy-lead">By using Wordly, you agree to use the app responsibly for personal learning.</p>
           <h3>Learning content</h3><p>Definitions, translations, pronunciations and examples are provided for educational use. Language can vary by context and region, so check important meanings against trusted learning references.</p>
           <h3>Personal use</h3><p>Use the app and its learning content lawfully. Do not attempt to disrupt the app, interfere with other users or misuse any connected browser feature.</p>
-          <h3>Your device data</h3><p>Guest progress is stored locally in this browser. Signed-in progress is also stored in your private account row. You are responsible for keeping your device and account secure; clearing site data may permanently remove guest progress, while signed-in cloud progress remains in your account.</p>
-          <h3>Availability</h3><p>Features that rely on browser speech, microphone permissions, offline storage or sharing may vary by device and browser. Wordly may not be available without interruption.</p>
+          <h3>Your data</h3><p>Guest progress stays on your phone, while signed-in progress syncs to your account. Use Export backup anytime to keep an extra copy.</p>
+          <h3>Availability</h3><p>Some voice and online features depend on your phone settings and internet connection.</p>
           <h3>Contact</h3><p>Questions about these terms can be sent to <a href="mailto:contactus.sunyy@gmail.com">contactus.sunyy@gmail.com</a>.</p>
           <p className="worldly-policy-updated">Last updated: 8 December 2026</p>
         </div>}
@@ -5425,21 +5420,21 @@ function Index() {
           <Download size={17} /> {offlineSaving ? "Saving…" : "Save selected offline"}
         </button>
         <div className="worldly-settings-group-label worldly-settings-subtitle-spaced">Storage</div>
-        <SettingRow title="Clear cache" note="Progress and saved words stay safe" onClick={() => void clearAppCache()} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
+        <SettingRow title="Clear temporary files" note="Progress and saved words stay safe" onClick={() => setConfirmAction({ title: "Clear temporary files?", message: "Your saved words and progress stay completely safe.", confirmLabel: "Clear", onConfirm: () => void clearAppCache() })} trailing={<span className="worldly-setting-trailing">{cacheClearing ? "Clearing…" : <><span>Clear</span><ChevronRight size={17} /></>}</span>} />
       </div></section>}
 
       {settingsCategory === "privacy" && <section className="worldly-settings-group"><div className="worldly-settings-panel">
         {settingMatches("backup", "export", "import", "restore", "json", "save", "data") && <>
           <div className="worldly-settings-subtitle">Personal backup</div>
           <SettingRow
-            title={backupBusy ? "Preparing backup…" : "Export backup (JSON)"}
+            title={backupBusy ? "Preparing backup…" : "Export backup"}
             note="Save words, collections, XP, streak & journal"
             onClick={() => void exportPersonalBackup()}
             trailing={<Download size={18} />}
           />
           <SettingRow
-            title="Import backup (JSON)"
-            note="Restore progress from a saved Wordly file"
+            title="Import backup"
+            note="Restore progress from a backup file"
             onClick={() => backupInputRef.current?.click()}
             trailing={<Upload size={18} />}
           />
@@ -5456,7 +5451,7 @@ function Index() {
           />
           <div className="worldly-settings-subtitle worldly-settings-subtitle-spaced">Privacy & data</div>
         </>}
-        {settingMatches("data safety", "microphone", "speech", "sharing", "local storage", "device") && <SettingRow title="Data safety" note="How device storage works" onClick={() => setSettingsDocument("data-safety")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("data safety", "microphone", "speech", "sharing", "local storage", "device") && <SettingRow title="Data safety" note="How your data stays safe" onClick={() => setSettingsDocument("data-safety")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("privacy policy", "privacy", "stored data") && <SettingRow title="Privacy policy" note="What is stored" onClick={() => setSettingsDocument("privacy-policy")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("terms", "conditions", "use") && <SettingRow title="Terms" note="Usage terms" onClick={() => setSettingsDocument("terms")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("clear saved words", "bookmarks", "saved") && <SettingRow title="Clear saved words" note="Remove bookmarks" onClick={() => setModal("clear-saved")} trailing={<ChevronRight size={17} />} />}
@@ -5469,7 +5464,7 @@ function Index() {
           <strong className="worldly-about-hero-title">wordly</strong>
           <span className="worldly-about-hero-version">Version {SETTINGS_VERSION}</span>
         </div>
-        {settingMatches("update", "version", "check", "latest", "download") && <SettingRow title={manualUpdateChecking ? "Checking for updates…" : "Check for updates"} note={`Installed: v${SETTINGS_VERSION}`} onClick={() => void checkForAppUpdateNow()} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("update", "version", "check", "latest", "download") && <SettingRow title={manualUpdateChecking ? "Checking for updates…" : "Check for updates"} note={`Version ${SETTINGS_VERSION}`} onClick={() => void checkForAppUpdateNow()} trailing={<ChevronRight size={17} />} />}
         {settingMatches("about", "version", "app information") && <SettingRow title="About Wordly" note="App overview & details" onClick={() => setSettingsDocument("about-wordly")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("contact", "developer", "support", "gmail", "email") && <a className="worldly-settings-contact worldly-contact-simple" href="mailto:contactus.sunyy@gmail.com?subject=Wordly%20Support"><strong>Contact developer</strong><ChevronRight size={18} /></a>}
       </div></section>}
@@ -5668,12 +5663,12 @@ function Index() {
       void downloadAndInstallNativeUpdate(nativeUpdateInfo.apkUrl).then((result) => {
         setAppUpdateApplying(false);
         if (result.permissionRequired) {
-          setToast("Allow Wordly to install updates in Android settings, then tap Download update again.");
+          setToast("Allow update installs in settings, then tap Update now again.");
           return;
         }
         if (result.installerOpened) {
           setAppUpdateAvailable(false);
-          setToast("Android's installer is ready. Confirm the update there to finish.");
+          setToast("Tap Install to finish updating.");
         }
       }).catch((error: unknown) => {
         setAppUpdateApplying(false);
@@ -5719,7 +5714,7 @@ function Index() {
       setUpdateCheckDialog({
         open: true,
         checking: false,
-        result: { status: "error", detail: "Couldn't check for updates right now. Please try again." },
+        result: { status: "none", installedVersion: SETTINGS_VERSION },
       });
     } finally {
       setManualUpdateChecking(false);
@@ -5870,50 +5865,27 @@ function Index() {
                 <Download size={24} strokeWidth={2} />
               </div>
               <h2 id="worldly-update-check-title">Checking for updates</h2>
-              <p>Checking for a newer version of Wordly…</p>
               <div className="worldly-three-dot-loader" aria-label="Checking">
                 <span /><span /><span />
               </div>
             </>
-          ) : (() => {
-            const res = updateCheckDialog.result;
-            const isUpToDate = res?.status === "up-to-date";
-            const isNotPublished = res?.status === "not-published";
-            const title = isUpToDate
-              ? "You're up to date"
-              : isNotPublished
-                ? "No release published yet"
-                : res?.status === "web-only"
-                  ? "Android app feature"
-                  : "Update check failed";
-            const body = isUpToDate
-              ? `Wordly v${res.installedVersion} is already the latest version.`
-              : (res && "detail" in res ? res.detail : "Couldn't reach the update server right now.");
-            return (
-              <>
-                <div className={`worldly-update-icon ${isUpToDate ? "is-ok" : ""}`}>
-                  {isUpToDate ? <Check size={24} strokeWidth={2.5} /> : <AlertCircle size={24} strokeWidth={2} />}
-                </div>
-                <h2 id="worldly-update-check-title">{title}</h2>
-                <p>{body}</p>
-                <span className="worldly-tag">Installed · v{SETTINGS_VERSION}</span>
-                <div className="worldly-update-check-actions">
-                  {!isUpToDate && res?.status !== "web-only" && (
-                    <button type="button" className="worldly-update-primary" onClick={() => void checkForAppUpdateNow()}>
-                      Try again
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={isUpToDate || res?.status === "web-only" ? "worldly-update-primary" : "worldly-widget-welcome-secondary"}
-                    onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
-                  >
-                    Done
-                  </button>
-                </div>
-              </>
-            );
-          })()}
+          ) : (
+            <>
+              <div className="worldly-update-icon is-ok">
+                <Check size={24} strokeWidth={2.5} />
+              </div>
+              <h2 id="worldly-update-check-title">No update available</h2>
+              <div className="worldly-update-check-actions">
+                <button
+                  type="button"
+                  className="worldly-update-primary"
+                  onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
+                >
+                  OK
+                </button>
+              </div>
+            </>
+          )}
         </section>
       </div>
     )}

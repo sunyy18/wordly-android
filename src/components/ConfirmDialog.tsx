@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";
 
 export function ConfirmDialog({
@@ -29,7 +30,7 @@ export function ConfirmDialog({
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
   }, []);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const closeWith = (action: () => void) => {
     if (closing) return;
@@ -41,7 +42,7 @@ export function ConfirmDialog({
     }, 140);
   };
 
-  return (
+  return createPortal(
     <div
       className={`worldly-confirm-backdrop ${closing ? "is-closing" : ""}`}
       role="presentation"
@@ -69,6 +70,7 @@ export function ConfirmDialog({
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

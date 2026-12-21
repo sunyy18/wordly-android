@@ -34,7 +34,7 @@ export function OfflineGate({
         <div className="worldly-offline-copy">
           <h1>You're offline</h1>
           <p>
-            Wordly runs online to keep your vocabulary, live lookups, pronunciation, and progress synced.
+            Connect to the internet to continue using Wordly.
           </p>
         </div>
         {statusNote && <p className="worldly-offline-status">{statusNote}</p>}

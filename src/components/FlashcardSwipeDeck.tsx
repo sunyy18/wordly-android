@@ -187,7 +187,7 @@ export function FlashcardSwipeDeck({
         <div className="worldly-flashcards-done">
           <span className="worldly-flashcards-trophy"><Trophy size={30} /></span>
           <h2>Deck complete!</h2>
-          <p>Your spaced-repetition schedule has been updated from this round.</p>
+          <p>Your practice progress has been updated.</p>
           <div className="worldly-flashcards-summary">
             <div className="is-good"><strong>{gotItCount}</strong><span>Got it</span></div>
             <div className="is-review"><strong>{learningCount}</strong><span>Still learning</span></div>

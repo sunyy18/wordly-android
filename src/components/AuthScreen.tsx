@@ -143,7 +143,7 @@ export function AuthScreen({
     event.preventDefault();
     clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
-      reportError("Account login is not configured on this build. Continue as guest.");
+      reportError("Sign-in is currently unavailable. Continue as guest.");
       return;
     }
     const cleanEmail = email.trim().toLowerCase();
@@ -197,7 +197,7 @@ export function AuthScreen({
   async function signInWithGoogle() {
     clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
-      reportError("Account login is not configured on this build.");
+      reportError("Sign-in is currently unavailable.");
       return;
     }
     setBusyAction("google");
@@ -227,7 +227,7 @@ export function AuthScreen({
   async function sendPasswordReset() {
     clearBannerSmooth();
     if (!auth || !isFirebaseConfigured) {
-      reportError("Account login is not configured on this build.");
+      reportError("Sign-in is currently unavailable.");
       return;
     }
     const cleanEmail = email.trim().toLowerCase();

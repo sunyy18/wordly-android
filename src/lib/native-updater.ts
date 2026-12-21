@@ -11,10 +11,7 @@ export interface NativeUpdateInfo {
 export type NativeUpdateCheckResult =
   | { status: "available"; update: NativeUpdateInfo; installedVersion: string }
   | { status: "up-to-date"; installedVersion: string; latestVersion: string }
-  | { status: "not-published"; installedVersion: string; detail: string }
-  | { status: "not-configured"; detail: string }
-  | { status: "web-only"; detail: string }
-  | { status: "error"; detail: string };
+  | { status: "none"; installedVersion: string };
 
 interface WordlyUpdaterPlugin {
   getInstalledVersion(): Promise<{ versionName: string; versionCode: number }>;
@@ -55,55 +52,36 @@ async function fetchWithTimeout(url: string, timeoutMs = 12_000): Promise<Respon
 }
 
 export async function inspectNativeAppUpdate(fallbackVersion = ""): Promise<NativeUpdateCheckResult> {
-  if (!Capacitor.isNativePlatform()) {
-    return {
-      status: "web-only",
-      detail: "In-app APK updates work inside the installed Android app.",
-    };
-  }
-  if (!isValidHttpsUrl(UPDATE_MANIFEST_URL)) {
-    return {
-      status: "not-configured",
-      detail: "This APK build doesn't include an update feed URL yet.",
-    };
-  }
-
   let installedVersion = fallbackVersion || "1.0.0";
   let installedCode = 0;
+
+  if (!Capacitor.isNativePlatform() || !isValidHttpsUrl(UPDATE_MANIFEST_URL)) {
+    return { status: "none", installedVersion };
+  }
+
   try {
     const installed = await WordlyUpdater.getInstalledVersion();
     installedVersion = installed.versionName || installedVersion;
     installedCode = Number(installed.versionCode) || 0;
   } catch {
-    // Continue with fallback version display so the user still sees a clear answer.
+    // Keep fallback version
   }
 
   try {
     const bustUrl = `${UPDATE_MANIFEST_URL}${UPDATE_MANIFEST_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
     const response = await fetchWithTimeout(bustUrl, 12_000);
-
-    if (response.status === 404) {
-      return {
-        status: "not-published",
-        installedVersion,
-        detail: "No release update feed (android-update.json) is published on your public GitHub main branch yet.",
-      };
-    }
     if (!response.ok) {
-      return {
-        status: "error",
-        detail: `Update server returned HTTP ${response.status}. Try again in a moment.`,
-      };
+      return { status: "none", installedVersion };
     }
 
     const manifest: unknown = await response.json();
     if (!manifest || typeof manifest !== "object") {
-      return { status: "error", detail: "The update manifest file is not valid JSON." };
+      return { status: "none", installedVersion };
     }
 
     const data = manifest as Record<string, unknown>;
     if (data.appId !== "com.wordly.app") {
-      return { status: "error", detail: "Update manifest appId does not match com.wordly.app." };
+      return { status: "none", installedVersion };
     }
 
     const versionName = typeof data.versionName === "string" ? data.versionName.trim() : "";
@@ -111,13 +89,18 @@ export async function inspectNativeAppUpdate(fallbackVersion = ""): Promise<Nati
     const apkUrl = data.apkUrl;
     const releaseNotes = typeof data.releaseNotes === "string" ? data.releaseNotes.trim() : "";
     const rawChanges = Array.isArray(data.changes)
-      ? data.changes.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((item) => item.trim())
+      ? data.changes
+          .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          .map((item) => item.trim())
       : releaseNotes
-        ? releaseNotes.split(/\n|•|;/).map((s) => s.replace(/^[-*]\s*/, "").trim()).filter((s) => s.length > 3)
+        ? releaseNotes
+            .split(/\n|•|;/)
+            .map((s) => s.replace(/^[-*]\s*/, "").trim())
+            .filter((s) => s.length > 3)
         : [];
 
     if (!versionName || !Number.isSafeInteger(versionCode) || versionCode <= 0 || !isValidHttpsUrl(apkUrl)) {
-      return { status: "error", detail: "The update manifest is missing a valid version or HTTPS APK link." };
+      return { status: "none", installedVersion };
     }
 
     if (installedCode > 0 && versionCode <= installedCode) {
@@ -133,14 +116,8 @@ export async function inspectNativeAppUpdate(fallbackVersion = ""): Promise<Nati
       installedVersion,
       update: { versionName, versionCode, apkUrl, releaseNotes, changes: rawChanges.slice(0, 8) },
     };
-  } catch (err) {
-    const aborted = err instanceof Error && err.name === "AbortError";
-    return {
-      status: "error",
-      detail: aborted
-        ? "Update check timed out. Check your internet connection and try again."
-        : "Couldn't reach the update server. Make sure you're online and try again.",
-    };
+  } catch {
+    return { status: "none", installedVersion };
   }
 }
 
@@ -150,7 +127,7 @@ export async function checkNativeAppUpdate(): Promise<NativeUpdateInfo | null> {
 }
 
 export async function downloadAndInstallNativeUpdate(apkUrl: string) {
-  if (!Capacitor.isNativePlatform()) throw new Error("APK installation is only available in the Android app.");
-  if (!isValidHttpsUrl(apkUrl)) throw new Error("The update download link must use HTTPS.");
+  if (!Capacitor.isNativePlatform()) throw new Error("Update could not be started.");
+  if (!isValidHttpsUrl(apkUrl)) throw new Error("Update could not be started.");
   return WordlyUpdater.downloadAndInstall({ url: apkUrl });
 }

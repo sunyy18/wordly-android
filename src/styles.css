@@ -5874,3 +5874,25 @@ html.dark .worldly-update-icon.is-ok { background: rgb(34 197 94 / 18%); color: 
   margin-top: 2px;
   color: var(--primary);
 }
+
+/* v6.28.0: Guaranteed viewport-centered ConfirmDialog & clean Update version note */
+.worldly-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 950;
+}
+.worldly-confirm-card {
+  margin: auto;
+}
+.worldly-update-ver-note {
+  margin: -4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
