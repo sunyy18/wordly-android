@@ -85,9 +85,25 @@ export interface WordlyIconPlugin {
   setIcon(options: { iconId: AppIconId }): Promise<{ applied: boolean; iconId: AppIconId }>;
 }
 
+export interface WordlyGoogleAuthResult {
+  idToken?: string;
+  email?: string;
+  displayName?: string;
+  photoUrl?: string;
+  cancelled?: boolean;
+}
+
+export interface WordlyGoogleAuthPlugin {
+  signIn(options: { serverClientId: string }): Promise<WordlyGoogleAuthResult>;
+  signOut(): Promise<{ cleared: boolean }>;
+}
+
 export const WordlyWidget = registerPlugin<WordlyWidgetPlugin>("WordlyWidget");
 export const WordlySpeech = registerPlugin<WordlySpeechPlugin>("WordlySpeech");
 export const WordlyIcon = registerPlugin<WordlyIconPlugin>("WordlyIcon");
+export const WordlyGoogleAuth = registerPlugin<WordlyGoogleAuthPlugin>("WordlyGoogleAuth");
+export const GOOGLE_WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID?.trim() ?? "";
+export const isNativeGoogleAuthConfigured = () => Capacitor.isNativePlatform() && Boolean(GOOGLE_WEB_CLIENT_ID);
 export const isNativeWordly = () => Capacitor.isNativePlatform();
 
 export async function syncNativeSystemBars(isDark: boolean): Promise<void> {

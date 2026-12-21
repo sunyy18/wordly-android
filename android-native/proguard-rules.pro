@@ -23,6 +23,12 @@
 -keep class com.wordly.app.WordlyUpdaterPlugin { *; }
 -keep class com.wordly.app.WordlySpeechPlugin { *; }
 -keep class com.wordly.app.WordlyIconPlugin { *; }
+-keep class com.wordly.app.WordlyGoogleAuthPlugin { *; }
+
+# Keep AndroidX Credential Manager & Play Services Google Sign-In reflection providers for R8
+-keep class androidx.credentials.playservices.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keepnames class androidx.credentials.** { *; }
 
 # Keep Android WebView JavascriptInterface methods
 -keepclassmembers class * {

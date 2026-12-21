@@ -96,7 +96,6 @@ import { getDailyKnownWordIds, getDailyViewedWordIds } from "@/lib/daily-goal";
 import { getWordUsageDetails } from "@/lib/word-learning-details";
 import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
-import { OfflineGate } from "@/components/OfflineGate";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -118,6 +117,7 @@ import { auth, db, googleProvider } from "@/lib/firebase";
 import type { User } from "firebase/auth";
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   deleteUser,
   onAuthStateChanged,
   reauthenticateWithCredential,
@@ -131,7 +131,7 @@ import { addDaysToLocalKey, createNextReviewEntry, getAdaptiveDifficulty, getMas
 import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/lib/daily-learning";
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
-import { APP_ICON_PRESETS, isNativeWordly, notifyAppUpdateAvailable, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
+import { APP_ICON_PRESETS, GOOGLE_WEB_CLIENT_ID, isNativeGoogleAuthConfigured, isNativeWordly, notifyAppUpdateAvailable, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyGoogleAuth, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
 import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, inspectNativeAppUpdate, nativeUpdatesConfigured, type NativeUpdateCheckResult, type NativeUpdateInfo } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "6.29.0";
+const SETTINGS_VERSION = "7.0.1";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -662,6 +662,7 @@ function Index() {
   const [dailyGoalCompleteOpen, setDailyGoalCompleteOpen] = useState(false);
   const [networkNotice, setNetworkNotice] = useState<"connected" | "disconnected" | null>(null);
   const [isOnline, setIsOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine !== false));
+  const [reconnectTick, setReconnectTick] = useState(0);
   const [networkLeaving, setNetworkLeaving] = useState(false);
   const exploreSearchInputRef = useRef<HTMLInputElement | null>(null);
   const exploreCatSearchRef = useRef<HTMLInputElement | null>(null);
@@ -991,30 +992,39 @@ function Index() {
       }
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [app, onboarded, authUserId, accountDataLoaded, cloudHydrationComplete, cloudWriteEnabled]);
+  }, [app, onboarded, authUserId, accountDataLoaded, cloudHydrationComplete, cloudWriteEnabled, reconnectTick]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const showConnectionNotice = (online: boolean) => {
-      setIsOnline(online);
-      if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
-      setNetworkLeaving(false);
-      setNetworkNotice(online ? "connected" : "disconnected");
-      if (online) {
+    let wasOffline = window.navigator.onLine === false;
+    setIsOnline(!wasOffline);
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      setReconnectTick((n) => n + 1);
+      if (wasOffline) {
+        wasOffline = false;
+        if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
+        setNetworkLeaving(false);
+        setNetworkNotice("connected");
         networkTimer.current = window.setTimeout(() => {
           setNetworkLeaving(true);
           networkTimer.current = window.setTimeout(() => {
-            setNetworkNotice((current) => current === "connected" ? null : current);
+            setNetworkNotice(null);
             setNetworkLeaving(false);
             networkTimer.current = null;
-          }, 240);
-        }, 1700);
+          }, 220);
+        }, 1400);
       }
     };
-    setIsOnline(window.navigator.onLine !== false);
-    if (!window.navigator.onLine) showConnectionNotice(false);
-    const handleOnline = () => showConnectionNotice(true);
-    const handleOffline = () => showConnectionNotice(false);
+    const handleOffline = () => {
+      wasOffline = true;
+      setIsOnline(false);
+      // Stay 100% usable offline without trapping the user behind a permanent banner.
+      if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
+      setNetworkNotice(null);
+      setNetworkLeaving(false);
+    };
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {
@@ -1556,27 +1566,51 @@ function Index() {
   const giveHaptic = useCallback((style: "light" | "medium" | "success" | "selection" = "light") => { void performHaptic(app.preferences.haptics, style); }, [app.preferences.haptics]);
   const dayNumber = Math.floor(new Date(`${todayKey}T12:00:00`).getTime() / 86_400_000);
   const wordCatalogue = useMemo(() => mergeVocabularyWords(app.customWords ?? [], VOCABULARY, app.remoteWords ?? []).slice(0, 12000), [app.customWords, app.remoteWords]);
+  const wordCatalogueById = useMemo(() => new Map(wordCatalogue.map((word) => [word.id, word])), [wordCatalogue]);
+  const categoryWordCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const word of wordCatalogue) {
+      counts.set(word.category, (counts.get(word.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [wordCatalogue]);
   const feedWords = useMemo(() => {
     const priority = [...(app.learningFocus ?? []), ...(app.interests ?? [])].flatMap((item) => FOCUS_CATEGORY_MAP[item] ?? [item]);
-    const rank = (word: VocabularyWord) => {
-      const focusIndex = priority.indexOf(word.category);
-      const interestIndex = (app.interests ?? []).indexOf(word.category);
-      const levelScore = word.difficulty === app.level ? 8 : 0;
-      return (focusIndex < 0 ? 0 : 100 - focusIndex * 4) + (interestIndex < 0 ? 0 : 12 - interestIndex) + levelScore;
-    };
-    return [...wordCatalogue].sort((a, b) => rank(b) - rank(a) || a.word.localeCompare(b.word));
+    const focusRank = new Map<string, number>();
+    priority.forEach((cat, i) => { if (!focusRank.has(cat)) focusRank.set(cat, 100 - i * 4); });
+    const interestRank = new Map<string, number>();
+    (app.interests ?? []).forEach((cat, i) => { if (!interestRank.has(cat)) interestRank.set(cat, 12 - i); });
+    const scoreOf = (word: VocabularyWord) =>
+      (focusRank.get(word.category) ?? 0) + (interestRank.get(word.category) ?? 0) + (word.difficulty === app.level ? 8 : 0);
+    return [...wordCatalogue].sort((a, b) => {
+      const diff = scoreOf(b) - scoreOf(a);
+      if (diff !== 0) return diff;
+      return a.word < b.word ? -1 : a.word > b.word ? 1 : 0;
+    });
   }, [wordCatalogue, app.learningFocus, app.interests, app.level]);
   const dailyInterestCategories = useMemo(() => Array.from(new Set([
     ...(app.interests ?? []),
     ...(app.learningFocus ?? []).flatMap((focus) => FOCUS_CATEGORY_MAP[focus] ?? []),
     ...(app.wordNeeds ?? []).flatMap((need) => WORD_NEED_CATEGORY_MAP[need] ?? []),
   ])), [app.interests, app.learningFocus, app.wordNeeds]);
-  const allPreviouslyDiscoveredTerms = useMemo(() => Array.from(new Set([
-    ...(app.discoveredTerms ?? []),
-    ...wordCatalogue
-      .filter((word) => (app.discovered ?? []).includes(word.id))
-      .flatMap((word) => [word.word, ...(word.synonyms ?? [])]),
-  ].map((term) => term.toLowerCase().trim()).filter(Boolean))), [wordCatalogue, app.discovered, app.discoveredTerms]);
+  const allPreviouslyDiscoveredTerms = useMemo(() => {
+    const result = new Set<string>();
+    for (const term of app.discoveredTerms ?? []) {
+      const clean = term.toLowerCase().trim();
+      if (clean) result.add(clean);
+    }
+    for (const id of app.discovered ?? []) {
+      const word = wordCatalogueById.get(id);
+      if (!word) continue;
+      const w = word.word.toLowerCase().trim();
+      if (w) result.add(w);
+      for (const syn of word.synonyms ?? []) {
+        const s = syn.toLowerCase().trim();
+        if (s) result.add(s);
+      }
+    }
+    return Array.from(result);
+  }, [wordCatalogueById, app.discovered, app.discoveredTerms]);
   const dailySourceRequestKey = `${learnerProfileId}:${todayKey}:${dailyInterestCategories.join("|") || "Everyday English"}`;
   useEffect(() => {
     if (!ready || !onboarded || !learnerProfileId || typeof navigator !== "undefined" && !navigator.onLine) return;
@@ -1648,7 +1682,7 @@ function Index() {
     const pool = richPool.length ? richPool : basePool;
     // Step 2: Check persisted AppState pin for today
     if (app.wotdDateKey === todayKey && app.wotdWordId) {
-      const fromApp = wordCatalogue.find((word) => word.id === app.wotdWordId);
+      const fromApp = wordCatalogueById.get(app.wotdWordId);
       if (fromApp) {
         wotdPinRef.current = { key: pinScopeKey, word: fromApp };
         return fromApp;
@@ -1660,7 +1694,7 @@ function Index() {
         const rawPin = window.localStorage.getItem(getWotdPinKey(learnerProfileId, todayKey));
         if (rawPin) {
           const parsed = JSON.parse(rawPin) as { id?: string; word?: VocabularyWord };
-          const foundById = parsed.id ? wordCatalogue.find((w) => w.id === parsed.id) : undefined;
+          const foundById = parsed.id ? wordCatalogueById.get(parsed.id) : undefined;
           const pinned = foundById ?? (parsed.word && parsed.word.id && parsed.word.word ? parsed.word : undefined);
           if (pinned) {
             wotdPinRef.current = { key: pinScopeKey, word: pinned };
@@ -1803,7 +1837,13 @@ function Index() {
     if (!ready || !onboarded || !isNativeWordly()) return;
     const seen = new Set<string>();
     const combined: NotificationWord[] = [];
-    for (const word of [...reelWords, wordOfTheDay, ...wordCatalogue.filter((w) => !(app.discovered ?? []).includes(w.id))]) {
+    const discoveredNotifSet = new Set(app.discovered ?? []);
+    const notifCandidates: VocabularyWord[] = [...reelWords, wordOfTheDay];
+    for (const w of wordCatalogue) {
+      if (notifCandidates.length >= 160) break;
+      if (!discoveredNotifSet.has(w.id)) notifCandidates.push(w);
+    }
+    for (const word of notifCandidates) {
       if (!word || seen.has(word.id)) continue;
       seen.add(word.id);
       combined.push({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms });
@@ -1836,11 +1876,20 @@ function Index() {
   }, [ready, onboarded, app.notificationEnabled, app.notificationTime, app.notificationType, app.notificationFrequency, app.notificationShowMeaning, app.notificationWordsPerDay, app.notificationStreakReminder, app.notificationQuizReminder, learningStreak, reelWords, wordOfTheDay, wordCatalogue, app.discovered, learnerProfileId, todayKey]);
 
   const adaptiveDifficulty = useMemo(() => getAdaptiveDifficulty(app.recallStats ?? {}, app.level), [app.recallStats, app.level]);
-  const masteryCounts = useMemo(() => wordCatalogue.reduce((counts, word) => {
-    const level = getMasteryLevel(app.recallStats?.[word.id]);
-    counts[level] = (counts[level] ?? 0) + 1;
+  const masteryCounts = useMemo(() => {
+    const counts: Record<"New" | "Learning" | "Familiar" | "Mastered", number> = { New: wordCatalogue.length, Learning: 0, Familiar: 0, Mastered: 0 };
+    const stats = app.recallStats;
+    if (!stats) return counts;
+    for (const id of Object.keys(stats)) {
+      if (!wordCatalogueById.has(id)) continue;
+      const level = getMasteryLevel(stats[id]);
+      if (level !== "New") {
+        counts[level] += 1;
+        counts.New = Math.max(0, counts.New - 1);
+      }
+    }
     return counts;
-  }, { New: 0, Learning: 0, Familiar: 0, Mastered: 0 } as Record<"New" | "Learning" | "Familiar" | "Mastered", number>), [wordCatalogue, app.recallStats]);
+  }, [wordCatalogue.length, wordCatalogueById, app.recallStats]);
   const todaySeenIds = useMemo(() => getDailyViewedWordIds(app.dailyFeedLog ?? [], todayKey), [app.dailyFeedLog, todayKey]);
   const todaySeenIdSet = useMemo(() => new Set(todaySeenIds), [todaySeenIds]);
   const todaySeenWords = useMemo(() => wordCatalogue.filter((word) => todaySeenIdSet.has(word.id)), [wordCatalogue, todaySeenIdSet]);
@@ -1987,6 +2036,7 @@ function Index() {
     && (`${word.word} ${word.english} ${word.hindi}`.toLowerCase().includes(savedQuery.toLowerCase()))), [savedWords, savedFilter, savedQuery]);
   const filteredExplore = useMemo(() => {
     const query = exploreQuery.trim().toLowerCase();
+    if (tab !== "Explore" && !query && !exploreCategory && !exploreCustomOnly) return [] as VocabularyWord[];
     const searchSource = exploreCustomOnly ? (app.customWords ?? []) : query ? wordCatalogue : recentOnly ? dailyExploreWords : wordCatalogue;
     const matchesQuery = (word: VocabularyWord) => word.word.toLowerCase().includes(query) || word.english.toLowerCase().includes(query) || (word.hindi && word.hindi.toLowerCase().includes(query)) || word.category.toLowerCase().includes(query) || word.synonyms.some((s) => s.toLowerCase().includes(query));
     const localMatches = searchSource.filter((word) =>
@@ -1997,7 +2047,7 @@ function Index() {
     if (query) return candidates.sort((a, b) => getWordSearchScore(b, query) - getWordSearchScore(a, query));
     if (exploreCustomOnly) return candidates;
     return seededShuffle(candidates, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
-  }, [exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
+  }, [tab, exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
 
   useEffect(() => {
     setExploreVisibleLimit(50);
@@ -3481,20 +3531,20 @@ function Index() {
   // Keep notification deep-link & action handlers pointing to the latest state/functions.
   notifActionsRef.current = {
     onOpenWord: (wordId: string) => {
-      const found = wordCatalogue.find((w) => w.id === wordId);
+      const found = wordCatalogueById.get(wordId);
       if (found) {
         setTab("Home");
         showWord(found);
       }
     },
     onSaveWord: (wordId: string) => {
-      const found = wordCatalogue.find((w) => w.id === wordId);
+      const found = wordCatalogueById.get(wordId);
       if (found && !app.saved.includes(found.id)) {
         toggleSaved(found, true);
       }
     },
     onMarkKnown: (wordId: string) => {
-      const found = wordCatalogue.find((w) => w.id === wordId);
+      const found = wordCatalogueById.get(wordId);
       if (found && !app.learned.includes(found.id)) {
         recordLearned(found, true);
       }
@@ -4463,7 +4513,7 @@ function Index() {
                 const sep = entry.lastIndexOf("@");
                 const wordId = sep > 0 ? entry.slice(0, sep) : entry;
                 const dateLabel = sep > 0 ? entry.slice(sep + 1) : "";
-                const found = wordCatalogue.find((w) => w.id === wordId);
+                const found = wordCatalogueById.get(wordId);
                 return (
                   <button
                     key={`${entry}-${idxEntry}`}
@@ -4503,7 +4553,8 @@ function Index() {
   }
 
   function renderCollection() {
-    const collectionWords = wordCatalogue.filter((word) => (app.collections[collectionName] ?? []).includes(word.id));
+    const collectionWordSet = new Set(app.collections[collectionName] ?? []);
+    const collectionWords = wordCatalogue.filter((word) => collectionWordSet.has(word.id));
     return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">{collectionName}</h1></div><FolderHeart size={22} strokeWidth={1.8} className="text-primary" /></div><div className="worldly-collection-tools"><button className="worldly-text-button" onClick={() => { setCollectionDraft(collectionName); setModal("rename-collection"); }}>Rename collection</button><button className="worldly-text-button worldly-danger-text" onClick={() => setModal("delete-collection")}>Delete collection</button></div><p className="worldly-setting-note">{collectionWords.length} saved {collectionWords.length === 1 ? "word" : "words"} in this collection.</p>{collectionWords.length ? <div className="worldly-clean-word-list">{collectionWords.map((word) => renderWordRow(word, <button className="worldly-icon-button" aria-label={`Remove ${word.word} from ${collectionName}`} onClick={(event) => { event.stopPropagation(); setConfirmAction({ title: "Remove from collection?", message: `Remove “${word.word}” from ${collectionName}?`, confirmLabel: "Remove", onConfirm: () => { updateApp({ collections: { ...app.collections, [collectionName]: (app.collections[collectionName] ?? []).filter((id) => id !== word.id) } }); showToast(`Removed ${word.word}`, "info"); } }); }}><X size={18} strokeWidth={2} /></button>))}</div> : <div className="worldly-empty">This collection is empty. Open a word and add it here.</div>}<Button variant="outline" className="w-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><Plus size={19} className="mr-2" />Create another collection</Button></div>;
   }
 
@@ -4535,6 +4586,14 @@ function Index() {
       return;
     }
     if (hasGoogleProvider(user)) {
+      if (isNativeGoogleAuthConfigured()) {
+        const res = await WordlyGoogleAuth.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID });
+        if (res.cancelled) throw new Error("Verification was cancelled.");
+        if (res.idToken) {
+          await reauthenticateWithCredential(user, GoogleAuthProvider.credential(res.idToken));
+          return;
+        }
+      }
       await reauthenticateWithPopup(user, googleProvider);
       return;
     }
@@ -4637,6 +4696,9 @@ function Index() {
     try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ }
     try {
       await signOut(auth);
+      if (isNativeWordly()) {
+        void WordlyGoogleAuth.signOut().catch(() => undefined);
+      }
       showToast("Signed out", "success");
     } catch (error) {
       const m = error instanceof Error ? error.message : "Sign out failed.";
@@ -5113,7 +5175,13 @@ function Index() {
             notificationScheduleKey.current = "";
             const seen = new Set<string>();
             const candidates: NotificationWord[] = [];
-            for (const word of [...reelWords, wordOfTheDay, ...wordCatalogue.filter((w) => !(app.discovered ?? []).includes(w.id))]) {
+            const discoveredNotifSet = new Set(app.discovered ?? []);
+    const notifCandidates: VocabularyWord[] = [...reelWords, wordOfTheDay];
+    for (const w of wordCatalogue) {
+      if (notifCandidates.length >= 160) break;
+      if (!discoveredNotifSet.has(w.id)) notifCandidates.push(w);
+    }
+    for (const word of notifCandidates) {
               if (!word || seen.has(word.id)) continue;
               seen.add(word.id);
               candidates.push({ id: word.id, word: word.word, english: word.english, hindi: word.hindi, synonyms: word.synonyms });
@@ -5409,7 +5477,7 @@ function Index() {
           {VOCABULARY_CATEGORIES.map((category) => {
             const selected = offlineCategories.includes(category.name);
             const saved = (app.offlinePacks ?? []).includes(category.name);
-            const count = wordCatalogue.filter((word) => word.category === category.name).length;
+            const count = categoryWordCounts.get(category.name) ?? 0;
             return <button
               type="button"
               key={category.name}
@@ -5742,25 +5810,6 @@ function Index() {
   };
 
   if (!splashDone || !ready || !authReady || ((authUser || guestMode) && !accountDataLoaded)) return <SplashScreen />;
-
-  if (!isOnline) {
-    return (
-      <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"}>
-        <OfflineGate
-          onRetry={async () => {
-            const connected = typeof navigator === "undefined" ? true : navigator.onLine !== false;
-            if (!connected) {
-              setIsOnline(false);
-              return false;
-            }
-            setIsOnline(true);
-            setNetworkNotice("connected");
-            return true;
-          }}
-        />
-      </div>
-    );
-  }
 
   if (!authUser && !guestMode) return <div className="worldly-app worldly-auth-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"}>
     <AuthScreen

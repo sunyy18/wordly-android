@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   getRedirectResult,
   sendEmailVerification,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   updateProfile,
 } from "firebase/auth";
 import { auth, googleProvider, isFirebaseConfigured } from "@/lib/firebase";
+import { GOOGLE_WEB_CLIENT_ID, WordlyGoogleAuth, isNativeGoogleAuthConfigured } from "@/lib/native-engagement";
 
 type AuthMode = "signin" | "signup";
 
@@ -202,6 +205,30 @@ export function AuthScreen({
     }
     setBusyAction("google");
     try {
+      // On Android, show the native system Google account picker listing every Gmail account on the phone.
+      if (isNativeGoogleAuthConfigured()) {
+        try {
+          const nativeResult = await WordlyGoogleAuth.signIn({ serverClientId: GOOGLE_WEB_CLIENT_ID });
+          if (nativeResult.cancelled) {
+            return;
+          }
+          if (nativeResult.idToken) {
+            const credential = GoogleAuthProvider.credential(nativeResult.idToken);
+            await signInWithCredential(auth, credential);
+            reportSuccess("Signed in with Google.");
+            return;
+          }
+        } catch (nativeErr) {
+          const nativeCode = nativeErr && typeof nativeErr === "object" && "code" in nativeErr
+            ? String((nativeErr as { code?: unknown }).code ?? "")
+            : "";
+          if (nativeCode === "CANCELLED") {
+            return;
+          }
+          // Fall back gracefully to in-app sign-in if the device lacks Play Services or Firebase SHA-1 isn't linked yet.
+        }
+      }
+
       await signInWithPopup(auth, googleProvider);
       reportSuccess("Signed in with Google.");
     } catch (caught) {

@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "6.29.0",
-  "versionCode": 6029000,
+  "versionName": "7.0.1",
+  "versionCode": 7000001,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 6.29.0 is ready.",
+  "releaseNotes": "Version 7.0.1 \u2014 native Google account picker.",
   "changes": [
-    "Faster and smoother scrolling, tab switching, and sheet animations",
-    "Smarter chat replies that understand your message in simple words",
-    "4 new app icons: Snow White, Sunset, Ocean, and Rose Pink"
+    "Native Android Gmail account picker for one-tap Google login",
+    "Shows all Gmail accounts already signed in on your phone"
   ]
 }

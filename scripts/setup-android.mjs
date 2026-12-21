@@ -63,6 +63,7 @@ addPermission("android.permission.POST_NOTIFICATIONS");
 addPermission("android.permission.REQUEST_INSTALL_PACKAGES");
 addPermission("android.permission.RECEIVE_BOOT_COMPLETED");
 addPermission("android.permission.RECORD_AUDIO");
+addPermission("android.permission.ACCESS_NETWORK_STATE");
 
 // Android 11+ package visibility queries so native TextToSpeech & SpeechRecognizer engines are discoverable.
 const speechQueries = [
@@ -119,6 +120,16 @@ manifest = manifest.replace(/<application\b([^>]*)>/, (full, attrs) => {
     next = next.replace(/android:label\s*=\s*["'][^"']*["']/, 'android:label="@string/app_name"');
   } else {
     next += ' android:label="@string/app_name"';
+  }
+  for (const [attr, val] of [
+    ["hardwareAccelerated", "true"],
+    ["largeHeap", "true"],
+  ]) {
+    if (new RegExp(`android:${attr}\\s*=`).test(next)) {
+      next = next.replace(new RegExp(`android:${attr}\\s*=\\s*["'][^"']*["']`), `android:${attr}="${val}"`);
+    } else {
+      next += ` android:${attr}="${val}"`;
+    }
   }
   return `<application${next}>`;
 });
@@ -239,6 +250,18 @@ if (await exists(gradlePath)) {
   let gradle = await readFile(gradlePath, "utf8");
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
   gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "${versionName}"`);
+
+  // Add AndroidX Credential Manager & Google Identity libraries for native Android Gmail account picker.
+  const googleAuthDeps = [
+    'implementation "androidx.credentials:credentials:1.3.0"',
+    'implementation "androidx.credentials:credentials-play-services-auth:1.3.0"',
+    'implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"',
+  ];
+  for (const dep of googleAuthDeps) {
+    if (!gradle.includes(dep)) {
+      gradle = gradle.replace(/dependencies\s*\{/, (opening) => `${opening}\n    ${dep}`);
+    }
+  }
 
   // Enable Android R8 full code shrinking, obfuscation, and resource shrinking for release builds
   // using proguard-android-optimize.txt (Google Play DEX optimization compliant).

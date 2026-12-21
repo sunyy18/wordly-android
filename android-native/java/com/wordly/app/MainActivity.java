@@ -22,6 +22,7 @@ import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -54,6 +55,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WordlyUpdaterPlugin.class);
         registerPlugin(WordlySpeechPlugin.class);
         registerPlugin(WordlyIconPlugin.class);
+        registerPlugin(WordlyGoogleAuthPlugin.class);
         super.onCreate(savedInstanceState);
 
         int brandPurple = Color.parseColor("#090909");
@@ -131,6 +133,11 @@ public class MainActivity extends BridgeActivity {
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setGeolocationEnabled(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            mainWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
         mainWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         mainWebView.setVerticalScrollBarEnabled(false);
         mainWebView.setHorizontalScrollBarEnabled(false);
@@ -152,6 +159,15 @@ public class MainActivity extends BridgeActivity {
                     return true;
                 }
                 return super.shouldOverrideUrlLoading(view, request);
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != null) {
+                    view.post(view::reload);
+                    return true;
+                }
+                return super.onRenderProcessGone(view, detail);
             }
         });
 

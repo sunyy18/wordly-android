@@ -5954,3 +5954,76 @@ button, a, [role="button"], [role="tab"] {
 html.dark .worldly-app-icon-img {
   border-color: rgb(255 255 255 / 16%);
 }
+/* ==========================================================================
+   24. v7.0.0: STANDALONE ANDROID STABILITY, ZERO BROKEN LINES & 120HZ POLISH
+   ========================================================================== */
+
+/* Prevent accidental horizontal page drift or clipped edges on narrow Android screens */
+html,
+body,
+.worldly-app,
+.worldly-shell {
+  overflow-x: clip;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.worldly-section {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* Keep badges, pills, counters & button labels crisp on a single line (no broken lines!) */
+.worldly-tag,
+.worldly-home-streak,
+.worldly-inline-slow,
+.worldly-compare-vs-pill,
+.worldly-history-score-pill,
+.worldly-history-date,
+.worldly-reply-mini-badge,
+.worldly-bot-back-pill,
+.worldly-bot-end-btn,
+.worldly-voice-test-btn,
+.worldly-compare-popular-pill,
+.worldly-rhythm-pct {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Clean wrapping for long vocabulary words, meanings, and examples with zero awkward breaks */
+.worldly-word,
+.worldly-meaning,
+.worldly-meaning-hi,
+.worldly-editorial-quote,
+.worldly-compare-meaning,
+.worldly-compare-ex,
+.worldly-bot-bubble p,
+.worldly-quiz-option-text,
+.worldly-mastery-word-card p {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Prevent flex row overflow on long titles/subtitles across Settings, Explore, Profile & Modals */
+.worldly-grouped-row-copy,
+.worldly-setting-row-copy,
+.worldly-compare-browse-copy,
+.worldly-profile-hero-copy,
+.worldly-history-log-copy,
+.worldly-conversation-scenario-copy,
+.worldly-custom-accordion-head > span {
+  min-width: 0;
+}
+.worldly-custom-accordion-head > span strong,
+.worldly-custom-accordion-head > span small,
+.worldly-grouped-row-copy strong,
+.worldly-grouped-row-copy small,
+.worldly-setting-row-copy strong,
+.worldly-setting-row-copy small {
+  overflow-wrap: break-word;
+}
+
+/* Crisp variable-font rendering without fake synthetic bolding */
+body {
+  font-synthesis-weight: none;
+  text-rendering: optimizeSpeed;
+}
