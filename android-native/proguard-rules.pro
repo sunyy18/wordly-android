@@ -21,6 +21,7 @@
 -keep class com.wordly.app.WordlyWidgetPlugin { *; }
 -keep class com.wordly.app.WordlyWidgetProvider { *; }
 -keep class com.wordly.app.WordlyUpdaterPlugin { *; }
+-keep class com.wordly.app.WordlyUpdateCheckReceiver { *; }
 -keep class com.wordly.app.WordlySpeechPlugin { *; }
 -keep class com.wordly.app.WordlyIconPlugin { *; }
 -keep class com.wordly.app.WordlyGoogleAuthPlugin { *; }

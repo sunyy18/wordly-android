@@ -104,6 +104,20 @@ if (!manifest.includes(widgetReceiver)) {
 `;
   manifest = manifest.replace("</application>", `${receiver}    </application>`);
 }
+const updateReceiverName = 'android:name="com.wordly.app.WordlyUpdateCheckReceiver"';
+if (!manifest.includes(updateReceiverName)) {
+  const updateReceiver = `
+        <receiver
+            android:name="com.wordly.app.WordlyUpdateCheckReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.wordly.app.ACTION_CHECK_APP_UPDATE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+`;
+  manifest = manifest.replace("</application>", `${updateReceiver}    </application>`);
+}
 
 // Use the actual Wordly launcher artwork rather than Capacitor's starter icon.
 manifest = manifest.replace(/<application\b([^>]*)>/, (full, attrs) => {
@@ -124,6 +138,9 @@ manifest = manifest.replace(/<application\b([^>]*)>/, (full, attrs) => {
   for (const [attr, val] of [
     ["hardwareAccelerated", "true"],
     ["largeHeap", "true"],
+    ["allowBackup", "false"],
+    ["usesCleartextTraffic", "false"],
+    ["networkSecurityConfig", "@xml/network_security_config"],
   ]) {
     if (new RegExp(`android:${attr}\\s*=`).test(next)) {
       next = next.replace(new RegExp(`android:${attr}\\s*=\\s*["'][^"']*["']`), `android:${attr}="${val}"`);
@@ -278,7 +295,7 @@ if (await exists(gradlePath)) {
   // Local setup remains usable without exposing or inventing a signing key.
   const hasReleaseKeystore = Boolean(process.env.WORDLY_UPLOAD_KEYSTORE);
   if (hasReleaseKeystore && !gradle.includes("WORDLY_UPLOAD_KEYSTORE")) {
-    const signingBlock = `\n    signingConfigs {\n        release {\n            storeFile file(System.getenv("WORDLY_UPLOAD_KEYSTORE") ?: "wordly-release.jks")\n            storePassword System.getenv("WORDLY_UPLOAD_STORE_PASSWORD") ?: ""\n            keyAlias System.getenv("WORDLY_UPLOAD_KEY_ALIAS") ?: ""\n            keyPassword System.getenv("WORDLY_UPLOAD_KEY_PASSWORD") ?: ""\n        }\n    }\n`;
+    const signingBlock = `\n    signingConfigs {\n        release {\n            storeFile file(System.getenv("WORDLY_UPLOAD_KEYSTORE") ?: "wordly-release.jks")\n            storePassword System.getenv("WORDLY_UPLOAD_STORE_PASSWORD") ?: ""\n            keyAlias System.getenv("WORDLY_UPLOAD_KEY_ALIAS") ?: ""\n            keyPassword System.getenv("WORDLY_UPLOAD_KEY_PASSWORD") ?: ""\n            enableV1Signing true\n            enableV2Signing true\n            enableV3Signing true\n        }\n    }\n`;
     gradle = gradle.replace(/android\s*\{/, (opening) => `${opening}${signingBlock}`);
   }
   if (hasReleaseKeystore && !/signingConfig\s+signingConfigs\.release/.test(gradle)) {

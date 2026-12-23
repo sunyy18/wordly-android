@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
@@ -142,6 +142,100 @@ const DEFAULT_BOT_CONFIG: BotConfig = {
 
 const ROLE_CATEGORIES: readonly BotRoleCategory[] = ["Family & Friends", "Professions"];
 
+// Isolated memoized chat composer so typing NEVER re-renders the message list (zero lag!).
+const ChatComposer = memo(function ChatComposer({
+  placeholder,
+  disabled,
+  onSend,
+}: {
+  placeholder: string;
+  disabled: boolean;
+  onSend: (text: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+
+  const submit = () => {
+    const clean = draft.trim();
+    if (!clean || disabled) return;
+    setDraft("");
+    onSend(clean);
+  };
+
+  return (
+    <div className="worldly-bot-composer" role="group" aria-label="Message composer">
+      <AutoGrowTextarea
+        minRows={1}
+        maxHeight={120}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        placeholder={placeholder}
+        maxLength={320}
+        enterKeyHint="send"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            submit();
+          }
+        }}
+      />
+      <button
+        type="button"
+        className="worldly-bot-send-btn"
+        disabled={!draft.trim() || disabled}
+        aria-label="Send reply"
+        onPointerDown={(event) => event.preventDefault()}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          submit();
+        }}
+      >
+        <Send size={17} />
+      </button>
+    </div>
+  );
+});
+
+const ChatThread = memo(function ChatThread({
+  messages,
+  botTyping,
+}: {
+  messages: ChatMessage[];
+  botTyping: boolean;
+}) {
+  return (
+    <>
+      {messages.map((msg) => (
+        <div key={msg.id} className={`worldly-bot-msg-group is-${msg.sender}`}>
+          <div className={`worldly-bot-bubble is-${msg.sender}`}>
+            <p>{msg.text}</p>
+          </div>
+          {msg.sender === "user" && msg.feedback && (
+            <div className={`worldly-reply-mini-box is-${msg.feedback.rating === "Great" ? "great" : msg.feedback.rating === "Good" ? "good" : "tip"}`}>
+              <span className="worldly-reply-mini-badge">{msg.feedback.rating}</span>
+              <div className="worldly-reply-mini-copy">
+                <span>{msg.feedback.note}</span>
+                {msg.feedback.suggestion && <small>{msg.feedback.suggestion}</small>}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      {botTyping && (
+        <div className="worldly-bot-msg-group is-bot">
+          <div className="worldly-bot-bubble is-bot is-typing">
+            <span className="worldly-btn-pulse-loader is-muted" aria-label="Typing">
+              <span /><span /><span />
+            </span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+});
+
 export function ConversationPractice({
   words,
   dailySeed,
@@ -174,7 +268,6 @@ export function ConversationPractice({
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [activeStartedAt, setActiveStartedAt] = useState<string>("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatDraft, setChatDraft] = useState("");
   const [botTyping, setBotTyping] = useState(false);
   const [chatHistory, setChatHistory] = useState<SavedChatSession[]>(readChatHistory);
   const [pendingDeleteChat, setPendingDeleteChat] = useState<SavedChatSession | null>(null);
@@ -183,6 +276,10 @@ export function ConversationPractice({
   const botTimerRef = useRef<number | null>(null);
   const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
   chatMessagesRef.current = chatMessages;
+  const botConfigRef = useRef<BotConfig>(botConfig);
+  botConfigRef.current = botConfig;
+  const activeSessionRef = useRef<{ id: string | null; startedAt: string }>({ id: activeSessionId, startedAt: activeStartedAt });
+  activeSessionRef.current = { id: activeSessionId, startedAt: activeStartedAt };
   const [chatFrameStyle, setChatFrameStyle] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => () => {
@@ -270,7 +367,7 @@ export function ConversationPractice({
     setProgress(nextProgress); saveProgress(nextProgress); setScenarioId(null); setFeedback(null);
   };
 
-  const persistSession = (sessionId: string, cfg: BotConfig, msgs: ChatMessage[], started: string) => {
+  const persistSession = useCallback((sessionId: string, cfg: BotConfig, msgs: ChatMessage[], started: string) => {
     const userMsgs = msgs.filter((m) => m.sender === "user");
     if (userMsgs.length === 0) return;
     const record: SavedChatSession = {
@@ -287,7 +384,7 @@ export function ConversationPractice({
       saveChatHistory(next);
       return next;
     });
-  };
+  }, []);
 
   const startNewBotChat = () => {
     const id = makeChatId();
@@ -302,16 +399,20 @@ export function ConversationPractice({
     setActiveSessionId(id);
     setActiveStartedAt(now);
     setChatMessages([firstMsg]);
-    setChatDraft("");
     setBotTyping(false);
     setBotView("chat");
   };
 
-  const sendBotMessage = () => {
-    const text = chatDraft.trim();
-    if (!text || botTyping || !activeSessionId) return;
+  const sendBotMessage = useCallback((text: string) => {
+    const { id: sessionId, startedAt } = activeSessionRef.current;
+    if (!text || !sessionId) return;
+    const prior = chatMessagesRef.current;
+    let lastBotText = "";
+    for (let i = prior.length - 1; i >= 0; i -= 1) {
+      if (prior[i]?.sender === "bot") { lastBotText = prior[i]!.text; break; }
+    }
     const now = new Date().toISOString();
-    const fb = evaluateUserChatReply(text);
+    const fb = evaluateUserChatReply(text, lastBotText);
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       sender: "user",
@@ -319,16 +420,16 @@ export function ConversationPractice({
       timestamp: now,
       feedback: fb,
     };
-    const nextWithUser = [...chatMessagesRef.current, userMsg];
+    const nextWithUser = [...prior, userMsg];
     chatMessagesRef.current = nextWithUser;
     setChatMessages(nextWithUser);
-    setChatDraft("");
     setBotTyping(true);
 
     const userTurnCount = nextWithUser.filter((m) => m.sender === "user").length;
+    const cfg = botConfigRef.current;
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
     botTimerRef.current = window.setTimeout(() => {
-      const botText = generateBotReply(text, botConfig, nextWithUser);
+      const botText = generateBotReply(text, cfg, nextWithUser);
       const botMsg: ChatMessage = {
         id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         sender: "bot",
@@ -339,13 +440,13 @@ export function ConversationPractice({
       chatMessagesRef.current = updated;
       setChatMessages(updated);
       setBotTyping(false);
-      persistSession(activeSessionId, botConfig, updated, activeStartedAt);
+      persistSession(sessionId, cfg, updated, startedAt);
       if (userTurnCount === 3) {
-        onEarnXp?.(`botchat:${activeSessionId}`, 15);
+        onEarnXp?.(`botchat:${sessionId}`, 15);
       }
       botTimerRef.current = null;
-    }, 360);
-  };
+    }, 320);
+  }, [onEarnXp, persistSession]);
 
   const endBotChat = () => {
     if (botTimerRef.current !== null) {
@@ -368,7 +469,6 @@ export function ConversationPractice({
     setActiveStartedAt(session.startedAt);
     chatMessagesRef.current = session.messages;
     setChatMessages(session.messages);
-    setChatDraft("");
     setBotTyping(false);
     setBotView("chat");
   };
@@ -477,67 +577,15 @@ export function ConversationPractice({
         </header>
 
         <div className="worldly-bot-thread" ref={chatThreadRef} aria-live="polite">
-          {chatMessages.map((msg) => (
-            <div key={msg.id} className={`worldly-bot-msg-group is-${msg.sender}`}>
-              <div className={`worldly-bot-bubble is-${msg.sender}`}>
-                <p>{msg.text}</p>
-              </div>
-              {msg.sender === "user" && msg.feedback && (
-                <div className={`worldly-reply-mini-box is-${msg.feedback.rating === "Great" ? "great" : msg.feedback.rating === "Good" ? "good" : "tip"}`}>
-                  <span className="worldly-reply-mini-badge">{msg.feedback.rating}</span>
-                  <div className="worldly-reply-mini-copy">
-                    <span>{msg.feedback.note}</span>
-                    {msg.feedback.suggestion && <small>{msg.feedback.suggestion}</small>}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-          {botTyping && (
-            <div className="worldly-bot-msg-group is-bot">
-              <div className="worldly-bot-bubble is-bot is-typing">
-                <span className="worldly-btn-pulse-loader is-muted" aria-label="Typing">
-                  <span /><span /><span />
-                </span>
-              </div>
-            </div>
-          )}
+          <ChatThread messages={chatMessages} botTyping={botTyping} />
           <div ref={chatEndRef} />
         </div>
 
-        <div className="worldly-bot-composer" role="group" aria-label="Message composer">
-          <AutoGrowTextarea
-            minRows={1}
-            maxHeight={120}
-            value={chatDraft}
-            onChange={(event) => setChatDraft(event.target.value)}
-            placeholder={`Reply to ${botConfig.relation.toLowerCase()}…`}
-            maxLength={320}
-            enterKeyHint="send"
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                event.stopPropagation();
-                sendBotMessage();
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="worldly-bot-send-btn"
-            disabled={!chatDraft.trim() || botTyping}
-            aria-label="Send reply"
-            onPointerDown={(event) => event.preventDefault()}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              sendBotMessage();
-            }}
-          >
-            <Send size={17} />
-          </button>
-        </div>
+        <ChatComposer
+          placeholder={`Reply to ${botConfig.relation.toLowerCase()}…`}
+          disabled={botTyping}
+          onSend={sendBotMessage}
+        />
       </div>
     );
   }
@@ -670,7 +718,18 @@ export function ConversationPractice({
                         setBotConfig((prev) => ({
                           ...prev,
                           relation: rel,
-                          place: rel === "Doctor" ? "Clinic" : rel === "Teacher" ? "College" : rel === "Boss" || rel === "Interviewer" ? "Office" : rel === "Chef" ? "Restaurant" : rel === "Shopkeeper" ? "Market" : prev.place,
+                          place:
+                            rel === "Doctor" ? "Clinic"
+                            : rel === "Teacher" ? "College"
+                            : rel === "Boss" || rel === "Interviewer" ? "Office"
+                            : rel === "Chef" ? "Restaurant"
+                            : rel === "Shopkeeper" ? "Market"
+                            : prev.place,
+                          situation:
+                            rel === "Doctor" ? "Health checkup"
+                            : rel === "Teacher" ? "Study help"
+                            : rel === "Interviewer" ? "Job interview"
+                            : prev.situation,
                         }));
                       }}
                     >

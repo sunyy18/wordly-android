@@ -154,133 +154,176 @@ export function makeBotGreeting(config: BotConfig): string {
   const { relation, nature, situation, customNote } = config;
   const place = config.place ?? "Home";
   const note = customNote.trim();
+  const atPlace = place === "Phone Call" ? "on the call" : `at ${place.toLowerCase()}`;
+
+  if (note && (relation === "Doctor" || situation === "Health checkup")) {
+    return `Please sit down and relax. I read your note about ${note.toLowerCase()} — tell me how it feels right now.`;
+  }
+  if (note && (relation === "Teacher" || situation === "Study help")) {
+    return `Good to see you! Let's sort out ${note.toLowerCase()} step by step. Tell me where you got stuck.`;
+  }
+  if (note && (relation === "Interviewer" || situation === "Job interview")) {
+    return `Welcome! Glad you came in for ${note.toLowerCase()}. Start by telling me a little about yourself.`;
+  }
+  if (note) {
+    return `Hey! Glad we met ${atPlace}. Tell me what's going on with ${note.toLowerCase()}.`;
+  }
 
   if (relation === "Doctor" || situation === "Health checkup") {
-    return note
-      ? `Hello, please sit down. I heard you came in about ${note.toLowerCase()}. How do you feel right now?`
-      : `Hello, please sit down and relax. What brings you here today?`;
+    return `Hello, please have a seat. Tell me what's been bothering you lately.`;
   }
   if (relation === "Teacher" || situation === "Study help") {
-    return note
-      ? `Hi! Let's look at ${note} together. Which part feels hard right now?`
-      : `Hi! Good to see you. Which subject or topic do you need help with today?`;
+    return `Hi! Pull up a chair. Which topic feels tricky today?`;
   }
   if (relation === "Interviewer" || situation === "Job interview") {
     return nature === "Strict & Honest"
-      ? `Thanks for coming. Tell me about yourself and one thing you made recently.`
-      : `Welcome! Nice to meet you. Tell me a little about yourself first.`;
+      ? `Thanks for coming on time. Give me a quick intro about yourself and your best work.`
+      : `Welcome! Take a breath and get comfortable. Tell me a little about yourself.`;
   }
   if (relation === "Boss") {
     return nature === "Strict & Honest"
-      ? `Hey, quick check. How is your work going today?`
-      : `Hey! Good to catch up. How is your work going this week?`;
+      ? `Hey, let's do a quick sync. Where are we on today's task?`
+      : `Hey! Glad we caught up ${atPlace}. How is your week shaping up?`;
   }
   if (relation === "Software Dev") {
-    return `Hey! Taking a short break from coding. What are you working on today?`;
+    return `Hey! Just pushed a fix and grabbed a break. What are you working on today?`;
   }
   if (relation === "Fitness Coach") {
-    return `Hey! Good to see you. How did you sleep last night?`;
+    return `Good to see you! Shake off the tiredness — how's your energy feeling today?`;
   }
   if (relation === "Chef") {
-    return `Welcome in! Are you hungry for something spicy, sweet, or light today?`;
+    return `Welcome in! Everything's hot and fresh today. Tell me what you're craving.`;
   }
   if (relation === "Shopkeeper") {
-    return `Hello! Welcome to the shop. What are you looking to buy today?`;
+    return `Hello, welcome! Take your time looking around — tell me what you need today.`;
   }
   if (relation === "Travel Guide") {
-    return `Hey! Ready to look around? Do you like quiet views, good food, or busy streets?`;
+    return `Hey! Great weather to explore today. Tell me if you prefer calm spots, local food, or famous landmarks.`;
   }
   if (situation === "Saying sorry") {
     if (relation === "Girlfriend" || relation === "Boyfriend") {
-      return `Hey… I was a bit hurt earlier. Tell me what you wanted to say.`;
+      return nature === "Strict & Honest"
+        ? `Hey. I was genuinely hurt earlier, so just be honest with me.`
+        : `Hey… I'm glad you came to talk. I was a bit upset earlier.`;
     }
-    return `Hey, I'm listening. Tell me honestly what happened.`;
+    return `Hey, I'm here and listening. Tell me straight what happened.`;
   }
   if (situation === "Sharing good news") {
-    return `You look really happy today! Tell me the good news!`;
+    return `You've got a huge smile today — spill the good news already!`;
   }
   if (situation === "Planning a trip") {
-    return `Let's plan this trip! Do you want hills, a beach, or a new city?`;
+    return nature === "Funny & Chill"
+      ? `Alright, bags are mentally packed! Tell me where we're going.`
+      : `Nice that we're finally planning this trip. Tell me what kind of place you're picturing.`;
   }
   if (situation === "First meeting") {
     return place === "Café"
-      ? `Hi! Nice to finally meet you. What would you like to drink?`
-      : `Hi! Nice to meet you here. How is your day going?`;
+      ? `Hi! Nice to finally meet you. I just grabbed a table here — grab whatever you feel like drinking.`
+      : `Hi! Really nice meeting you ${atPlace}. Glad we both made it.`;
   }
   if (situation === "Late-night talk") {
-    return `It's so quiet tonight. What are you thinking about?`;
+    return `Everything gets so quiet after midnight. Tell me what's still on your mind.`;
   }
   if (relation === "Father") {
     return nature === "Strict & Honest"
-      ? `Hey, how was your day? Did you finish your work today?`
-      : `Hey beta, how was your day? Did you eat properly?`;
+      ? `Hey, sit down for a minute. Tell me how your day went.`
+      : `Hey beta, good to talk! Hope you had a good day and ate on time.`;
   }
   if (relation === "Mother") {
-    return `Hey! I was just thinking about you. Did you eat properly today?`;
+    return `Hey! I was just thinking about you. Tell me how your day went — and whether you ate properly.`;
   }
   if (relation === "Brother / Sister") {
-    return `Hey! What's up? Tell me what happened today.`;
+    return `Yo! Finally off your phone? Tell me what happened today.`;
   }
   if (relation === "Girlfriend" || relation === "Boyfriend") {
     return nature === "Sweet & Caring"
-      ? `Hey you, I missed talking to you. How was your day?`
-      : `Hey! Finally free to talk. How was your day?`;
+      ? `Hey you, missed talking to you today. Tell me everything about your day.`
+      : `Hey! Finally free to chill and talk. How was today?`;
   }
   if (relation === "Best Friend") {
     return nature === "Funny & Chill"
-      ? `Hey! How was today — good or super tiring?`
-      : `Hey! Good to talk. How is your day going?`;
+      ? `Bro! Survived today or barely alive? Tell me what went down.`
+      : `Hey! Good to catch up ${atPlace}. How's everything going?`;
   }
-  return `Hey! Good to talk with you. What's on your mind today?`;
+  return `Hey! Good to talk with you ${atPlace}. What's been going on?`;
 }
 
-export function evaluateUserChatReply(text: string): ReplyFeedback {
+// --- Accurate, Honest, Non-Nagging Reply Evaluator ---
+export function evaluateUserChatReply(text: string, lastBotText = ""): ReplyFeedback {
   const trimmed = text.trim();
   const words = trimmed.split(/\s+/).filter(Boolean);
   const lower = trimmed.toLowerCase();
 
+  // Check real common English grammar slips first
+  const grammarFixes: Array<[RegExp, string]> = [
+    [/\bi\s+(is|are)\b/i, "Use “I am” instead of “I is / I are”."],
+    [/\b(he|she|it)\s+(don't|dont|do not|have)\b/i, "Use “doesn't” or “has” with he/she/it."],
+    [/\bdidn't\s+(went|did|saw|ate|came|told|bought|took|got|slept)\b/i, "Use the base verb after “didn't” (like “didn't go” or “didn't see”)."],
+    [/\bmore\s+(better|easier|faster|harder|worse)\b/i, "Drop “more” — just say “much better / easier / faster”."],
+    [/\bi\s+am\s+agree\b/i, "Say simply “I agree” (no “am” needed)."],
+    [/\bcan\s+able\s+to\b/i, "Use either “can” or “am able to”, not both together."],
+    [/\bdiscuss\s+about\b/i, "Say “discuss it” directly without “about”."],
+    [/\brevert\s+back\b|\breturn\s+back\b|\breply\s+back\b/i, "Drop “back” — “reply” or “return” already includes it."],
+    [/\bvery\s+much\s+(good|nice|happy|tired|sad)\b/i, "Say “really good” or “very happy” instead of “very much”."],
+    [/\byesterday\s+i\s+(go|come|eat|see|meet|buy)\b/i, "Use past tense for yesterday (went, came, ate, saw, met)."],
+  ];
+
+  for (const [pattern, tip] of grammarFixes) {
+    if (pattern.test(lower)) {
+      return {
+        rating: "Can improve",
+        note: "Clear meaning, quick grammar fix:",
+        suggestion: tip,
+      };
+    }
+  }
+
+  // Context-aware check: short yes/no/time answers ARE totally natural when the bot asked a direct question!
+  const botAskedQuestion = lastBotText.includes("?");
+  const isNaturalShortAnswer =
+    words.length <= 2 &&
+    botAskedQuestion &&
+    /^(yes|yeah|yep|no|nope|nah|maybe|sure|fine|good|great|spicy|sweet|light|coffee|tea|chai|home|hills|beach|morning|evening|yesterday|today)\b/i.test(lower);
+
+  if (isNaturalShortAnswer) {
+    return {
+      rating: "Good",
+      note: "Natural quick answer.",
+    };
+  }
+
   if (words.length <= 2) {
     return {
       rating: "Can improve",
-      note: "Very short reply — try writing a full line.",
-      suggestion: `Add a few more words after “${trimmed}”.`,
+      note: "A bit short — try replying in a full sentence.",
+      suggestion: `Add a quick detail after “${trimmed}” so it sounds more complete.`,
     };
   }
-  if (/\bi\s+(is|are)\b/i.test(lower)) {
-    return {
-      rating: "Can improve",
-      note: "Clear meaning, small fix.",
-      suggestion: "Say “I am” instead of “I is” or “I are”.",
-    };
-  }
-  if (/\bdidn't\s+(went|did|saw|ate|came|told)\b/i.test(lower)) {
-    return {
-      rating: "Can improve",
-      note: "Clear idea, small verb fix.",
-      suggestion: "Use the simple verb after “didn't” (like “didn't go” or “didn't eat”).",
-    };
-  }
-  if (/\bmore\s+better\b/i.test(lower)) {
-    return {
-      rating: "Can improve",
-      note: "Easy to understand, cleaner way to say it.",
-      suggestion: "Just say “much better” instead of “more better”.",
-    };
-  }
-  if (words.length >= 6 && (trimmed.includes("?") || /\b(because|actually|really|think|feel|want|hope|glad|sorry|tired|happy|need|like)\b/i.test(lower))) {
+
+  const hasConnector = /\b(because|so|but|although|when|while|after|before|actually|honestly|probably|maybe|since|though|really|feel|think|want|need|plan|hope)\b/i.test(lower);
+  const startsUpper = /^[A-Z]/.test(trimmed);
+
+  if (words.length >= 6 && hasConnector) {
     return {
       rating: "Great",
-      note: trimmed.includes("?") ? "Very natural reply and a good question." : "Clear, simple, and natural English.",
+      note: "Smooth, natural sentence with clear context.",
     };
   }
+
+  if (words.length >= 4) {
+    return {
+      rating: "Great",
+      note: startsUpper ? "Clear and natural reply." : "Clear, natural everyday English.",
+    };
+  }
+
   return {
     rating: "Good",
-    note: "Clear and easy to understand.",
-    suggestion: trimmed.includes("?") ? undefined : "Tip: Ask a short question back to keep the chat going.",
+    note: "Simple and easy to understand.",
   };
 }
 
-// --- Helpers for accurate, simple, context-aware replies ---
+// --- Natural Real-World Reply Generator (No Stupid Repeated Questions!) ---
 const IGNORE_WORDS = new Set([
   "i", "me", "my", "mine", "myself", "you", "your", "yours", "we", "our", "us", "they", "them", "their",
   "he", "him", "his", "she", "her", "it", "its", "this", "that", "these", "those", "am", "is", "are",
@@ -294,498 +337,524 @@ const IGNORE_WORDS = new Set([
   "im", "ive", "id", "thats", "whats", "lot", "bit", "little", "thing", "things", "something", "nothing",
   "actually", "honestly", "maybe", "always", "never", "still", "already", "please", "thanks", "thank",
   "hey", "hi", "hello", "bro", "dude", "sir", "mam", "maam", "time", "day", "night", "well", "better",
+  "very", "much", "quite", "pretty", "kind", "sort", "tried", "trying", "went", "came", "made", "took",
 ]);
 
-function pickFresh(candidates: string[], used: Set<string>, seed: number): string {
-  const fresh = candidates.filter((c) => !used.has(c.trim().toLowerCase()));
-  const pool = fresh.length ? fresh : candidates;
-  return pool[Math.abs(seed) % pool.length]!;
+function extractTopic(text: string): string | null {
+  const tokens = text
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !IGNORE_WORDS.has(w));
+  if (!tokens.length) return null;
+  return tokens[tokens.length - 1] ?? null;
 }
 
-function extractMainSubject(text: string): string | null {
-  const clean = text.toLowerCase().replace(/[^a-z\s]/g, " ");
-  const words = clean.split(/\s+/).filter((w) => w.length >= 3 && !IGNORE_WORDS.has(w));
-  if (!words.length) return null;
-  // Prefer the last meaningful word (usually the object in English: "I watched a movie", "I love cricket")
-  return words[words.length - 1] ?? null;
-}
-
-function extractUserName(text: string): string | null {
+function extractName(text: string): string | null {
   const m = text.match(/\b(?:my name is|i am|i'm|call me)\s+([A-Z]?[a-z]{2,18})\b/i);
   if (!m?.[1]) return null;
-  const candidate = m[1];
-  const bad = new Set([
+  const word = m[1];
+  const skip = new Set([
     "good", "fine", "okay", "ok", "happy", "sad", "tired", "busy", "free", "here", "back", "done",
     "sorry", "ready", "hungry", "sleepy", "bored", "sick", "late", "early", "going", "doing", "working",
     "studying", "feeling", "looking", "trying", "getting", "from", "just", "very", "really", "not", "so",
     "great", "well", "angry", "upset", "stressed", "nervous", "excited", "alone", "home", "student",
+    "having", "thinking", "planning", "waiting", "learning", "building", "making", "eating", "watching",
   ]);
-  if (bad.has(candidate.toLowerCase())) return null;
-  return candidate.charAt(0).toUpperCase() + candidate.slice(1).toLowerCase();
+  if (skip.has(word.toLowerCase())) return null;
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
 
-function extractLocation(text: string): string | null {
-  const m = text.match(/\b(?:i am from|i'm from|i live in|living in|staying in)\s+([A-Z]?[a-z]{3,20})\b/i);
-  if (!m?.[1]) return null;
-  const place = m[1];
-  if (IGNORE_WORDS.has(place.toLowerCase())) return null;
-  return place.charAt(0).toUpperCase() + place.slice(1);
+function countConsecutiveBotQuestions(history: ChatMessage[]): number {
+  let count = 0;
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    const m = history[i];
+    if (!m || m.sender !== "bot") continue;
+    if (m.text.trim().endsWith("?")) count += 1;
+    else break;
+  }
+  return count;
 }
 
-function getLastBotMessage(history: ChatMessage[]): string {
+function getLastBotText(history: ChatMessage[]): string {
   for (let i = history.length - 1; i >= 0; i -= 1) {
     if (history[i]?.sender === "bot") return history[i]!.text.toLowerCase();
   }
   return "";
 }
 
-function isSimpleYes(lower: string): boolean {
-  return /^(yes|yeah|yep|yup|ya|haan|sure|of course|definitely|i did|i do|i am|ok|okay|alright|right|true)\b/.test(lower) && lower.split(/\s+/).length <= 5;
+function pickBest(
+  options: Array<{ text: string; isQuestion?: boolean }>,
+  used: Set<string>,
+  avoidQuestion: boolean,
+  seed: number,
+): string {
+  let pool = options.filter((o) => !used.has(o.text.trim().toLowerCase()));
+  if (!pool.length) pool = options;
+  if (avoidQuestion) {
+    const statements = pool.filter((o) => !o.isQuestion && !o.text.trim().endsWith("?"));
+    if (statements.length) pool = statements;
+  }
+  return pool[Math.abs(seed) % pool.length]!.text;
 }
 
-function isSimpleNo(lower: string): boolean {
-  return /^(no|nope|nah|not yet|not really|never|nothing|nothing much|i didn't|i don't|i haven't|no not really)\b/.test(lower) && lower.split(/\s+/).length <= 5;
+function applyNatureFlavor(reply: string, nature: BotNature, relation: BotRelation): string {
+  // Subtle natural character coloring without breaking meaning
+  if (relation === "Father" && nature !== "Strict & Honest" && !reply.toLowerCase().includes("beta") && reply.length < 72 && !reply.startsWith("Good") && !reply.startsWith("Beta")) {
+    return reply;
+  }
+  return reply;
 }
 
-function isDurationReply(lower: string): boolean {
-  return /\b(\d+|one|two|three|four|five|few|couple)\s*(hour|hours|day|days|week|weeks|month|months|min|mins|minute|minutes)\b|\bsince\s+(morning|yesterday|last night|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(lower);
-}
-
-/**
- * Generates a short, simple, human-sounding reply tailored directly to:
- * 1) What the user actually said right now
- * 2) What the bot just asked in the previous turn
- * 3) The chosen character (relation), nature, and place — without ever hijacking the user's message.
- */
 export function generateBotReply(
   userText: string,
   config: BotConfig,
   history: ChatMessage[] = [],
 ): string {
-  const { relation, nature } = config;
+  const { relation, nature, situation } = config;
+  const place = config.place ?? "Home";
   const trimmed = userText.trim();
   const lower = trimmed.toLowerCase();
   const words = lower.replace(/[^a-z0-9'\s]/g, " ").split(/\s+/).filter(Boolean);
   const used = new Set(history.filter((m) => m.sender === "bot").map((m) => m.text.trim().toLowerCase()));
-  const lastBot = getLastBotMessage(history);
+  const lastBot = getLastBotText(history);
+  // Real people don't ask a question in every single reply — if last bot turn asked a question, prefer a natural statement/reaction!
+  const avoidQuestion = countConsecutiveBotQuestions(history) >= 1;
   const turnCount = history.filter((m) => m.sender === "user").length;
-  const seed = trimmed.length * 5 + turnCount * 13 + relation.length;
-  const subject = extractMainSubject(trimmed);
+  const seed = trimmed.length * 7 + turnCount * 17 + relation.length;
+  const topic = extractTopic(trimmed);
 
-  // --- 1. GOODBYE / GOING TO SLEEP ---
+  // 1. GOODBYE / SLEEP
   if (/\b(bye|goodbye|good night|goodnight|see you|talk later|gotta go|ttyl|going to sleep|im going to sleep|i am going to sleep)\b/.test(lower)) {
-    const pool =
+    const opts =
       relation === "Mother" || relation === "Father"
-        ? ["Okay, sleep well and take care! Talk tomorrow.", "Good night! Put your phone away and get good rest."]
+        ? [
+            { text: "Okay, get proper sleep and put the phone aside. We'll talk tomorrow." },
+            { text: "Good night, take care of yourself." },
+          ]
         : relation === "Girlfriend" || relation === "Boyfriend"
-          ? ["Good night! Text me when you wake up, okay?", "Okay, rest well! Talk to you soon."]
+          ? [
+              { text: "Good night! Get good rest, text me whenever you're up." },
+              { text: "Okay, take care! Talk to you tomorrow." },
+            ]
           : relation === "Doctor"
-            ? ["Take care and get proper rest. Come back anytime if you need help.", "Good talking to you. Rest well and drink plenty of water."]
-            : ["Okay, catch you later! Take care.", "Bye! Have a good rest and talk soon."];
-    return pickFresh(pool, used, seed);
+            ? [
+                { text: "Take care, stay hydrated, and rest well. Come back if you don't feel better in two days." },
+                { text: "Good talking to you. Follow your rest routine and look after yourself." },
+              ]
+            : [
+                { text: "Alright, catch you later! Take care." },
+                { text: "Good talking with you today. See you soon!" },
+              ];
+    return pickBest(opts, used, true, seed);
   }
 
-  // --- 2. USER INTRODUCES THEIR NAME ---
-  const userName = extractUserName(trimmed);
-  if (userName && words.length <= 8) {
-    const pool =
+  // 2. USER INTRODUCES NAME
+  const name = extractName(trimmed);
+  if (name && words.length <= 8) {
+    const opts =
       relation === "Interviewer"
-        ? [`Nice to meet you, ${userName}! Tell me what kind of work you enjoy doing.`, `Welcome, ${userName}. What is one thing you are really good at?`]
-        : relation === "Teacher"
-          ? [`Nice to meet you, ${userName}! Which topic do you want to work on today?`, `Glad to have you here, ${userName}. What should we study first?`]
-          : relation === "Doctor"
-            ? [`Nice to meet you, ${userName}. Tell me how you are feeling today.`, `Hello ${userName}, please relax. What problem are you having today?`]
-            : [`Nice to meet you, ${userName}! How is your day going?`, `Hey ${userName}! Good to talk with you. What are you up to today?`];
-    return pickFresh(pool, used, seed);
+        ? [
+            { text: `Nice to meet you, ${name}. Tell me about a project or skill you feel proud of.` },
+            { text: `Welcome, ${name}. Walk me through what you've been working on lately.` },
+          ]
+        : relation === "Doctor"
+          ? [{ text: `Nice to meet you, ${name}. Take your time and tell me what symptoms you're having.` }]
+          : relation === "Teacher"
+            ? [{ text: `Glad to have you here, ${name}. Show me the topic you want to clear up today.` }]
+            : [
+                { text: `Nice to meet you, ${name}! Really good talking to you.` },
+                { text: `Hey ${name}, good to know you! Feel free to talk about whatever's on your mind.` },
+              ];
+    return pickBest(opts, used, avoidQuestion, seed);
   }
 
-  // --- 3. USER ASKS BOT'S NAME OR WHO THEY ARE ---
-  if (/\b(what is your name|what's your name|whats your name|who are you|your name)\b/.test(lower)) {
-    const roleLine =
-      relation === "Best Friend"
-        ? "I'm your best friend here to chat with you anytime! What's on your mind?"
-        : relation === "Girlfriend"
-          ? "I'm your girlfriend, obviously! Don't act like you forgot. How was your day?"
-          : relation === "Boyfriend"
-            ? "I'm your boyfriend! Did you really just ask me that? How are you doing?"
-            : `I'm your ${relation.toLowerCase()} for today's chat. Tell me what you want to talk about!`;
-    return roleLine;
+  // 3. USER ASKS ABOUT BOT'S IDENTITY OR ROLE
+  if (/\b(who are you|what is your name|what's your name|whats your name|your name)\b/.test(lower)) {
+    if (relation === "Best Friend") return "I'm your best friend, don't act like you forgot me already.";
+    if (relation === "Girlfriend") return "Your girlfriend! Nice try acting forgetful.";
+    if (relation === "Boyfriend") return "Your boyfriend, obviously. Don't tease me.";
+    return `I'm your ${relation.toLowerCase()} here ${place === "Phone Call" ? "on the call" : `at ${place.toLowerCase()}`}.`;
   }
 
-  // --- 4. USER SHARES WHERE THEY LIVE / ARE FROM ---
-  const userPlace = extractLocation(trimmed);
-  if (userPlace) {
-    return pickFresh([
-      `Oh nice, ${userPlace}! How is the weather there today?`,
-      `${userPlace} sounds nice! What do you like most about living there?`,
-      `Cool, ${userPlace}! Have you lived there for a long time?`,
-    ], used, seed);
-  }
+  // 4. USER DIRECTLY ANSWERS BOT'S PREVIOUS QUESTION (short yes/no/choice/duration)
+  const isYes = /^(yes|yeah|yep|yup|ya|haan|sure|of course|definitely|i did|i do|i am|ok|okay|alright|right|true)\b/.test(lower) && words.length <= 5;
+  const isNo = /^(no|nope|nah|not yet|not really|never|nothing|nothing much|i didn't|i don't|i haven't)\b/.test(lower) && words.length <= 5;
+  const isDuration = /\b(\d+|one|two|three|four|five|few|couple)\s*(hour|hours|day|days|week|weeks|month|months|min|mins)\b|\bsince\s+(morning|yesterday|last night|evening)\b/.test(lower);
 
-  // --- 5. CONTEXTUAL FOLLOW-UP TO WHAT THE BOT JUST ASKED! ---
-  if (isSimpleYes(lower) || isSimpleNo(lower) || isDurationReply(lower)) {
-    const saidYes = isSimpleYes(lower);
-    const saidNo = isSimpleNo(lower);
-
-    if (/eat|ate|hungry|food|lunch|dinner|breakfast/.test(lastBot)) {
-      if (saidYes) return pickFresh(["Nice! What did you eat?", "Good to hear! Was it home food or outside?"], used, seed);
-      if (saidNo) return pickFresh(["Go eat something soon, don't stay hungry! What do you feel like eating?", "You shouldn't skip meals. Go grab a quick bite first!"], used, seed);
+  if (isYes || isNo || isDuration) {
+    if (/eat|ate|hungry|food|meal|lunch|dinner/.test(lastBot)) {
+      if (isYes) return pickBest([{ text: "Good, I'm glad you ate properly. Skipping meals ruins your focus." }, { text: "Nice, good food always keeps your energy steady." }], used, true, seed);
+      if (isNo) return pickBest([{ text: "Don't stay hungry — grab something quick right after this. Even fruit or toast helps." }, { text: "You really shouldn't skip meals. Go eat something warm soon." }], used, true, seed);
     }
     if (/sleep|slept|rest/.test(lastBot)) {
-      if (saidYes) return pickFresh(["Nice! Good sleep makes the whole day better. What are your plans today?", "Glad you slept well! Feeling fresh today?"], used, seed);
-      if (saidNo) return pickFresh(["Lack of sleep makes everything feel harder. Try to rest early tonight, okay?", "No wonder you feel tired. Did you stay up late on your phone or studying?"], used, seed);
+      if (isYes) return pickBest([{ text: "That's great. Good sleep fixes half the stress before the day even starts." }, { text: "Nice! You can really feel the difference when you rest well." }], used, true, seed);
+      if (isNo) return pickBest([{ text: "No wonder you're feeling drained. Try shutting off screens 30 minutes early tonight." }, { text: "Late nights catch up fast. Take it a bit easy today so you don't burn out." }], used, true, seed);
     }
-    if (/how long|since when|how many days/.test(lastBot) && (isDurationReply(lower) || /\d+/.test(lower))) {
+    if (/how long|since when|days|symptoms|fever|pain/.test(lastBot) && (isDuration || /\d+/.test(lower))) {
       return relation === "Doctor"
-        ? pickFresh(["Okay, thanks for telling me. Do you also have any fever, headache, or body pain?", "Got it. Have you taken any medicine for it yet?"], used, seed)
-        : pickFresh(["That's quite a bit of time! Is it getting better now?", "Got it. What are you planning to do next about it?"], used, seed);
+        ? pickBest([
+            { text: "Okay, that helps me understand it clearly. Keep drinking warm water and avoid cold drinks or heavy oily food for two days." },
+            { text: "Got it — that's still early enough to recover quickly with proper rest, fluids, and light home meals." },
+          ], used, true, seed)
+        : pickBest([{ text: "That's been going on for a bit. Take care of it early so it doesn't drag on." }], used, true, seed);
     }
-    if (/medicine|doctor/.test(lastBot)) {
-      if (saidYes) return pickFresh(["Good, keep taking rest and drink warm water. Do you feel any better now?", "Okay, give it a little time to work. Make sure you rest well."], used, seed);
-      if (saidNo) return pickFresh(["If it still hurts tomorrow, please get it checked properly. Drink water and rest today.", "Okay, try taking some rest and warm water first. Tell me if it gets worse."], used, seed);
+    if (isYes) {
+      return pickBest([
+        { text: "Good to hear! That sounds like you're on the right track." },
+        { text: "Nice, I'm glad that worked out well." },
+        { text: "Awesome. Keep that momentum going." },
+      ], used, true, seed);
     }
-    if (/water|stretch|workout|train/.test(lastBot)) {
-      if (saidYes) return pickFresh(["Awesome! Keep that habit going. How does your body feel right now?", "Great job! Even small daily steps add up fast."], used, seed);
-      if (saidNo) return pickFresh(["No worries, start with a quick 10-minute walk today. Ready to try?", "That's okay! Drink a glass of water right now and stretch your shoulders."], used, seed);
-    }
-    if (/finish|work|task|homework/.test(lastBot)) {
-      if (saidYes) return pickFresh(["Nice work! Feels great to finish on time, right? What will you do now?", "Well done! Now you can relax without any stress."], used, seed);
-      if (saidNo) return pickFresh(["No problem, just finish the easiest part first. How much is left?", "That's fine — take it one small step at a time. What's holding you up?"], used, seed);
-    }
-    if (/spicy|sweet|light|drink|order/.test(lastBot)) {
-      return pickFresh(["Great choice! Coming right up. Do you want anything else with that?", "Nice pick! That always tastes good."], used, seed);
-    }
-    if (/hills|beach|mountain|city/.test(lastBot)) {
-      if (saidYes || saidNo) return pickFresh(["Okay! Tell me one place you really want to visit this year.", "Fair enough! How many days off do you have for a trip?"], used, seed);
-    }
-    if (/joke|laugh/.test(lastBot) && saidYes) {
-      return "Why did the student eat his homework? Because the teacher told him it was a piece of cake!";
-    }
-    if (saidYes) {
-      return pickFresh([
-        "Nice! Tell me a bit more about it.",
-        "Good to hear! How did it go?",
-        "Awesome! What happened next?",
-        "Glad to hear that! What else is going on today?",
-      ], used, seed);
-    }
-    if (saidNo) {
-      return pickFresh([
-        "That's totally okay! What do you want to talk about instead?",
-        "No problem at all. How is the rest of your day going?",
-        "Got it! Tell me what's on your mind right now.",
-        "Fair enough. Anything fun happen today?",
-      ], used, seed);
+    if (isNo) {
+      return pickBest([
+        { text: "Totally fair, no rush at all." },
+        { text: "That's completely okay. Take things at your own pace." },
+        { text: "Got it. Sometimes keeping it simple is the best move anyway." },
+      ], used, true, seed);
     }
   }
 
-  // --- 6. GREETING ---
+  // 5. SIMPLE GREETING
   if (words.length <= 3 && /^(hi+|hey+|hello+|yo+|namaste|good morning|good afternoon|good evening)\b/.test(lower)) {
-    const pool =
-      relation === "Doctor"
-        ? ["Hello! Tell me how you are feeling today.", "Hi there! What health issue can I help you with?"]
-        : relation === "Teacher"
-          ? ["Hi! Good to see you. What do you want to study today?", "Hello! Do you have a question from class?"]
-          : relation === "Girlfriend" || relation === "Boyfriend"
-            ? ["Hey you! How is your day going?", "Hi! I'm happy you texted. What are you doing right now?"]
-            : ["Hey! Good to hear from you. How's your day going?", "Hi! What's going on today?"];
-    return pickFresh(pool, used, seed);
+    const opts =
+      relation === "Best Friend"
+        ? [{ text: "Hey! Good timing, I just got free." }, { text: "Yo! Good to hear from you." }]
+        : relation === "Girlfriend" || relation === "Boyfriend"
+          ? [{ text: "Hey you! Glad you messaged." }, { text: "Hi! Always makes my mood better hearing from you." }]
+          : relation === "Doctor"
+            ? [{ text: "Hello! Have a seat and tell me how you're feeling today." }]
+            : relation === "Teacher"
+              ? [{ text: "Hi! Good to see you. Tell me what we're working on today." }]
+              : [{ text: "Hey! Good to talk with you today." }];
+    return pickBest(opts, used, true, seed);
   }
 
-  // --- 7. HOW ARE YOU / WHAT ABOUT YOU ---
+  // 6. USER ASKS "HOW ARE YOU" / "WHAT ABOUT YOU"
   if (/\b(how are you|how r u|how's it going|how is your day|how was your day|what about you|and you\??|wbu|hbu)\b/.test(lower)) {
-    const pool =
+    const opts =
       relation === "Mother"
-        ? ["I'm doing fine! Don't worry about me — how are you doing?", "All good at home. Tell me how your day went!"]
+        ? [{ text: "I'm doing completely fine, don't worry about me. Just finished chores at home." }]
         : relation === "Father"
-          ? ["I'm doing well! How is everything going on your side?", "All good here. Tell me how your week is going."]
-          : relation === "Girlfriend" || relation === "Boyfriend"
-            ? ["Much better now that we're talking! What are you up to?", "Doing good, just missed you a bit. How are you feeling?"]
-            : relation === "Best Friend"
-              ? ["Doing good, just chilling! Now tell me what's new with you.", "Pretty good today! What about you — busy or free?"]
-              : relation === "Doctor"
-                ? ["I'm doing well, thank you! Now tell me how you are feeling.", "Doing great, thanks. How is your health today?"]
-                : ["I'm doing well, thanks for asking! How is your day going?", "Pretty good! What have you been doing today?"];
-    return pickFresh(pool, used, seed);
+          ? [{ text: "I'm doing well! Quiet day here, everything's smooth." }]
+          : relation === "Best Friend"
+            ? [{ text: "Pretty chill today — honestly just relaxing and grabbing some chai." }, { text: "Doing good! Busy morning, finally free now." }]
+            : relation === "Girlfriend" || relation === "Boyfriend"
+              ? [{ text: "Much better now that we're talking. Today felt a little slow until now." }]
+              : relation === "Chef"
+                ? [{ text: "Busy in the kitchen, smells amazing in here! Always love cooking rush hour." }]
+                : [{ text: "Doing really well today, thanks for asking!" }];
+    return pickBest(opts, used, true, seed);
   }
 
-  // --- 8. JOKE REQUEST ---
+  // 7. USER ASKS FOR A JOKE
   if (/\b(joke|make me laugh|something funny)\b/.test(lower)) {
-    return pickFresh([
-      "Why don't scientists trust atoms? Because they make up everything!",
-      "Why did the phone wear glasses? Because it lost all its contacts!",
-      "Why was the math book sad? Because it had too many problems!",
-      "What do you call a bear with no teeth? A gummy bear!",
-    ], used, seed);
+    return pickBest([
+      { text: "Why did the phone go to the eye doctor? Because it lost all its contacts." },
+      { text: "Why was the math book always stressed? Because it had way too many problems." },
+      { text: "Why don't skeletons fight each other? They don't have the guts." },
+    ], used, true, seed);
   }
 
-  // --- 9. APOLOGY ---
+  // 8. USER APOLOGISES
   if (/\b(sorry|apologise|apologize|my fault|forgive|my mistake|messed up)\b/.test(lower)) {
     if (relation === "Girlfriend" || relation === "Boyfriend") {
-      return pickFresh([
-        "Thank you for saying sorry. I'm not mad anymore — just tell me sooner next time, okay?",
-        "It's okay, I appreciate you being honest with me. Let's forget it and smile.",
-      ], used, seed);
+      return pickBest([
+        { text: "Thank you for saying that honestly. I'm not upset anymore — I just care that we talk things out." },
+        { text: "I appreciate you owning up to it. We're totally fine, let's leave it behind us." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      "It's okay, thanks for being honest. No hard feelings at all!",
-      "Don't worry about it. Everyone makes mistakes — we're totally fine.",
-      "Thanks for saying that. Let's move on and keep things good!",
-    ], used, seed);
+    if (relation === "Father" || relation === "Mother") {
+      return pickBest([
+        { text: "Admitting a mistake takes courage. Don't feel bad now, just learn from it and move forward." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: "No hard feelings at all. Everyone slips up — what matters is you said it straight." },
+      { text: "All good! Don't overthink it, we're completely fine." },
+    ], used, true, seed);
   }
 
-  // --- 10. THANKS / COMPLIMENT ---
+  // 9. USER SAYS THANKS / COMPLIMENT
   if (/\b(thank|thanks|thx|appreciate|grateful)\b/.test(lower)) {
-    return pickFresh([
-      "You're welcome! Anytime you need me, just message.",
-      "No problem at all! Glad I could help. What's next?",
-      "Always happy to help! Anything else on your mind?",
-    ], used, seed);
-  }
-  if (/\b(you are nice|you're nice|you are sweet|you're sweet|you are funny|you're funny|you are the best|good job|smart|helpful)\b/.test(lower)) {
-    return pickFresh([
-      "Aww, thank you! You're pretty nice yourself.",
-      "Haha thanks! Glad you enjoy talking with me.",
-      "That's really sweet of you to say!",
-    ], used, seed);
+    return pickBest([
+      { text: "Anytime! Always happy to help." },
+      { text: "No need to thank me — glad I could be here." },
+      { text: "You're very welcome!" },
+    ], used, true, seed);
   }
 
-  // --- 11. ASKING FOR ADVICE / HELP ---
-  if (/\b(what should i do|help me|give me advice|need advice|i don't know what to do|confused|can you help)\b/.test(lower)) {
-    return pickFresh([
-      subject ? `Tell me a bit more about ${subject}, and we'll find the easiest answer together.` : "Sure, I'm here to help! Tell me what's going on step by step.",
-      "Take a deep breath first. What are your two main choices right now?",
-      "Don't stress — tell me the full story and I'll give you my honest thought.",
-    ], used, seed);
-  }
-
-  // --- 12. SPECIFIC TOPICS (ONLY when the USER actually mentions them!) ---
-  if (/\b(fever|headache|cold|cough|pain|sick|stomach|dizzy|medicine|doctor|hospital|throat|migraine|hurt|ache|vomit|weak)\b/.test(lower)) {
+  // 10. USER ASKS A DIRECT QUESTION — GIVE A REAL, HELPFUL ANSWER!
+  if (trimmed.endsWith("?") || /^(what|how|why|when|where|who|which|do you|are you|can you|will you|did you|should i|is it)\b/.test(lower)) {
+    if (/\b(should i|what should i do|what do you suggest|advice|help me decide)\b/.test(lower)) {
+      if (nature === "Strict & Honest" || relation === "Father" || relation === "Mentor") {
+        return pickBest([
+          { text: "Pick the option that helps your future self, not the easiest one for today. You already know which one that is." },
+          { text: "Don't wait for the perfect moment — start small today and adjust as you go." },
+        ], used, true, seed);
+      }
+      return pickBest([
+        { text: "Go with the choice that gives you peace of mind. Even a small step forward beats staying stuck overthinking." },
+        { text: "Try the simpler path first for a week. If it feels right, keep going; if not, you can always switch." },
+      ], used, true, seed);
+    }
+    if (/\b(do you like|do you love|your favourite|your favorite)\b/.test(lower)) {
+      return pickBest([
+        { text: topic ? `Yeah, I really like ${topic} — always puts me in a good mood.` : "Yeah, I'm a big fan! Simple things like that make the day better." },
+        { text: topic ? `Honestly, ${topic} is one of my favourites too.` : "Definitely, I enjoy it a lot." },
+      ], used, true, seed);
+    }
+    if (/\b(can you help|help me)\b/.test(lower)) {
+      return pickBest([
+        { text: "Of course, I've got you. Tell me the exact part you need help with." },
+        { text: "Sure thing! Explain what's going on and we'll figure it out together." },
+      ], used, true, seed);
+    }
     if (relation === "Doctor") {
-      return pickFresh([
-        subject ? `I see — how long have you had this ${subject}?` : "How long have you been feeling like this?",
-        "Do you also have a fever or body ache along with this?",
-        "Have you taken any medicine yet, or did it just start?",
-        "Drink plenty of warm water and get proper rest today. Does it hurt more at night?",
-      ], used, seed);
+      return pickBest([
+        { text: "Yes, staying hydrated, eating light meals, and getting 7–8 hours of sleep help most mild issues settle quickly. If it doesn't improve in two days, get a proper checkup in person." },
+        { text: "Rest is usually the best first step, along with warm water and avoiding stress or late-night screens." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      "Oh no, please take care of yourself! Did you take any medicine or rest?",
-      "That sounds really uncomfortable. Since when have you felt like this?",
-      "Please rest and drink warm water. Have you seen a doctor yet?",
-    ], used, seed);
-  }
-
-  if (/\b(exam|exams|study|studying|class|college|school|teacher|math|maths|physics|chemistry|english|homework|marks|result|test|jee|notes|chapter|board)\b/.test(lower)) {
     if (relation === "Teacher") {
-      return pickFresh([
-        subject ? `Good! Which part of ${subject} feels confusing to you?` : "Which part feels hardest right now?",
-        "Don't try to finish everything at once. Pick one small topic and practice it for 20 minutes.",
-        "You're doing well just by showing up. Tell me what you already understand about it.",
-      ], used, seed);
+      return pickBest([
+        { text: "The easiest trick is to explain the idea out loud in two simple lines. Once you can explain it simply, you really understand it." },
+        { text: "Start with one small solved example first, then try a similar one on your own without looking." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      subject ? `Studying ${subject} takes patience, you've got this! How much is left?` : "Studies can get busy! Which subject are you working on right now?",
-      "Take short breaks while studying so your brain stays fresh. When is your next test?",
-      "You're working hard! Which topic feels easiest to finish today?",
-    ], used, seed);
+    if (relation === "Fitness Coach") {
+      return pickBest([
+        { text: "Keep it simple: 30 minutes of movement, good protein, plenty of water, and real sleep beat extreme routines every time." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: topic ? `Honestly, when it comes to ${topic}, keeping it simple and steady always works best.` : "Honestly, keeping things simple and trusting your own pace usually works best." },
+      { text: "From my side, it sounds totally doable if you take it one step at a time." },
+      { text: "I'd say go for it — you learn way more by trying than by worrying about it." },
+    ], used, true, seed);
   }
 
+  // 11. REAL-WORLD TOPIC + CHARACTER RESPONSES (Matched strictly to user's actual words!)
+  // Health
+  if (/\b(fever|headache|cold|cough|pain|sick|stomach|dizzy|medicine|doctor|hospital|throat|migraine|hurt|ache|weak|ill)\b/.test(lower)) {
+    if (relation === "Doctor") {
+      return pickBest([
+        { text: topic ? `I hear you on the ${topic}. Drink warm water, eat light food, and rest your eyes today.` : "Drink plenty of fluids, take proper rest, and avoid heavy or spicy food today." },
+        { text: "How many days has this been going on, and do you have any fever with it?", isQuestion: true },
+        { text: "Give your body two calm days to recover. If it gets worse, please get an in-person checkup." },
+      ], used, avoidQuestion, seed);
+    }
+    if (relation === "Mother") {
+      return pickBest([
+        { text: "Oh no, please stop everything and lie down for a bit. Drink warm water and don't skip your meal." },
+        { text: "You don't take care of yourself properly. Rest well today and take medicine if it still hurts." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: "Oh man, that sounds really rough. Put your phone down for a bit, drink warm water, and get some rest." },
+      { text: "Take care of yourself first — work and study can wait until you feel better." },
+    ], used, true, seed);
+  }
+
+  // Studies / Exams
+  if (/\b(exam|exams|study|studying|class|college|school|teacher|math|maths|physics|chemistry|english|homework|marks|result|test|jee|neet|notes|chapter|board|assignment)\b/.test(lower)) {
+    if (relation === "Teacher") {
+      return pickBest([
+        { text: topic ? `Good focus on ${topic}. Break it into three small points and master one before moving to the next.` : "Break the chapter into short 25-minute blocks with a 5-minute break. Your memory holds way more that way." },
+        { text: "Don't just read passively — close the book and write down two key lines from memory." },
+        { text: "Which part of that topic still feels unclear to you?", isQuestion: true },
+      ], used, avoidQuestion, seed);
+    }
+    if (relation === "Father" || relation === "Mentor") {
+      return pickBest([
+        { text: "Consistency beats last-night cramming every single time. Even two focused hours a day changes everything." },
+        { text: "Good that you're taking it seriously. Stay steady and don't compare your pace with anyone else." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: topic ? `Man, ${topic} takes real focus, but you're putting in the hours and it'll pay off.` : "Exam season always feels intense, but taking short breaks keeps your head clear." },
+      { text: "You've got this — finish one small target today and reward yourself with a proper break." },
+    ], used, true, seed);
+  }
+
+  // Coding / Tech / App Building
   if (/\b(app|code|coding|bug|build|android|github|design|ui|feature|website|phone|laptop|project|update|error|fix)\b/.test(lower)) {
-    return pickFresh([
-      subject ? `Nice! How is your ${subject} going — almost ready?` : "Cool! What are you building or fixing right now?",
-      "Fixing bugs takes patience, but it feels awesome once it works! What happened?",
-      "Sounds like a fun project! What part are you working on right now?",
-    ], used, seed);
+    if (relation === "Software Dev" || relation === "Mentor") {
+      return pickBest([
+        { text: "That's the real dev life — test one small piece at a time, fix the root cause, and keep the UI clean." },
+        { text: topic ? `Working on ${topic} is super rewarding once it clicks. Keep it fast and simple for users.` : "Clean, fast apps always win over bloated ones. You're building real skill here." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: "That's genuinely cool that you're building that yourself. Most people only talk about ideas." },
+      { text: "Fixing tricky bugs is annoying in the moment, but feels awesome once it runs smooth." },
+    ], used, true, seed);
   }
 
+  // Food & Drinks
   if (/\b(food|eat|eating|ate|hungry|chai|tea|coffee|lunch|dinner|breakfast|pizza|biryani|cook|cooking|dish|spicy|sweet|snack|maggi|momos|burger)\b/.test(lower)) {
     if (relation === "Chef") {
-      return pickFresh([
-        subject ? `Great pick! Do you like your ${subject} mild or spicy?` : "Yum! Do you prefer spicy food or simple comfort food?",
-        "Good food makes any day better! Do you like cooking at home too?",
-      ], used, seed);
+      return pickBest([
+        { text: topic ? `${topic.charAt(0).toUpperCase() + topic.slice(1)} is a classic! A pinch of fresh spice at the end makes it unforgettable.` : "Simple fresh ingredients always beat complicated recipes. Good taste!" },
+        { text: "Nothing lifts the mood faster than a hot plate of your favourite comfort food." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      subject ? `Ooh, ${subject} sounds so good! Now I'm hungry too.` : "That sounds tasty! Did you make it or order it?",
-      "Good food and hot chai fix almost any mood! What's your favourite snack?",
-      "Nice! Enjoy your food — don't eat too fast.",
-    ], used, seed);
+    return pickBest([
+      { text: topic ? `Okay, now you literally made me crave ${topic} too.` : "Good food and hot chai fix almost any rough day." },
+      { text: "Solid choice! Enjoy it properly without rushing." },
+    ], used, true, seed);
   }
 
-  if (/\b(job|work|office|boss|salary|interview|resume|career|client|meeting|deadline|manager|company|money)\b/.test(lower)) {
-    if (relation === "Interviewer") {
-      return pickFresh([
-        "That sounds good! Can you share one short real example?",
-        "Nice answer. What is your biggest strength when working with a team?",
-        "Makes sense! What do you hope to learn in this role?",
-      ], used, seed);
+  // Work / Interview / Career
+  if (/\b(job|work|office|boss|salary|interview|resume|career|client|meeting|deadline|manager|company|placement|internship)\b/.test(lower)) {
+    if (relation === "Interviewer" || situation === "Job interview") {
+      return pickBest([
+        { text: "That's a clear, grounded answer. I like how you explained the practical side." },
+        { text: "Good point. Next, tell me how you handle a sudden change or pressure right before a deadline." },
+        { text: "Strong clarity there. Real examples always stand out more than memorized lines." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      "Work can get busy fast! Is your workload okay this week?",
-      "Hope everything goes smoothly with work! What's your main task today?",
-      "Take it step by step and don't forget to take a breather.",
-    ], used, seed);
+    if (relation === "Boss") {
+      return pickBest([
+        { text: "Got it — focus on finishing the core deliverable first, and flag me early if anything blocks you." },
+        { text: "Appreciate the clear update. Keep things moving steadily." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: "Work pressure gets real sometimes, so make sure you switch off once your tasks are done." },
+      { text: "Sounds like you're handling it smartly. Step by step gets the job done." },
+    ], used, true, seed);
   }
 
+  // Travel / Outing
   if (/\b(trip|travel|train|flight|hills|beach|goa|manali|hotel|ticket|visit|tour|journey|outing|weekend|park)\b/.test(lower)) {
-    return pickFresh([
-      subject ? `${subject.charAt(0).toUpperCase() + subject.slice(1)} sounds super fun! When are you planning to go?` : "That sounds like a great trip! How many days are you planning?",
-      "Going out for a change of air is the best! Who are you going with?",
-      "Awesome! Are you keeping it chill or visiting lots of places?",
-    ], used, seed);
+    if (relation === "Travel Guide") {
+      return pickBest([
+        { text: "Great choice! Start early in the morning for the best views, pack light, and always try the local street food." },
+        { text: "Leaving one free evening with zero plans usually ends up being the best memory of the whole trip." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: "A change of scenery resets your whole mind. That trip is going to feel amazing." },
+      { text: "Sounds like a solid plan! Good company and good music on the way make it unforgettable." },
+    ], used, true, seed);
   }
 
-  if (/\b(buy|price|cost|shop|shirt|shoes|discount|budget|market|store|cheap|expensive)\b/.test(lower)) {
-    return relation === "Shopkeeper"
-      ? pickFresh(["We have great pieces in that range! What colour do you like?", "Good choice — solid quality too. Want to see one more option?"], used, seed)
-      : pickFresh(["Sounds like a nice buy! Did you check a couple of options first?", "Nice! Was it within your budget?"], used, seed);
+  // Fitness / Gym / Sports / Movies / Music / Games
+  if (/\b(gym|workout|run|running|walk|fitness|exercise|cricket|football|match|movie|movies|song|songs|music|game|games|anime|book|read)\b/.test(lower)) {
+    if (relation === "Fitness Coach") {
+      return pickBest([
+        { text: "Love that energy! Consistency beats intensity — showing up even on lazy days builds real strength." },
+        { text: "Don't forget to stretch and drink water after. Your future self will thank you." },
+      ], used, true, seed);
+    }
+    return pickBest([
+      { text: topic ? `Honestly, ${topic} is one of the best ways to unwind after a long day.` : "That's a great way to recharge your brain." },
+      { text: "Good taste! Everyone needs something fun like that to balance out daily grind." },
+    ], used, true, seed);
   }
 
-  if (/\b(rain|raining|weather|cold|hot|winter|summer|sunny|heat)\b/.test(lower)) {
-    return pickFresh([
-      "The weather has been wild lately! Are you staying comfortable?",
-      "Rainy or cool weather always makes chai taste even better, right?",
-      "Hope the weather stays pleasant for you today!",
-    ], used, seed);
-  }
-
-  if (/\b(sleep|sleepy|slept|nap|wake up|woke up|insomnia|late night)\b/.test(lower)) {
-    return pickFresh([
-      "Good sleep changes your whole mood! Did you get enough rest last night?",
-      "If you feel sleepy, take a quick 20-minute nap — it really helps!",
-      "Try putting your phone down a bit earlier tonight so you sleep deeply.",
-    ], used, seed);
-  }
-
-  if (/\b(movie|movies|song|songs|music|cricket|football|match|game|games|minecraft|anime|book|books|read|reading|watch|watched)\b/.test(lower)) {
-    return pickFresh([
-      subject ? `Oh nice, I love ${subject}! Which one is your favourite?` : "Sounds fun! What have you been watching or listening to lately?",
-      "That's a great way to relax! Would you recommend it?",
-      "Nice taste! Tell me what you liked most about it.",
-    ], used, seed);
-  }
-
-  // --- 13. EMOTIONS & FEELINGS ---
+  // 12. EMOTIONS & FEELINGS
   if (/\b(love you|miss you|missed you|crush|hug|cute|date)\b/.test(lower)) {
     if (relation === "Girlfriend" || relation === "Boyfriend") {
-      return pickFresh([
-        "Aww, you just made me smile! I miss you too — what are you doing right now?",
-        "You're the sweetest! Let's spend some good time together soon.",
-        "Hearing that from you makes my whole day better!",
-      ], used, seed);
+      return pickBest([
+        { text: "Aww, you literally just made my whole day. Missed you too." },
+        { text: "You always know the exact right thing to say. Can't wait to hang out soon." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      "That's really warm of you to say! Glad we can talk like this.",
-      "Aww, that's so sweet! Hope you have a great day.",
-    ], used, seed);
+    return pickBest([
+      { text: "That's really sweet of you to say. Always glad we have this bond." },
+    ], used, true, seed);
   }
 
   if (/\b(angry|mad|annoyed|irritated|hate|unfair|rude|fight|argued|argument|frustrated)\b/.test(lower)) {
-    return pickFresh([
-      "I can tell that really upset you. What happened?",
-      "That does sound really frustrating. Take a breath and tell me the whole thing.",
-      "Anyone would feel mad about that. Are you okay now?",
-    ], used, seed);
+    return pickBest([
+      { text: "I totally get why that made you angry — that sounds genuinely unfair." },
+      { text: "Vent it out here instead of holding it in. Take a minute to cool off before reacting to them." },
+      { text: "Anyone would be frustrated in that situation. Don't let it ruin the rest of your evening." },
+    ], used, true, seed);
   }
 
-  if (/\b(sad|lonely|crying|cry|upset|down|depressed|heartbroken|miss home|alone|bad day|not good)\b/.test(lower)) {
+  if (/\b(sad|lonely|crying|cry|upset|down|depressed|heartbroken|miss home|alone|bad day|not good|hurting)\b/.test(lower)) {
     if (relation === "Mother" || relation === "Father") {
-      return pickFresh([
-        "I'm right here for you, don't feel alone. Tell me what's bothering you.",
-        "Some days feel heavy, and that's okay. Talk to me — what happened?",
-      ], used, seed);
+      return pickBest([
+        { text: "You're never alone, beta. Rough days pass — take a deep breath and talk to me whenever it feels heavy." },
+        { text: "It's okay to feel low sometimes. You don't have to pretend to be strong all the time with me." },
+      ], used, true, seed);
     }
-    return pickFresh([
-      "I'm really sorry you're feeling down. Want to tell me what happened?",
-      "Hey, it's okay to have a rough day. I'm right here listening.",
-      "You don't have to keep it inside — tell me what's making you feel sad.",
-    ], used, seed);
+    return pickBest([
+      { text: "I'm really sorry you're feeling that way right now. You don't have to fix everything today — I'm right here with you." },
+      { text: "That sounds genuinely heavy. Take it slow tonight, drink some water, and let yourself breathe." },
+      { text: "Rough days happen to all of us, and it doesn't erase how far you've come. I'm listening." },
+    ], used, true, seed);
   }
 
   if (/\b(tired|exhausted|stressed|stress|overwhelmed|anxious|nervous|worried|busy|pressure|scared|stuck|tough|hard day)\b/.test(lower)) {
-    return pickFresh([
-      "Sounds like you had a really heavy day. Take a small break and breathe for a minute.",
-      "Don't carry everything at once. What's the main thing worrying you right now?",
-      "It's totally okay to feel tired. Rest for a bit — you don't have to do it all tonight.",
-    ], used, seed);
+    return pickBest([
+      { text: "You've been carrying a lot lately. Step away for 15 minutes, stretch, and let your mind reset." },
+      { text: "One step at a time — looking at everything together makes it feel twice as heavy as it really is." },
+      { text: "It's totally fine to pause when you're tired. Rest is part of getting things done." },
+    ], used, true, seed);
   }
 
   if (/\b(bored|boring|nothing much|free|lazy|scrolling|timepass)\b/.test(lower)) {
-    return pickFresh([
-      "Same! Want to talk about movies, food, or plan something fun?",
-      "When I'm bored, listening to music or going for a short walk helps a lot. What do you usually do?",
-      "Let's fix that boredom — tell me one fun thing you want to do this week!",
-    ], used, seed);
+    return pickBest([
+      { text: "Slow days can actually be nice! Put on a good playlist, grab a snack, or step outside for ten minutes." },
+      { text: "Haha, classic lazy day vibe. Honestly, doing nothing for a bit feels great sometimes." },
+    ], used, true, seed);
   }
 
   if (/\b(happy|excited|awesome|amazing|great|won|passed|proud|good news|yay|super|glad|best day|cleared|selected|nice day|feeling good)\b/.test(lower)) {
-    return pickFresh([
-      "That's awesome! I'm really happy for you — tell me more!",
-      "Yay!! You earned that! How are you going to celebrate?",
-      "Love seeing you so happy! What made today so good?",
-    ], used, seed);
+    return pickBest([
+      { text: "Yes!! I'm genuinely so happy for you — you worked hard and completely deserved that." },
+      { text: "That's awesome news! Enjoy this moment properly, you earned it." },
+      { text: "Love hearing you this upbeat! Days like this make all the effort worth it." },
+    ], used, true, seed);
   }
 
-  // --- 14. DIRECT USER QUESTIONS ---
-  if (trimmed.endsWith("?") || /^(what|how|why|when|where|who|which|do you|are you|can you|will you|did you|should i)\b/.test(lower)) {
-    if (/^why\b/.test(lower)) {
-      return pickFresh([
-        "Honestly, sometimes things just happen that way — what do you think the reason is?",
-        "Good question! I think keeping things simple usually works best. What's your view?",
-      ], used, seed);
-    }
-    if (/^(do you like|do you love|do you prefer)\b/.test(lower)) {
-      return pickFresh([
-        subject ? `Yes, I really like ${subject}! What about you?` : "Yes, definitely! Do you like it too?",
-        subject ? `I'm a big fan of ${subject}! What's your favourite part?` : "Yeah, I enjoy it a lot! How about you?",
-      ], used, seed);
-    }
-    if (/^(where|when)\b/.test(lower)) {
-      return pickFresh([
-        "Whenever you're free and relaxed — no rush! What time works best for you?",
-        "Somewhere calm and comfortable sounds best to me. Any place you like?",
-      ], used, seed);
-    }
-    return pickFresh([
-      subject ? `Good question about ${subject}! I'd keep it simple and go with what feels right to you.` : "Good question! Honestly, go with whatever feels simplest and best for you.",
-      "I think you already have a good sense of it — which option do you like more?",
-      "If it were me, I'd try the easy step first and see how it goes. What do you think?",
-    ], used, seed);
-  }
-
-  // --- 15. SMART, SIMPLE GENERAL REPLY (echoes user's own word naturally, never hijacks, never repeats!) ---
-  const generalPool: string[] = [];
-  if (subject) {
-    generalPool.push(
-      `Oh, ${subject}! Tell me a bit more about that.`,
-      `Nice — how is ${subject} going for you?`,
-      `I see what you mean about ${subject}. How do you feel about it?`,
-      `Wait, really? What happened with ${subject}?`,
+  // 13. GROUNDED NATURAL CONTINUATION (Honors Nature + Relation + User's Topic, mostly natural statements!)
+  const pool: Array<{ text: string; isQuestion?: boolean }> = [];
+  if (topic) {
+    pool.push(
+      { text: `That actually makes a lot of sense about ${topic}. Glad you shared that.` },
+      { text: `I hear you on ${topic} — sounds like it's been on your mind a fair bit.` },
+      { text: `Honestly, you're handling the ${topic} part pretty well.` },
     );
+    if (!avoidQuestion) {
+      pool.push({ text: `How do you feel about how ${topic} is turning out?`, isQuestion: true });
+    }
   }
+
   if (nature === "Funny & Chill") {
-    generalPool.push(
-      "Haha, no way! Tell me the rest of the story.",
-      "Okay, that's interesting! What happened after that?",
+    pool.push(
+      { text: "Haha, fair enough — honestly I respect that vibe." },
+      { text: "Okay, that's actually pretty relatable. Life really keeps throwing plot twists." },
     );
   } else if (nature === "Strict & Honest") {
-    generalPool.push(
-      "Got it. So what is your next clear step?",
-      "Makes sense. Are you happy with how it's going?",
+    pool.push(
+      { text: "Fair point. Just stay focused on the main goal and don't get distracted." },
+      { text: "Good. Clear thinking and small daily actions always beat overthinking." },
+    );
+  } else if (nature === "Calm & Wise") {
+    pool.push(
+      { text: "That's a very balanced way to look at it. Things always get clearer when you stay calm." },
+      { text: "Everything falls into place when you stop rushing and focus on what you can control." },
     );
   } else if (nature === "Sweet & Caring") {
-    generalPool.push(
-      "I'm glad you told me that! How are you feeling now?",
-      "I always love hearing about your day. Tell me more!",
+    pool.push(
+      { text: "I really like talking with you like this. You always make things feel easy." },
+      { text: "I'm always rooting for you — remember to be kind to yourself too." },
     );
   } else {
-    generalPool.push(
-      "That makes sense! Tell me a little more.",
-      "I get you. How do you feel about it now?",
-      "Interesting! What are you planning to do next?",
-      "Good to know! Anything else happen today?",
+    pool.push(
+      { text: "That makes total sense. Sounds like you have a good handle on it." },
+      { text: "I get what you mean completely. Glad we're talking this through." },
+      { text: "True, that's a solid point. Keep going at a pace that feels right for you." },
     );
+    if (!avoidQuestion) {
+      pool.push({ text: "What are you thinking of doing next?", isQuestion: true });
+    }
   }
-  return pickFresh(generalPool, used, seed);
+
+  return applyNatureFlavor(pickBest(pool, used, avoidQuestion, seed), nature, relation);
 }

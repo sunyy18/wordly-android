@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 
 export interface NativeUpdateInfo {
   versionName: string;
@@ -8,6 +8,12 @@ export interface NativeUpdateInfo {
   changes: string[];
 }
 
+export interface UpdateDownloadProgress {
+  percent: number;
+  downloadedBytes: number;
+  totalBytes: number;
+}
+
 export type NativeUpdateCheckResult =
   | { status: "available"; update: NativeUpdateInfo; installedVersion: string }
   | { status: "up-to-date"; installedVersion: string; latestVersion: string }
@@ -15,10 +21,15 @@ export type NativeUpdateCheckResult =
 
 interface WordlyUpdaterPlugin {
   getInstalledVersion(): Promise<{ versionName: string; versionCode: number }>;
+  configureUpdateChannel(options: { url: string }): Promise<{ configured: boolean }>;
   downloadAndInstall(options: { url: string }): Promise<{
     installerOpened?: boolean;
     permissionRequired?: boolean;
   }>;
+  addListener(
+    eventName: "updateDownloadProgress",
+    listenerFunc: (data: UpdateDownloadProgress) => void,
+  ): Promise<PluginListenerHandle>;
 }
 
 const WordlyUpdater = registerPlugin<WordlyUpdaterPlugin>("WordlyUpdater");
@@ -35,6 +46,35 @@ function isValidHttpsUrl(value: unknown): value is string {
 
 export function nativeUpdatesConfigured(): boolean {
   return Capacitor.isNativePlatform() && isValidHttpsUrl(UPDATE_MANIFEST_URL);
+}
+
+export async function configureNativeUpdateBackgroundCheck(): Promise<void> {
+  if (!nativeUpdatesConfigured()) return;
+  try {
+    await WordlyUpdater.configureUpdateChannel({ url: UPDATE_MANIFEST_URL });
+  } catch {
+    // Background update scheduling is best-effort.
+  }
+}
+
+export async function addUpdateDownloadProgressListener(
+  onProgress: (progress: UpdateDownloadProgress) => void,
+): Promise<() => void> {
+  if (!Capacitor.isNativePlatform()) return () => undefined;
+  try {
+    const handle = await WordlyUpdater.addListener("updateDownloadProgress", (data) => {
+      onProgress({
+        percent: Math.max(0, Math.min(100, Number(data?.percent) || 0)),
+        downloadedBytes: Math.max(0, Number(data?.downloadedBytes) || 0),
+        totalBytes: Math.max(0, Number(data?.totalBytes) || 0),
+      });
+    });
+    return () => {
+      void handle.remove();
+    };
+  } catch {
+    return () => undefined;
+  }
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 12_000): Promise<Response> {

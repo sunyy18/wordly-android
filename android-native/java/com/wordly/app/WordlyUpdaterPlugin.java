@@ -42,10 +42,31 @@ public class WordlyUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void configureUpdateChannel(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url != null && url.startsWith("https://")) {
+            WordlyUpdateCheckReceiver.saveManifestUrl(getContext(), url);
+            // Schedule an early background check ~2.5 minutes out so newly uploaded updates notify quickly.
+            WordlyUpdateCheckReceiver.scheduleCheck(getContext(), 150_000L);
+        }
+        JSObject result = new JSObject();
+        result.put("configured", true);
+        call.resolve(result);
+    }
+
+    private void emitProgress(int percent, long downloadedBytes, long totalBytes) {
+        JSObject payload = new JSObject();
+        payload.put("percent", Math.max(0, Math.min(100, percent)));
+        payload.put("downloadedBytes", downloadedBytes);
+        payload.put("totalBytes", totalBytes);
+        notifyListeners("updateDownloadProgress", payload);
+    }
+
+    @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         String urlValue = call.getString("url");
         if (urlValue == null || !urlValue.startsWith("https://")) {
-            call.reject("A secure HTTPS APK download URL is required.");
+            call.reject("A secure download link is required.");
             return;
         }
 
@@ -59,7 +80,7 @@ public class WordlyUpdaterPlugin extends Plugin {
                 result.put("permissionRequired", true);
                 call.resolve(result);
             } catch (Exception error) {
-                call.reject("Could not open the Android install-permission settings.");
+                call.reject("Could not open install-permission settings.");
             }
             return;
         }
@@ -67,6 +88,7 @@ public class WordlyUpdaterPlugin extends Plugin {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
+                emitProgress(0, 0, 0);
                 URL url = new URL(urlValue);
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setConnectTimeout(15_000);
@@ -76,25 +98,27 @@ public class WordlyUpdaterPlugin extends Plugin {
                 connection.connect();
 
                 if (!"https".equalsIgnoreCase(connection.getURL().getProtocol())) {
-                    throw new IllegalStateException("The APK download redirected to an insecure URL.");
+                    throw new IllegalStateException("Download redirected to an insecure address.");
                 }
                 int status = connection.getResponseCode();
                 if (status < 200 || status >= 300) {
-                    throw new IllegalStateException("APK download failed with HTTP " + status + ".");
+                    throw new IllegalStateException("Update download failed.");
                 }
-                int contentLength = connection.getContentLength();
+                long contentLength = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                        ? connection.getContentLengthLong()
+                        : connection.getContentLength();
                 if (contentLength > MAX_APK_BYTES) {
-                    throw new IllegalStateException("The APK is larger than the supported download limit.");
+                    throw new IllegalStateException("Update file is too large.");
                 }
 
                 File directory = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 if (directory == null) directory = getContext().getCacheDir();
                 if (!directory.exists() && !directory.mkdirs()) {
-                    throw new IllegalStateException("Could not create the update download folder.");
+                    throw new IllegalStateException("Could not prepare download folder.");
                 }
                 File apk = new File(directory, "wordly-update.apk");
                 if (apk.exists() && !apk.delete()) {
-                    throw new IllegalStateException("Could not replace an older update download.");
+                    throw new IllegalStateException("Could not replace previous download.");
                 }
 
                 try (InputStream input = new BufferedInputStream(connection.getInputStream());
@@ -102,17 +126,30 @@ public class WordlyUpdaterPlugin extends Plugin {
                     byte[] buffer = new byte[16 * 1024];
                     int read;
                     long total = 0;
+                    int lastPercent = -1;
+                    long lastEmitMs = 0L;
                     while ((read = input.read(buffer)) != -1) {
                         total += read;
-                        if (total > MAX_APK_BYTES) throw new IllegalStateException("The APK exceeds the download limit.");
+                        if (total > MAX_APK_BYTES) throw new IllegalStateException("Download exceeded size limit.");
                         output.write(buffer, 0, read);
+
+                        long now = System.currentTimeMillis();
+                        int pct = contentLength > 0
+                                ? (int) Math.min(99L, (total * 100L) / contentLength)
+                                : (int) Math.min(95L, total / (250 * 1024));
+                        if (pct != lastPercent && (now - lastEmitMs >= 90L || pct - lastPercent >= 3)) {
+                            lastPercent = pct;
+                            lastEmitMs = now;
+                            emitProgress(pct, total, Math.max(0L, contentLength));
+                        }
                     }
+                    emitProgress(100, total, contentLength > 0 ? contentLength : total);
                 }
 
-                if (apk.length() < 4) throw new IllegalStateException("The downloaded APK is incomplete.");
+                if (apk.length() < 4) throw new IllegalStateException("Downloaded update is incomplete.");
                 try (InputStream check = new java.io.FileInputStream(apk)) {
                     if (check.read() != 'P' || check.read() != 'K') {
-                        throw new IllegalStateException("The downloaded file is not a valid APK archive.");
+                        throw new IllegalStateException("Downloaded update file is invalid.");
                     }
                 }
 
@@ -127,7 +164,7 @@ public class WordlyUpdaterPlugin extends Plugin {
                 result.put("installerOpened", true);
                 call.resolve(result);
             } catch (Exception error) {
-                call.reject(error.getMessage() == null ? "Could not install the Wordly update." : error.getMessage());
+                call.reject(error.getMessage() == null ? "Could not install the update." : error.getMessage());
             } finally {
                 if (connection != null) connection.disconnect();
             }

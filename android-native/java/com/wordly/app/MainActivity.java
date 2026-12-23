@@ -73,6 +73,33 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        handleUpdateLaunchIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleUpdateLaunchIntent(intent);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Schedule a background update check ~2.5 minutes after minimizing so new releases notify promptly.
+        WordlyUpdateCheckReceiver.scheduleCheck(getApplicationContext(), 150_000L);
+    }
+
+    private void handleUpdateLaunchIntent(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(WordlyUpdateCheckReceiver.EXTRA_OPEN_UPDATE, false)) return;
+        intent.removeExtra(WordlyUpdateCheckReceiver.EXTRA_OPEN_UPDATE);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView wv = getBridge().getWebView();
+            wv.postDelayed(() -> wv.evaluateJavascript(
+                    "window.__wordlyOpenUpdate=true;window.dispatchEvent(new Event('wordly-open-update'));",
+                    null
+            ), 650);
+        }
     }
 
     private void configureBackNavigation() {
@@ -135,6 +162,8 @@ public class MainActivity extends BridgeActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setGeolocationEnabled(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             mainWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }

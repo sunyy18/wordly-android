@@ -98,6 +98,7 @@ import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -105,7 +106,6 @@ import { AppUpdatePrompt, SplashScreen } from "@/components/AppGuide";
 
 const ConversationPractice = lazy(() => import("@/components/ConversationPractice").then((m) => ({ default: m.ConversationPractice })));
 const SentenceBuilder = lazy(() => import("@/components/SentenceBuilder").then((m) => ({ default: m.SentenceBuilder })));
-const WordMasteryStudio = lazy(() => import("@/components/WordMasteryStudio").then((m) => ({ default: m.WordMasteryStudio })));
 const VocabularyJournal = lazy(() => import("@/components/VocabularyJournal").then((m) => ({ default: m.VocabularyJournal })));
 const FlashcardSwipeDeck = lazy(() => import("@/components/FlashcardSwipeDeck").then((m) => ({ default: m.FlashcardSwipeDeck })));
 const WordCompareStudio = lazy(() => import("@/components/WordCompareStudio").then((m) => ({ default: m.WordCompareStudio })));
@@ -132,7 +132,7 @@ import { createDailyLearningSet, getOrCreateLearnerId, seededShuffle } from "@/l
 import { fetchDailyVocabularyWords, fetchPronunciationAudioUrl, fetchWordRelations, lookupCustomWordDetails, mergeVocabularyWords, searchOnlineVocabulary } from "@/lib/word-source";
 import { getXpRank, getXpProgress, XP_AWARDS, XP_RANKS } from "@/lib/xp-system";
 import { APP_ICON_PRESETS, GOOGLE_WEB_CLIENT_ID, isNativeGoogleAuthConfigured, isNativeWordly, notifyAppUpdateAvailable, performHaptic, registerNotificationListeners, scheduleDailyCuriosityNotifications, syncNativeSystemBars, VOICE_MODELS, WordlyGoogleAuth, WordlyIcon, WordlySpeech, WordlyWidget, type AppIconId, type NotificationFrequency, type NotificationType, type NotificationWord, type VoiceModelId } from "@/lib/native-engagement";
-import { checkNativeAppUpdate, downloadAndInstallNativeUpdate, inspectNativeAppUpdate, nativeUpdatesConfigured, type NativeUpdateCheckResult, type NativeUpdateInfo } from "@/lib/native-updater";
+import { addUpdateDownloadProgressListener, checkNativeAppUpdate, configureNativeUpdateBackgroundCheck, downloadAndInstallNativeUpdate, inspectNativeAppUpdate, nativeUpdatesConfigured, type NativeUpdateCheckResult, type NativeUpdateInfo, type UpdateDownloadProgress } from "@/lib/native-updater";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function withStartupTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.0.2";
+const SETTINGS_VERSION = "7.1.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -357,7 +357,8 @@ const TUTORIAL_KEY = "worldly-tutorial-v1";
 const SEARCH_HISTORY_KEY = "worldly-search-history-v1";
 const REEL_POS_KEY = "worldly-reel-pos-v1";
 const getReelPosKey = (ownerId: string, dateKey: string) => `${REEL_POS_KEY}:${ownerId}:${dateKey}`;
-const WOTD_PIN_KEY = "worldly-wotd-pin-v1";
+const WOTD_PIN_KEY = "worldly-wotd-pin-v2";
+const LAST_AUTH_UID_KEY = "worldly-last-auth-uid-v1";
 const getWotdPinKey = (ownerId: string, dateKey: string) => `${WOTD_PIN_KEY}:${ownerId}:${dateKey}`;
 const getTutorialStorageKey = (ownerId: string) => `${TUTORIAL_KEY}:${ownerId}`;
 const DIFFICULTIES: Difficulty[] = ["Beginner", "Intermediate", "Advanced"];
@@ -669,6 +670,13 @@ function Index() {
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateApplying, setAppUpdateApplying] = useState(false);
   const [nativeUpdateInfo, setNativeUpdateInfo] = useState<NativeUpdateInfo | null>(null);
+  const [updateDownloadProgress, setUpdateDownloadProgress] = useState<UpdateDownloadProgress | null>(null);
+  const [celebrationBurst, setCelebrationBurst] = useState(0);
+  const [unlockedMilestoneDialog, setUnlockedMilestoneDialog] = useState<{ title: string; summary: string } | null>(null);
+  const seenMilestonesRef = useRef<Set<string> | null>(null);
+  const triggerCelebration = useCallback(() => {
+    setCelebrationBurst((n) => n + 1);
+  }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshingPage, setRefreshingPage] = useState<MainTab | null>(null);
   const [globalLoading, setGlobalLoading] = useState(false);
@@ -689,7 +697,6 @@ function Index() {
   const [pronunciationListening, setPronunciationListening] = useState(false);
   const [conversationPracticeOpen, setConversationPracticeOpen] = useState(false);
   const [sentenceBuilderOpen, setSentenceBuilderOpen] = useState(false);
-  const [wordMasteryOpen, setWordMasteryOpen] = useState(false);
   const [vocabularyJournalOpen, setVocabularyJournalOpen] = useState(false);
   const [flashcardsOpen, setFlashcardsOpen] = useState(false);
   const [flashcardsPool, setFlashcardsPool] = useState<FlashcardPoolKind>("today");
@@ -798,14 +805,23 @@ function Index() {
       setAuthReady(true);
       return;
     }
-    // Returning guest users should enter immediately without waiting for Firebase offline timeout.
-    if (savedGuest) {
+    let hadSavedSignedInSession = false;
+    try {
+      hadSavedSignedInSession = Boolean(window.localStorage.getItem(LAST_AUTH_UID_KEY));
+    } catch {
+      hadSavedSignedInSession = false;
+    }
+
+    // Returning guest users enter immediately without waiting for network auth.
+    if (savedGuest && !hadSavedSignedInSession) {
       setAuthReady(true);
     }
+    // If the user was already signed in, wait patiently for Firebase IndexedDB restoration
+    // so the Login screen NEVER flashes for 1-2 seconds on launch!
     const authFallbackTimer = window.setTimeout(() => {
-      // Let the local/guest experience render if Firebase auth initialisation stalls offline.
       setAuthReady(true);
-    }, 1800);
+    }, hadSavedSignedInSession ? 5500 : 1800);
+
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       window.clearTimeout(authFallbackTimer);
       const nextUserId = nextUser?.uid ?? null;
@@ -817,7 +833,12 @@ function Index() {
       setAccountEmailDraft(nextUser?.email ?? "");
       if (nextUser) {
         setGuestMode(false);
-        try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* storage is optional */ }
+        try {
+          window.localStorage.setItem(LAST_AUTH_UID_KEY, nextUser.uid);
+          window.localStorage.removeItem(GUEST_MODE_KEY);
+        } catch { /* storage is optional */ }
+      } else {
+        try { window.localStorage.removeItem(LAST_AUTH_UID_KEY); } catch { /* storage is optional */ }
       }
       setAuthReady(true);
     }, (error) => {
@@ -1114,14 +1135,25 @@ function Index() {
     if (!ready || !isNativeWordly() || !nativeUpdatesConfigured()) return;
     let disposed = false;
     let updateInterval: number | null = null;
+    let removeProgressListener: (() => void) | null = null;
 
-    const checkForNativeUpdate = async () => {
+    // Register native Android background update alarm (notifies 2-3 minutes after new release).
+    void configureNativeUpdateBackgroundCheck();
+    void addUpdateDownloadProgressListener((progress) => {
+      if (!disposed) setUpdateDownloadProgress(progress);
+    }).then((unsub) => {
+      if (disposed) unsub();
+      else removeProgressListener = unsub;
+    });
+
+    const checkForNativeUpdate = async (forceOpen = false) => {
       if (disposed || nativeUpdateCheckBusyRef.current) return;
-      if (!navigator.onLine || document.visibilityState !== "visible") return;
+      if (!navigator.onLine) return;
+      if (!forceOpen && document.visibilityState !== "visible") return;
       nativeUpdateCheckBusyRef.current = true;
       try {
         const update = await checkNativeAppUpdate();
-        if (!disposed && update && update.versionCode !== nativeUpdateDismissedVersionRef.current) {
+        if (!disposed && update && (forceOpen || update.versionCode !== nativeUpdateDismissedVersionRef.current)) {
           setNativeUpdateInfo(update);
           setAppUpdateAvailable(true);
           if (notifiedUpdateVersionRef.current !== update.versionCode) {
@@ -1130,24 +1162,40 @@ function Index() {
           }
         }
       } catch {
-        // Update checks are optional. Keep the installed app fully usable offline.
+        // Keep the app completely usable offline.
       } finally {
         nativeUpdateCheckBusyRef.current = false;
       }
     };
 
-    void checkForNativeUpdate();
-    updateInterval = window.setInterval(() => void checkForNativeUpdate(), 15 * 60 * 1000);
-    window.addEventListener("focus", checkForNativeUpdate);
-    window.addEventListener("online", checkForNativeUpdate);
-    document.addEventListener("visibilitychange", checkForNativeUpdate);
+    const handleVisibilityOrFocus = () => void checkForNativeUpdate(false);
+    const handleOpenFromNotification = () => {
+      nativeUpdateDismissedVersionRef.current = null;
+      void checkForNativeUpdate(true);
+    };
+
+    if ((window as unknown as { __wordlyOpenUpdate?: boolean }).__wordlyOpenUpdate) {
+      (window as unknown as { __wordlyOpenUpdate?: boolean }).__wordlyOpenUpdate = false;
+      handleOpenFromNotification();
+    } else {
+      void checkForNativeUpdate(false);
+    }
+
+    // Check every 2.5 minutes while active so newly uploaded updates notify within 2-3 minutes.
+    updateInterval = window.setInterval(() => void checkForNativeUpdate(false), 150_000);
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("online", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("wordly-open-update", handleOpenFromNotification);
 
     return () => {
       disposed = true;
       if (updateInterval !== null) window.clearInterval(updateInterval);
-      window.removeEventListener("focus", checkForNativeUpdate);
-      window.removeEventListener("online", checkForNativeUpdate);
-      document.removeEventListener("visibilitychange", checkForNativeUpdate);
+      removeProgressListener?.();
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.removeEventListener("online", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("wordly-open-update", handleOpenFromNotification);
     };
   }, [ready]);
 
@@ -1235,14 +1283,34 @@ function Index() {
     };
   }, []);
 
+  const applyThemeClassesInstant = useCallback((nextTheme: ThemeMode, isSystemDark: boolean) => {
+    if (typeof document === "undefined") return;
+    const rootEl = document.documentElement;
+    const useOled = nextTheme === "oled";
+    const useDark = useOled || nextTheme === "dark" || (nextTheme === "system" && isSystemDark);
+    // Freeze CSS transitions for 1 frame so switching Light/Dark/OLED is instantaneous with zero lag!
+    rootEl.classList.add("worldly-theme-switching");
+    rootEl.classList.toggle("dark", useDark);
+    rootEl.classList.toggle("oled", useOled);
+    rootEl.style.colorScheme = useDark ? "dark" : "light";
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        rootEl.classList.remove("worldly-theme-switching");
+      });
+    });
+  }, []);
+
+  const selectAppModeFast = useCallback((nextTheme: ThemeMode) => {
+    if (app.theme === nextTheme) return;
+    void performHaptic(app.preferences.haptics, "light");
+    applyThemeClassesInstant(nextTheme, systemDark);
+    setApp((current) => (current.theme === nextTheme ? current : { ...current, theme: nextTheme }));
+  }, [app.theme, app.preferences.haptics, applyThemeClassesInstant, systemDark]);
+
   useEffect(() => {
     if (!ready) return;
-    const useOled = app.theme === "oled";
-    const useDark = useOled || app.theme === "dark" || (app.theme === "system" && systemDark);
-    document.documentElement.classList.toggle("dark", useDark);
-    document.documentElement.classList.toggle("oled", useOled);
-    document.documentElement.style.colorScheme = useDark ? "dark" : "light";
-  }, [app.theme, ready, systemDark]);
+    applyThemeClassesInstant(app.theme, systemDark);
+  }, [app.theme, ready, systemDark, applyThemeClassesInstant]);
 
   useEffect(() => {
     if (!ready) return;
@@ -1339,7 +1407,7 @@ function Index() {
 
   // Nested screens open at the top. Returning to a parent restores the exact
   // scroll position where the user opened the child screen.
-  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", wordMasteryOpen ? "mastery" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
+  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
   useIsomorphicLayoutEffect(() => {
     const main = mainContentRef.current;
     if (!main) return;
@@ -1549,6 +1617,7 @@ function Index() {
     if (currentRank.level > prevXpLevelRef.current) {
       prevXpLevelRef.current = currentRank.level;
       void performHaptic(app.preferences.haptics, "success");
+      triggerCelebration();
       setLevelUpRank({ level: currentRank.level, title: currentRank.title, xp: currentXp });
     } else if (currentRank.level < prevXpLevelRef.current) {
       prevXpLevelRef.current = currentRank.level;
@@ -1669,57 +1738,21 @@ function Index() {
     return () => { cancelled = true; };
   }, [tab, exploreCategory, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
 
-  // Pick ONE dedicated Word of the Day per calendar day & learner, then lock it permanently for that day.
-  // Touching the card, marking it discovered, or fetching online words will NEVER swap today's Word of the Day.
+  // Universal, trending Word of the Day — identical for every user worldwide regardless of chosen category,
+  // rotating cleanly at 12:00 AM midnight across popular, modern, and widely-used rich words.
   const wordOfTheDay = useMemo(() => {
-    const pinScopeKey = `${learnerProfileId}:${todayKey}`;
-    // Step 1: In-memory lock for this exact day & learner
-    if (wotdPinRef.current && wotdPinRef.current.key === pinScopeKey) {
+    const universalScopeKey = `universal:${todayKey}`;
+    if (wotdPinRef.current && wotdPinRef.current.key === universalScopeKey) {
       return wotdPinRef.current.word;
     }
-    const basePool = feedWords.length ? feedWords : VOCABULARY;
-    const richPool = basePool.filter((word) => Boolean(word.english && word.hindi && word.example));
-    const pool = richPool.length ? richPool : basePool;
-    // Step 2: Check persisted AppState pin for today
-    if (app.wotdDateKey === todayKey && app.wotdWordId) {
-      const fromApp = wordCatalogueById.get(app.wotdWordId);
-      if (fromApp) {
-        wotdPinRef.current = { key: pinScopeKey, word: fromApp };
-        return fromApp;
-      }
-    }
-    // Step 3: Check localStorage snapshot pin for today (survives reloads & background online word fetches)
-    if (typeof window !== "undefined") {
-      try {
-        const rawPin = window.localStorage.getItem(getWotdPinKey(learnerProfileId, todayKey));
-        if (rawPin) {
-          const parsed = JSON.parse(rawPin) as { id?: string; word?: VocabularyWord };
-          const foundById = parsed.id ? wordCatalogueById.get(parsed.id) : undefined;
-          const pinned = foundById ?? (parsed.word && parsed.word.id && parsed.word.word ? parsed.word : undefined);
-          if (pinned) {
-            wotdPinRef.current = { key: pinScopeKey, word: pinned };
-            return pinned;
-          }
-        }
-      } catch { /* fallback to deterministic pick */ }
-    }
-    // Step 4: First time choosing for today: pick deterministically (prefer undiscovered) and lock it!
-    const shuffled = seededShuffle(pool, `${pinScopeKey}:word-of-the-day`);
-    const discoveredSet = new Set(app.discovered ?? []);
-    const picked = shuffled.find((word) => !discoveredSet.has(word.id)) ?? shuffled[0] ?? getWordAt(dayNumber);
-    wotdPinRef.current = { key: pinScopeKey, word: picked };
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem(
-          getWotdPinKey(learnerProfileId, todayKey),
-          JSON.stringify({ id: picked.id, word: picked }),
-        );
-      } catch { /* storage optional */ }
-    }
+    const richUniversal = VOCABULARY.filter((word) => Boolean(word.english && word.hindi && word.example));
+    const trendingUniversal = richUniversal.filter((word) => word.popularity >= 84);
+    const pool = trendingUniversal.length >= 24 ? trendingUniversal : (richUniversal.length ? richUniversal : VOCABULARY);
+    const shuffled = seededShuffle(pool, `wordly-universal-trending-wotd:${todayKey}`);
+    const picked = shuffled[0] ?? getWordAt(dayNumber);
+    wotdPinRef.current = { key: universalScopeKey, word: picked };
     return picked;
-    // Intentionally omit app.discovered from deps so tapping/discovering today's WOTD NEVER rotates it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [learnerProfileId, todayKey, app.wotdDateKey, app.wotdWordId, dayNumber]);
+  }, [todayKey, dayNumber]);
 
   // Persist today's locked Word of the Day id into AppState once per calendar day (survives cloud sync).
   useEffect(() => {
@@ -2009,6 +2042,23 @@ function Index() {
       },
     ];
   }, [app.totalDiscovered, app.discovered.length, app.quizHistory, app.saved.length, app.customWords, learningStreak]);
+  // Trigger celebration popup + confetti whenever a new milestone is unlocked!
+  useEffect(() => {
+    if (!ready || !accountDataLoaded) return;
+    const unlockedIds = milestonesList.filter((m) => m.unlocked).map((m) => m.id);
+    if (seenMilestonesRef.current === null) {
+      seenMilestonesRef.current = new Set(unlockedIds);
+      return;
+    }
+    const newlyUnlocked = milestonesList.find((m) => m.unlocked && !seenMilestonesRef.current!.has(m.id));
+    for (const id of unlockedIds) seenMilestonesRef.current.add(id);
+    if (newlyUnlocked) {
+      void performHaptic(app.preferences.haptics, "success");
+      triggerCelebration();
+      setUnlockedMilestoneDialog({ title: newlyUnlocked.title, summary: newlyUnlocked.summary });
+    }
+  }, [milestonesList, ready, accountDataLoaded, app.preferences.haptics, triggerCelebration]);
+
   const dueReviewWords = useMemo(() => {
     const schedule = app.reviewSchedule;
     if (!schedule) return [] as VocabularyWord[];
@@ -2222,6 +2272,7 @@ function Index() {
       }
       if (goalCompletionShownFor.current === todayKey) return;
       goalCompletionShownFor.current = todayKey;
+      triggerCelebration();
       setDailyGoalCompleteOpen(true);
     }, 420);
     return () => window.clearTimeout(settleTimer);
@@ -2303,7 +2354,6 @@ function Index() {
     const inSubScreen = Boolean(
       conversationPracticeOpen ||
       sentenceBuilderOpen ||
-      wordMasteryOpen ||
       wordCompareOpen ||
       microStoryOpen ||
       flashcardsOpen ||
@@ -3180,7 +3230,6 @@ function Index() {
     stopSpeechRecognitionSafely();
     setConversationPracticeOpen(false);
     setSentenceBuilderOpen(false);
-    setWordMasteryOpen(false);
     setVocabularyJournalOpen(false);
     setFlashcardsOpen(false);
     setWordCompareOpen(false);
@@ -3236,6 +3285,7 @@ function Index() {
       giveHaptic("light");
       return true;
     }
+    if (unlockedMilestoneDialog) { giveHaptic("light"); setUnlockedMilestoneDialog(null); return true; }
     if (levelUpRank) { giveHaptic("light"); setLevelUpRank(null); return true; }
     if (deleteAccountDialogOpen && !accountActionBusy) { giveHaptic("light"); setDeleteAccountDialogOpen(false); return true; }
     if (dailyGoalCompleteOpen) { giveHaptic("light"); setDailyGoalCompleteOpen(false); return true; }
@@ -3279,7 +3329,6 @@ function Index() {
     if (tab === "Practice") {
       if (conversationPracticeOpen) { giveHaptic("light"); setConversationPracticeOpen(false); return true; }
       if (sentenceBuilderOpen) { giveHaptic("light"); setSentenceBuilderOpen(false); return true; }
-      if (wordMasteryOpen) { giveHaptic("light"); setWordMasteryOpen(false); return true; }
       if (wordCompareOpen) { giveHaptic("light"); setWordCompareOpen(false); setWordCompareInitialPair(null); return true; }
       if (microStoryOpen) { giveHaptic("light"); setMicroStoryOpen(false); return true; }
       if (flashcardsOpen) { giveHaptic("light"); setFlashcardsOpen(false); return true; }
@@ -3312,7 +3361,7 @@ function Index() {
     widgetWelcomeOpen, streakSheetOpen, exploreFilterOpen, modalWord, modal,
     tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
-    wordMasteryOpen, vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
+    vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
   ]);
 
@@ -3993,7 +4042,6 @@ function Index() {
     /></Suspense>;
     if (conversationPracticeOpen) return <Suspense fallback={lazyFallback}><ConversationPractice words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setConversationPracticeOpen(false); }} /></Suspense>;
     if (sentenceBuilderOpen) return <Suspense fallback={lazyFallback}><SentenceBuilder key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setSentenceBuilderOpen(false); }} /></Suspense>;
-    if (wordMasteryOpen) return <Suspense fallback={lazyFallback}><WordMasteryStudio key={practiceSeed} words={practicePool} dailySeed={practiceSeed} onEarnXp={awardExperience} onBack={() => { giveHaptic("light"); setWordMasteryOpen(false); }} /></Suspense>;
     if (flashcardsOpen) return <Suspense fallback={lazyFallback}><FlashcardSwipeDeck
       key={`${practiceSeed}:${flashcardsPool}`}
       todayWords={practicePool}
@@ -4695,6 +4743,7 @@ function Index() {
     setAccountActionBusy(true);
     try { window.localStorage.removeItem(GUEST_MODE_KEY); } catch { /* optional */ }
     try {
+      try { window.localStorage.removeItem(LAST_AUTH_UID_KEY); } catch { /* optional */ }
       await signOut(auth);
       if (isNativeWordly()) {
         void WordlyGoogleAuth.signOut().catch(() => undefined);
@@ -5231,10 +5280,10 @@ function Index() {
               </button>
               <div className={`worldly-accordion-collapse ${isOpen("mode") ? "is-open" : ""}`} aria-hidden={!isOpen("mode")}><div className="worldly-custom-accordion-body">
                 <div className="worldly-theme-options worldly-theme-options-4" role="radiogroup" aria-label="App mode">
-                  <button type="button" className={`worldly-theme-option ${app.theme === "system" ? "is-active" : ""}`} aria-pressed={app.theme === "system"} onClick={() => { giveHaptic("light"); updateApp({ theme: "system" }); }}><Monitor size={19} /><span>System</span></button>
-                  <button type="button" className={`worldly-theme-option ${app.theme === "light" ? "is-active" : ""}`} aria-pressed={app.theme === "light"} onClick={() => { giveHaptic("light"); updateApp({ theme: "light" }); }}><Sun size={19} /><span>Light</span></button>
-                  <button type="button" className={`worldly-theme-option ${app.theme === "dark" ? "is-active" : ""}`} aria-pressed={app.theme === "dark"} onClick={() => { giveHaptic("light"); updateApp({ theme: "dark" }); }}><Moon size={19} /><span>Dark</span></button>
-                  <button type="button" className={`worldly-theme-option ${app.theme === "oled" ? "is-active" : ""}`} aria-pressed={app.theme === "oled"} onClick={() => { giveHaptic("light"); updateApp({ theme: "oled" }); }}><Moon size={19} fill="currentColor" /><span>OLED</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "system" ? "is-active" : ""}`} aria-pressed={app.theme === "system"} onClick={() => selectAppModeFast("system")}><Monitor size={19} /><span>System</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "light" ? "is-active" : ""}`} aria-pressed={app.theme === "light"} onClick={() => selectAppModeFast("light")}><Sun size={19} /><span>Light</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "dark" ? "is-active" : ""}`} aria-pressed={app.theme === "dark"} onClick={() => selectAppModeFast("dark")}><Moon size={19} /><span>Dark</span></button>
+                  <button type="button" className={`worldly-theme-option ${app.theme === "oled" ? "is-active" : ""}`} aria-pressed={app.theme === "oled"} onClick={() => selectAppModeFast("oled")}><Moon size={19} fill="currentColor" /><span>OLED</span></button>
                 </div>
               </div></div>
             </div>}
@@ -5738,9 +5787,11 @@ function Index() {
         setAppUpdateAvailable(false);
         return;
       }
+      setUpdateDownloadProgress({ percent: 0, downloadedBytes: 0, totalBytes: 0 });
       setAppUpdateApplying(true);
       void downloadAndInstallNativeUpdate(nativeUpdateInfo.apkUrl).then((result) => {
         setAppUpdateApplying(false);
+        setUpdateDownloadProgress(null);
         if (result.permissionRequired) {
           setToast("Allow update installs in settings, then tap Update now again.");
           return;
@@ -5751,6 +5802,7 @@ function Index() {
         }
       }).catch((error: unknown) => {
         setAppUpdateApplying(false);
+        setUpdateDownloadProgress(null);
         setToast(error instanceof Error ? error.message : "The update could not be downloaded.");
       });
       return;
@@ -5826,7 +5878,7 @@ function Index() {
       </span>
       <span className="worldly-hud-toast-text">{toastNotice.text}</span>
     </button>}
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
   if (!onboarded) return <div className="worldly-app worldly-onboarding-app" style={appStyle}>
@@ -5849,7 +5901,7 @@ function Index() {
       onFinish={finishOnboarding}
       onTap={animateOnboardingTap}
     />
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
   return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
@@ -5898,6 +5950,16 @@ function Index() {
     {networkNotice && <div className={`worldly-network-notice is-${networkNotice} ${networkLeaving ? "is-leaving" : ""}`} role="status" aria-live="polite">
       {networkNotice === "disconnected" ? <><WifiOff size={16} strokeWidth={2.2} /><span>Connection lost</span></> : <><Wifi size={16} strokeWidth={2.2} /><span>Connection restored</span></>}
     </div>}
+    {unlockedMilestoneDialog && !levelUpRank && <div className={`worldly-levelup-backdrop ${closingDialog === "milestone-win" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("milestone-win", () => setUnlockedMilestoneDialog(null)); }}>
+      <section className={`worldly-levelup-dialog worldly-celebration-card ${closingDialog === "milestone-win" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-milestone-win-title">
+        <div className="worldly-levelup-badge is-celebrating"><Trophy size={30} /></div>
+        <span className="worldly-kicker">MILESTONE UNLOCKED</span>
+        <h2 id="worldly-milestone-win-title">{unlockedMilestoneDialog.title}</h2>
+        <p>{unlockedMilestoneDialog.summary}</p>
+        <button type="button" className="worldly-levelup-primary" onClick={() => { giveHaptic("light"); closeDialogAnimated("milestone-win", () => setUnlockedMilestoneDialog(null)); }}>Awesome!</button>
+      </section>
+    </div>}
+    <CelebrationOverlay burstKey={celebrationBurst} onDone={() => setCelebrationBurst(0)} />
     {levelUpRank && <div className={`worldly-levelup-backdrop ${closingDialog === "levelup" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("levelup", () => setLevelUpRank(null)); }}>
       <section className={`worldly-levelup-dialog ${closingDialog === "levelup" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-levelup-title">
         <div className="worldly-levelup-badge"><Award size={30} /></div>
@@ -5907,7 +5969,7 @@ function Index() {
         <button type="button" className="worldly-levelup-primary" onClick={() => { giveHaptic("light"); closeDialogAnimated("levelup", () => setLevelUpRank(null)); }}>Keep going</button>
       </section>
     </div>}
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
     {updateCheckDialog.open && (
       <div
         className="worldly-update-backdrop"
@@ -6106,11 +6168,6 @@ function Index() {
         <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setWordCompareInitialPair(null); setWordCompareOpen(true); }}>
           <span className="worldly-mono-icon"><ArrowLeftRight size={19} strokeWidth={1.85} /></span>
           <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Side-by-side meanings & easy examples</small></span>
-          <ChevronRight size={18} className="worldly-row-chev" />
-        </button>
-        <button type="button" className="worldly-grouped-row" onClick={() => { setPracticeSheet(null); setWordMasteryOpen(true); }}>
-          <span className="worldly-mono-icon"><ScalesIcon size={19} strokeWidth={1.75} /></span>
-          <span className="worldly-grouped-row-copy"><strong>Word mastery</strong><small>Daily mastery quiz & checks</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
       </div>

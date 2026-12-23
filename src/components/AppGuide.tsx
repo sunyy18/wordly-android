@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, Download } from "lucide-react";
-import type { NativeUpdateInfo } from "@/lib/native-updater";
+import type { NativeUpdateInfo, UpdateDownloadProgress } from "@/lib/native-updater";
 
 export function SplashScreen() {
   return (
@@ -18,34 +18,55 @@ export function SplashScreen() {
   );
 }
 
+function formatMegabytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return "";
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function AppUpdatePrompt({
   updating,
+  progress,
   nativeUpdate,
   onUpdate,
   onLater,
 }: {
   updating: boolean;
+  progress?: UpdateDownloadProgress | null;
   nativeUpdate: NativeUpdateInfo | null;
   onUpdate: () => void;
   onLater: () => void;
 }) {
   const changes = nativeUpdate?.changes ?? [];
+  const pct = Math.max(0, Math.min(100, progress?.percent ?? 0));
+  const hasTotals = Boolean(progress && progress.totalBytes > 0);
+  const sizeText = hasTotals
+    ? `${formatMegabytes(progress!.downloadedBytes)} / ${formatMegabytes(progress!.totalBytes)}`
+    : progress && progress.downloadedBytes > 0
+      ? formatMegabytes(progress.downloadedBytes)
+      : "";
 
   return (
     <div className="worldly-update-backdrop" role="presentation">
       <section
-        className="worldly-update-dialog"
+        className="worldly-update-dialog worldly-update-v2"
         role="dialog"
         aria-modal="true"
         aria-labelledby="worldly-update-title"
       >
-        <div className="worldly-update-icon">
-          <Download size={24} strokeWidth={2.1} />
+        <header className="worldly-update-brand-row">
+          <div className="worldly-update-brand-left">
+            <img src="/icons/icon-default.png" alt="Wordly" className="worldly-update-app-logo" />
+            <div className="worldly-update-brand-copy">
+              <strong>wordly</strong>
+              <span>{nativeUpdate?.versionName ? `Version ${nativeUpdate.versionName}` : "New version"}</span>
+            </div>
+          </div>
+          <span className="worldly-update-new-badge">New</span>
+        </header>
+
+        <div className="worldly-update-headline">
+          <h2 id="worldly-update-title">Update available</h2>
         </div>
-        <h2 id="worldly-update-title">Update available</h2>
-        {nativeUpdate?.versionName && (
-          <p className="worldly-update-ver-note">Version {nativeUpdate.versionName}</p>
-        )}
 
         {changes.length > 0 && (
           <div className="worldly-update-changelog" aria-label="What's new">
@@ -61,27 +82,31 @@ export function AppUpdatePrompt({
           </div>
         )}
 
-        <button type="button" className="worldly-update-primary" onClick={onUpdate} disabled={updating}>
-          {updating ? (
-            <>
-              <span className="worldly-update-spinner" aria-hidden="true" />
-              Downloading…
-            </>
-          ) : (
-            <>
-              Update now <ArrowRight size={17} />
-            </>
-          )}
-        </button>
-        {!updating && (
-          <button type="button" className="worldly-update-later" onClick={onLater}>
-            Later
-          </button>
-        )}
-        {updating && (
-          <p className="worldly-update-progress" role="status">
-            Installing update…
-          </p>
+        {updating ? (
+          <div className="worldly-update-progress-box" role="status" aria-live="polite">
+            <div className="worldly-update-progress-head">
+              <strong>{pct >= 100 ? "Opening installer…" : "Downloading update"}</strong>
+              <span>{pct}%</span>
+            </div>
+            <div className="worldly-update-progress-track" aria-hidden="true">
+              <span
+                className="worldly-update-progress-fill"
+                style={{ width: `${Math.max(4, pct)}%` }}
+              />
+            </div>
+            {sizeText && <small className="worldly-update-progress-size">{sizeText}</small>}
+          </div>
+        ) : (
+          <div className="worldly-update-actions-v2">
+            <button type="button" className="worldly-update-primary" onClick={onUpdate}>
+              <Download size={16} strokeWidth={2.2} />
+              <span>Download & update</span>
+              <ArrowRight size={16} />
+            </button>
+            <button type="button" className="worldly-update-later" onClick={onLater}>
+              Later
+            </button>
+          </div>
         )}
       </section>
     </div>
