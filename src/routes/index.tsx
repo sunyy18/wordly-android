@@ -199,7 +199,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.1.1";
+const SETTINGS_VERSION = "7.1.2";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -551,6 +551,8 @@ function Index() {
   const [selectedWordNeeds, setSelectedWordNeeds] = useState<string[]>([]);
   const [dailyGoal, setDailyGoal] = useState(10);
   const [streakSheetOpen, setStreakSheetOpen] = useState(false);
+  const [streakFlameBurning, setStreakFlameBurning] = useState(false);
+  const [streakAnimKey, setStreakAnimKey] = useState(0);
   const [widgetWelcomeOpen, setWidgetWelcomeOpen] = useState(false);
   const [widgetPinBusy, setWidgetPinBusy] = useState(false);
   const [widgetAlreadyAdded, setWidgetAlreadyAdded] = useState(false);
@@ -1108,6 +1110,20 @@ function Index() {
     if (feedScroll.current) feedScroll.current.scrollTo({ top: 0, behavior: "auto" });
   }, [todayKey]);
 
+  // Animate the streak flame like real burning fire for ~2.6s whenever the streak popup opens.
+  useEffect(() => {
+    if (!streakSheetOpen) {
+      setStreakFlameBurning(false);
+      return;
+    }
+    setStreakAnimKey((n) => n + 1);
+    setStreakFlameBurning(true);
+    const timer = window.setTimeout(() => {
+      setStreakFlameBurning(false);
+    }, 2600);
+    return () => window.clearTimeout(timer);
+  }, [streakSheetOpen]);
+
   // Register Android notification tap deep-linking and Save/Known action buttons.
   useEffect(() => {
     if (!ready || !isNativeWordly()) return;
@@ -1154,7 +1170,7 @@ function Index() {
       try {
         const update = await checkNativeAppUpdate();
         if (!disposed && update && (forceOpen || update.versionCode !== nativeUpdateDismissedVersionRef.current)) {
-          setNativeUpdateInfo(update);
+          setNativeUpdateInfo((prev) => (prev && prev.versionCode > update.versionCode ? prev : update));
           setAppUpdateAvailable(true);
           if (notifiedUpdateVersionRef.current !== update.versionCode) {
             notifiedUpdateVersionRef.current = update.versionCode;
@@ -1738,21 +1754,27 @@ function Index() {
     return () => { cancelled = true; };
   }, [tab, exploreCategory, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
 
-  // Universal, trending Word of the Day — identical for every user worldwide regardless of chosen category,
-  // rotating cleanly at 12:00 AM midnight across popular, modern, and widely-used rich words.
+  // Universal, trending Word of the Day pool — identical for every user worldwide regardless of chosen category.
+  const universalWotdPool = useMemo(() => {
+    const richUniversal = VOCABULARY.filter((word) => Boolean(word.english && word.hindi && word.example));
+    const trendingUniversal = richUniversal.filter((word) => word.popularity >= 84);
+    return trendingUniversal.length >= 24 ? trendingUniversal : (richUniversal.length ? richUniversal : VOCABULARY);
+  }, []);
+
+  const pickUniversalWordForDate = useCallback((dateKey: string) => {
+    const shuffled = seededShuffle(universalWotdPool, `wordly-universal-trending-wotd:${dateKey}`);
+    return shuffled[0] ?? getWordAt(dayNumber);
+  }, [universalWotdPool, dayNumber]);
+
   const wordOfTheDay = useMemo(() => {
     const universalScopeKey = `universal:${todayKey}`;
     if (wotdPinRef.current && wotdPinRef.current.key === universalScopeKey) {
       return wotdPinRef.current.word;
     }
-    const richUniversal = VOCABULARY.filter((word) => Boolean(word.english && word.hindi && word.example));
-    const trendingUniversal = richUniversal.filter((word) => word.popularity >= 84);
-    const pool = trendingUniversal.length >= 24 ? trendingUniversal : (richUniversal.length ? richUniversal : VOCABULARY);
-    const shuffled = seededShuffle(pool, `wordly-universal-trending-wotd:${todayKey}`);
-    const picked = shuffled[0] ?? getWordAt(dayNumber);
+    const picked = pickUniversalWordForDate(todayKey);
     wotdPinRef.current = { key: universalScopeKey, word: picked };
     return picked;
-  }, [todayKey, dayNumber]);
+  }, [todayKey, pickUniversalWordForDate]);
 
   // Persist today's locked Word of the Day id into AppState once per calendar day (survives cloud sync).
   useEffect(() => {
@@ -1837,14 +1859,28 @@ function Index() {
     if (lastWidgetSyncRef.current === syncKey) return;
     lastWidgetSyncRef.current = syncKey;
 
-    const freshPool = wordCatalogue
-      .filter((word) => word.id !== wordOfTheDay.id)
-      .slice(0, 180)
-      .map((word) => ({ word: word.word, category: word.category, english: word.english, hindi: word.hindi, example: word.example }));
-    const widgetCandidates = [
-      { word: wordOfTheDay.word, category: wordOfTheDay.category, english: wordOfTheDay.english, hindi: wordOfTheDay.hindi, example: wordOfTheDay.example },
-      ...freshPool.filter((word) => word.word.toLowerCase() !== wordOfTheDay.word.toLowerCase()),
-    ];
+    // Pre-compute the exact universal Word of the Day for today + next 30 calendar days
+    // so the home-screen widget ONLY shows the exact Word of the Day even offline across midnight.
+    const dailySchedule: Record<string, { word: string; category: string; english: string; hindi: string; example: string }> = {};
+    const widgetCandidates: Array<{ word: string; category: string; english: string; hindi: string; example: string }> = [];
+    const seenWidgetWords = new Set<string>();
+    for (let offset = 0; offset < 30; offset += 1) {
+      const dateKey = addDaysToLocalKey(todayKey, offset);
+      const wotd = offset === 0 ? wordOfTheDay : pickUniversalWordForDate(dateKey);
+      const entry = {
+        word: wotd.word,
+        category: wotd.category,
+        english: wotd.english,
+        hindi: wotd.hindi,
+        example: wotd.example,
+      };
+      dailySchedule[dateKey] = entry;
+      const lowerKey = wotd.word.toLowerCase();
+      if (!seenWidgetWords.has(lowerKey)) {
+        seenWidgetWords.add(lowerKey);
+        widgetCandidates.push(entry);
+      }
+    }
     const accent = ACCENT_THEMES.find((item) => item.id === app.accentTheme)?.light ?? "#8B7CF6";
     void WordlyWidget.updateWidget({
       word: wordOfTheDay.word,
@@ -1859,11 +1895,12 @@ function Index() {
       theme: app.widgetTheme,
       showDate: app.widgetShowDate,
       accent,
+      dailySchedule,
       candidates: widgetCandidates,
       learnerKey: learnerProfileId || "guest",
     }).catch(() => undefined);
     void WordlyWidget.hasWidget().then(({ added }) => setWidgetAlreadyAdded(added)).catch(() => undefined);
-  }, [ready, onboarded, todayKey, wordOfTheDay, wordCatalogue, app.widgetBackground, app.widgetContent, app.widgetTextSize, app.widgetTheme, app.widgetShowDate, app.accentTheme, learnerProfileId]);
+  }, [ready, onboarded, todayKey, wordOfTheDay, pickUniversalWordForDate, app.widgetBackground, app.widgetContent, app.widgetTextSize, app.widgetTheme, app.widgetShowDate, app.accentTheme, learnerProfileId]);
 
   // Local notifications are scheduled on-device using today's daily-goal reel words first.
   useEffect(() => {
@@ -3615,8 +3652,7 @@ function Index() {
     },
     onOpenUpdate: () => {
       nativeUpdateDismissedVersionRef.current = null;
-      if (nativeUpdateInfo) setAppUpdateAvailable(true);
-      else void checkForAppUpdateNow();
+      void checkForAppUpdateNow();
     },
   };
 
@@ -3800,50 +3836,103 @@ function Index() {
     const activeDates = new Set((app.learningLog ?? []).map((entry) => entry.slice(entry.lastIndexOf("@") + 1)));
     const frozenSet = new Set(app.streakFrozenDates ?? []);
     const freezesLeft = Math.max(0, Math.min(2, Math.trunc(app.streakFreezes ?? 1)));
+    const weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
       date.setHours(0, 0, 0, 0);
       date.setDate(date.getDate() - (6 - index));
       const key = getLocalDateKey(date);
-      return { date, key, active: activeDates.has(key), frozen: !activeDates.has(key) && frozenSet.has(key), isToday: index === 6 };
+      return {
+        date,
+        dayLabel: weekdayShort[date.getDay()] ?? "",
+        key,
+        active: activeDates.has(key),
+        frozen: !activeDates.has(key) && frozenSet.has(key),
+        isToday: index === 6,
+      };
     });
     const activeWeekCount = days.filter((day) => day.active).length;
+    const goalPct = Math.min(100, Math.round((todayGoalCount / Math.max(1, app.dailyGoal)) * 100));
     const closeStreak = () => { giveHaptic("light"); closeDialogAnimated("streak", () => setStreakSheetOpen(false)); };
     return streakSheetOpen ? <div className={`worldly-streak-backdrop ${closingDialog === "streak" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeStreak(); }}>
-      <section className={`worldly-streak-card-modern ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
-        <button type="button" className="worldly-streak-close-btn" aria-label="Close streak details" onClick={closeStreak}><X size={19} /></button>
-        <div className="worldly-streak-hero-badge"><Flame size={28} fill="currentColor" /></div>
-        <h2 id="worldly-streak-title">{learningStreak}-day streak</h2>
-        <p className="worldly-streak-sub">{learningStreak > 0 ? "You're building a steady rhythm" : "Open today's words to start your streak"}</p>
+      <section className={`worldly-streak-card-modern worldly-streak-v2 ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
+        <div className="worldly-streak-top-glow" aria-hidden="true" />
+        <button type="button" className="worldly-streak-close-btn" aria-label="Close streak details" onClick={closeStreak}><X size={18} /></button>
 
-        <div className="worldly-streak-week-box">
+        <div className="worldly-streak-hero-v2">
+          <div key={streakAnimKey} className={`worldly-streak-fire-stage ${streakFlameBurning ? "is-burning" : "is-settled"}`} aria-hidden="true">
+            <span className="worldly-fire-halo" />
+            <span className="worldly-fire-spark is-s1" />
+            <span className="worldly-fire-spark is-s2" />
+            <span className="worldly-fire-spark is-s3" />
+            <span className="worldly-fire-spark is-s4" />
+            <svg className="worldly-fire-svg" viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="wlFireOuter" x1="32" y1="6" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FACC15" />
+                  <stop offset="48%" stopColor="#F97316" />
+                  <stop offset="100%" stopColor="#DC2626" />
+                </linearGradient>
+                <linearGradient id="wlFireMid" x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FEF08A" />
+                  <stop offset="55%" stopColor="#FB923C" />
+                  <stop offset="100%" stopColor="#EA580C" />
+                </linearGradient>
+                <linearGradient id="wlFireCore" x1="32" y1="30" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#FDE047" />
+                </linearGradient>
+              </defs>
+              <g className="worldly-fire-layer-outer">
+                <path d="M33.2 7.5C34.8 15.8 42.5 21 45.2 29.5C47.7 26.8 49.4 23.2 49.4 19.6C54.6 25.4 57 32.6 55.6 40.3C53.9 50.1 44.5 57.5 32.4 57.5C19.8 57.5 10.6 49.4 10.2 38.2C9.9 29.7 15.4 22.8 21.8 17.6C21.2 22.1 22.7 26.2 25.4 28.4C24.7 19.4 28.2 12.2 33.2 7.5Z" fill="url(#wlFireOuter)" />
+              </g>
+              <g className="worldly-fire-layer-mid">
+                <path d="M32.4 20.5C34.5 26.8 41.2 30.8 43.2 37.8C45.3 45.1 40.4 53.6 32.3 53.6C24 53.6 18.8 46.7 19.9 38.6C20.8 32.1 26.9 27.6 32.4 20.5Z" fill="url(#wlFireMid)" />
+              </g>
+              <g className="worldly-fire-layer-core">
+                <path d="M32.2 33.5C34.1 37.5 38 40.8 38.1 45.5C38.2 49.8 35.6 52.8 32.1 52.8C28.5 52.8 25.9 49.7 26.2 45.4C26.5 41 29.8 37.8 32.2 33.5Z" fill="url(#wlFireCore)" />
+              </g>
+            </svg>
+          </div>
+
+          <div className="worldly-streak-count-block">
+            <div className="worldly-streak-number-row">
+              <strong className="worldly-streak-big-num">{learningStreak}</strong>
+              <span id="worldly-streak-title" className="worldly-streak-unit">{learningStreak === 1 ? "day streak" : "days streak"}</span>
+            </div>
+            <p className="worldly-streak-sub">{learningStreak > 0 ? "Your daily flame is burning strong" : "Open today's words to light your flame"}</p>
+          </div>
+        </div>
+
+        <div className="worldly-streak-week-box worldly-streak-week-v2">
           <div className="worldly-streak-week-head">
             <span>Last 7 days</span>
             <strong>{activeWeekCount}/7 active</strong>
           </div>
           <div className="worldly-streak-week">
-            {days.map(({ date, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
-              <span className={`worldly-streak-day-box ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
-                {active ? <Flame size={18} fill="currentColor" /> : frozen ? <ShieldCheck size={17} /> : <span className="worldly-streak-day-empty">·</span>}
+            {days.map(({ dayLabel, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
+              <span className={`worldly-streak-day-box ${active ? "is-active is-fire-lit" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
+                {active ? <Flame size={17} fill="currentColor" /> : frozen ? <ShieldCheck size={16} /> : <span className="worldly-streak-day-empty" />}
               </span>
-              <small>{String(date.getDate()).padStart(2, "0")}/{String(date.getMonth() + 1).padStart(2, "0")}</small>
+              <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
             </div>)}
           </div>
         </div>
 
         <div className="worldly-streak-info-grid">
-          <div className="worldly-streak-stat-box">
+          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
             <span className="worldly-streak-stat-icon is-freeze"><ShieldCheck size={17} /></span>
-            <div>
+            <div className="worldly-streak-stat-copy">
               <strong>{freezesLeft} Freeze</strong>
               <small>Auto-protects</small>
             </div>
           </div>
-          <div className="worldly-streak-stat-box">
+          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
             <span className="worldly-streak-stat-icon is-goal"><Target size={17} /></span>
-            <div>
+            <div className="worldly-streak-stat-copy">
               <strong>{todayGoalCount}/{app.dailyGoal}</strong>
               <small>Today's goal</small>
+              <span className="worldly-streak-mini-bar" aria-hidden="true"><span style={{ width: `${goalPct}%` }} /></span>
             </div>
           </div>
         </div>
@@ -5084,7 +5173,7 @@ function Index() {
           </button>
           {widgetStatus && <p className="worldly-settings-help-note" role="status">{widgetStatus}</p>}
           <div className={`worldly-widget-preview worldly-widget-centered is-${app.widgetBackground} is-${app.widgetTheme}`}>
-            <span className="worldly-widget-preview-pill">{wordOfTheDay.category}{app.widgetShowDate ? ` · ${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : ""}</span>
+            <span className="worldly-widget-preview-pill">Word of the day{app.widgetShowDate ? ` · ${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : ""}</span>
             <div className="worldly-widget-preview-body">
               <strong className={`size-${app.widgetTextSize}`}>{wordOfTheDay.word}</strong>
               {app.widgetContent !== "word" && <span className="worldly-widget-preview-divider" aria-hidden="true" />}
@@ -5145,7 +5234,7 @@ function Index() {
             />
           </div>
           <SettingRow title="Show meaning" note="Display definition below the word" toggle={app.widgetContent !== "word"} onToggle={() => { updateApp({ widgetContent: app.widgetContent === "word" ? "meaning" : "word" }); }} />
-          <SettingRow title="Show date" note="Show today's date beside category" toggle={app.widgetShowDate} onToggle={() => { updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
+          <SettingRow title="Show date" note="Show today's date on widget" toggle={app.widgetShowDate} onToggle={() => { updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
         </div>
       </section>}
 
@@ -5789,7 +5878,20 @@ function Index() {
       }
       setUpdateDownloadProgress({ percent: 0, downloadedBytes: 0, totalBytes: 0 });
       setAppUpdateApplying(true);
-      void downloadAndInstallNativeUpdate(nativeUpdateInfo.apkUrl).then((result) => {
+      void (async () => {
+        // Re-verify live before downloading so if an even newer release was uploaded after an earlier missed update,
+        // the user ALWAYS downloads the latest version, never an older APK.
+        let targetUpdate = nativeUpdateInfo;
+        try {
+          const fresher = await checkNativeAppUpdate();
+          if (fresher && fresher.versionCode > targetUpdate.versionCode) {
+            targetUpdate = fresher;
+            setNativeUpdateInfo(fresher);
+          }
+        } catch {
+          // Proceed with the currently loaded update if the quick re-check times out.
+        }
+        const result = await downloadAndInstallNativeUpdate(targetUpdate.apkUrl);
         setAppUpdateApplying(false);
         setUpdateDownloadProgress(null);
         if (result.permissionRequired) {
@@ -5800,7 +5902,7 @@ function Index() {
           setAppUpdateAvailable(false);
           setToast("Tap Install to finish updating.");
         }
-      }).catch((error: unknown) => {
+      })().catch((error: unknown) => {
         setAppUpdateApplying(false);
         setUpdateDownloadProgress(null);
         setToast(error instanceof Error ? error.message : "The update could not be downloaded.");
@@ -5834,7 +5936,7 @@ function Index() {
       }
       if (result.status === "available") {
         nativeUpdateDismissedVersionRef.current = null;
-        setNativeUpdateInfo(result.update);
+        setNativeUpdateInfo((prev) => (prev && prev.versionCode > result.update.versionCode ? prev : result.update));
         setUpdateCheckDialog({ open: false, checking: false, result });
         setAppUpdateAvailable(true);
         void notifyAppUpdateAvailable(result.update.versionName, result.update.releaseNotes, result.update.changes);

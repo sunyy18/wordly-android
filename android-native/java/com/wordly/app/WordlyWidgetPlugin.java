@@ -48,21 +48,12 @@ public class WordlyWidgetPlugin extends Plugin {
         String today = WordlyWidgetProvider.todayKey();
         String incomingLearner = call.getString("learnerKey", "guest");
         if (incomingLearner == null) incomingLearner = "guest";
-        String existingDate = prefs.getString("wordDate", "");
-        String existingWord = prefs.getString("word", "");
-        String existingLearner = prefs.getString("learnerKey", "");
-        boolean forceNewWord = call.getBoolean("forceNewWord", false);
 
-        // Lock today's widget word per learner & calendar day so touching cards or changing styles
-        // never swaps the displayed Word of the Day until midnight or an account switch.
-        boolean keepExistingWord = !forceNewWord
-                && today.equals(existingDate)
-                && incomingLearner.equals(existingLearner)
-                && existingWord != null
-                && !existingWord.trim().isEmpty();
-
+        // Always sync the exact universal Word of the Day from the app so the widget
+        // never shows a stale or unrelated word.
         SharedPreferences.Editor editor = prefs.edit();
-        if (!keepExistingWord) {
+        String incomingWord = call.getString("word");
+        if (incomingWord != null && !incomingWord.trim().isEmpty()) {
             putString(editor, call, "word", "");
             putString(editor, call, "pronunciation", "");
             putString(editor, call, "category", "");
@@ -79,9 +70,14 @@ public class WordlyWidgetPlugin extends Plugin {
         putString(editor, call, "accent", "#111111");
         editor.putString("learnerKey", incomingLearner);
         editor.putBoolean("showDate", call.getBoolean("showDate", true));
+
+        JSObject dailySchedule = call.getObject("dailySchedule");
+        if (dailySchedule != null) {
+            editor.putString("dailySchedule", dailySchedule.toString());
+        }
         JSArray candidates = call.getArray("candidates");
-        if (!keepExistingWord || prefs.getString("candidates", "[]").equals("[]")) {
-            editor.putString("candidates", candidates == null ? "[]" : candidates.toString());
+        if (candidates != null) {
+            editor.putString("candidates", candidates.toString());
         }
         editor.apply();
 

@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.1",
-  "versionCode": 7001001,
+  "versionName": "7.1.2",
+  "versionCode": 7001002,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Wordly 7.1.1 \u2014 Play Protect security polish.",
+  "releaseNotes": "Version 7.1.2 is ready.",
   "changes": [
-    "Removed WebView User-Agent modification for cleaner Android security scans",
-    "Hardened WebView permissions while keeping all app features and connections intact"
+    "Home-screen widget now shows only today's universal Word of the Day",
+    "Redesigned Streak popup with a live burning flame animation on open",
+    "Updater always shows and downloads the newest release even if earlier updates were missed"
   ]
 }

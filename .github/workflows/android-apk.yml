@@ -138,19 +138,24 @@ jobs:
           const versionCode = major * 1000000 + minor * 1000 + patch;
           let changes = [];
           try {
-            const log = execSync('git log -n 6 --pretty=format:%s', { encoding: 'utf8' });
-            changes = log
-              .split('\n')
-              .map((s) => s.replace(/^Wordly v[0-9.]+:\s*/i, '').trim())
-              .filter((s) => s && !s.toLowerCase().startsWith('chore: publish'))
-              .slice(0, 5);
+            const rawSubject = execSync('git log -n 1 --pretty=format:%s', { encoding: 'utf8' })
+              .replace(/^Wordly v[0-9.]+:\s*/i, '')
+              .trim();
+            if (rawSubject && !rawSubject.toLowerCase().startsWith('chore: publish')) {
+              changes = rawSubject
+                .split(/[,;&]+/)
+                .map((s) => s.trim())
+                .filter((s) => s.length > 3)
+                .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+                .slice(0, 5);
+            }
           } catch {}
-          if (!changes.length) changes = [`New improvements and bug fixes in v${pkg.version}.`];
+          if (!changes.length) changes = [`Latest improvements and fixes in version ${pkg.version}.`];
           const manifest = {
             appId: 'com.wordly.app',
             versionName: pkg.version,
             versionCode,
-            apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/wordly-release.apk`,
+            apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${pkg.version}/wordly-release.apk`,
             releaseNotes: `Version ${pkg.version} is ready.`,
             changes
           };

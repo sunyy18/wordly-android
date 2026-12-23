@@ -28,6 +28,8 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
     public static final String ACTION_CHECK_UPDATE = "com.wordly.app.ACTION_CHECK_APP_UPDATE";
@@ -39,6 +41,22 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
     private static final String CHANNEL_ID = "wordly-app-updates";
     private static final int NOTIFICATION_ID = 73999;
     private static final int ALARM_REQUEST_CODE = 4199;
+    private static final Pattern RAW_GH_PATTERN =
+            Pattern.compile("^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/");
+    private static final Pattern SEMVER_PATTERN =
+            Pattern.compile("v?(\d+)\.(\d+)\.(\d+)");
+
+    private static final class UpdateCandidate {
+        final long versionCode;
+        final String versionName;
+        final String body;
+
+        UpdateCandidate(long versionCode, String versionName, String body) {
+            this.versionCode = versionCode;
+            this.versionName = versionName;
+            this.body = body;
+        }
+    }
 
     public static void saveManifestUrl(Context context, String url) {
         if (context == null || url == null || !url.startsWith("https://")) return;
@@ -63,7 +81,6 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
                 alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pending);
             }
         } catch (Exception ignored) {
-            // Scheduling is best-effort across OEMs.
         }
     }
 
@@ -88,48 +105,20 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
                 long installedCode = getInstalledVersionCode(appContext);
                 if (installedCode <= 0) return;
 
-                String sep = manifestUrl.contains("?") ? "&" : "?";
-                URL url = new URL(manifestUrl + sep + "t=" + System.currentTimeMillis());
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(10_000);
-                conn.setReadTimeout(10_000);
-                conn.setUseCaches(false);
-                conn.setRequestProperty("Accept", "application/json");
-                try {
-                    int status = conn.getResponseCode();
-                    if (status < 200 || status >= 300) return;
+                // Check both android-update.json and GitHub releases/latest and ALWAYS pick the highest versionCode
+                // so users who missed previous updates only get notified about the newest release.
+                UpdateCandidate fromManifest = fetchFromManifest(manifestUrl);
+                UpdateCandidate fromRelease = fetchFromLatestGitHubRelease(manifestUrl);
+                UpdateCandidate best = pickNewest(fromManifest, fromRelease);
+                if (best == null || best.versionCode <= installedCode) return;
 
-                    StringBuilder sb = new StringBuilder();
-                    try (BufferedReader reader = new BufferedReader(
-                            new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            sb.append(line);
-                        }
-                    }
+                long lastNotified = prefs.getLong(KEY_LAST_NOTIFIED_CODE, 0L);
+                if (best.versionCode <= lastNotified) return;
 
-                    JSONObject json = new JSONObject(sb.toString());
-                    if (!"com.wordly.app".equals(json.optString("appId", ""))) return;
-                    long remoteCode = json.optLong("versionCode", 0L);
-                    String versionName = json.optString("versionName", "").trim();
-                    String apkUrl = json.optString("apkUrl", "").trim();
-                    if (remoteCode <= installedCode || versionName.isEmpty() || !apkUrl.startsWith("https://")) {
-                        return;
-                    }
-
-                    long lastNotified = prefs.getLong(KEY_LAST_NOTIFIED_CODE, 0L);
-                    if (lastNotified == remoteCode) return;
-
-                    String body = buildNotificationBody(json);
-                    postUpdateNotification(appContext, versionName, body);
-                    prefs.edit().putLong(KEY_LAST_NOTIFIED_CODE, remoteCode).apply();
-                } finally {
-                    conn.disconnect();
-                }
+                postUpdateNotification(appContext, best.versionName, best.body);
+                prefs.edit().putLong(KEY_LAST_NOTIFIED_CODE, best.versionCode).apply();
             } catch (Exception ignored) {
-                // Keep background check silent on transient network issues.
             } finally {
-                // Re-arm periodic check every 15 minutes so future updates notify automatically.
                 scheduleCheck(appContext, 15 * 60 * 1000L);
                 try {
                     pendingResult.finish();
@@ -137,6 +126,91 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
                 }
             }
         }, "WordlyBgUpdateCheck").start();
+    }
+
+    private UpdateCandidate pickNewest(UpdateCandidate a, UpdateCandidate b) {
+        if (a == null) return b;
+        if (b == null) return a;
+        return b.versionCode > a.versionCode ? b : a;
+    }
+
+    private String fetchUrlText(String targetUrl, String acceptHeader) {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(targetUrl);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(10_000);
+            conn.setReadTimeout(10_000);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Accept", acceptHeader);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            int status = conn.getResponseCode();
+            if (status < 200 || status >= 300) return null;
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) sb.append(line);
+            }
+            return sb.toString();
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private UpdateCandidate fetchFromManifest(String manifestUrl) {
+        try {
+            String sep = manifestUrl.contains("?") ? "&" : "?";
+            String raw = fetchUrlText(manifestUrl + sep + "t=" + System.currentTimeMillis(), "application/json");
+            if (raw == null) return null;
+            JSONObject json = new JSONObject(raw);
+            if (!"com.wordly.app".equals(json.optString("appId", ""))) return null;
+            long remoteCode = json.optLong("versionCode", 0L);
+            String versionName = json.optString("versionName", "").trim();
+            String apkUrl = json.optString("apkUrl", "").trim();
+            if (remoteCode <= 0 || versionName.isEmpty() || !apkUrl.startsWith("https://")) return null;
+            return new UpdateCandidate(remoteCode, versionName, buildNotificationBody(json));
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private UpdateCandidate fetchFromLatestGitHubRelease(String manifestUrl) {
+        try {
+            Matcher m = RAW_GH_PATTERN.matcher(manifestUrl);
+            if (!m.find()) return null;
+            String apiUrl = "https://api.github.com/repos/" + m.group(1) + "/" + m.group(2) + "/releases/latest";
+            String raw = fetchUrlText(apiUrl, "application/vnd.github+json");
+            if (raw == null) return null;
+            JSONObject release = new JSONObject(raw);
+            String tag = release.optString("tag_name", "").trim();
+            Matcher vm = SEMVER_PATTERN.matcher(tag);
+            if (!vm.find()) return null;
+            long major = Long.parseLong(vm.group(1));
+            long minor = Long.parseLong(vm.group(2));
+            long patch = Long.parseLong(vm.group(3));
+            long versionCode = major * 1_000_000L + minor * 1_000L + patch;
+            String versionName = major + "." + minor + "." + patch;
+
+            JSONArray assets = release.optJSONArray("assets");
+            boolean hasApk = false;
+            if (assets != null) {
+                for (int i = 0; i < assets.length(); i++) {
+                    JSONObject asset = assets.optJSONObject(i);
+                    if (asset != null && asset.optString("name", "").endsWith(".apk")) {
+                        hasApk = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasApk) return null;
+            String body = "Version " + versionName + " is ready — tap to download and update.";
+            return new UpdateCandidate(versionCode, versionName, body);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private String buildNotificationBody(JSONObject json) {
