@@ -171,9 +171,6 @@ public class MainActivity extends BridgeActivity {
         mainWebView.setVerticalScrollBarEnabled(false);
         mainWebView.setHorizontalScrollBarEnabled(false);
 
-        String cleanUserAgent = cleanWebViewUserAgent(settings.getUserAgentString());
-        settings.setUserAgentString(cleanUserAgent);
-
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
         cookieManager.setAcceptThirdPartyCookies(mainWebView, true);
@@ -213,7 +210,7 @@ public class MainActivity extends BridgeActivity {
                 if (resultMsg == null || !(resultMsg.obj instanceof WebView.WebViewTransport)) {
                     return false;
                 }
-                openInAppOAuthDialog(cleanUserAgent, resultMsg);
+                openInAppOAuthDialog(resultMsg);
                 return true;
             }
 
@@ -279,7 +276,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private void openInAppOAuthDialog(String cleanUserAgent, Message resultMsg) {
+    private void openInAppOAuthDialog(Message resultMsg) {
         closeInAppOAuthDialog(false);
 
         Dialog dialog = new Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
@@ -332,7 +329,9 @@ public class MainActivity extends BridgeActivity {
         popupSettings.setDatabaseEnabled(true);
         popupSettings.setJavaScriptCanOpenWindowsAutomatically(true);
         popupSettings.setSupportMultipleWindows(false);
-        popupSettings.setUserAgentString(cleanUserAgent);
+        popupSettings.setAllowFileAccess(false);
+        popupSettings.setAllowContentAccess(false);
+        popupSettings.setGeolocationEnabled(false);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -421,13 +420,6 @@ public class MainActivity extends BridgeActivity {
                     null
             );
         }
-    }
-
-    private static String cleanWebViewUserAgent(String userAgent) {
-        if (userAgent == null) return "";
-        return userAgent
-                .replace("; wv)", ")")
-                .replace("Version/4.0 ", "");
     }
 
     private int dp(int value) {
