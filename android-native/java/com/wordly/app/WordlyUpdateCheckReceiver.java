@@ -42,9 +42,9 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
     private static final int NOTIFICATION_ID = 73999;
     private static final int ALARM_REQUEST_CODE = 4199;
     private static final Pattern RAW_GH_PATTERN =
-            Pattern.compile("^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/");
+            Pattern.compile("^https://raw\\.githubusercontent\\.com/([^/]+)/([^/]+)/");
     private static final Pattern SEMVER_PATTERN =
-            Pattern.compile("v?(\d+)\.(\d+)\.(\d+)");
+            Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)");
 
     private static final class UpdateCandidate {
         final long versionCode;

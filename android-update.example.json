@@ -1,9 +1,9 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.2",
-  "versionCode": 7001002,
+  "versionName": "7.1.3",
+  "versionCode": 7001003,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.1.2 is ready.",
+  "releaseNotes": "Version 7.1.3 is ready.",
   "changes": [
     "Home-screen widget now shows only today's universal Word of the Day",
     "Redesigned Streak popup with a live burning flame animation on open",
