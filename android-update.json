@@ -1,13 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.0",
-  "versionCode": 7001000,
+  "versionName": "7.1.1",
+  "versionCode": 7001001,
   "apkUrl": "https://github.com/sunyy18/wordly-android/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.1.0 is ready.",
+  "releaseNotes": "Version 7.1.1 is ready.",
   "changes": [
+    "remove WebView User-Agent override for clean Play Protect scan",
     "live update progress bar, background update alerts, celebration effects, smoother app mode & upgraded chat",
     "fix WordlyGoogleAuthPlugin Java compilation error",
-    "native Android Google account picker for Gmail login",
-    "smoother performance, smarter simple-word chat replies & 4 new app icons"
+    "native Android Google account picker for Gmail login"
   ]
 }
