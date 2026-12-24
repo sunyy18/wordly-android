@@ -1,12 +1,10 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.8",
-  "versionCode": 7001008,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.8/wordly-release.apk",
-  "releaseNotes": "Version 7.1.8 is ready.",
+  "versionName": "7.1.9",
+  "versionCode": 7001009,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.9/wordly-release.apk",
+  "releaseNotes": "Version 7.1.9 is ready.",
   "changes": [
-    "Pill search hover-up spotlight",
-    "Coloured Explore icons with 1cm spacing",
-    "Glowing reel streak flame"
+    "Fix isDarkAppearance ReferenceError on startup"
   ]
 }
