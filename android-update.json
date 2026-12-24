@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.7",
-  "versionCode": 7001007,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.7/wordly-release.apk",
-  "releaseNotes": "Version 7.1.7 is ready.",
+  "versionName": "7.1.8",
+  "versionCode": 7001008,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.8/wordly-release.apk",
+  "releaseNotes": "Version 7.1.8 is ready.",
   "changes": [
-    "Highlight Explore search bar with bold search badge",
-    "Focus ring",
-    "Tap-again quick focus"
+    "Pill search hover-up spotlight",
+    "Coloured Explore icons with 1cm spacing",
+    "Glowing reel streak flame"
   ]
 }
