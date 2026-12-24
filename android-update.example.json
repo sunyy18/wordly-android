@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.6",
-  "versionCode": 7001006,
+  "versionName": "7.1.7",
+  "versionCode": 7001007,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.1.6 is ready.",
+  "releaseNotes": "Version 7.1.7 is ready.",
   "changes": [
-    "Restored the full Practice tab (quizzes, flashcards, chat, speaking & 100 word comparisons)",
-    "Fixed Android Back button across update, milestone & confirmation popups",
-    "Smoothed confetti celebrations and cleaned up unused code across the app"
+    "Highlighted Explore search bar with bold search badge, clear Search button & focus ring",
+    "Re-tapping the Search tab jumps straight to the search bar and opens the keyboard"
   ]
 }

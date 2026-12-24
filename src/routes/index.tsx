@@ -195,7 +195,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.1.6";
+const SETTINGS_VERSION = "7.1.7";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -3363,6 +3363,7 @@ function Index() {
         tabHistoryRef.current = filtered;
       }
     }
+    const reTappedExplore = !fromBack && tab === "Explore" && nextTab === "Explore";
     setTab(nextTab);
     setProfileView("main");
     setSettingsCategory(null);
@@ -3371,6 +3372,14 @@ function Index() {
     setDailyGoalCompleteOpen(false);
     setModal(null);
     if (nextTab !== "Explore") setExploreCategory(null);
+    if (reTappedExplore) {
+      setExploreCategory(null);
+      setExploreCustomOnly(false);
+      window.requestAnimationFrame(() => {
+        mainContentRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        exploreSearchInputRef.current?.focus();
+      });
+    }
     if (nextTab === "Practice" || tab === "Practice") {
       clearPracticeSubViews();
     }
@@ -4120,13 +4129,15 @@ function Index() {
         <h1 className="worldly-page-heading">Explore</h1>
       </header>
 
-      <label className="worldly-search worldly-explore-search-full">
-        <Search size={18} />
+      <label className={`worldly-search worldly-explore-search-full worldly-explore-search-prominent ${exploreSearchFocused ? "is-focused" : ""} ${cleanQuery ? "has-query" : ""}`}>
+        <span className="worldly-explore-search-icon-badge" aria-hidden="true">
+          <Search size={16} strokeWidth={2.4} />
+        </span>
         <input
           ref={exploreSearchInputRef}
           enterKeyHint="search"
           aria-label="Search any word"
-          placeholder="Search any word…"
+          placeholder="Search 10,000+ words…"
           value={exploreQuery}
           onFocus={() => setExploreSearchFocused(true)}
           onBlur={() => window.setTimeout(() => setExploreSearchFocused(false), 180)}
@@ -4138,15 +4149,45 @@ function Index() {
             }
           }}
         />
-        {exploreQuery && (
+        {exploreQuery ? (
+          <div className="worldly-explore-search-actions">
+            <button
+              type="button"
+              className="worldly-search-clear-btn"
+              aria-label="Clear search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setExploreQuery("");
+                exploreSearchInputRef.current?.focus();
+              }}
+            >
+              <X size={16} />
+            </button>
+            <button
+              type="button"
+              className="worldly-explore-search-go is-solid"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                giveHaptic("light");
+                if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
+                dismissActiveKeyboard();
+              }}
+            >
+              Search
+            </button>
+          </div>
+        ) : (
           <button
             type="button"
-            className="worldly-search-clear-btn"
-            aria-label="Clear search"
+            className="worldly-explore-search-go"
+            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => setExploreQuery("")}
+            onClick={() => {
+              giveHaptic("light");
+              exploreSearchInputRef.current?.focus();
+            }}
           >
-            <X size={16} />
+            Search
           </button>
         )}
       </label>
