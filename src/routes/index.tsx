@@ -196,7 +196,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.1.8";
+const SETTINGS_VERSION = "7.1.9";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -6062,7 +6062,7 @@ function Index() {
       : selectedReelBackground.light;
   const activeAppIconSrc = APP_ICON_PRESETS.find((item) => item.id === (app.appIcon ?? "default"))?.preview ?? "/icons/icon-default.png";
   const searchThemeTint = (app.accentTheme ?? "pure-monochrome") === "pure-monochrome"
-    ? (resolvedDark ? "#34D399" : "#10B981")
+    ? (isDarkAppearance ? "#34D399" : "#10B981")
     : paletteAccent;
   const appStyle = {
     "--background": paletteBg,

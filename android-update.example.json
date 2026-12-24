@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.8",
-  "versionCode": 7001008,
+  "versionName": "7.1.9",
+  "versionCode": 7001009,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.1.8 is ready.",
+  "releaseNotes": "Version 7.1.9 \u2014 startup crash fix.",
   "changes": [
-    "Theme-coloured pill search bar that hovers up with background blur, suggestions & related words",
-    "Standalone fully coloured Explore topic icons with crisp 1 cm spacing between all cards",
-    "Coloured gradient flame on the Home reel streak badge with a softly blurred living glow"
+    "Fixed startup page load error in v7.1.8",
+    "Pill search bar with hover-up blur spotlight, suggestions & related words",
+    "Coloured Explore topic icons with 1 cm spacing & glowing reel streak flame"
   ]
 }
