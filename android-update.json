@@ -1,13 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.6",
-  "versionCode": 7001006,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.6/wordly-release.apk",
-  "releaseNotes": "Version 7.1.6 is ready.",
+  "versionName": "7.1.7",
+  "versionCode": 7001007,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.7/wordly-release.apk",
+  "releaseNotes": "Version 7.1.7 is ready.",
   "changes": [
-    "Restore Practice tab",
-    "Fix Back button closures",
-    "Smooth confetti",
-    "Clean dead code"
+    "Highlight Explore search bar with bold search badge",
+    "Focus ring",
+    "Tap-again quick focus"
   ]
 }
