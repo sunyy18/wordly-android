@@ -1,10 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.9",
-  "versionCode": 7001009,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.1.9/wordly-release.apk",
-  "releaseNotes": "Version 7.1.9 is ready.",
+  "versionName": "7.2.0",
+  "versionCode": 7002000,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.0/wordly-release.apk",
+  "releaseNotes": "Version 7.2.0 is ready.",
   "changes": [
-    "Fix isDarkAppearance ReferenceError on startup"
+    "Clean Wordly-themed search pill",
+    "Balanced Explore spacing",
+    "Finished Streak flame corner glow"
   ]
 }
