@@ -94,10 +94,10 @@ import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { createPortal, flushSync } from "react-dom";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { ExploreColoredIcon, ReelStreakFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
+import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.1";
+const SETTINGS_VERSION = "7.2.2";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -655,10 +655,9 @@ function Index() {
   const dialogCloseTimerRef = useRef<number | null>(null);
   const [synonymLookup, setSynonymLookup] = useState<{ term: string; loading: boolean; word: VocabularyWord | null; note?: string } | null>(null);
   const [exploreSearchOpen, setExploreSearchOpen] = useState(false);
-  const [exploreSearchClosing, setExploreSearchClosing] = useState(false);
   const [spotlightMatchLimit, setSpotlightMatchLimit] = useState(10);
   const [exploreTopicView, setExploreTopicView] = useState<"swipe" | "list">("swipe");
-  const exploreSearchCloseTimerRef = useRef<number | null>(null);
+  const exploreSearchWrapRef = useRef<HTMLDivElement | null>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -3415,40 +3414,32 @@ function Index() {
     setOnlineSearchResults([]);
     setOnlineSearchBusy(false);
     setExploreSearchOpen(false);
-    setExploreSearchClosing(false);
   }, []);
 
   const openExploreSearch = useCallback(() => {
-    if (exploreSearchCloseTimerRef.current !== null) {
-      window.clearTimeout(exploreSearchCloseTimerRef.current);
-      exploreSearchCloseTimerRef.current = null;
-    }
-    flushSync(() => {
-      setExploreSearchClosing(false);
-      setExploreSearchOpen(true);
-    });
-    // Synchronous focus inside tap event guarantees Android WebView opens the soft keyboard immediately.
+    setExploreSearchOpen(true);
     exploreSearchInputRef.current?.focus();
   }, []);
 
   const closeExploreSearch = useCallback((clearQuery = true) => {
     exploreSearchInputRef.current?.blur();
     dismissActiveKeyboard();
-    if (!exploreSearchOpen) {
-      if (clearQuery) setExploreQuery("");
-      return;
-    }
-    if (exploreSearchCloseTimerRef.current !== null) {
-      window.clearTimeout(exploreSearchCloseTimerRef.current);
-    }
-    setExploreSearchClosing(true);
-    exploreSearchCloseTimerRef.current = window.setTimeout(() => {
-      exploreSearchCloseTimerRef.current = null;
-      setExploreSearchOpen(false);
-      setExploreSearchClosing(false);
-      if (clearQuery) setExploreQuery("");
-    }, 170);
-  }, [dismissActiveKeyboard, exploreSearchOpen]);
+    setExploreSearchOpen(false);
+    if (clearQuery) setExploreQuery("");
+  }, [dismissActiveKeyboard]);
+
+  // Tapping anywhere on empty space outside the search bar & results closes search cleanly.
+  useEffect(() => {
+    if (!exploreSearchOpen || tab !== "Explore") return;
+    const handleOutsidePointer = (event: PointerEvent) => {
+      const wrap = exploreSearchWrapRef.current;
+      const target = event.target as Node | null;
+      if (wrap && target && wrap.contains(target)) return;
+      closeExploreSearch(true);
+    };
+    document.addEventListener("pointerdown", handleOutsidePointer, true);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
+  }, [exploreSearchOpen, tab, closeExploreSearch]);
 
   const resetTabScrollMemory = useCallback((targetTab: MainTab) => {
     const prefix = `${targetTab}|`;
@@ -3922,7 +3913,7 @@ function Index() {
       <button className="worldly-word-row-main" onClick={() => showWord(word)} aria-label={`Open ${word.word}`}>
         <span className="worldly-word-row-copy">
           <span className="worldly-word-row-name">{word.word}</span>
-          <span className="worldly-word-row-meaning">{word.english}</span>
+          <span className="worldly-word-row-meaning">{getOneLineSimpleMeaning(word)}</span>
         </span>
         <ChevronRight size={18} strokeWidth={1.75} className="worldly-row-chev" />
       </button>
@@ -4172,7 +4163,7 @@ function Index() {
   }
 
   function renderExplore() {
-    // 1. Topic Detail View (tapped one of the 6 topics) — Swipeable 12-word packs + full List toggle
+    // 1. Topic Detail View (tapped one of the 6 topics) — Swipeable 12-word flip deck + full List toggle
     if (exploreCategory) {
       const words = filteredExplore;
       const topic = resolveExploreTopic(exploreCategory);
@@ -4194,7 +4185,6 @@ function Index() {
             <h1 className="worldly-page-heading">{headingTitle}</h1>
             <small>{headingSubtitle}</small>
           </div>
-          <span className="worldly-tag">{words.length.toLocaleString()}</span>
         </div>
 
         <div className="worldly-seg-control is-cols-2 worldly-topic-view-toggle" role="tablist" aria-label="Topic browsing mode">
@@ -4235,13 +4225,11 @@ function Index() {
             words={words}
             topicTitle={headingTitle}
             savedIds={app.saved}
-            learnedIds={app.learned}
-            showHindi={app.preferences.hindi}
             onSpeak={(word) => speakWord(word, 1)}
             onToggleSave={(word) => toggleSaved(word, true)}
             onMarkKnown={(word) => {
               giveHaptic("success");
-              recordLearned(word, true);
+              recordLearned(word, false);
             }}
             onOpenDetails={(word) => showWord(word)}
             onSwitchToList={() => { giveHaptic("light"); setExploreTopicView("list"); }}
@@ -4302,120 +4290,342 @@ function Index() {
       </div>;
     }
 
-    // 3. Main Explore Screen — Reference Pill Search + Word of the Day + 6 Coloured-Icon Topics (1cm spacing) + My Words
+    // 3. Main Explore Screen — Simple Search Bar (no animations) + Word of the Day + 6 Topics (no counts) + My Words
     const customCount = (app.customWords ?? []).length;
+    const trimmedQuery = exploreQuery.trim();
 
     return <div className="worldly-section worldly-explore-page worldly-explore-v2 worldly-explore-spaced">
       <header className="worldly-clean-page-head">
         <h1 className="worldly-page-heading">Explore</h1>
       </header>
 
-      <button
-        type="button"
-        className={`worldly-pill-search-trigger ${exploreSearchOpen ? "is-lifted-hidden" : ""}`}
-        aria-label="Search words"
-        onClick={() => {
-          giveHaptic("light");
-          openExploreSearch();
-        }}
-      >
-        <span className="worldly-pill-search-pointer" aria-hidden="true">
-          <TextAaIcon size={19} strokeWidth={1.9} />
-        </span>
-        <span className="worldly-pill-search-placeholder">
-          Search any word…
-        </span>
-        <span className="worldly-pill-search-orb" aria-hidden="true">
-          <Search size={19} strokeWidth={2.3} />
-        </span>
-      </button>
-
-      <div
-        className="worldly-wotd-editorial worldly-wotd-compact"
-        role="button"
-        tabIndex={0}
-        onClick={() => showWord(wordOfTheDay)}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(wordOfTheDay); } }}
-      >
-        <div className="worldly-wotd-top">
-          <span className="worldly-wotd-label">Word of the day</span>
-          <button
-            type="button"
-            className="worldly-wotd-play"
-            aria-label={`Listen to ${wordOfTheDay.word}`}
-            onClick={(e) => { e.stopPropagation(); speakWord(wordOfTheDay, 1); }}
-          >
-            <Volume2 size={16} />
-          </button>
-        </div>
-        <strong className="worldly-wotd-word">{wordOfTheDay.word}</strong>
-        <p className="worldly-wotd-meaning">{wordOfTheDay.english}</p>
-      </div>
-
-      <section className="worldly-explore-topics-section" aria-label="Browse topics">
-        <div className="worldly-editorial-list-head">
-          <h2>Topics</h2>
-        </div>
-        <div className="worldly-explore-topic-grid worldly-explore-topic-grid-clean">
-          {EXPLORE_TOPICS.map((topic) => {
-            const topicCount = topic.categories.reduce((sum, cat) => sum + (categoryWordCounts.get(cat) ?? 0), 0);
-            return (
-              <button
-                key={topic.id}
-                type="button"
-                className={`worldly-explore-topic-card worldly-explore-topic-card-v2 is-${topic.tint}`}
-                onClick={() => {
-                  giveHaptic("light");
-                  setExploreQuery("");
-                  setExploreDifficulty("All levels");
-                  setExploreCustomOnly(false);
-                  setExploreTopicView("swipe");
-                  setExploreCategory(topic.id);
-                }}
-              >
-                <div className="worldly-explore-topic-card-top">
-                  <ExploreColoredIcon kind={topic.iconKind} size={26} />
-                  <span className="worldly-explore-topic-count">{topicCount.toLocaleString()}</span>
-                </div>
-                <div className="worldly-explore-topic-card-copy">
-                  <strong>{topic.title}</strong>
-                  <small>{topic.subtitle}</small>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className="worldly-explore-mywords-bar worldly-explore-mywords-v2">
-        <button
-          type="button"
-          className="worldly-explore-mywords-main"
+      <div ref={exploreSearchWrapRef} className="worldly-explore-search-zone">
+        <div
+          className={`worldly-simple-search-bar ${exploreSearchOpen ? "is-active" : ""}`}
           onClick={() => {
-            giveHaptic("light");
-            if (customCount > 0) {
-              setExploreCategory(null);
-              setExploreCustomOnly(true);
-            } else {
-              openAddCustomWord("");
-            }
+            if (!exploreSearchOpen) setExploreSearchOpen(true);
+            exploreSearchInputRef.current?.focus();
           }}
         >
-          <ExploreColoredIcon kind="mywords" size={24} />
-          <span className="worldly-explore-mywords-copy">
-            <strong>My words</strong>
-            <small>{customCount > 0 ? `${customCount} saved` : "Save your own words"}</small>
+          <span className="worldly-simple-search-left" aria-hidden="true">
+            <TextAaIcon size={19} strokeWidth={1.9} />
           </span>
-        </button>
-        <button
-          type="button"
-          className="worldly-mywords-add-pill"
-          onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}
-        >
-          <Plus size={15} strokeWidth={2.4} />
-          <span>Add</span>
-        </button>
+          <input
+            ref={exploreSearchInputRef}
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label="Search any word"
+            placeholder="Search any word…"
+            value={exploreQuery}
+            onFocus={() => setExploreSearchOpen(true)}
+            onChange={(event) => {
+              setExploreQuery(event.target.value);
+              if (!exploreSearchOpen) setExploreSearchOpen(true);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
+                dismissActiveKeyboard();
+              } else if (event.key === "Escape") {
+                closeExploreSearch(true);
+              }
+            }}
+          />
+          {exploreSearchOpen ? (
+            <button
+              type="button"
+              className="worldly-simple-search-close"
+              aria-label="Close search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(event) => {
+                event.stopPropagation();
+                giveHaptic("light");
+                closeExploreSearch(true);
+              }}
+            >
+              <X size={18} strokeWidth={2.3} />
+            </button>
+          ) : (
+            <span className="worldly-pill-search-orb" aria-hidden="true">
+              <Search size={19} strokeWidth={2.3} />
+            </span>
+          )}
+        </div>
+
+        {exploreSearchOpen && (
+          <div className="worldly-simple-search-panel">
+            {!trimmedQuery ? (
+              <>
+                {searchHistory.length > 0 && (
+                  <div className="worldly-spotlight-block">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Recent</span>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchHistory([]);
+                          try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
+                        }}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <div className="worldly-spotlight-chips">
+                      {searchHistory.slice(0, 6).map((term) => (
+                        <button
+                          type="button"
+                          key={term}
+                          className="worldly-spotlight-chip"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            giveHaptic("light");
+                            setExploreQuery(term);
+                          }}
+                        >
+                          <Clock3 size={13} />
+                          <span>{term}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="worldly-spotlight-block">
+                  <div className="worldly-spotlight-block-head">
+                    <span>Suggestions</span>
+                  </div>
+                  <div className="worldly-spotlight-list">
+                    {dailyExploreWords.slice(0, 6).map((word) => (
+                      <button
+                        type="button"
+                        key={word.id}
+                        className="worldly-spotlight-row"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          giveHaptic("light");
+                          saveSearchTerm(word.word);
+                          closeExploreSearch(true);
+                          showWord(word);
+                        }}
+                      >
+                        <span className="worldly-spotlight-row-copy">
+                          <strong>{word.word}</strong>
+                          <small>{getOneLineSimpleMeaning(word)}</small>
+                        </span>
+                        <ChevronRight size={17} className="worldly-row-chev" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {trimmedQuery.length >= 2 && onlineSearchBusy && (
+                  <p className="worldly-spotlight-status" role="status">Searching…</p>
+                )}
+
+                {filteredExplore.length > 0 ? (
+                  <div className="worldly-spotlight-block">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Matches</span>
+                    </div>
+                    <div className="worldly-spotlight-list">
+                      {filteredExplore.slice(0, spotlightMatchLimit).map((word) => (
+                        <button
+                          type="button"
+                          key={word.id}
+                          className="worldly-spotlight-row"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            giveHaptic("light");
+                            saveSearchTerm(trimmedQuery);
+                            closeExploreSearch(true);
+                            showWord(word);
+                          }}
+                        >
+                          <span className="worldly-spotlight-row-copy">
+                            <strong>{word.word}</strong>
+                            <small>{getOneLineSimpleMeaning(word)}</small>
+                          </span>
+                          <ChevronRight size={17} className="worldly-row-chev" />
+                        </button>
+                      ))}
+                    </div>
+                    {filteredExplore.length > spotlightMatchLimit && (
+                      <button
+                        type="button"
+                        className="worldly-spotlight-more-btn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          giveHaptic("light");
+                          setSpotlightMatchLimit((n) => n + 15);
+                        }}
+                      >
+                        Show more matches
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="worldly-spotlight-empty">
+                    <strong>No match for “{trimmedQuery}”</strong>
+                    <p>Save this word to your own list?</p>
+                    <button
+                      type="button"
+                      className="worldly-ink-cta"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        closeExploreSearch(true);
+                        openAddCustomWord(trimmedQuery);
+                      }}
+                    >
+                      <Plus size={16} /> Add “{trimmedQuery}”
+                    </button>
+                  </div>
+                )}
+
+                {(exploreRelatedWords.terms.length > 0 || exploreRelatedWords.words.length > 0) && (
+                  <div className="worldly-spotlight-block worldly-spotlight-related">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Related words</span>
+                    </div>
+                    {exploreRelatedWords.terms.length > 0 && (
+                      <div className="worldly-spotlight-chips">
+                        {exploreRelatedWords.terms.map((term) => (
+                          <button
+                            type="button"
+                            key={term}
+                            className="worldly-spotlight-chip is-related"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              giveHaptic("light");
+                              setExploreQuery(term);
+                            }}
+                          >
+                            <span>{term}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {exploreRelatedWords.words.length > 0 && (
+                      <div className="worldly-spotlight-list">
+                        {exploreRelatedWords.words.slice(0, 4).map((word) => (
+                          <button
+                            type="button"
+                            key={word.id}
+                            className="worldly-spotlight-row"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              giveHaptic("light");
+                              saveSearchTerm(word.word);
+                              closeExploreSearch(true);
+                              showWord(word);
+                            }}
+                          >
+                            <span className="worldly-spotlight-row-copy">
+                              <strong>{word.word}</strong>
+                              <small>{getOneLineSimpleMeaning(word)}</small>
+                            </span>
+                            <ChevronRight size={17} className="worldly-row-chev" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
+
+      {!exploreSearchOpen && (
+        <>
+          <div
+            className="worldly-wotd-editorial worldly-wotd-compact"
+            role="button"
+            tabIndex={0}
+            onClick={() => showWord(wordOfTheDay)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(wordOfTheDay); } }}
+          >
+            <div className="worldly-wotd-top">
+              <span className="worldly-wotd-label">Word of the day</span>
+              <button
+                type="button"
+                className="worldly-wotd-play"
+                aria-label={`Listen to ${wordOfTheDay.word}`}
+                onClick={(e) => { e.stopPropagation(); speakWord(wordOfTheDay, 1); }}
+              >
+                <Volume2 size={16} />
+              </button>
+            </div>
+            <strong className="worldly-wotd-word">{wordOfTheDay.word}</strong>
+            <p className="worldly-wotd-meaning">{getOneLineSimpleMeaning(wordOfTheDay)}</p>
+          </div>
+
+          <section className="worldly-explore-topics-section" aria-label="Browse topics">
+            <div className="worldly-editorial-list-head">
+              <h2>Topics</h2>
+            </div>
+            <div className="worldly-explore-topic-grid worldly-explore-topic-grid-clean">
+              {EXPLORE_TOPICS.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  className={`worldly-explore-topic-card worldly-explore-topic-card-v2 is-${topic.tint}`}
+                  onClick={() => {
+                    giveHaptic("light");
+                    setExploreQuery("");
+                    setExploreDifficulty("All levels");
+                    setExploreCustomOnly(false);
+                    setExploreTopicView("swipe");
+                    setExploreCategory(topic.id);
+                  }}
+                >
+                  <div className="worldly-explore-topic-card-top">
+                    <ExploreColoredIcon kind={topic.iconKind} size={26} />
+                  </div>
+                  <div className="worldly-explore-topic-card-copy">
+                    <strong>{topic.title}</strong>
+                    <small>{topic.subtitle}</small>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <div className="worldly-explore-mywords-bar worldly-explore-mywords-v2">
+            <button
+              type="button"
+              className="worldly-explore-mywords-main"
+              onClick={() => {
+                giveHaptic("light");
+                if (customCount > 0) {
+                  setExploreCategory(null);
+                  setExploreCustomOnly(true);
+                } else {
+                  openAddCustomWord("");
+                }
+              }}
+            >
+              <ExploreColoredIcon kind="mywords" size={24} />
+              <span className="worldly-explore-mywords-copy">
+                <strong>My words</strong>
+                <small>{customCount > 0 ? `${customCount} saved` : "Save your own words"}</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="worldly-mywords-add-pill"
+              onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}
+            >
+              <Plus size={15} strokeWidth={2.4} />
+              <span>Add</span>
+            </button>
+          </div>
+        </>
+      )}
     </div>;
   }
 
@@ -6358,276 +6568,6 @@ function Index() {
     </nav>
     {tab !== "Home" && showScrollTop && <button className="worldly-scroll-top" type="button" aria-label="Scroll to top" title="Back to top" onClick={scrollToPageTop}><ArrowUp size={21} strokeWidth={2.1} /></button>}
     {renderStreakSheet()}
-    {exploreSearchOpen && typeof document !== "undefined" && createPortal(
-      <div
-        className={`worldly-search-spotlight-root ${exploreSearchClosing ? "is-closing" : ""}`}
-        style={appStyle}
-        data-accent={app.accentTheme ?? "pure-monochrome"}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search words"
-      >
-        <div
-          className="worldly-search-blur-backdrop"
-          aria-hidden="true"
-          onMouseDown={() => closeExploreSearch(true)}
-          onClick={() => closeExploreSearch(true)}
-        />
-        <div className="worldly-search-spotlight-stage">
-          <div className="worldly-pill-search-active">
-            <button
-              type="button"
-              className="worldly-pill-search-back"
-              aria-label="Close search"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                giveHaptic("light");
-                closeExploreSearch(true);
-              }}
-            >
-              <ChevronLeft size={20} strokeWidth={2.3} />
-            </button>
-            <input
-              ref={exploreSearchInputRef}
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-label="Search any word"
-              placeholder="Search any word…"
-              value={exploreQuery}
-              onChange={(event) => setExploreQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
-                  dismissActiveKeyboard();
-                } else if (event.key === "Escape") {
-                  closeExploreSearch(true);
-                }
-              }}
-            />
-            {exploreQuery && (
-              <button
-                type="button"
-                className="worldly-pill-search-clear"
-                aria-label="Clear search"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  setExploreQuery("");
-                  exploreSearchInputRef.current?.focus();
-                }}
-              >
-                <X size={16} strokeWidth={2.3} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="worldly-pill-search-orb is-active"
-              aria-label="Search"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                giveHaptic("light");
-                if (exploreQuery.trim()) {
-                  saveSearchTerm(exploreQuery);
-                  dismissActiveKeyboard();
-                } else {
-                  exploreSearchInputRef.current?.focus();
-                }
-              }}
-            >
-              <Search size={20} strokeWidth={2.4} />
-            </button>
-          </div>
-
-          <div className="worldly-search-spotlight-panel">
-            {!exploreQuery.trim() ? (
-              <>
-                {searchHistory.length > 0 && (
-                  <div className="worldly-spotlight-block">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Recent</span>
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSearchHistory([]);
-                          try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
-                        }}
-                      >
-                        Clear
-                      </button>
-                    </div>
-                    <div className="worldly-spotlight-chips">
-                      {searchHistory.slice(0, 6).map((term) => (
-                        <button
-                          type="button"
-                          key={term}
-                          className="worldly-spotlight-chip"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            giveHaptic("light");
-                            setExploreQuery(term);
-                          }}
-                        >
-                          <Clock3 size={13} />
-                          <span>{term}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="worldly-spotlight-block">
-                  <div className="worldly-spotlight-block-head">
-                    <span>Suggestions</span>
-                  </div>
-                  <div className="worldly-spotlight-list">
-                    {dailyExploreWords.slice(0, 6).map((word) => (
-                      <button
-                        type="button"
-                        key={word.id}
-                        className="worldly-spotlight-row"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          giveHaptic("light");
-                          saveSearchTerm(word.word);
-                          closeExploreSearch(true);
-                          showWord(word);
-                        }}
-                      >
-                        <span className="worldly-spotlight-row-copy">
-                          <strong>{word.word}</strong>
-                          <small>{word.english}</small>
-                        </span>
-                        <ChevronRight size={17} className="worldly-row-chev" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {exploreQuery.trim().length >= 2 && onlineSearchBusy && (
-                  <p className="worldly-spotlight-status" role="status">Searching…</p>
-                )}
-
-                {filteredExplore.length > 0 ? (
-                  <div className="worldly-spotlight-block">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Matches</span>
-                      <em>{filteredExplore.length}</em>
-                    </div>
-                    <div className="worldly-spotlight-list">
-                      {filteredExplore.slice(0, spotlightMatchLimit).map((word) => (
-                        <button
-                          type="button"
-                          key={word.id}
-                          className="worldly-spotlight-row"
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            giveHaptic("light");
-                            saveSearchTerm(exploreQuery.trim());
-                            closeExploreSearch(true);
-                            showWord(word);
-                          }}
-                        >
-                          <span className="worldly-spotlight-row-copy">
-                            <strong>{word.word}</strong>
-                            <small>{word.english}</small>
-                          </span>
-                          <ChevronRight size={17} className="worldly-row-chev" />
-                        </button>
-                      ))}
-                    </div>
-                    {filteredExplore.length > spotlightMatchLimit && (
-                      <button
-                        type="button"
-                        className="worldly-spotlight-more-btn"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          giveHaptic("light");
-                          setSpotlightMatchLimit((n) => n + 15);
-                        }}
-                      >
-                        Show more matches ({Math.min(spotlightMatchLimit, filteredExplore.length)} of {filteredExplore.length})
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="worldly-spotlight-empty">
-                    <strong>No match for “{exploreQuery.trim()}”</strong>
-                    <p>Save this word to your own list?</p>
-                    <button
-                      type="button"
-                      className="worldly-ink-cta"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        const q = exploreQuery.trim();
-                        closeExploreSearch(true);
-                        openAddCustomWord(q);
-                      }}
-                    >
-                      <Plus size={16} /> Add “{exploreQuery.trim()}”
-                    </button>
-                  </div>
-                )}
-
-                {(exploreRelatedWords.terms.length > 0 || exploreRelatedWords.words.length > 0) && (
-                  <div className="worldly-spotlight-block worldly-spotlight-related">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Related words</span>
-                    </div>
-                    {exploreRelatedWords.terms.length > 0 && (
-                      <div className="worldly-spotlight-chips">
-                        {exploreRelatedWords.terms.map((term) => (
-                          <button
-                            type="button"
-                            key={term}
-                            className="worldly-spotlight-chip is-related"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              giveHaptic("light");
-                              setExploreQuery(term);
-                            }}
-                          >
-                            <span>{term}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {exploreRelatedWords.words.length > 0 && (
-                      <div className="worldly-spotlight-list">
-                        {exploreRelatedWords.words.slice(0, 4).map((word) => (
-                          <button
-                            type="button"
-                            key={word.id}
-                            className="worldly-spotlight-row"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              giveHaptic("light");
-                              saveSearchTerm(word.word);
-                              closeExploreSearch(true);
-                              showWord(word);
-                            }}
-                          >
-                            <span className="worldly-spotlight-row-copy">
-                              <strong>{word.word}</strong>
-                              <small>{word.english}</small>
-                            </span>
-                            <ChevronRight size={17} className="worldly-row-chev" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </div>,
-      document.body,
-    )}
-
     {widgetWelcomeOpen && <div className={`worldly-widget-welcome-backdrop ${closingDialog === "widget" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("widget", () => setWidgetWelcomeOpen(false)); }}>
       <section className={`worldly-widget-welcome-card ${closingDialog === "widget" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-widget-welcome-title">
         <div className="worldly-widget-welcome-mark"><Smartphone size={23} /></div>

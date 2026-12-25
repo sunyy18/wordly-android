@@ -1,12 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.1",
-  "versionCode": 7002001,
+  "versionName": "7.2.2",
+  "versionCode": 7002002,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.1 is ready.",
+  "releaseNotes": "Version 7.2.2 is ready.",
   "changes": [
-    "Faster 60fps Explore search with pre-indexed matching, Show more matches & clean reset on close",
-    "Swipeable 12-word packs inside every Explore topic with a quick Swipe / List switcher",
-    "Fixed an offline search error handler and made Word of the Day sleeker on Explore"
+    "Smoother tap-to-flip swipe cards with centered word, simple 1-line meaning & Hindi/pronunciation on back",
+    "Soft green (right) and orange (left) blurred inner swipe glows & removed Prev/Next buttons",
+    "Simple zero-animation Explore search bar with gentle side-border glow, tap-outside & cross button close",
+    "Removed word counts from Explore categories and added subtle natural glow on coloured icons"
   ]
 }
