@@ -2,7 +2,7 @@ name: Build Wordly Native Android APK
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "kotlin-v8", "test-*"]
     paths-ignore:
       - "android-update.json"
   workflow_dispatch:
@@ -21,15 +21,15 @@ jobs:
           fetch-depth: 10
 
       - name: Setup JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Gradle 8.13
+      - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.13
+          gradle-version: 8.11.1
 
       - name: Check signing configuration
         id: config
@@ -50,7 +50,7 @@ jobs:
           fi
 
       - name: Run Kotlin unit tests
-        run: gradle testDebugUnitTest --no-daemon
+        run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build signed release APK
         if: steps.config.outputs.signed == 'true'
@@ -61,14 +61,14 @@ jobs:
           WORDLY_UPLOAD_KEY_PASSWORD: ${{ secrets.WORDLY_UPLOAD_KEY_PASSWORD }}
           WORDLY_UPDATE_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/android-update.json
         run: |
-          gradle assembleRelease --no-daemon
+          gradle assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk wordly-release.apk
 
       - name: Build debug APK (fallback when unsigned)
         if: steps.config.outputs.signed != 'true'
         env:
           WORDLY_UPDATE_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/android-update.json
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload signed APK artifact
         if: steps.config.outputs.signed == 'true'
@@ -86,8 +86,8 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Prepare live update manifest
-        if: steps.config.outputs.signed == 'true'
+      - name: Prepare live update manifest (main branch only)
+        if: steps.config.outputs.signed == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         id: release_meta
         shell: bash
         run: |
@@ -120,8 +120,8 @@ jobs:
               out.write(f"version={vname}\nversion_code={vcode}\n")
           PY
 
-      - name: Publish GitHub Release
-        if: steps.config.outputs.signed == 'true'
+      - name: Publish GitHub Release (main branch only)
+        if: steps.config.outputs.signed == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.release_meta.outputs.version }}
@@ -133,7 +133,7 @@ jobs:
           make_latest: true
 
       - name: Publish android-update.json to main branch
-        if: steps.config.outputs.signed == 'true'
+        if: steps.config.outputs.signed == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         shell: bash
         run: |
           cp android-update.json "$RUNNER_TEMP/android-update.json"
