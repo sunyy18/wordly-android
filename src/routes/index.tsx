@@ -95,7 +95,7 @@ import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { createPortal, flushSync } from "react-dom";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
-import { ExploreColoredIcon, ReelStreakFlameIcon, SearchPointerIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { ExploreColoredIcon, ReelStreakFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -196,7 +196,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.1.9";
+const SETTINGS_VERSION = "7.2.0";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -3905,13 +3905,12 @@ function Index() {
     return <div className="worldly-home-frame">
       <button
         type="button"
-        className={`worldly-home-streak worldly-home-streak-fire ${learningStreak > 0 ? "is-lit" : ""}`}
+        className="worldly-home-streak worldly-home-streak-clean"
         aria-label={`${learningStreak} day learning streak. Open streak details.`}
         onClick={() => setStreakSheetOpen(true)}
       >
-        <span className="worldly-home-streak-aura" aria-hidden="true" />
         <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-          <ReelStreakFlameIcon size={20} active={learningStreak > 0} />
+          <ReelStreakFlameIcon size={19} active={learningStreak > 0} />
         </span>
         <span className="worldly-home-streak-count">{learningStreak}</span>
       </button>
@@ -4227,13 +4226,13 @@ function Index() {
         }}
       >
         <span className="worldly-pill-search-pointer" aria-hidden="true">
-          <SearchPointerIcon size={17} />
+          <TextAaIcon size={19} strokeWidth={1.9} />
         </span>
         <span className={`worldly-pill-search-placeholder ${cleanQuery ? "has-value" : ""}`}>
           {cleanQuery || "Search any word…"}
         </span>
         <span className="worldly-pill-search-orb" aria-hidden="true">
-          <Search size={21} strokeWidth={2.35} />
+          <Search size={19} strokeWidth={2.3} />
         </span>
       </button>
 
@@ -4263,7 +4262,7 @@ function Index() {
         <div className="worldly-editorial-list-head">
           <h2>Topics</h2>
         </div>
-        <div className="worldly-explore-topic-grid worldly-explore-topic-grid-1cm">
+        <div className="worldly-explore-topic-grid worldly-explore-topic-grid-clean">
           {EXPLORE_TOPICS.map((topic) => {
             const topicCount = topic.categories.reduce((sum, cat) => sum + (categoryWordCounts.get(cat) ?? 0), 0);
             return (
@@ -4280,7 +4279,7 @@ function Index() {
                 }}
               >
                 <div className="worldly-explore-topic-card-top">
-                  <ExploreColoredIcon kind={topic.iconKind} size={28} />
+                  <ExploreColoredIcon kind={topic.iconKind} size={26} />
                   <span className="worldly-explore-topic-count">{topicCount.toLocaleString()}</span>
                 </div>
                 <div className="worldly-explore-topic-card-copy">
@@ -4307,7 +4306,7 @@ function Index() {
             }
           }}
         >
-          <ExploreColoredIcon kind="mywords" size={26} />
+          <ExploreColoredIcon kind="mywords" size={24} />
           <span className="worldly-explore-mywords-copy">
             <strong>My words</strong>
             <small>{customCount > 0 ? `${customCount} saved` : "Save your own words"}</small>
@@ -6061,9 +6060,8 @@ function Index() {
       ? selectedReelBackground.dark
       : selectedReelBackground.light;
   const activeAppIconSrc = APP_ICON_PRESETS.find((item) => item.id === (app.appIcon ?? "default"))?.preview ?? "/icons/icon-default.png";
-  const searchThemeTint = (app.accentTheme ?? "pure-monochrome") === "pure-monochrome"
-    ? (isDarkAppearance ? "#34D399" : "#10B981")
-    : paletteAccent;
+  const isCustomAccent = (app.accentTheme ?? "pure-monochrome") !== "pure-monochrome";
+  const searchThemeTint = isCustomAccent ? paletteAccent : paletteCtaBg;
   const appStyle = {
     "--background": paletteBg,
     "--card": paletteSurface,

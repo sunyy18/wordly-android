@@ -115,14 +115,6 @@ export function ExploreColoredIcon({
   }
 }
 
-export function SearchPointerIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M21.43 2.57a1.15 1.15 0 0 0-1.19-.27L3.14 8.75a1.15 1.15 0 0 0-.08 2.13l6.65 2.75 2.75 6.65a1.15 1.15 0 0 0 1.06.71h.04a1.15 1.15 0 0 0 1.03-.75l6.45-17.1a1.15 1.15 0 0 0-.61-1.57Z" />
-    </svg>
-  );
-}
-
 export function ReelStreakFlameIcon({ size = 20, active = true }: { size?: number; active?: boolean }) {
   return (
     <svg
