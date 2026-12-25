@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.0",
-  "versionCode": 7002000,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.0/wordly-release.apk",
-  "releaseNotes": "Version 7.2.0 is ready.",
+  "versionName": "7.2.1",
+  "versionCode": 7002001,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.1/wordly-release.apk",
+  "releaseNotes": "Version 7.2.1 is ready.",
   "changes": [
-    "Clean Wordly-themed search pill",
-    "Balanced Explore spacing",
-    "Finished Streak flame corner glow"
+    "Faster pre-indexed Explore search",
+    "Show more matches",
+    "Swipeable 12-word topic decks"
   ]
 }
