@@ -7409,8 +7409,9 @@ html.dark.oled .worldly-pill-search-trigger {
   position: fixed;
   inset: 0;
   background: rgb(10 10 14 / 38%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: opacity;
   animation: wl-fade-in 0.18s ease both;
 }
 html.dark .worldly-search-blur-backdrop {
@@ -7850,4 +7851,296 @@ html.dark .worldly-streak-fire-stage {
 @keyframes wl-flame-idle-mid {
   0%, 100% { transform: scale(0.98, 0.98) skewX(1.4deg); }
   50% { transform: scale(1.03, 1.05) skewX(-1.4deg); }
+}
+/* ==========================================================================
+   31. v7.2.1: SPOTLIGHT SHOW-MORE, SLEEKER WOTD & SWIPEABLE TOPIC DECK
+   ========================================================================== */
+
+.worldly-spotlight-more-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.worldly-spotlight-more-btn:active {
+  transform: scale(0.98);
+}
+
+/* Sleeker compact Word of the Day strip on Explore so all 6 topics breathe higher */
+.worldly-wotd-compact {
+  padding: 14px 16px;
+  gap: 4px;
+  border-radius: 20px;
+}
+.worldly-wotd-compact .worldly-wotd-word {
+  font-size: 26px;
+}
+.worldly-wotd-compact .worldly-wotd-meaning {
+  -webkit-line-clamp: 1;
+}
+
+/* Topic Swipe | List Toggle & 12-Word Swipeable Deck */
+.worldly-topic-view-toggle {
+  width: 100%;
+}
+
+.worldly-topic-swipe-wrap {
+  display: grid;
+  gap: 12px;
+  padding-top: 2px;
+}
+.worldly-topic-swipe-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  padding-inline: 2px;
+}
+.worldly-topic-swipe-meta strong {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-topic-swipe-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--secondary);
+  overflow: hidden;
+}
+.worldly-topic-swipe-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.worldly-topic-swipe-stack {
+  position: relative;
+  padding-bottom: 10px;
+}
+.worldly-topic-swipe-peek {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 60px;
+  border-radius: 24px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  opacity: 0.65;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  pointer-events: none;
+  z-index: 0;
+}
+.worldly-topic-swipe-peek strong {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+}
+
+.worldly-topic-swipe-card {
+  position: relative;
+  z-index: 1;
+  min-height: 332px;
+  padding: 20px 18px 18px;
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 8%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+html.dark .worldly-topic-swipe-card {
+  box-shadow: 0 18px 44px rgb(0 0 0 / 42%);
+}
+html.dark.oled .worldly-topic-swipe-card {
+  background: #0f0f13;
+  border-color: rgb(255 255 255 / 11%);
+}
+
+.worldly-topic-swipe-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.worldly-topic-swipe-audio {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+}
+.worldly-topic-swipe-audio:active {
+  transform: scale(0.9);
+}
+
+.worldly-topic-swipe-body {
+  display: grid;
+  gap: 9px;
+  text-align: left;
+}
+.worldly-topic-swipe-word {
+  margin: 0;
+  font-family: var(--worldly-word-font);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--foreground);
+}
+.worldly-topic-swipe-pron {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.worldly-topic-swipe-meaning {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.worldly-topic-swipe-hindi {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.worldly-topic-swipe-example {
+  margin: 4px 0 0;
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: var(--background);
+  border: 1px solid var(--wl-hairline);
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--muted-foreground);
+}
+
+.worldly-topic-swipe-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.worldly-topic-action-pill {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12.8px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.worldly-topic-action-pill.is-active {
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  border-color: transparent;
+}
+.worldly-topic-action-pill.is-known {
+  background: var(--wl-ok-bg);
+  color: var(--wl-ok-fg);
+  border-color: color-mix(in srgb, var(--wl-ok-border) 40%, transparent);
+}
+.worldly-topic-action-pill:active {
+  transform: scale(0.95);
+}
+
+.worldly-topic-swipe-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+.worldly-topic-swipe-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.worldly-topic-nav-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-outline-border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.worldly-topic-nav-btn.is-primary {
+  border-color: transparent;
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+}
+.worldly-topic-nav-btn:disabled {
+  opacity: 0.36;
+}
+.worldly-topic-nav-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.worldly-topic-swipe-done {
+  padding: 28px 20px;
+  border-radius: 26px;
+  background: var(--card);
+  border: 1px solid var(--wl-elevated-border);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.worldly-topic-swipe-done-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: var(--wl-ok-bg);
+  color: var(--wl-ok-fg);
+  display: grid;
+  place-items: center;
+}
+.worldly-topic-swipe-done h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+}
+.worldly-topic-swipe-done p {
+  margin: 0 0 4px;
+  font-size: 13.8px;
+  color: var(--muted-foreground);
+}
+.worldly-topic-swipe-done-actions {
+  width: 100%;
+  display: grid;
+  gap: 9px;
 }

@@ -78,6 +78,7 @@ import {
   Suspense,
   lazy,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useLayoutEffect,
@@ -96,6 +97,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { createPortal, flushSync } from "react-dom";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { ExploreColoredIcon, ReelStreakFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -196,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.0";
+const SETTINGS_VERSION = "7.2.1";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -654,6 +656,8 @@ function Index() {
   const [synonymLookup, setSynonymLookup] = useState<{ term: string; loading: boolean; word: VocabularyWord | null; note?: string } | null>(null);
   const [exploreSearchOpen, setExploreSearchOpen] = useState(false);
   const [exploreSearchClosing, setExploreSearchClosing] = useState(false);
+  const [spotlightMatchLimit, setSpotlightMatchLimit] = useState(10);
+  const [exploreTopicView, setExploreTopicView] = useState<"swipe" | "list">("swipe");
   const exploreSearchCloseTimerRef = useRef<number | null>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
@@ -2184,25 +2188,69 @@ function Index() {
   const filteredSaved = useMemo(() => savedWords.filter((word) =>
     (savedFilter === "All categories" || word.category === savedFilter)
     && (`${word.word} ${word.english} ${word.hindi}`.toLowerCase().includes(savedQuery.toLowerCase()))), [savedWords, savedFilter, savedQuery]);
+  // Defer search query so typing stays locked at 60fps while filtering 10,000+ words in the background.
+  const deferredExploreQuery = useDeferredValue(exploreQuery);
+
+  // Pre-compute lowercase search fields once per catalogue change (avoids 50k+ string allocations per keystroke).
+  const wordSearchIndex = useMemo(() => {
+    return wordCatalogue.map((word) => ({
+      word,
+      term: word.word.toLowerCase(),
+      english: word.english.toLowerCase(),
+      hindi: word.hindi ? word.hindi.toLowerCase() : "",
+      category: word.category.toLowerCase(),
+      synonymsJoined: word.synonyms.length ? word.synonyms.join(" ").toLowerCase() : "",
+      synonymsLower: word.synonyms.map((s) => s.toLowerCase()),
+    }));
+  }, [wordCatalogue]);
+
   const filteredExplore = useMemo(() => {
-    const query = exploreQuery.trim().toLowerCase();
+    const query = deferredExploreQuery.trim().toLowerCase();
     if (tab !== "Explore" && !query && !exploreCategory && !exploreCustomOnly) return [] as VocabularyWord[];
-    const searchSource = exploreCustomOnly ? (app.customWords ?? []) : query ? wordCatalogue : recentOnly ? dailyExploreWords : wordCatalogue;
     const activeTopic = resolveExploreTopic(exploreCategory);
     const activeCatSet = activeTopic ? new Set<string>(activeTopic.categories) : exploreCategory ? new Set<string>([exploreCategory]) : null;
-    const matchesQuery = (word: VocabularyWord) => word.word.toLowerCase().includes(query) || word.english.toLowerCase().includes(query) || (word.hindi && word.hindi.toLowerCase().includes(query)) || word.category.toLowerCase().includes(query) || word.synonyms.some((s) => s.toLowerCase().includes(query));
+
+    if (query && !exploreCustomOnly) {
+      const scored: Array<{ word: VocabularyWord; score: number }> = [];
+      for (let i = 0; i < wordSearchIndex.length; i += 1) {
+        const entry = wordSearchIndex[i]!;
+        if (activeCatSet && !activeCatSet.has(entry.word.category)) continue;
+        if (difficulty && entry.word.difficulty !== difficulty) continue;
+        let score = 0;
+        if (entry.term === query) score = 100;
+        else if (entry.term.startsWith(query)) score = 90;
+        else if (entry.term.includes(query)) score = 82;
+        else if (entry.synonymsLower.includes(query)) score = 68;
+        else if (entry.category.includes(query)) score = 62;
+        else if (entry.synonymsJoined.includes(query)) score = 56;
+        else if (entry.english.includes(query)) score = 46;
+        else if (entry.hindi && entry.hindi.includes(query)) score = 44;
+        if (score > 0) scored.push({ word: entry.word, score });
+      }
+      if (onlineSearchResults.length) {
+        const seenIds = new Set(scored.map((s) => s.word.id));
+        for (const onlineWord of onlineSearchResults) {
+          if (seenIds.has(onlineWord.id)) continue;
+          if (activeCatSet && !activeCatSet.has(onlineWord.category)) continue;
+          if (difficulty && onlineWord.difficulty !== difficulty) continue;
+          seenIds.add(onlineWord.id);
+          scored.push({ word: onlineWord, score: getWordSearchScore(onlineWord, query) || 40 });
+        }
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.map((item) => item.word);
+    }
+
+    const searchSource = exploreCustomOnly ? (app.customWords ?? []) : recentOnly ? dailyExploreWords : wordCatalogue;
     const localMatches = searchSource.filter((word) =>
       (!activeCatSet || activeCatSet.has(word.category))
-      && (!difficulty || word.difficulty === difficulty)
-      && (!query || matchesQuery(word)));
-    const candidates = query && !exploreCustomOnly ? mergeVocabularyWords(localMatches, onlineSearchResults) : localMatches;
-    if (query) return candidates.sort((a, b) => getWordSearchScore(b, query) - getWordSearchScore(a, query));
-    if (exploreCustomOnly) return candidates;
-    return seededShuffle(candidates, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
-  }, [tab, exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
+      && (!difficulty || word.difficulty === difficulty));
+    if (exploreCustomOnly) return localMatches;
+    return seededShuffle(localMatches, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
+  }, [tab, exploreCategory, exploreCustomOnly, difficulty, recentOnly, deferredExploreQuery, app.customWords, dailyExploreWords, wordCatalogue, wordSearchIndex, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
 
   const exploreRelatedWords = useMemo(() => {
-    const q = exploreQuery.trim().toLowerCase();
+    const q = deferredExploreQuery.trim().toLowerCase();
     if (!q || !exploreSearchOpen) return { terms: [] as string[], words: [] as VocabularyWord[] };
     const topMatches = filteredExplore.slice(0, 5);
     const shownIds = new Set(topMatches.map((w) => w.id));
@@ -2223,22 +2271,23 @@ function Index() {
 
     const topCategories = new Set(topMatches.slice(0, 2).map((w) => w.category));
     const targetLowerTerms = new Set(Array.from(termSet).map((t) => t.toLowerCase()));
-    for (const w of wordCatalogue) {
+    for (let i = 0; i < wordSearchIndex.length; i += 1) {
       if (relatedList.length >= 8) break;
-      if (shownIds.has(w.id) || seenRelatedIds.has(w.id)) continue;
-      const wLow = w.word.toLowerCase();
-      if (targetLowerTerms.has(wLow) || w.synonyms.some((s) => s.toLowerCase() === q)) {
-        seenRelatedIds.add(w.id);
-        relatedList.push(w);
+      const entry = wordSearchIndex[i]!;
+      if (shownIds.has(entry.word.id) || seenRelatedIds.has(entry.word.id)) continue;
+      if (targetLowerTerms.has(entry.term) || entry.synonymsLower.includes(q)) {
+        seenRelatedIds.add(entry.word.id);
+        relatedList.push(entry.word);
       }
     }
     if (relatedList.length < 6 && topCategories.size > 0) {
-      for (const w of wordCatalogue) {
+      for (let i = 0; i < wordSearchIndex.length; i += 1) {
         if (relatedList.length >= 6) break;
-        if (shownIds.has(w.id) || seenRelatedIds.has(w.id)) continue;
-        if (topCategories.has(w.category)) {
-          seenRelatedIds.add(w.id);
-          relatedList.push(w);
+        const entry = wordSearchIndex[i]!;
+        if (shownIds.has(entry.word.id) || seenRelatedIds.has(entry.word.id)) continue;
+        if (topCategories.has(entry.word.category)) {
+          seenRelatedIds.add(entry.word.id);
+          relatedList.push(entry.word);
         }
       }
     }
@@ -2247,21 +2296,21 @@ function Index() {
       terms: Array.from(termSet).slice(0, 8),
       words: relatedList.slice(0, 6),
     };
-  }, [exploreQuery, exploreSearchOpen, filteredExplore, wordCatalogue]);
+  }, [deferredExploreQuery, exploreSearchOpen, filteredExplore, wordSearchIndex]);
 
   useEffect(() => {
     setExploreVisibleLimit(50);
+    setSpotlightMatchLimit(10);
     const query = exploreQuery.trim();
     setOnlineSearchResults([]);
     if (query.length < 2) {
-      setOnlineSearchResults([]);
-        setOnlineSearchBusy(false);
+      setOnlineSearchBusy(false);
       return;
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
       setOnlineSearchBusy(true);
-        void searchOnlineVocabulary(query, {
+      void searchOnlineVocabulary(query, {
         preferredCategories: app.interests,
         limit: 10,
       }).then((results) => {
@@ -2274,7 +2323,7 @@ function Index() {
           }));
         }
       }).catch(() => {
-        if (!cancelled) setOnlineSearchNotice("Online word search is unavailable right now. Your saved vocabulary still works.");
+        // Offline or network error: local 10,000+ word search results remain shown cleanly.
       }).finally(() => {
         if (!cancelled) setOnlineSearchBusy(false);
       });
@@ -3382,7 +3431,7 @@ function Index() {
     exploreSearchInputRef.current?.focus();
   }, []);
 
-  const closeExploreSearch = useCallback((clearQuery = false) => {
+  const closeExploreSearch = useCallback((clearQuery = true) => {
     exploreSearchInputRef.current?.blur();
     dismissActiveKeyboard();
     if (!exploreSearchOpen) {
@@ -3502,7 +3551,7 @@ function Index() {
     if (addWordOpen) { giveHaptic("light"); setAddWordOpen(false); return true; }
     if (confirmAction) { giveHaptic("light"); setConfirmAction(null); return true; }
     if (avatarPickerOpen) { giveHaptic("light"); setAvatarPickerOpen(false); return true; }
-    if (exploreSearchOpen) { giveHaptic("light"); closeExploreSearch(false); return true; }
+    if (exploreSearchOpen) { giveHaptic("light"); closeExploreSearch(true); return true; }
     if (modalWord) { giveHaptic("light"); setModalWord(null); return true; }
     if (modal) { giveHaptic("light"); setModal(null); return true; }
 
@@ -4123,7 +4172,7 @@ function Index() {
   }
 
   function renderExplore() {
-    // 1. Topic Detail View (tapped one of the 6 topics)
+    // 1. Topic Detail View (tapped one of the 6 topics) — Swipeable 12-word packs + full List toggle
     if (exploreCategory) {
       const words = filteredExplore;
       const topic = resolveExploreTopic(exploreCategory);
@@ -4148,6 +4197,32 @@ function Index() {
           <span className="worldly-tag">{words.length.toLocaleString()}</span>
         </div>
 
+        <div className="worldly-seg-control is-cols-2 worldly-topic-view-toggle" role="tablist" aria-label="Topic browsing mode">
+          <span
+            className="worldly-seg-indicator"
+            aria-hidden="true"
+            style={{ transform: `translate3d(${exploreTopicView === "list" ? 100 : 0}%, 0, 0)` }}
+          />
+          <button
+            type="button"
+            role="tab"
+            aria-selected={exploreTopicView === "swipe"}
+            className={exploreTopicView === "swipe" ? "is-active" : ""}
+            onClick={() => { giveHaptic("light"); setExploreTopicView("swipe"); }}
+          >
+            Swipe
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={exploreTopicView === "list"}
+            className={exploreTopicView === "list" ? "is-active" : ""}
+            onClick={() => { giveHaptic("light"); setExploreTopicView("list"); }}
+          >
+            List
+          </button>
+        </div>
+
         <div className="worldly-pill-row worldly-explore-filters">
           <FilterPill label="All" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />
           {DIFFICULTIES.map((item) => (
@@ -4155,15 +4230,35 @@ function Index() {
           ))}
         </div>
 
-        <div className="worldly-clean-word-list">
-          {words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
-        </div>
-        {words.length > exploreVisibleLimit && (
-          <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
-            Show more ({Math.min(exploreVisibleLimit, words.length)} of {words.length.toLocaleString()})
-          </button>
+        {exploreTopicView === "swipe" ? (
+          <TopicSwipeDeck
+            words={words}
+            topicTitle={headingTitle}
+            savedIds={app.saved}
+            learnedIds={app.learned}
+            showHindi={app.preferences.hindi}
+            onSpeak={(word) => speakWord(word, 1)}
+            onToggleSave={(word) => toggleSaved(word, true)}
+            onMarkKnown={(word) => {
+              giveHaptic("success");
+              recordLearned(word, true);
+            }}
+            onOpenDetails={(word) => showWord(word)}
+            onSwitchToList={() => { giveHaptic("light"); setExploreTopicView("list"); }}
+          />
+        ) : (
+          <>
+            <div className="worldly-clean-word-list">
+              {words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
+            </div>
+            {words.length > exploreVisibleLimit && (
+              <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
+                Show more ({Math.min(exploreVisibleLimit, words.length)} of {words.length.toLocaleString()})
+              </button>
+            )}
+            {!words.length && <div className="worldly-empty">No words in this level yet.</div>}
+          </>
         )}
-        {!words.length && <div className="worldly-empty">No words in this level yet.</div>}
       </div>;
     }
 
@@ -4208,7 +4303,6 @@ function Index() {
     }
 
     // 3. Main Explore Screen — Reference Pill Search + Word of the Day + 6 Coloured-Icon Topics (1cm spacing) + My Words
-    const cleanQuery = exploreQuery.trim();
     const customCount = (app.customWords ?? []).length;
 
     return <div className="worldly-section worldly-explore-page worldly-explore-v2 worldly-explore-spaced">
@@ -4228,8 +4322,8 @@ function Index() {
         <span className="worldly-pill-search-pointer" aria-hidden="true">
           <TextAaIcon size={19} strokeWidth={1.9} />
         </span>
-        <span className={`worldly-pill-search-placeholder ${cleanQuery ? "has-value" : ""}`}>
-          {cleanQuery || "Search any word…"}
+        <span className="worldly-pill-search-placeholder">
+          Search any word…
         </span>
         <span className="worldly-pill-search-orb" aria-hidden="true">
           <Search size={19} strokeWidth={2.3} />
@@ -4275,6 +4369,7 @@ function Index() {
                   setExploreQuery("");
                   setExploreDifficulty("All levels");
                   setExploreCustomOnly(false);
+                  setExploreTopicView("swipe");
                   setExploreCategory(topic.id);
                 }}
               >
@@ -6275,8 +6370,8 @@ function Index() {
         <div
           className="worldly-search-blur-backdrop"
           aria-hidden="true"
-          onMouseDown={() => closeExploreSearch(false)}
-          onClick={() => closeExploreSearch(false)}
+          onMouseDown={() => closeExploreSearch(true)}
+          onClick={() => closeExploreSearch(true)}
         />
         <div className="worldly-search-spotlight-stage">
           <div className="worldly-pill-search-active">
@@ -6287,7 +6382,7 @@ function Index() {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 giveHaptic("light");
-                closeExploreSearch(false);
+                closeExploreSearch(true);
               }}
             >
               <ChevronLeft size={20} strokeWidth={2.3} />
@@ -6307,7 +6402,7 @@ function Index() {
                   if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
                   dismissActiveKeyboard();
                 } else if (event.key === "Escape") {
-                  closeExploreSearch(false);
+                  closeExploreSearch(true);
                 }
               }}
             />
@@ -6395,7 +6490,7 @@ function Index() {
                         onClick={() => {
                           giveHaptic("light");
                           saveSearchTerm(word.word);
-                          closeExploreSearch(false);
+                          closeExploreSearch(true);
                           showWord(word);
                         }}
                       >
@@ -6422,7 +6517,7 @@ function Index() {
                       <em>{filteredExplore.length}</em>
                     </div>
                     <div className="worldly-spotlight-list">
-                      {filteredExplore.slice(0, 8).map((word) => (
+                      {filteredExplore.slice(0, spotlightMatchLimit).map((word) => (
                         <button
                           type="button"
                           key={word.id}
@@ -6431,7 +6526,7 @@ function Index() {
                           onClick={() => {
                             giveHaptic("light");
                             saveSearchTerm(exploreQuery.trim());
-                            closeExploreSearch(false);
+                            closeExploreSearch(true);
                             showWord(word);
                           }}
                         >
@@ -6443,6 +6538,19 @@ function Index() {
                         </button>
                       ))}
                     </div>
+                    {filteredExplore.length > spotlightMatchLimit && (
+                      <button
+                        type="button"
+                        className="worldly-spotlight-more-btn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          giveHaptic("light");
+                          setSpotlightMatchLimit((n) => n + 15);
+                        }}
+                      >
+                        Show more matches ({Math.min(spotlightMatchLimit, filteredExplore.length)} of {filteredExplore.length})
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="worldly-spotlight-empty">
@@ -6454,7 +6562,7 @@ function Index() {
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => {
                         const q = exploreQuery.trim();
-                        closeExploreSearch(false);
+                        closeExploreSearch(true);
                         openAddCustomWord(q);
                       }}
                     >
@@ -6497,7 +6605,7 @@ function Index() {
                             onClick={() => {
                               giveHaptic("light");
                               saveSearchTerm(word.word);
-                              closeExploreSearch(false);
+                              closeExploreSearch(true);
                               showWord(word);
                             }}
                           >

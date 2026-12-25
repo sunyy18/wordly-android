@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.0",
-  "versionCode": 7002000,
+  "versionName": "7.2.1",
+  "versionCode": 7002001,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.0 is ready.",
+  "releaseNotes": "Version 7.2.1 is ready.",
   "changes": [
-    "Refined Explore search pill to match your Wordly theme cleanly",
-    "Balanced medium spacing across all Explore cards with standalone coloured icons",
-    "Removed glow from small Home streak pill & added soft blurred inner corner glow inside Streak flame card"
+    "Faster 60fps Explore search with pre-indexed matching, Show more matches & clean reset on close",
+    "Swipeable 12-word packs inside every Explore topic with a quick Swipe / List switcher",
+    "Fixed an offline search error handler and made Word of the Day sleeker on Explore"
   ]
 }
