@@ -1,13 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.4",
-  "versionCode": 7002004,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.4/wordly-release.apk",
-  "releaseNotes": "Version 7.2.4 is ready.",
+  "versionName": "7.2.5",
+  "versionCode": 7002005,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.5/wordly-release.apk",
+  "releaseNotes": "Version 7.2.5 is ready.",
   "changes": [
-    "Gen Z Home reel redesign with Stories progress bar",
-    "Readable pronunciation",
-    "Frameless quote",
-    "Centered Save/Know/Share bar"
+    "Revert v7.2.4 Home reel",
+    "Remove number from top-right reel streak icon"
   ]
 }
