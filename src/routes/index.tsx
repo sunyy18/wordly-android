@@ -97,7 +97,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { ExploreColoredIcon, ReelStreakFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
-import { formatReadablePronunciation, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
+import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.4";
+const SETTINGS_VERSION = "7.2.5";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -341,18 +341,6 @@ const CATEGORY_TONE_LABEL: Record<string, string> = {
   "Competitive Exams": "Exam prep · Core",
   "Modern Slang & Expressions": "Casual · Modern",
   "Creative & Literary Words": "Literary · Vivid",
-};
-const CATEGORY_REEL_MOOD: Record<string, "sky" | "amber" | "violet" | "rose" | "emerald" | "indigo"> = {
-  "Everyday English": "sky",
-  "Communication & Speaking": "sky",
-  "Modern Slang & Expressions": "amber",
-  "Professional English": "indigo",
-  "Personality & Emotions": "rose",
-  "Academic Vocabulary": "emerald",
-  "IELTS Vocabulary": "emerald",
-  "Competitive Exams": "emerald",
-  "Advanced English": "violet",
-  "Creative & Literary Words": "violet",
 };
 const TEXT_SIZE_OPTIONS = [
   { id: "small", label: "Small", note: "Compact" },
@@ -3961,256 +3949,111 @@ function Index() {
   }
 
   function renderHome() {
-    const goalTarget = Math.max(1, app.dailyGoal || 10);
-    const goalSegments = Math.min(goalTarget, 15);
-    const filledSegments = goalTarget <= 15
-      ? Math.min(goalSegments, todayGoalCount)
-      : Math.min(goalSegments, Math.round((todayGoalCount / goalTarget) * goalSegments));
-
     return <div className="worldly-home-frame">
-      <div className="worldly-reel-hud" aria-label="Daily progress and streak">
-        <div
-          className="worldly-reel-stories-bar"
-          role="progressbar"
-          aria-label={`Daily goal: ${todayGoalCount} of ${goalTarget} words`}
-          aria-valuenow={Math.min(todayGoalCount, goalTarget)}
-          aria-valuemin={0}
-          aria-valuemax={goalTarget}
-        >
-          {Array.from({ length: goalSegments }, (_, segIdx) => (
-            <span
-              key={segIdx}
-              className={`worldly-reel-story-seg ${segIdx < filledSegments ? "is-filled" : ""}`}
-            />
-          ))}
-        </div>
-        <div className="worldly-reel-hud-row">
-          <span
-            className={`worldly-reel-count-label ${goalCounterVisible ? "is-visible" : ""}`}
-            role="status"
-            aria-live="polite"
-            aria-label={`${todayGoalCount} of ${goalTarget} words discovered today`}
-          >
-            {todayGoalCount}/{goalTarget} today
-          </span>
-          <button
-            type="button"
-            className="worldly-home-streak worldly-home-streak-clean worldly-reel-streak-inline"
-            aria-label={`${learningStreak} day learning streak. Open streak details.`}
-            onClick={() => setStreakSheetOpen(true)}
-          >
-            <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-              <ReelStreakFlameIcon size={18} active={learningStreak > 0} />
-            </span>
-            <span className="worldly-home-streak-count">{learningStreak}</span>
-          </button>
-        </div>
+      <button
+        type="button"
+        className="worldly-home-streak worldly-home-streak-clean"
+        aria-label={`${learningStreak} day learning streak. Open streak details.`}
+        onClick={() => setStreakSheetOpen(true)}
+      >
+        <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
+          <ReelStreakFlameIcon size={20} active={learningStreak > 0} />
+        </span>
+      </button>
+      <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
+        <span>{todayGoalCount}/{app.dailyGoal}</span>
       </div>
-
       {isRefreshing && (
         <div className="worldly-page-refresh-indicator" role="status" aria-live="polite">
           <span className="worldly-refresh-spinner" aria-hidden="true" />
           <span>Up to date</span>
         </div>
       )}
-
-      <div
-        className="worldly-home-feed"
-        ref={feedScroll}
-        onScroll={handleFeedScroll}
-        onKeyDown={handleFeedKeyDown}
-        onTouchStart={handleFeedTouchStart}
-        onTouchEnd={handleFeedTouchEnd}
-        aria-label="Word discovery feed. Swipe up or down to move between today's words."
-        tabIndex={0}
-      >
-        {reelWords.length === 0 ? (
-          <div className="worldly-reel-skeleton" role="status">
-            <div className="worldly-word-stage">
-              <h2 className="worldly-page-heading">All caught up</h2>
-              <p className="worldly-definition">Add more topics in Settings or browse Explore.</p>
-            </div>
-          </div>
-        ) : (
-          reelWords.map((word, index) => {
-            const isSaved = app.saved.includes(word.id);
-            const isKnownToday = todayKnownIds.has(word.id);
-            const showBurst = saveBurst?.wordId === word.id;
-            const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
-            const mood = CATEGORY_REEL_MOOD[word.category] ?? "sky";
-            const readablePron = word.pronunciation ? formatReadablePronunciation(word.pronunciation) : "";
-            const hasSyns = app.preferences.synonyms && word.synonyms.length > 0;
-            const hasAnts = app.preferences.antonyms && word.antonyms.length > 0;
-            const isPlayingThis = audioPlayingId === word.id;
-
-            return (
-              <section
-                className="worldly-feed-slide worldly-reel-slide-v2"
-                data-mood={mood}
-                key={word.id}
-                data-word-index={index}
-                onClick={(event) => handleSlideDoubleTap(event, word)}
-                aria-label={`Word ${index + 1} of ${reelWords.length}`}
-              >
-                <span className={`worldly-reel-mood-glow is-${mood}`} aria-hidden="true" />
-
-                {showBurst && saveBurst && (
-                  <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-                    <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
-                    <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
+      <div className="worldly-home-feed" ref={feedScroll} onScroll={handleFeedScroll} onKeyDown={handleFeedKeyDown} onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd} aria-label="Word discovery feed. Swipe up or down to move between today's words." tabIndex={0}>
+        {reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or browse Explore.</p></div></div> : reelWords.map((word, index) => {
+          const isSaved = app.saved.includes(word.id);
+          const isKnownToday = todayKnownIds.has(word.id);
+          const showBurst = saveBurst?.wordId === word.id;
+          const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
+          return <section className="worldly-feed-slide" key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
+            {showBurst && saveBurst && (
+              <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
+                <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
+                <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
+              </div>
+            )}
+            <div className="worldly-word-stage worldly-editorial-stage">
+              <div className="worldly-word-context-line">
+                <span>{contextTag}</span>
+              </div>
+              <button className="worldly-word-open" onClick={() => showWord(word)} aria-label={`Open details for ${word.word}`}>
+                <h2 className="worldly-word">{word.word}</h2>
+              </button>
+              {app.preferences.pronunciation && <div className="worldly-pronunciation-row worldly-inline-audio-row">
+                {word.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
+                <button type="button" className={`worldly-inline-listen ${audioPlayingId === word.id ? "is-playing" : ""}`} title="Listen" aria-label={`Play pronunciation for ${word.word}`} onClick={() => speakWord(word, 1)}>
+                  {audioPlayingId === word.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={17} strokeWidth={2.1} />}
+                </button>
+                <button type="button" className="worldly-inline-slow" title="Slow speed" aria-label={`Play slow pronunciation for ${word.word}`} onClick={() => speakWord(word, 0.7)}>
+                  0.7×
+                </button>
+              </div>}
+              <div className="worldly-word-copy">
+                <p className="worldly-definition">{word.english}</p>
+                {app.preferences.hindi && <p className="worldly-translation" lang="hi">{word.hindi || "हिंदी अर्थ उपलब्ध नहीं है।"}</p>}
+                {app.preferences.examples && word.example && (
+                  <blockquote className="worldly-editorial-quote">“{word.example}”</blockquote>
+                )}
+                {(app.preferences.synonyms || app.preferences.antonyms) && (word.synonyms.length > 0 || word.antonyms.length > 0) && (
+                  <div className="worldly-editorial-relations">
+                    {app.preferences.synonyms && word.synonyms.length > 0 && (
+                      <div className="worldly-editorial-rel-col">
+                        <span className="worldly-rel-label">Similar</span>
+                        <div className="worldly-rel-tokens">
+                          {word.synonyms.slice(0, 3).map((syn) => (
+                            <button type="button" key={syn} className="worldly-rel-token" onClick={() => openRelatedWord(syn)}>
+                              {syn}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {app.preferences.antonyms && word.antonyms.length > 0 && (
+                      <div className="worldly-editorial-rel-col">
+                        <span className="worldly-rel-label">Opposite</span>
+                        <div className="worldly-rel-tokens">
+                          {word.antonyms.slice(0, 2).map((ant) => (
+                            <button type="button" key={ant} className="worldly-rel-token" onClick={() => openRelatedWord(ant)}>
+                              {ant}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
-
-                <div className="worldly-word-stage worldly-editorial-stage worldly-reel-stage-v2">
-                  <span className="worldly-reel-eyebrow">{contextTag}</span>
-
-                  <button
-                    type="button"
-                    className="worldly-word-open"
-                    onClick={() => showWord(word)}
-                    aria-label={`Open details for ${word.word}`}
-                  >
-                    <h2 className="worldly-word worldly-reel-hero-word">{word.word}</h2>
-                  </button>
-
-                  {app.preferences.pronunciation && (
-                    <div className="worldly-reel-audio-strip">
-                      {readablePron && (
-                        <button
-                          type="button"
-                          className="worldly-reel-pron-tap"
-                          aria-label={`Listen to ${word.word}`}
-                          onClick={() => speakWord(word, 1)}
-                        >
-                          <span>{readablePron}</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className={`worldly-reel-speak-btn ${isPlayingThis ? "is-playing" : ""}`}
-                        title="Listen"
-                        aria-label={`Play pronunciation for ${word.word}`}
-                        onClick={() => speakWord(word, 1)}
-                      >
-                        {isPlayingThis ? (
-                          <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span>
-                        ) : (
-                          <Volume2 size={16} strokeWidth={2.2} />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="worldly-reel-slow-btn"
-                        title="Slow speed"
-                        aria-label={`Play slow pronunciation for ${word.word}`}
-                        onClick={() => speakWord(word, 0.7)}
-                      >
-                        0.7×
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="worldly-reel-copy-v2">
-                    <p className="worldly-reel-meaning">{word.english}</p>
-                    {app.preferences.hindi && (
-                      <p className="worldly-reel-hindi" lang="hi">
-                        {word.hindi || "हिंदी अर्थ उपलब्ध नहीं है।"}
-                      </p>
-                    )}
-                    {app.preferences.examples && word.example && (
-                      <p className="worldly-reel-example">“{word.example}”</p>
-                    )}
-                  </div>
-
-                  {(hasSyns || hasAnts) && (
-                    <div className="worldly-reel-rel-strip" aria-label="Related words">
-                      {hasSyns && (
-                        <div className="worldly-reel-rel-line">
-                          <span className="worldly-reel-rel-mark" aria-label="Similar">≈</span>
-                          <div className="worldly-reel-rel-links">
-                            {word.synonyms.slice(0, 3).map((syn, synIdx) => (
-                              <span key={syn} className="worldly-reel-rel-item">
-                                {synIdx > 0 && <i className="worldly-reel-rel-dot" aria-hidden="true">·</i>}
-                                <button type="button" onClick={() => openRelatedWord(syn)}>
-                                  {syn}
-                                </button>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {hasAnts && (
-                        <div className="worldly-reel-rel-line">
-                          <span className="worldly-reel-rel-mark is-opp" aria-label="Opposite">≠</span>
-                          <div className="worldly-reel-rel-links">
-                            {word.antonyms.slice(0, 2).map((ant, antIdx) => (
-                              <span key={ant} className="worldly-reel-rel-item">
-                                {antIdx > 0 && <i className="worldly-reel-rel-dot" aria-hidden="true">·</i>}
-                                <button type="button" onClick={() => openRelatedWord(ant)}>
-                                  {ant}
-                                </button>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="worldly-reel-action-bar" role="group" aria-label="Word actions">
-                    <button
-                      type="button"
-                      className={`worldly-reel-act-btn ${isSaved ? "is-active" : ""}`}
-                      onPointerDown={() => startSavePress(word)}
-                      onPointerUp={endSavePress}
-                      onPointerCancel={endSavePress}
-                      onPointerLeave={endSavePress}
-                      onContextMenu={(event) => {
-                        event.preventDefault();
-                        endSavePress();
-                        suppressSaveClick.current = true;
-                        setCollectionWordId(word.id);
-                        setCollectionName("");
-                        setModal("collection");
-                      }}
-                      onClick={() => activateSave(word)}
-                      aria-pressed={isSaved}
-                      aria-label={isSaved ? `Remove ${word.word} from saved words. Hold to choose a collection.` : `Save ${word.word}. Hold to choose a collection.`}
-                    >
-                      <BookmarkMarkIcon size={17} filled={isSaved} strokeWidth={1.95} />
-                      <span>{isSaved ? "Saved" : "Save"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`worldly-reel-act-btn ${isKnownToday ? "is-known" : ""}`}
-                      onClick={() => (isKnownToday ? unmarkLearned(word) : recordLearned(word))}
-                      aria-pressed={isKnownToday}
-                      aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}
-                    >
-                      <CheckCheck size={17} strokeWidth={2.05} />
-                      <span>{isKnownToday ? "Known" : "Know it"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className="worldly-reel-act-btn"
-                      onClick={() => {
-                        giveHaptic("light");
-                        setShareWord(word);
-                        setModal("share");
-                      }}
-                      aria-label={`Share ${word.word}`}
-                    >
-                      <Share2 size={16} strokeWidth={2} />
-                      <span>Share</span>
-                    </button>
-                  </div>
-                </div>
-              </section>
-            );
-          })
-        )}
+              </div>
+            </div>
+            <div className="worldly-home-actions" aria-label="Word actions">
+              <button
+                className={`worldly-primary-word-action ${isSaved ? "is-active" : ""}`}
+                onPointerDown={() => startSavePress(word)}
+                onPointerUp={endSavePress}
+                onPointerCancel={endSavePress}
+                onPointerLeave={endSavePress}
+                onContextMenu={(event) => { event.preventDefault(); endSavePress(); suppressSaveClick.current = true; setCollectionWordId(word.id); setCollectionName(""); setModal("collection"); }}
+                onClick={() => activateSave(word)}
+                aria-pressed={isSaved}
+                aria-label={isSaved ? `Remove ${word.word} from saved words. Hold to choose a collection.` : `Save ${word.word}. Hold to choose a collection.`}
+              >
+                <BookmarkMarkIcon size={22} filled={isSaved} strokeWidth={1.85} />
+              </button>
+              <button className={`worldly-learned-action ${isKnownToday ? "is-active" : ""}`} onClick={() => isKnownToday ? unmarkLearned(word) : recordLearned(word)} aria-pressed={isKnownToday} aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}>
+                <CheckCheck size={23} strokeWidth={1.9} />
+              </button>
+            </div>
+          </section>;
+        })}
       </div>
     </div>;
   }

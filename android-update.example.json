@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.4",
-  "versionCode": 7002004,
+  "versionName": "7.2.5",
+  "versionCode": 7002005,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.4 is ready.",
+  "releaseNotes": "Version 7.2.5 is ready.",
   "changes": [
-    "Redesigned Home reel with Stories-style top progress bar and subtle per-card OLED mood glow",
-    "Readable syllable pronunciation, bolder hero word, unified fonts & frameless example quotes",
-    "Compact inline Similar / Opposite strip and centered Save, Know it & Share action bar"
+    "Restored the classic Home reel layout (reverted v7.2.4)",
+    "Removed the number from the top-right streak box on the Home reel so only the flame icon shows"
   ]
 }
