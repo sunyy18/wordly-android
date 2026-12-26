@@ -1,12 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.2",
-  "versionCode": 7002002,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.2/wordly-release.apk",
-  "releaseNotes": "Version 7.2.2 is ready.",
+  "versionName": "7.2.3",
+  "versionCode": 7002003,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.3/wordly-release.apk",
+  "releaseNotes": "Version 7.2.3 is ready.",
   "changes": [
-    "3D flip swipe cards with green/orange inner glow",
-    "Simplified Explore meanings",
-    "Simple side-glow search bar"
+    "Native safe-area insets",
+    "Scrim",
+    "Clean WOTD card",
+    "Tinted topic previews",
+    "Toned-down Explore controls"
   ]
 }
