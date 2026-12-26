@@ -1,0 +1,13 @@
+{
+  "appId": "com.wordly.app",
+  "versionName": "7.2.3",
+  "versionCode": 7002003,
+  "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
+  "releaseNotes": "Version 7.2.3 is ready.",
+  "changes": [
+    "Fixed top status-bar overlap with native Android insets and a soft top fade scrim",
+    "Removed the top white line on Word of the Day and refined its editorial look",
+    "Added subtle per-topic tinted cards with sample word previews in Explore",
+    "Toned down the Search and + Add buttons and fixed bottom nav overlap on My words"
+  ]
+}
