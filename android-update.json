@@ -1,14 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.3",
-  "versionCode": 7002003,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.3/wordly-release.apk",
-  "releaseNotes": "Version 7.2.3 is ready.",
+  "versionName": "7.2.4",
+  "versionCode": 7002004,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.4/wordly-release.apk",
+  "releaseNotes": "Version 7.2.4 is ready.",
   "changes": [
-    "Native safe-area insets",
-    "Scrim",
-    "Clean WOTD card",
-    "Tinted topic previews",
-    "Toned-down Explore controls"
+    "Gen Z Home reel redesign with Stories progress bar",
+    "Readable pronunciation",
+    "Frameless quote",
+    "Centered Save/Know/Share bar"
   ]
 }
