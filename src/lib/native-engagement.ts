@@ -19,7 +19,6 @@ export interface NativeWidgetUpdate {
   theme: "system" | "light" | "dark";
   showDate: boolean;
   accent: string;
-  dailySchedule?: Record<string, { word: string; category: string; english: string; hindi: string; example: string }>;
   candidates: Array<{ word: string; pronunciation?: string; category?: string; english: string; hindi: string; example: string }>;
   learnerKey: string;
 }

@@ -1,11 +1,15 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.5",
-  "versionCode": 7002005,
+  "versionName": "7.1.0",
+  "versionCode": 7001000,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.5 is ready.",
+  "releaseNotes": "Wordly 7.1.0 is ready.",
   "changes": [
-    "Restored the classic Home reel layout (reverted v7.2.4)",
-    "Removed the number from the top-right streak box on the Home reel so only the flame icon shows"
+    "Live download progress bar and redesigned update card with Wordly logo",
+    "Faster background update alerts within minutes of a new release",
+    "Smarter, real-world chat replies with zero typing lag",
+    "Instant App Mode switching & horizontal scrollable App Icon selector",
+    "Celebration confetti effects for Milestones & Level Ups",
+    "Universal daily trending Word of the Day"
   ]
 }

@@ -34,13 +34,11 @@ export function CelebrationOverlay({
   onDone?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
 
   useEffect(() => {
     if (!burstKey || typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      const t = window.setTimeout(() => onDoneRef.current?.(), 600);
+      const t = window.setTimeout(() => onDone?.(), 600);
       return () => window.clearTimeout(t);
     }
 
@@ -113,7 +111,7 @@ export function CelebrationOverlay({
       if (alive > 0) {
         rafId = window.requestAnimationFrame(tick);
       } else {
-        onDoneRef.current?.();
+        onDone?.();
       }
     };
 
@@ -121,7 +119,7 @@ export function CelebrationOverlay({
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [burstKey]);
+  }, [burstKey, onDone]);
 
   if (!burstKey || typeof document === "undefined") return null;
 

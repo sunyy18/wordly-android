@@ -47,8 +47,6 @@ public class MainActivity extends BridgeActivity {
     private WebView oauthWebView;
     private boolean lastImeVisible = false;
     private int lastImeHeightDp = -1;
-    private int lastTopInsetDp = -1;
-    private int lastBottomInsetDp = -1;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -75,7 +73,6 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
-        ViewCompat.requestApplyInsets(getWindow().getDecorView());
         handleUpdateLaunchIntent(getIntent());
     }
 
@@ -134,35 +131,12 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-    private void applySafeAreaInsetsToWebView(WebView mainWebView, int topDp, int bottomDp) {
-        if (mainWebView == null || (topDp < 0 && bottomDp < 0)) return;
-        int safeTop = Math.max(0, topDp);
-        int safeBottom = Math.max(0, bottomDp);
-        String js = "document.documentElement.style.setProperty('--safe-area-inset-top','" + safeTop + "px');"
-                + "document.documentElement.style.setProperty('--safe-area-inset-bottom','" + safeBottom + "px');";
-        mainWebView.post(() -> mainWebView.evaluateJavascript(js, null));
-    }
-
     private void configureImeVisibilityBridge(WebView mainWebView) {
         View decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, insets) -> {
-            float density = getResources().getDisplayMetrics().density;
-            int mask = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
-            int topPx = insets.getInsets(mask).top;
-            int bottomPx = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            int topDp = density > 0f ? Math.max(0, Math.round(topPx / density)) : 0;
-            int bottomDp = density > 0f ? Math.max(0, Math.round(bottomPx / density)) : 0;
-
-            if (topDp != lastTopInsetDp || bottomDp != lastBottomInsetDp) {
-                lastTopInsetDp = topDp;
-                lastBottomInsetDp = bottomDp;
-                applySafeAreaInsetsToWebView(mainWebView, topDp, bottomDp);
-                // Re-apply once shortly after cold start in case initial document load had not mounted yet.
-                mainWebView.postDelayed(() -> applySafeAreaInsetsToWebView(mainWebView, lastTopInsetDp, lastBottomInsetDp), 550);
-            }
-
             boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
             int imeBottomPx = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            float density = getResources().getDisplayMetrics().density;
             int imeDp = (imeVisible && density > 0f) ? Math.max(0, Math.round(imeBottomPx / density)) : 0;
             if (imeVisible != lastImeVisible || imeDp != lastImeHeightDp) {
                 lastImeVisible = imeVisible;
@@ -196,6 +170,9 @@ public class MainActivity extends BridgeActivity {
         mainWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         mainWebView.setVerticalScrollBarEnabled(false);
         mainWebView.setHorizontalScrollBarEnabled(false);
+
+        String cleanUserAgent = cleanWebViewUserAgent(settings.getUserAgentString());
+        settings.setUserAgentString(cleanUserAgent);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -236,7 +213,7 @@ public class MainActivity extends BridgeActivity {
                 if (resultMsg == null || !(resultMsg.obj instanceof WebView.WebViewTransport)) {
                     return false;
                 }
-                openInAppOAuthDialog(resultMsg);
+                openInAppOAuthDialog(cleanUserAgent, resultMsg);
                 return true;
             }
 
@@ -302,7 +279,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private void openInAppOAuthDialog(Message resultMsg) {
+    private void openInAppOAuthDialog(String cleanUserAgent, Message resultMsg) {
         closeInAppOAuthDialog(false);
 
         Dialog dialog = new Dialog(this, android.R.style.Theme_DeviceDefault_Light_NoActionBar);
@@ -355,9 +332,7 @@ public class MainActivity extends BridgeActivity {
         popupSettings.setDatabaseEnabled(true);
         popupSettings.setJavaScriptCanOpenWindowsAutomatically(true);
         popupSettings.setSupportMultipleWindows(false);
-        popupSettings.setAllowFileAccess(false);
-        popupSettings.setAllowContentAccess(false);
-        popupSettings.setGeolocationEnabled(false);
+        popupSettings.setUserAgentString(cleanUserAgent);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -446,6 +421,13 @@ public class MainActivity extends BridgeActivity {
                     null
             );
         }
+    }
+
+    private static String cleanWebViewUserAgent(String userAgent) {
+        if (userAgent == null) return "";
+        return userAgent
+                .replace("; wv)", ")")
+                .replace("Version/4.0 ", "");
     }
 
     private int dp(int value) {
