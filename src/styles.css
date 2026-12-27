@@ -8155,3 +8155,228 @@ html.dark .worldly-topic-preview-chips span {
   background: rgb(255 255 255 / 5.5%);
   border-color: rgb(255 255 255 / 7%);
 }
+
+
+/* ==========================================================================
+   WORDLY V7.2.8 — Rounded Streak Box + Always-Animating Flame, Minimal Home
+   Reel (Bigger Word + 0.5mm Meaning Gap + Dive Deeper Box), & Dive Sheet Polish
+   ========================================================================== */
+
+/* 1) Rounded-Corner Streak Box (NOT a circle) + Always-Animating 3-Layer Flame */
+.worldly-home-streak.worldly-home-streak-clean {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+  border-radius: 13px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 6%);
+}
+html.dark .worldly-home-streak.worldly-home-streak-clean {
+  background: #17171c;
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 32%);
+}
+html.dark.oled .worldly-home-streak.worldly-home-streak-clean {
+  background: #111116;
+  border-color: rgb(255 255 255 / 13%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+}
+.worldly-home-streak-flame-wrap {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+}
+.worldly-reel-flame-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 4px rgb(249 115 22 / 36%));
+}
+.worldly-reel-flame-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-outer 1.35s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.worldly-reel-flame-mid {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-mid 1.05s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.worldly-reel-flame-core {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-core 0.85s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+/* Keep Streak popup flame always alive too */
+.worldly-streak-fire-stage.is-settled .worldly-fire-layer-outer {
+  animation: wl-fire-outer 1.5s ease-in-out infinite alternate;
+}
+.worldly-streak-fire-stage.is-settled .worldly-fire-layer-mid {
+  animation: wl-fire-mid 1.15s ease-in-out infinite alternate;
+}
+.worldly-streak-fire-stage.is-settled .worldly-fire-layer-core {
+  animation: wl-fire-core 0.92s ease-in-out infinite alternate;
+}
+
+/* 2) Minimal Modern Home Reel: Bigger Centered Word Slightly Up + 0.5mm Meaning Gap + Dive Deeper */
+.worldly-feed-slide {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 32px);
+  padding-bottom: calc(146px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.worldly-word-stage.worldly-minimal-reel-stage {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+  transform: translate3d(0, -4.5%, 0);
+}
+.worldly-minimal-reel-stage .worldly-word-context-line {
+  margin-bottom: 12px;
+  font-size: 11.5px;
+  font-weight: 640;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  opacity: 0.82;
+}
+.worldly-word-pair {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5mm;
+}
+.worldly-minimal-reel-stage .worldly-word-open {
+  position: relative;
+  z-index: 2;
+  padding: 2px 6px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.worldly-minimal-reel-stage .worldly-word {
+  margin: 0;
+  font-family: var(--worldly-word-font, 'Newsreader', Georgia, serif);
+  font-size: clamp(46px, 13vw, 66px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.worldly-word-pair .worldly-definition {
+  margin: 0;
+  padding-inline: 10px;
+  max-width: 30ch;
+  font-size: 16.5px;
+  line-height: 1.44;
+  font-weight: 480;
+  color: var(--muted-foreground);
+}
+.worldly-dive-deeper-btn {
+  position: relative;
+  z-index: 3;
+  margin-top: 26px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 16px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 45%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.16s var(--wl-spring, cubic-bezier(0.22, 1, 0.36, 1)), background-color 0.16s ease, border-color 0.16s ease;
+}
+.worldly-dive-deeper-btn:active {
+  transform: scale(0.95);
+  background: var(--secondary);
+}
+html.dark .worldly-dive-deeper-btn {
+  background: #1b1b20;
+  border-color: rgb(255 255 255 / 13%);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html.dark.oled .worldly-dive-deeper-btn {
+  background: #121218;
+  border-color: rgb(255 255 255 / 16%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 56%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+/* 3) Dive Deeper Bottom Sheet Polish */
+.worldly-sheet-backdrop {
+  z-index: 480;
+}
+.worldly-dive-sheet .worldly-sheet-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.worldly-modal-pron-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.worldly-dive-meaning-card {
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  display: grid;
+  gap: 6px;
+}
+html.dark .worldly-dive-meaning-card {
+  background: rgb(255 255 255 / 4.5%);
+  border-color: rgb(255 255 255 / 9%);
+}
+.worldly-modal-meaning {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 16.5px;
+  font-weight: 520;
+  line-height: 1.54;
+}
+.worldly-modal-hindi {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.worldly-dive-sheet .worldly-modal-relations {
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-reel-flame-outer,
+  .worldly-reel-flame-mid,
+  .worldly-reel-flame-core {
+    animation: none !important;
+  }
+}

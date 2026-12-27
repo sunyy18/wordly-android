@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export function SwipeSheet({
@@ -22,6 +23,7 @@ export function SwipeSheet({
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const closingRef = useRef(false);
+  const openedAtRef = useRef<number>(Date.now());
   const [closing, setClosing] = useState(false);
 
   const dragStateRef = useRef({
@@ -44,11 +46,17 @@ export function SwipeSheet({
   }, [onClose]);
 
   useEffect(() => {
+    openedAtRef.current = Date.now();
+    closingRef.current = false;
+    setClosing(false);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") requestClose();
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     };
@@ -128,12 +136,14 @@ export function SwipeSheet({
   const renderedHeader = typeof header === "function" ? header(requestClose) : header;
   const renderedFooter = typeof footer === "function" ? footer(requestClose) : footer;
 
-  return (
+  const sheetNode = (
     <div
       className={`worldly-sheet-backdrop ${closing ? "is-closing" : ""}`}
       role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) requestClose();
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (Date.now() - openedAtRef.current < 280) return;
+        requestClose();
       }}
     >
       <section
@@ -159,6 +169,9 @@ export function SwipeSheet({
       </section>
     </div>
   );
+
+  if (typeof document === "undefined") return sheetNode;
+  return createPortal(sheetNode, document.body);
 }
 
 export function Modal({

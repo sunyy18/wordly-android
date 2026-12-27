@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.7",
-  "versionCode": 7002007,
+  "versionName": "7.2.8",
+  "versionCode": 7002008,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.7 is ready.",
+  "releaseNotes": "Version 7.2.8 is ready.",
   "changes": [
-    "Fixed update manifest publishing step in GitHub Actions",
-    "Preserved all v7.2.6 updater reliability improvements"
+    "Redesigned Home reel with bigger centered word, 0.5mm meaning gap, and Dive Deeper card",
+    "Fixed Word Details sheet opening reliably with full pronunciation, Hindi, synonyms & antonyms",
+    "Updated top-right streak box to a rounded-corner square with an always-animating flame"
   ]
 }

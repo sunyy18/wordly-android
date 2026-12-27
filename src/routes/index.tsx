@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.7";
+const SETTINGS_VERSION = "7.2.8";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -3713,8 +3713,17 @@ function Index() {
         xpAwardLog: alreadyDiscovered || alreadyAwarded ? (previous.xpAwardLog ?? []) : [...(previous.xpAwardLog ?? []), eventId].slice(-10000),
       };
     });
-    setModalWord(word);
-    const needsEnrich = !word.hindi || !word.example || word.english.includes("— tap to load");
+    const safeWord: VocabularyWord = {
+      ...word,
+      english: word.english ?? "",
+      hindi: word.hindi ?? "",
+      pronunciation: word.pronunciation ?? "",
+      example: word.example ?? "",
+      synonyms: Array.isArray(word.synonyms) ? word.synonyms : [],
+      antonyms: Array.isArray(word.antonyms) ? word.antonyms : [],
+    };
+    setModalWord(safeWord);
+    const needsEnrich = !safeWord.hindi || !safeWord.example || safeWord.english.includes("— tap to load");
     if (needsEnrich && (typeof navigator === "undefined" || navigator.onLine !== false)) {
       void lookupCustomWordDetails(word.word).then((details) => {
         if (!details) return;
@@ -3957,7 +3966,7 @@ function Index() {
         onClick={() => setStreakSheetOpen(true)}
       >
         <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-          <ReelStreakFlameIcon size={20} active={learningStreak > 0} />
+          <ReelStreakFlameIcon size={21} active={true} />
         </span>
       </button>
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
@@ -3982,60 +3991,40 @@ function Index() {
                 <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
               </div>
             )}
-            <div className="worldly-word-stage worldly-editorial-stage">
+            <div className="worldly-word-stage worldly-editorial-stage worldly-minimal-reel-stage">
               <div className="worldly-word-context-line">
                 <span>{contextTag}</span>
               </div>
-              <button className="worldly-word-open" onClick={() => showWord(word)} aria-label={`Open details for ${word.word}`}>
-                <h2 className="worldly-word">{word.word}</h2>
-              </button>
-              {app.preferences.pronunciation && <div className="worldly-pronunciation-row worldly-inline-audio-row">
-                {word.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
-                <button type="button" className={`worldly-inline-listen ${audioPlayingId === word.id ? "is-playing" : ""}`} title="Listen" aria-label={`Play pronunciation for ${word.word}`} onClick={() => speakWord(word, 1)}>
-                  {audioPlayingId === word.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={17} strokeWidth={2.1} />}
+              <div className="worldly-word-pair">
+                <button
+                  type="button"
+                  className="worldly-word-open"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    showWord(word);
+                  }}
+                  aria-label={`Open full details for ${word.word}`}
+                >
+                  <h2 className="worldly-word">{word.word}</h2>
                 </button>
-                <button type="button" className="worldly-inline-slow" title="Slow speed" aria-label={`Play slow pronunciation for ${word.word}`} onClick={() => speakWord(word, 0.7)}>
-                  0.7×
-                </button>
-              </div>}
-              <div className="worldly-word-copy">
                 <p className="worldly-definition">{word.english}</p>
-                {app.preferences.hindi && <p className="worldly-translation" lang="hi">{word.hindi || "हिंदी अर्थ उपलब्ध नहीं है।"}</p>}
-                {app.preferences.examples && word.example && (
-                  <blockquote className="worldly-editorial-quote">“{word.example}”</blockquote>
-                )}
-                {(app.preferences.synonyms || app.preferences.antonyms) && (word.synonyms.length > 0 || word.antonyms.length > 0) && (
-                  <div className="worldly-editorial-relations">
-                    {app.preferences.synonyms && word.synonyms.length > 0 && (
-                      <div className="worldly-editorial-rel-col">
-                        <span className="worldly-rel-label">Similar</span>
-                        <div className="worldly-rel-tokens">
-                          {word.synonyms.slice(0, 3).map((syn) => (
-                            <button type="button" key={syn} className="worldly-rel-token" onClick={() => openRelatedWord(syn)}>
-                              {syn}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {app.preferences.antonyms && word.antonyms.length > 0 && (
-                      <div className="worldly-editorial-rel-col">
-                        <span className="worldly-rel-label">Opposite</span>
-                        <div className="worldly-rel-tokens">
-                          {word.antonyms.slice(0, 2).map((ant) => (
-                            <button type="button" key={ant} className="worldly-rel-token" onClick={() => openRelatedWord(ant)}>
-                              {ant}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
+              <button
+                type="button"
+                className="worldly-dive-deeper-btn"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  showWord(word);
+                }}
+              >
+                <BookOpen size={16} strokeWidth={2.05} aria-hidden="true" />
+                <span>Dive Deeper</span>
+                <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
+              </button>
             </div>
             <div className="worldly-home-actions" aria-label="Word actions">
               <button
+                type="button"
                 className={`worldly-primary-word-action ${isSaved ? "is-active" : ""}`}
                 onPointerDown={() => startSavePress(word)}
                 onPointerUp={endSavePress}
@@ -4048,7 +4037,7 @@ function Index() {
               >
                 <BookmarkMarkIcon size={22} filled={isSaved} strokeWidth={1.85} />
               </button>
-              <button className={`worldly-learned-action ${isKnownToday ? "is-active" : ""}`} onClick={() => isKnownToday ? unmarkLearned(word) : recordLearned(word)} aria-pressed={isKnownToday} aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}>
+              <button type="button" className={`worldly-learned-action ${isKnownToday ? "is-active" : ""}`} onClick={() => isKnownToday ? unmarkLearned(word) : recordLearned(word)} aria-pressed={isKnownToday} aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}>
                 <CheckCheck size={23} strokeWidth={1.9} />
               </button>
             </div>
@@ -6225,29 +6214,57 @@ function Index() {
   function renderModals() {
     const usageDetails = modalWord ? getWordUsageDetails(modalWord.id) : null;
     const modalMastery = modalWord ? getMasteryLevel(app.recallStats?.[modalWord.id]) : "New";
-    if (modalWord) return <Modal onClose={() => setModalWord(null)} title={modalWord.word}>
-      <div className="worldly-tag-row"><span className="worldly-tag">{modalWord.difficulty}</span><span className="worldly-tag">{modalWord.category}</span><span className="worldly-tag">Mastery · {modalMastery}</span></div>{app.preferences.pronunciation && <p className="worldly-pronounce" style={{ marginTop: 15 }}>{modalWord.pronunciation}</p>}<p style={{ margin: "10px 0", color: "var(--foreground)", fontSize: 16, lineHeight: 1.6 }}>{modalWord.english}</p>{app.preferences.hindi && <p lang="hi">{modalWord.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}{app.preferences.examples && (modalWord.example ? <blockquote className="worldly-example">“{modalWord.example}”</blockquote> : <p className="worldly-modal-body">No example is available yet.</p>)}{(app.preferences.synonyms || app.preferences.antonyms) && (modalWord.synonyms.length > 0 || modalWord.antonyms.length > 0) && <div className="worldly-modal-relations">
-        {app.preferences.synonyms && modalWord.synonyms.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label" style={{ marginBottom: 8 }}>Similar</p><div className="worldly-tag-row">{modalWord.synonyms.map((syn) => <button type="button" key={syn} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(syn); }}>{syn}</button>)}</div></div>}
-        {app.preferences.antonyms && modalWord.antonyms.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label" style={{ marginBottom: 8 }}>Opposite</p><div className="worldly-tag-row">{modalWord.antonyms.map((ant) => <button type="button" key={ant} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(ant); }}>{ant}</button>)}</div></div>}
-      </div>}
-      {usageDetails && <section className="worldly-usage-details">
-        <h3>Real-life usage</h3>
-        {usageDetails.memoryHook && (
-          <div className="worldly-memory-hook-box">
-            <strong>Memory hook & root</strong>
-            <p>{usageDetails.memoryHook}</p>
-          </div>
-        )}
-        <div><strong>Common combinations</strong><div className="worldly-tag-row">{usageDetails.collocations.map((item) => <span className="worldly-tag" key={item}>{item}</span>)}</div></div>
-        <div><strong>Word forms</strong><p>{usageDetails.forms.join(" · ")}</p></div>
-        <div><strong>Where it fits</strong><p>{usageDetails.register}</p></div>
-        <div className="worldly-usage-mistake"><strong>Common mistake</strong><p>{usageDetails.commonMistake}</p></div>
-      </section>}
-      <div className="worldly-word-action-row"><Button className={`worldly-word-action-icon ${app.saved.includes(modalWord.id) ? "is-active" : ""}`} aria-label={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} title={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} onClick={() => toggleSaved(modalWord)}><Bookmark size={21} fill={app.saved.includes(modalWord.id) ? "currentColor" : "none"} /></Button><Button variant="outline" aria-label="Hear pronunciation" title="Hear pronunciation" className="worldly-word-action-icon" onClick={() => speakWord(modalWord, 1)}><Volume2 size={21} /></Button><Button variant="outline" aria-label="Slow pronunciation" title="0.7x slow pronunciation" className="worldly-word-action-icon worldly-word-slow-icon" onClick={() => speakWord(modalWord, 0.7)}>0.7×</Button><Button variant="outline" aria-label={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} title={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} className={`worldly-word-action-icon ${app.learned.includes(modalWord.id) ? "is-active" : ""}`} onClick={() => app.learned.includes(modalWord.id) ? unmarkLearned(modalWord) : recordLearned(modalWord)}><Check size={21} /></Button><Button variant="outline" aria-label="Share this word" title="Share this word" className="worldly-word-action-icon" onClick={() => { setShareWord(modalWord); setModalWord(null); setModal("share"); }}><Share2 size={21} /></Button></div><Button variant="outline" className="worldly-word-collection-button" onClick={() => { setCollectionWordId(modalWord.id); setCollectionName(""); setModalWord(null); setModal("collection"); }}><FolderHeart size={19} />Add to collection</Button>
-      {(app.customWords ?? []).some((w) => w.id === modalWord.id) && <Button variant="ghost" className="mt-2 w-full rounded-full worldly-danger-text" onClick={() => setConfirmAction({ title: "Delete custom word?", message: `Permanently delete “${modalWord.word}” from your custom words?`, confirmLabel: "Delete", onConfirm: () => deleteCustomWord(modalWord.id) })}>Remove custom word</Button>}
-    </Modal>;
+    if (modalWord) {
+      const modalSyns = Array.isArray(modalWord.synonyms) ? modalWord.synonyms : [];
+      const modalAnts = Array.isArray(modalWord.antonyms) ? modalWord.antonyms : [];
+      return <Modal key={`word-detail-${modalWord.id}`} onClose={() => setModalWord(null)} title={modalWord.word} sheetClassName="worldly-dive-sheet">
+        <div className="worldly-tag-row">
+          <span className="worldly-tag">{modalWord.difficulty}</span>
+          <span className="worldly-tag">{modalWord.category}</span>
+          <span className="worldly-tag">Mastery · {modalMastery}</span>
+        </div>
+        <div className="worldly-modal-pron-row">
+          {modalWord.pronunciation && <span className="worldly-pronounce">{modalWord.pronunciation}</span>}
+          <button type="button" className={`worldly-inline-listen ${audioPlayingId === modalWord.id ? "is-playing" : ""}`} title="Listen" aria-label={`Play pronunciation for ${modalWord.word}`} onClick={() => speakWord(modalWord, 1)}>
+            {audioPlayingId === modalWord.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={17} strokeWidth={2.1} />}
+          </button>
+          <button type="button" className="worldly-inline-slow" title="Slow pronunciation" aria-label={`Play slow pronunciation for ${modalWord.word}`} onClick={() => speakWord(modalWord, 0.7)}>0.7×</button>
+        </div>
+        <div className="worldly-dive-meaning-card">
+          <p className="worldly-modal-meaning">{modalWord.english}</p>
+          {app.preferences.hindi && <p className="worldly-modal-hindi" lang="hi">{modalWord.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}
+        </div>
+        {app.preferences.examples && (modalWord.example ? <blockquote className="worldly-example">“{modalWord.example}”</blockquote> : <p className="worldly-modal-body">No example is available yet.</p>)}
+        {(modalSyns.length > 0 || modalAnts.length > 0) && <div className="worldly-modal-relations">
+          {modalSyns.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label">Similar words</p><div className="worldly-tag-row">{modalSyns.map((syn) => <button type="button" key={syn} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(syn); }}>{syn}</button>)}</div></div>}
+          {modalAnts.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label">Opposite words</p><div className="worldly-tag-row">{modalAnts.map((ant) => <button type="button" key={ant} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(ant); }}>{ant}</button>)}</div></div>}
+        </div>}
+        {usageDetails && <section className="worldly-usage-details">
+          <h3>Real-life usage</h3>
+          {usageDetails.memoryHook && (
+            <div className="worldly-memory-hook-box">
+              <strong>Memory hook & root</strong>
+              <p>{usageDetails.memoryHook}</p>
+            </div>
+          )}
+          <div><strong>Common combinations</strong><div className="worldly-tag-row">{usageDetails.collocations.map((item) => <span className="worldly-tag" key={item}>{item}</span>)}</div></div>
+          <div><strong>Word forms</strong><p>{usageDetails.forms.join(" · ")}</p></div>
+          <div><strong>Where it fits</strong><p>{usageDetails.register}</p></div>
+          <div className="worldly-usage-mistake"><strong>Common mistake</strong><p>{usageDetails.commonMistake}</p></div>
+        </section>}
+        <div className="worldly-word-action-row">
+          <Button className={`worldly-word-action-icon ${app.saved.includes(modalWord.id) ? "is-active" : ""}`} aria-label={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} title={app.saved.includes(modalWord.id) ? "Remove from saved words" : "Save word"} onClick={() => toggleSaved(modalWord)}><Bookmark size={21} fill={app.saved.includes(modalWord.id) ? "currentColor" : "none"} /></Button>
+          <Button variant="outline" aria-label="Hear pronunciation" title="Hear pronunciation" className="worldly-word-action-icon" onClick={() => speakWord(modalWord, 1)}><Volume2 size={21} /></Button>
+          <Button variant="outline" aria-label="Slow pronunciation" title="0.7x slow pronunciation" className="worldly-word-action-icon worldly-word-slow-icon" onClick={() => speakWord(modalWord, 0.7)}>0.7×</Button>
+          <Button variant="outline" aria-label={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} title={app.learned.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} className={`worldly-word-action-icon ${app.learned.includes(modalWord.id) ? "is-active" : ""}`} onClick={() => app.learned.includes(modalWord.id) ? unmarkLearned(modalWord) : recordLearned(modalWord)}><Check size={21} /></Button>
+          <Button variant="outline" aria-label="Share this word" title="Share this word" className="worldly-word-action-icon" onClick={() => { setShareWord(modalWord); setModalWord(null); setModal("share"); }}><Share2 size={21} /></Button>
+        </div>
+        <Button variant="outline" className="worldly-word-collection-button" onClick={() => { setCollectionWordId(modalWord.id); setCollectionName(""); setModalWord(null); setModal("collection"); }}><FolderHeart size={19} />Add to collection</Button>
+        {(app.customWords ?? []).some((w) => w.id === modalWord.id) && <Button variant="ghost" className="mt-2 w-full rounded-full worldly-danger-text" onClick={() => setConfirmAction({ title: "Delete custom word?", message: `Permanently delete “${modalWord.word}” from your custom words?`, confirmLabel: "Delete", onConfirm: () => deleteCustomWord(modalWord.id) })}>Remove custom word</Button>}
+      </Modal>;
+    }
     if (!modal) return null;
-    if (modal === "share" && shareWord) return <Modal title="Share word" onClose={() => setModal(null)}>
+    if (modal === "share" && shareWord) return <Modal key="modal-share" title="Share word" onClose={() => setModal(null)}>
       <div className="worldly-seg-control is-cols-2 worldly-share-format-tabs" role="tablist" aria-label="Card format">
         <span className="worldly-seg-indicator" aria-hidden="true" style={{ transform: `translate3d(${shareCardFormat === "post" ? 100 : 0}%, 0, 0)` }} />
         <button type="button" role="tab" aria-selected={shareCardFormat === "story"} className={shareCardFormat === "story" ? "is-active" : ""} onClick={() => setShareCardFormat("story")}>9:16 Story</button>
@@ -6268,9 +6285,10 @@ function Index() {
         <Share2 size={16} className="mr-2" />Share text
       </Button>
     </Modal>;
-    if (modal === "rename-collection") return <Modal title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save</Button></Modal>;
-    if (modal === "delete-collection") return <Modal title="Delete collection?" onClose={() => setModal(null)}><p className="worldly-modal-body">Your saved words stay safe.</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => deleteCollection(collectionName)}>Delete</Button></div></Modal>;
+    if (modal === "rename-collection") return <Modal key="modal-rename" title="Rename collection" onClose={() => setModal(null)}><label style={{ display: "block", margin: "8px 0", fontSize: 14, fontWeight: 550 }}>Name</label><input aria-label="New collection name" value={collectionDraft} onChange={(event) => setCollectionDraft(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => renameCollection(collectionName, collectionDraft)}>Save</Button></Modal>;
+    if (modal === "delete-collection") return <Modal key="modal-delcol" title="Delete collection?" onClose={() => setModal(null)}><p className="worldly-modal-body">Your saved words stay safe.</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => deleteCollection(collectionName)}>Delete</Button></div></Modal>;
     if (modal === "interests") return <Modal
+      key="modal-interests"
       title="Topics"
       onClose={() => setModal(null)}
       sheetClassName="worldly-topics-sheet"
@@ -6340,8 +6358,8 @@ function Index() {
         </div>
       </div>
     </Modal>;
-    if (modal === "collection") return <Modal title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
-    if (modal === "about") return <Modal title="About Wordly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}>wordly</div><p className="worldly-modal-body" style={{ marginTop: 12 }}>Daily English vocabulary, one word at a time.</p><p className="worldly-modal-body" style={{ marginTop: 8 }}>Version {SETTINGS_VERSION}</p><Button className="mt-4 w-full" onClick={() => setModal(null)}>Close</Button></Modal>;
+    if (modal === "collection") return <Modal key="modal-collection" title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
+    if (modal === "about") return <Modal key="modal-about" title="About Wordly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}>wordly</div><p className="worldly-modal-body" style={{ marginTop: 12 }}>Daily English vocabulary, one word at a time.</p><p className="worldly-modal-body" style={{ marginTop: 8 }}>Version {SETTINGS_VERSION}</p><Button className="mt-4 w-full" onClick={() => setModal(null)}>Close</Button></Modal>;
     return <Modal title={modal === "clear-saved" ? "Clear saved words?" : modal === "reset-onboarding" ? "Reset setup?" : "Reset progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "Removes your saved bookmarks." : modal === "reset-onboarding" ? "Re-opens setup questions. Saved words stay safe." : "Clears saved words, history and settings on this device."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
       if (modal === "clear-saved") { updateApp({ saved: [] }); showToast("Saved words cleared", "success"); }
       else if (modal === "reset-onboarding") { setOnboarded(false); setOnboardStep(0); setNameInput(app.name); setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? DEFAULT_STATE.learningFocus); setSelectedLearningStyle(app.learningStyle ?? []); setSelectedWordNeeds(app.wordNeeds ?? []); setSelectedWordLevel(app.level); setDailyGoal(app.dailyGoal); setOnboardPrefs(app.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } showToast("Setup reset", "success"); }
@@ -6405,6 +6423,19 @@ function Index() {
     "--font-display": selectedFontStyle.display,
     "--font-sans": selectedFontStyle.body,
   } as unknown as React.CSSProperties;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    for (const [prop, val] of Object.entries(appStyle as Record<string, string>)) {
+      if (prop.startsWith("--") && typeof val === "string") {
+        root.style.setProperty(prop, val);
+      }
+    }
+  }, [
+    paletteBg, paletteSurface, paletteElevated, paletteText, paletteMuted,
+    paletteAccent, paletteAccentFg, paletteCtaBg, paletteCtaFg,
+    reelBackdrop, searchThemeTint, selectedFontStyle,
+  ]);
 
   const applyAvailableAppUpdate = () => {
     if (isNativeWordly()) {
