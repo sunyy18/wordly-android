@@ -1,10 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.7",
-  "versionCode": 7002007,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.7/wordly-release.apk",
-  "releaseNotes": "Version 7.2.7 is ready.",
+  "versionName": "7.2.8",
+  "versionCode": 7002008,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.8/wordly-release.apk",
+  "releaseNotes": "Version 7.2.8 is ready.",
   "changes": [
-    "Fix update manifest push step in GitHub Actions"
+    "Rounded animated streak box",
+    "Minimal Home reel with Dive Deeper",
+    "Modal fix"
   ]
 }
