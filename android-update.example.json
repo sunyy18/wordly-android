@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.6",
-  "versionCode": 7002006,
+  "versionName": "7.2.7",
+  "versionCode": 7002007,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.6 is ready.",
+  "releaseNotes": "Version 7.2.7 is ready.",
   "changes": [
-    "Improved in-app update checking reliability and background update alerts",
-    "Clearer retry message if an update check cannot connect"
+    "Fixed update manifest publishing step in GitHub Actions",
+    "Preserved all v7.2.6 updater reliability improvements"
   ]
 }
