@@ -110,7 +110,7 @@ jobs:
             appId: 'com.wordly.app',
             versionName: pkg.version,
             versionCode,
-            apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/latest/download/wordly-release.apk`,
+            apkUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${pkg.version}/wordly-release.apk`,
             releaseNotes: `Version ${pkg.version} is ready to install.`,
             changes
           };

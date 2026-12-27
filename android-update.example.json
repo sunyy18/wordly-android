@@ -1,15 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.1.0",
-  "versionCode": 7001000,
+  "versionName": "7.2.6",
+  "versionCode": 7002006,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Wordly 7.1.0 is ready.",
+  "releaseNotes": "Version 7.2.6 is ready.",
   "changes": [
-    "Live download progress bar and redesigned update card with Wordly logo",
-    "Faster background update alerts within minutes of a new release",
-    "Smarter, real-world chat replies with zero typing lag",
-    "Instant App Mode switching & horizontal scrollable App Icon selector",
-    "Celebration confetti effects for Milestones & Level Ups",
-    "Universal daily trending Word of the Day"
+    "Improved in-app update checking reliability and background update alerts",
+    "Clearer retry message if an update check cannot connect"
   ]
 }

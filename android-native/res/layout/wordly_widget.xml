@@ -24,7 +24,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:background="@drawable/widget_meta_pill_dark"
-        android:text="EVERYDAY ENGLISH  ·  WED, 16 DEC"
+        android:text="WORD OF THE DAY"
         android:textColor="#EFE6FF"
         android:textSize="9sp"
         android:textStyle="bold"

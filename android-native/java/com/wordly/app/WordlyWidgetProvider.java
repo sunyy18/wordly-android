@@ -226,16 +226,12 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.widget_example, secondaryText);
 
         String wordText = prefs.getString("word", "Wordly");
-        String category = prefs.getString("category", "");
         String dateLabel = prefs.getString("dateLabel", "");
         boolean showDate = prefs.getBoolean("showDate", true);
 
-        StringBuilder metaBuilder = new StringBuilder();
-        if (category != null && !category.trim().isEmpty()) {
-            metaBuilder.append(category.trim().toUpperCase(Locale.US));
-        }
+        StringBuilder metaBuilder = new StringBuilder("WORD OF THE DAY");
         if (showDate && dateLabel != null && !dateLabel.trim().isEmpty()) {
-            if (metaBuilder.length() > 0) metaBuilder.append("  ·  ");
+            metaBuilder.append("  ·  ");
             metaBuilder.append(dateLabel.trim().toUpperCase(Locale.US));
         }
         String metaLine = metaBuilder.toString();
@@ -275,18 +271,37 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
     private static void refreshWordForNewDay(SharedPreferences prefs) {
         String today = todayKey();
         if (today.equals(prefs.getString("wordDate", ""))) return;
+        String freshDateLabel = new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date());
         try {
+            // 1. Prefer the exact pre-computed universal Word of the Day schedule for today.
+            String rawSchedule = prefs.getString("dailySchedule", "{}");
+            if (rawSchedule != null && rawSchedule.startsWith("{")) {
+                JSONObject schedule = new JSONObject(rawSchedule);
+                JSONObject scheduledToday = schedule.optJSONObject(today);
+                if (scheduledToday != null && !scheduledToday.optString("word", "").trim().isEmpty()) {
+                    prefs.edit()
+                        .putString("word", scheduledToday.optString("word", prefs.getString("word", "Wordly")))
+                        .putString("category", scheduledToday.optString("category", ""))
+                        .putString("english", scheduledToday.optString("english", ""))
+                        .putString("hindi", scheduledToday.optString("hindi", ""))
+                        .putString("example", scheduledToday.optString("example", ""))
+                        .putString("wordDate", today)
+                        .putString("dateLabel", freshDateLabel)
+                        .apply();
+                    return;
+                }
+            }
+
+            // 2. Fallback if user has been offline > 30 days: pick deterministically by universal date.
             JSONArray candidates = new JSONArray(prefs.getString("candidates", "[]"));
             if (candidates.length() > 0) {
-                String learner = prefs.getString("learnerKey", "guest");
                 String previousWord = prefs.getString("word", "");
                 Calendar localDate = Calendar.getInstance();
                 long dayNumber = (long) localDate.get(Calendar.YEAR) * 366L
                         + localDate.get(Calendar.DAY_OF_YEAR);
                 int len = candidates.length();
-                int index = (int) ((((long) learner.hashCode() + dayNumber) % len + len) % len);
+                int index = (int) ((dayNumber % len + len) % len);
                 JSONObject selected = candidates.getJSONObject(index);
-                // Ensure the new day never repeats yesterday's widget word if more than 1 candidate exists.
                 if (len > 1 && previousWord.equalsIgnoreCase(selected.optString("word", ""))) {
                     index = (index + 1) % len;
                     selected = candidates.getJSONObject(index);
@@ -298,16 +313,16 @@ public class WordlyWidgetProvider extends AppWidgetProvider {
                     .putString("hindi", selected.optString("hindi", ""))
                     .putString("example", selected.optString("example", ""))
                     .putString("wordDate", today)
-                    .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
+                    .putString("dateLabel", freshDateLabel)
                     .apply();
             } else {
                 prefs.edit()
                     .putString("wordDate", today)
-                    .putString("dateLabel", new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(new Date()))
+                    .putString("dateLabel", freshDateLabel)
                     .apply();
             }
         } catch (Exception ignored) {
-            prefs.edit().putString("wordDate", today).apply();
+            prefs.edit().putString("wordDate", today).putString("dateLabel", freshDateLabel).apply();
         }
     }
 

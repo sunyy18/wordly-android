@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   AlertCircle,
   ArrowDown,
-  ArrowLeft,
   ArrowLeftRight,
   Award,
   ArrowRight,
@@ -45,8 +44,6 @@ import {
   RotateCcw,
   Search,
   Settings as SettingsIcon,
-  SlidersHorizontal,
-  Send,
   Share2,
   Sun,
   Target,
@@ -72,9 +69,7 @@ import {
   NavHomeIcon,
   NavPracticeIcon,
   NavProfileIcon,
-  OpenPageIcon,
   QuotesIcon,
-  ScalesIcon,
   TextAaIcon,
   TimerIcon,
   type AppIconProps,
@@ -83,6 +78,7 @@ import {
   Suspense,
   lazy,
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useLayoutEffect,
@@ -99,6 +95,9 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
+import { ExploreColoredIcon, ReelStreakFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
+import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -199,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.1.0";
+const SETTINGS_VERSION = "7.2.6";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -410,6 +409,80 @@ const CATEGORY_ICONS: Record<string, UiIcon> = {
   target: Target, flame: QuotesIcon, feather: Feather,
 };
 
+interface ExploreTopic {
+  id: string;
+  title: string;
+  subtitle: string;
+  tint: "sky" | "amber" | "indigo" | "rose" | "emerald" | "violet";
+  iconKind: ExploreIconKind;
+  sampleWords: readonly string[];
+  categories: readonly VocabularyCategory[];
+}
+
+const EXPLORE_TOPICS: readonly ExploreTopic[] = [
+  {
+    id: "daily-talk",
+    title: "Daily Talk",
+    subtitle: "Smooth daily convos",
+    tint: "sky",
+    iconKind: "daily",
+    sampleWords: ["Candid", "Genuine", "Rapport"],
+    categories: ["Everyday English", "Communication & Speaking"],
+  },
+  {
+    id: "slang-vibes",
+    title: "Slang & Vibes",
+    subtitle: "What people actually say",
+    tint: "amber",
+    iconKind: "slang",
+    sampleWords: ["Lowkey", "Vibe", "Sonder"],
+    categories: ["Modern Slang & Expressions"],
+  },
+  {
+    id: "work-interviews",
+    title: "Work & Interviews",
+    subtitle: "Sound sharp at work",
+    tint: "indigo",
+    iconKind: "work",
+    sampleWords: ["Pragmatic", "Leverage", "Concise"],
+    categories: ["Professional English"],
+  },
+  {
+    id: "feelings",
+    title: "Feelings",
+    subtitle: "Real moods & vibes",
+    tint: "rose",
+    iconKind: "feelings",
+    sampleWords: ["Resilient", "Empathy", "Solitude"],
+    categories: ["Personality & Emotions"],
+  },
+  {
+    id: "exams-study",
+    title: "Exams & Study",
+    subtitle: "IELTS, college & tests",
+    tint: "emerald",
+    iconKind: "study",
+    sampleWords: ["Nuance", "Pivotal", "Coherent"],
+    categories: ["IELTS Vocabulary", "Academic Vocabulary", "Competitive Exams"],
+  },
+  {
+    id: "level-up",
+    title: "Level Up",
+    subtitle: "Upgrade boring words",
+    tint: "violet",
+    iconKind: "levelup",
+    sampleWords: ["Ephemeral", "Subtle", "Lucid"],
+    categories: ["Advanced English", "Creative & Literary Words"],
+  },
+];
+
+function resolveExploreTopic(selected: string | null): ExploreTopic | null {
+  if (!selected) return null;
+  return EXPLORE_TOPICS.find((t) => t.id === selected)
+    ?? EXPLORE_TOPICS.find((t) => t.categories.includes(selected as VocabularyCategory))
+    ?? null;
+}
+
 function getWordSearchScore(word: VocabularyWord, query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return 0;
@@ -534,7 +607,6 @@ function Index() {
   const [deleteAccountDialogOpen, setDeleteAccountDialogOpen] = useState(false);
   const [onlineSearchResults, setOnlineSearchResults] = useState<VocabularyWord[]>([]);
   const [onlineSearchBusy, setOnlineSearchBusy] = useState(false);
-  const [onlineSearchNotice, setOnlineSearchNotice] = useState("");
   const [learnerProfileId, setLearnerProfileId] = useState("local-profile");
   const authUserId = authUser?.uid ?? null;
   const [todayKey, setTodayKey] = useState(() => getLocalDateKey());
@@ -551,6 +623,8 @@ function Index() {
   const [selectedWordNeeds, setSelectedWordNeeds] = useState<string[]>([]);
   const [dailyGoal, setDailyGoal] = useState(10);
   const [streakSheetOpen, setStreakSheetOpen] = useState(false);
+  const [streakFlameBurning, setStreakFlameBurning] = useState(false);
+  const [streakAnimKey, setStreakAnimKey] = useState(0);
   const [widgetWelcomeOpen, setWidgetWelcomeOpen] = useState(false);
   const [widgetPinBusy, setWidgetPinBusy] = useState(false);
   const [widgetAlreadyAdded, setWidgetAlreadyAdded] = useState(false);
@@ -559,7 +633,6 @@ function Index() {
   const [onboardPrefs, setOnboardPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
   const [nameInput, setNameInput] = useState("");
   const [profileView, setProfileView] = useState<ProfileView>("main");
-  const [profileOpenGroup, setProfileOpenGroup] = useState<"progress" | "badges" | "stats" | "library" | "topics" | null>(null);
   const [saveBurst, setSaveBurst] = useState<{ wordId: string; saved: boolean; key: number } | null>(null);
   const lastSlideTapRef = useRef<{ time: number; wordId: string }>({ time: 0, wordId: "" });
   const saveBurstTimerRef = useRef<number | null>(null);
@@ -573,7 +646,6 @@ function Index() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [deletePasswordDraft, setDeletePasswordDraft] = useState("");
   const [showDeletePassword, setShowDeletePassword] = useState(false);
-  const [exploreFilterOpen, setExploreFilterOpen] = useState(false);
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
   const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
@@ -586,10 +658,13 @@ function Index() {
   const notifiedUpdateVersionRef = useRef<number | null>(null);
   const profileAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const [milestoneFilter, setMilestoneFilter] = useState<"all" | "unlocked" | "locked">("all");
-  const [closingDialog, setClosingDialog] = useState<"streak" | "widget" | "levelup" | "goal" | "delete" | null>(null);
+  const [closingDialog, setClosingDialog] = useState<"streak" | "widget" | "levelup" | "milestone-win" | "goal" | "delete" | null>(null);
   const dialogCloseTimerRef = useRef<number | null>(null);
   const [synonymLookup, setSynonymLookup] = useState<{ term: string; loading: boolean; word: VocabularyWord | null; note?: string } | null>(null);
-  const [exploreSearchFocused, setExploreSearchFocused] = useState(false);
+  const [exploreSearchOpen, setExploreSearchOpen] = useState(false);
+  const [spotlightMatchLimit, setSpotlightMatchLimit] = useState(10);
+  const [exploreTopicView, setExploreTopicView] = useState<"swipe" | "list">("swipe");
+  const exploreSearchWrapRef = useRef<HTMLDivElement | null>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -662,11 +737,9 @@ function Index() {
   const [goalCounterVisible, setGoalCounterVisible] = useState(true);
   const [dailyGoalCompleteOpen, setDailyGoalCompleteOpen] = useState(false);
   const [networkNotice, setNetworkNotice] = useState<"connected" | "disconnected" | null>(null);
-  const [isOnline, setIsOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine !== false));
   const [reconnectTick, setReconnectTick] = useState(0);
   const [networkLeaving, setNetworkLeaving] = useState(false);
   const exploreSearchInputRef = useRef<HTMLInputElement | null>(null);
-  const exploreCatSearchRef = useRef<HTMLInputElement | null>(null);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateApplying, setAppUpdateApplying] = useState(false);
   const [nativeUpdateInfo, setNativeUpdateInfo] = useState<NativeUpdateInfo | null>(null);
@@ -676,6 +749,9 @@ function Index() {
   const seenMilestonesRef = useRef<Set<string> | null>(null);
   const triggerCelebration = useCallback(() => {
     setCelebrationBurst((n) => n + 1);
+  }, []);
+  const clearCelebration = useCallback(() => {
+    setCelebrationBurst(0);
   }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshingPage, setRefreshingPage] = useState<MainTab | null>(null);
@@ -1018,10 +1094,8 @@ function Index() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     let wasOffline = window.navigator.onLine === false;
-    setIsOnline(!wasOffline);
 
     const handleOnline = () => {
-      setIsOnline(true);
       setReconnectTick((n) => n + 1);
       if (wasOffline) {
         wasOffline = false;
@@ -1040,7 +1114,6 @@ function Index() {
     };
     const handleOffline = () => {
       wasOffline = true;
-      setIsOnline(false);
       // Stay 100% usable offline without trapping the user behind a permanent banner.
       if (networkTimer.current !== null) window.clearTimeout(networkTimer.current);
       setNetworkNotice(null);
@@ -1108,6 +1181,20 @@ function Index() {
     if (feedScroll.current) feedScroll.current.scrollTo({ top: 0, behavior: "auto" });
   }, [todayKey]);
 
+  // Animate the streak flame like real burning fire for ~2.6s whenever the streak popup opens.
+  useEffect(() => {
+    if (!streakSheetOpen) {
+      setStreakFlameBurning(false);
+      return;
+    }
+    setStreakAnimKey((n) => n + 1);
+    setStreakFlameBurning(true);
+    const timer = window.setTimeout(() => {
+      setStreakFlameBurning(false);
+    }, 2600);
+    return () => window.clearTimeout(timer);
+  }, [streakSheetOpen]);
+
   // Register Android notification tap deep-linking and Save/Known action buttons.
   useEffect(() => {
     if (!ready || !isNativeWordly()) return;
@@ -1154,7 +1241,7 @@ function Index() {
       try {
         const update = await checkNativeAppUpdate();
         if (!disposed && update && (forceOpen || update.versionCode !== nativeUpdateDismissedVersionRef.current)) {
-          setNativeUpdateInfo(update);
+          setNativeUpdateInfo((prev) => (prev && prev.versionCode > update.versionCode ? prev : update));
           setAppUpdateAvailable(true);
           if (notifiedUpdateVersionRef.current !== update.versionCode) {
             notifiedUpdateVersionRef.current = update.versionCode;
@@ -1407,7 +1494,7 @@ function Index() {
 
   // Nested screens open at the top. Returning to a parent restores the exact
   // scroll position where the user opened the child screen.
-  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
+  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? (exploreCustomOnly ? "my-words" : ""), activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
   useIsomorphicLayoutEffect(() => {
     const main = mainContentRef.current;
     if (!main) return;
@@ -1715,11 +1802,13 @@ function Index() {
   }, [ready, onboarded, learnerProfileId, todayKey, dailySourceRequestKey, dailyInterestCategories, wordCatalogue, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog, app.dailySourceKey, networkNotice]);
   useEffect(() => {
     if (tab !== "Explore" || !exploreCategory || !ready || !learnerProfileId || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+    const topicObj = resolveExploreTopic(exploreCategory);
+    const fetchCats = topicObj ? [...topicObj.categories] : [exploreCategory];
     const requestKey = `${learnerProfileId}:${todayKey}:explore:${exploreCategory}`;
     if (categorySourceRequestRef.current === requestKey) return;
     categorySourceRequestRef.current = requestKey;
     let cancelled = false;
-    void fetchDailyVocabularyWords([exploreCategory], requestKey, wordCatalogue.map((word) => word.id))
+    void fetchDailyVocabularyWords(fetchCats, requestKey, wordCatalogue.map((word) => word.id))
       .then((categoryWords) => {
         if (cancelled) return;
         if (!categoryWords.length) {
@@ -1738,21 +1827,27 @@ function Index() {
     return () => { cancelled = true; };
   }, [tab, exploreCategory, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
 
-  // Universal, trending Word of the Day — identical for every user worldwide regardless of chosen category,
-  // rotating cleanly at 12:00 AM midnight across popular, modern, and widely-used rich words.
+  // Universal, trending Word of the Day pool — identical for every user worldwide regardless of chosen category.
+  const universalWotdPool = useMemo(() => {
+    const richUniversal = VOCABULARY.filter((word) => Boolean(word.english && word.hindi && word.example));
+    const trendingUniversal = richUniversal.filter((word) => word.popularity >= 84);
+    return trendingUniversal.length >= 24 ? trendingUniversal : (richUniversal.length ? richUniversal : VOCABULARY);
+  }, []);
+
+  const pickUniversalWordForDate = useCallback((dateKey: string) => {
+    const shuffled = seededShuffle(universalWotdPool, `wordly-universal-trending-wotd:${dateKey}`);
+    return shuffled[0] ?? getWordAt(dayNumber);
+  }, [universalWotdPool, dayNumber]);
+
   const wordOfTheDay = useMemo(() => {
     const universalScopeKey = `universal:${todayKey}`;
     if (wotdPinRef.current && wotdPinRef.current.key === universalScopeKey) {
       return wotdPinRef.current.word;
     }
-    const richUniversal = VOCABULARY.filter((word) => Boolean(word.english && word.hindi && word.example));
-    const trendingUniversal = richUniversal.filter((word) => word.popularity >= 84);
-    const pool = trendingUniversal.length >= 24 ? trendingUniversal : (richUniversal.length ? richUniversal : VOCABULARY);
-    const shuffled = seededShuffle(pool, `wordly-universal-trending-wotd:${todayKey}`);
-    const picked = shuffled[0] ?? getWordAt(dayNumber);
+    const picked = pickUniversalWordForDate(todayKey);
     wotdPinRef.current = { key: universalScopeKey, word: picked };
     return picked;
-  }, [todayKey, dayNumber]);
+  }, [todayKey, pickUniversalWordForDate]);
 
   // Persist today's locked Word of the Day id into AppState once per calendar day (survives cloud sync).
   useEffect(() => {
@@ -1837,14 +1932,28 @@ function Index() {
     if (lastWidgetSyncRef.current === syncKey) return;
     lastWidgetSyncRef.current = syncKey;
 
-    const freshPool = wordCatalogue
-      .filter((word) => word.id !== wordOfTheDay.id)
-      .slice(0, 180)
-      .map((word) => ({ word: word.word, category: word.category, english: word.english, hindi: word.hindi, example: word.example }));
-    const widgetCandidates = [
-      { word: wordOfTheDay.word, category: wordOfTheDay.category, english: wordOfTheDay.english, hindi: wordOfTheDay.hindi, example: wordOfTheDay.example },
-      ...freshPool.filter((word) => word.word.toLowerCase() !== wordOfTheDay.word.toLowerCase()),
-    ];
+    // Pre-compute the exact universal Word of the Day for today + next 30 calendar days
+    // so the home-screen widget ONLY shows the exact Word of the Day even offline across midnight.
+    const dailySchedule: Record<string, { word: string; category: string; english: string; hindi: string; example: string }> = {};
+    const widgetCandidates: Array<{ word: string; category: string; english: string; hindi: string; example: string }> = [];
+    const seenWidgetWords = new Set<string>();
+    for (let offset = 0; offset < 30; offset += 1) {
+      const dateKey = addDaysToLocalKey(todayKey, offset);
+      const wotd = offset === 0 ? wordOfTheDay : pickUniversalWordForDate(dateKey);
+      const entry = {
+        word: wotd.word,
+        category: wotd.category,
+        english: wotd.english,
+        hindi: wotd.hindi,
+        example: wotd.example,
+      };
+      dailySchedule[dateKey] = entry;
+      const lowerKey = wotd.word.toLowerCase();
+      if (!seenWidgetWords.has(lowerKey)) {
+        seenWidgetWords.add(lowerKey);
+        widgetCandidates.push(entry);
+      }
+    }
     const accent = ACCENT_THEMES.find((item) => item.id === app.accentTheme)?.light ?? "#8B7CF6";
     void WordlyWidget.updateWidget({
       word: wordOfTheDay.word,
@@ -1859,11 +1968,12 @@ function Index() {
       theme: app.widgetTheme,
       showDate: app.widgetShowDate,
       accent,
+      dailySchedule,
       candidates: widgetCandidates,
       learnerKey: learnerProfileId || "guest",
     }).catch(() => undefined);
     void WordlyWidget.hasWidget().then(({ added }) => setWidgetAlreadyAdded(added)).catch(() => undefined);
-  }, [ready, onboarded, todayKey, wordOfTheDay, wordCatalogue, app.widgetBackground, app.widgetContent, app.widgetTextSize, app.widgetTheme, app.widgetShowDate, app.accentTheme, learnerProfileId]);
+  }, [ready, onboarded, todayKey, wordOfTheDay, pickUniversalWordForDate, app.widgetBackground, app.widgetContent, app.widgetTextSize, app.widgetTheme, app.widgetShowDate, app.accentTheme, learnerProfileId]);
 
   // Local notifications are scheduled on-device using today's daily-goal reel words first.
   useEffect(() => {
@@ -2084,43 +2194,134 @@ function Index() {
   const filteredSaved = useMemo(() => savedWords.filter((word) =>
     (savedFilter === "All categories" || word.category === savedFilter)
     && (`${word.word} ${word.english} ${word.hindi}`.toLowerCase().includes(savedQuery.toLowerCase()))), [savedWords, savedFilter, savedQuery]);
+  // Defer search query so typing stays locked at 60fps while filtering 10,000+ words in the background.
+  const deferredExploreQuery = useDeferredValue(exploreQuery);
+
+  // Pre-compute lowercase search fields once per catalogue change (avoids 50k+ string allocations per keystroke).
+  const wordSearchIndex = useMemo(() => {
+    return wordCatalogue.map((word) => ({
+      word,
+      term: word.word.toLowerCase(),
+      english: word.english.toLowerCase(),
+      hindi: word.hindi ? word.hindi.toLowerCase() : "",
+      category: word.category.toLowerCase(),
+      synonymsJoined: word.synonyms.length ? word.synonyms.join(" ").toLowerCase() : "",
+      synonymsLower: word.synonyms.map((s) => s.toLowerCase()),
+    }));
+  }, [wordCatalogue]);
+
   const filteredExplore = useMemo(() => {
-    const query = exploreQuery.trim().toLowerCase();
+    const query = deferredExploreQuery.trim().toLowerCase();
     if (tab !== "Explore" && !query && !exploreCategory && !exploreCustomOnly) return [] as VocabularyWord[];
-    const searchSource = exploreCustomOnly ? (app.customWords ?? []) : query ? wordCatalogue : recentOnly ? dailyExploreWords : wordCatalogue;
-    const matchesQuery = (word: VocabularyWord) => word.word.toLowerCase().includes(query) || word.english.toLowerCase().includes(query) || (word.hindi && word.hindi.toLowerCase().includes(query)) || word.category.toLowerCase().includes(query) || word.synonyms.some((s) => s.toLowerCase().includes(query));
+    const activeTopic = resolveExploreTopic(exploreCategory);
+    const activeCatSet = activeTopic ? new Set<string>(activeTopic.categories) : exploreCategory ? new Set<string>([exploreCategory]) : null;
+
+    if (query && !exploreCustomOnly) {
+      const scored: Array<{ word: VocabularyWord; score: number }> = [];
+      for (let i = 0; i < wordSearchIndex.length; i += 1) {
+        const entry = wordSearchIndex[i]!;
+        if (activeCatSet && !activeCatSet.has(entry.word.category)) continue;
+        if (difficulty && entry.word.difficulty !== difficulty) continue;
+        let score = 0;
+        if (entry.term === query) score = 100;
+        else if (entry.term.startsWith(query)) score = 90;
+        else if (entry.term.includes(query)) score = 82;
+        else if (entry.synonymsLower.includes(query)) score = 68;
+        else if (entry.category.includes(query)) score = 62;
+        else if (entry.synonymsJoined.includes(query)) score = 56;
+        else if (entry.english.includes(query)) score = 46;
+        else if (entry.hindi && entry.hindi.includes(query)) score = 44;
+        if (score > 0) scored.push({ word: entry.word, score });
+      }
+      if (onlineSearchResults.length) {
+        const seenIds = new Set(scored.map((s) => s.word.id));
+        for (const onlineWord of onlineSearchResults) {
+          if (seenIds.has(onlineWord.id)) continue;
+          if (activeCatSet && !activeCatSet.has(onlineWord.category)) continue;
+          if (difficulty && onlineWord.difficulty !== difficulty) continue;
+          seenIds.add(onlineWord.id);
+          scored.push({ word: onlineWord, score: getWordSearchScore(onlineWord, query) || 40 });
+        }
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.map((item) => item.word);
+    }
+
+    const searchSource = exploreCustomOnly ? (app.customWords ?? []) : recentOnly ? dailyExploreWords : wordCatalogue;
     const localMatches = searchSource.filter((word) =>
-      (!exploreCategory || word.category === exploreCategory)
-      && (!difficulty || word.difficulty === difficulty)
-      && (!query || matchesQuery(word)));
-    const candidates = query && !exploreCustomOnly ? mergeVocabularyWords(localMatches, onlineSearchResults) : localMatches;
-    if (query) return candidates.sort((a, b) => getWordSearchScore(b, query) - getWordSearchScore(a, query));
-    if (exploreCustomOnly) return candidates;
-    return seededShuffle(candidates, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
-  }, [tab, exploreCategory, exploreCustomOnly, difficulty, recentOnly, exploreQuery, app.customWords, dailyExploreWords, wordCatalogue, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
+      (!activeCatSet || activeCatSet.has(word.category))
+      && (!difficulty || word.difficulty === difficulty));
+    if (exploreCustomOnly) return localMatches;
+    return seededShuffle(localMatches, `${learnerProfileId}:${todayKey}:${exploreCategory ?? "all-categories"}:${reelRefreshNonce}`);
+  }, [tab, exploreCategory, exploreCustomOnly, difficulty, recentOnly, deferredExploreQuery, app.customWords, dailyExploreWords, wordCatalogue, wordSearchIndex, onlineSearchResults, learnerProfileId, todayKey, reelRefreshNonce]);
+
+  const exploreRelatedWords = useMemo(() => {
+    const q = deferredExploreQuery.trim().toLowerCase();
+    if (!q || !exploreSearchOpen) return { terms: [] as string[], words: [] as VocabularyWord[] };
+    const topMatches = filteredExplore.slice(0, 5);
+    const shownIds = new Set(topMatches.map((w) => w.id));
+    const shownTerms = new Set(topMatches.map((w) => w.word.toLowerCase()));
+    const termSet = new Set<string>();
+    const relatedList: VocabularyWord[] = [];
+    const seenRelatedIds = new Set<string>();
+
+    for (const match of topMatches.slice(0, 3)) {
+      for (const rel of [...(match.synonyms ?? []), ...(match.antonyms ?? [])]) {
+        const clean = rel.trim();
+        const low = clean.toLowerCase();
+        if (clean.length >= 2 && low !== q && !shownTerms.has(low)) {
+          termSet.add(clean);
+        }
+      }
+    }
+
+    const topCategories = new Set(topMatches.slice(0, 2).map((w) => w.category));
+    const targetLowerTerms = new Set(Array.from(termSet).map((t) => t.toLowerCase()));
+    for (let i = 0; i < wordSearchIndex.length; i += 1) {
+      if (relatedList.length >= 8) break;
+      const entry = wordSearchIndex[i]!;
+      if (shownIds.has(entry.word.id) || seenRelatedIds.has(entry.word.id)) continue;
+      if (targetLowerTerms.has(entry.term) || entry.synonymsLower.includes(q)) {
+        seenRelatedIds.add(entry.word.id);
+        relatedList.push(entry.word);
+      }
+    }
+    if (relatedList.length < 6 && topCategories.size > 0) {
+      for (let i = 0; i < wordSearchIndex.length; i += 1) {
+        if (relatedList.length >= 6) break;
+        const entry = wordSearchIndex[i]!;
+        if (shownIds.has(entry.word.id) || seenRelatedIds.has(entry.word.id)) continue;
+        if (topCategories.has(entry.word.category)) {
+          seenRelatedIds.add(entry.word.id);
+          relatedList.push(entry.word);
+        }
+      }
+    }
+
+    return {
+      terms: Array.from(termSet).slice(0, 8),
+      words: relatedList.slice(0, 6),
+    };
+  }, [deferredExploreQuery, exploreSearchOpen, filteredExplore, wordSearchIndex]);
 
   useEffect(() => {
     setExploreVisibleLimit(50);
+    setSpotlightMatchLimit(10);
     const query = exploreQuery.trim();
     setOnlineSearchResults([]);
-    setOnlineSearchNotice("");
     if (query.length < 2) {
-      setOnlineSearchResults([]);
-      setOnlineSearchNotice("");
       setOnlineSearchBusy(false);
       return;
     }
     let cancelled = false;
     const timer = window.setTimeout(() => {
       setOnlineSearchBusy(true);
-      setOnlineSearchNotice("");
       void searchOnlineVocabulary(query, {
         preferredCategories: app.interests,
         limit: 10,
       }).then((results) => {
         if (cancelled) return;
         setOnlineSearchResults(results);
-        setOnlineSearchNotice(results.length ? `Found ${results.length} additional online matches.` : "No additional online matches were found. Showing words already in Wordly.");
         if (results.length) {
           setApp((previous) => ({
             ...previous,
@@ -2128,7 +2329,7 @@ function Index() {
           }));
         }
       }).catch(() => {
-        if (!cancelled) setOnlineSearchNotice("Online word search is unavailable right now. Your saved vocabulary still works.");
+        // Offline or network error: local 10,000+ word search results remain shown cleanly.
       }).finally(() => {
         if (!cancelled) setOnlineSearchBusy(false);
       });
@@ -2363,17 +2564,24 @@ function Index() {
       activeQuiz ||
       profileView !== "main" ||
       exploreCategory !== null ||
+      exploreCustomOnly ||
+      exploreSearchOpen ||
       modal ||
       modalWord ||
       milestoneSheet ||
       practiceSheet ||
       synonymLookup ||
       addWordOpen ||
-      exploreFilterOpen ||
       avatarPickerOpen ||
       streakSheetOpen ||
       confirmAction ||
-      deleteAccountDialogOpen,
+      deleteAccountDialogOpen ||
+      appUpdateAvailable ||
+      updateCheckDialog.open ||
+      unlockedMilestoneDialog ||
+      levelUpRank ||
+      dailyGoalCompleteOpen ||
+      widgetWelcomeOpen,
     );
     if (inSubScreen) return;
 
@@ -3146,7 +3354,6 @@ function Index() {
   const dismissActiveKeyboard = useCallback(() => {
     setExploreSearchFocused(false);
     exploreSearchInputRef.current?.blur();
-    exploreCatSearchRef.current?.blur();
     if (typeof document !== "undefined") {
       const active = document.activeElement;
       if (active instanceof HTMLElement && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) {
@@ -3212,11 +3419,34 @@ function Index() {
     setExploreDifficulty("All levels");
     setRecentOnly(false);
     setOnlineSearchResults([]);
-    setOnlineSearchNotice("");
     setOnlineSearchBusy(false);
-    setExploreSearchFocused(false);
-    setExploreFilterOpen(false);
+    setExploreSearchOpen(false);
   }, []);
+
+  const openExploreSearch = useCallback(() => {
+    setExploreSearchOpen(true);
+    exploreSearchInputRef.current?.focus();
+  }, []);
+
+  const closeExploreSearch = useCallback((clearQuery = true) => {
+    exploreSearchInputRef.current?.blur();
+    dismissActiveKeyboard();
+    setExploreSearchOpen(false);
+    if (clearQuery) setExploreQuery("");
+  }, [dismissActiveKeyboard]);
+
+  // Tapping anywhere on empty space outside the search bar & results closes search cleanly.
+  useEffect(() => {
+    if (!exploreSearchOpen || tab !== "Explore") return;
+    const handleOutsidePointer = (event: PointerEvent) => {
+      const wrap = exploreSearchWrapRef.current;
+      const target = event.target as Node | null;
+      if (wrap && target && wrap.contains(target)) return;
+      closeExploreSearch(true);
+    };
+    document.addEventListener("pointerdown", handleOutsidePointer, true);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
+  }, [exploreSearchOpen, tab, closeExploreSearch]);
 
   const resetTabScrollMemory = useCallback((targetTab: MainTab) => {
     const prefix = `${targetTab}|`;
@@ -3265,15 +3495,21 @@ function Index() {
         tabHistoryRef.current = filtered;
       }
     }
+    const reTappedExplore = !fromBack && tab === "Explore" && nextTab === "Explore";
     setTab(nextTab);
     setProfileView("main");
     setSettingsCategory(null);
     setSettingsDocument(null);
     setStreakSheetOpen(false);
     setDailyGoalCompleteOpen(false);
-    setExploreFilterOpen(false);
     setModal(null);
     if (nextTab !== "Explore") setExploreCategory(null);
+    if (reTappedExplore) {
+      setExploreCategory(null);
+      setExploreCustomOnly(false);
+      mainContentRef.current?.scrollTo({ top: 0, behavior: "auto" });
+      openExploreSearch();
+    }
     if (nextTab === "Practice" || tab === "Practice") {
       clearPracticeSubViews();
     }
@@ -3283,6 +3519,22 @@ function Index() {
     // Close topmost option picker / overlays / modals first
     if (typeof window !== "undefined" && window.__wordlyClosePicker?.()) {
       giveHaptic("light");
+      return true;
+    }
+    if (appUpdateAvailable) {
+      if (!appUpdateApplying) {
+        giveHaptic("light");
+        if (isNativeWordly()) nativeUpdateDismissedVersionRef.current = nativeUpdateInfo?.versionCode ?? null;
+        else updatePromptDismissedRef.current = true;
+        setAppUpdateAvailable(false);
+      }
+      return true;
+    }
+    if (updateCheckDialog.open) {
+      if (!updateCheckDialog.checking) {
+        giveHaptic("light");
+        setUpdateCheckDialog({ open: false, checking: false, result: null });
+      }
       return true;
     }
     if (unlockedMilestoneDialog) { giveHaptic("light"); setUnlockedMilestoneDialog(null); return true; }
@@ -3295,10 +3547,9 @@ function Index() {
     if (milestoneSheet) { giveHaptic("light"); setMilestoneSheet(null); return true; }
     if (practiceSheet) { giveHaptic("light"); setPracticeSheet(null); return true; }
     if (addWordOpen) { giveHaptic("light"); setAddWordOpen(false); return true; }
-    if (updateCheckDialog.open) { giveHaptic("light"); setUpdateCheckDialog({ open: false, checking: false, result: null }); return true; }
     if (confirmAction) { giveHaptic("light"); setConfirmAction(null); return true; }
     if (avatarPickerOpen) { giveHaptic("light"); setAvatarPickerOpen(false); return true; }
-    if (exploreFilterOpen) { giveHaptic("light"); setExploreFilterOpen(false); return true; }
+    if (exploreSearchOpen) { giveHaptic("light"); closeExploreSearch(true); return true; }
     if (modalWord) { giveHaptic("light"); setModalWord(null); return true; }
     if (modal) { giveHaptic("light"); setModal(null); return true; }
 
@@ -3321,7 +3572,8 @@ function Index() {
       }
     }
     if (tab === "Explore") {
-      if (exploreCategory) { giveHaptic("light"); setExploreCategory(null); return true; }
+      if (exploreCategory) { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); return true; }
+      if (exploreCustomOnly) { giveHaptic("light"); setExploreCustomOnly(false); return true; }
       if (exploreQuery.trim() || exploreDifficulty !== "All levels" || recentOnly) {
         giveHaptic("light"); clearExploreState(); return true;
       }
@@ -3357,9 +3609,11 @@ function Index() {
     // Already on Home reel with no modals open -> return false so Android exits the app cleanly.
     return false;
   }, [
-    levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
-    widgetWelcomeOpen, streakSheetOpen, exploreFilterOpen, modalWord, modal,
-    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreQuery,
+    appUpdateAvailable, appUpdateApplying, nativeUpdateInfo,
+    updateCheckDialog.open, updateCheckDialog.checking,
+    unlockedMilestoneDialog, levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
+    widgetWelcomeOpen, streakSheetOpen, confirmAction, avatarPickerOpen, levelsReturnToProfile, exploreSearchOpen, closeExploreSearch, modalWord, modal,
+    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreCustomOnly, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
     vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
@@ -3400,7 +3654,7 @@ function Index() {
     setStreakSheetOpen(false);
   }
 
-  function closeDialogAnimated(kind: "streak" | "widget" | "levelup" | "goal" | "delete", finish: () => void) {
+  function closeDialogAnimated(kind: "streak" | "widget" | "levelup" | "milestone-win" | "goal" | "delete", finish: () => void) {
     if (dialogCloseTimerRef.current !== null) window.clearTimeout(dialogCloseTimerRef.current);
     setClosingDialog(kind);
     dialogCloseTimerRef.current = window.setTimeout(() => {
@@ -3615,8 +3869,7 @@ function Index() {
     },
     onOpenUpdate: () => {
       nativeUpdateDismissedVersionRef.current = null;
-      if (nativeUpdateInfo) setAppUpdateAvailable(true);
-      else void checkForAppUpdateNow();
+      void checkForAppUpdateNow();
     },
   };
 
@@ -3665,8 +3918,11 @@ function Index() {
   function renderWordRow(word: VocabularyWord, trailing?: React.ReactNode) {
     return <div className="worldly-word-row" key={word.id}>
       <button className="worldly-word-row-main" onClick={() => showWord(word)} aria-label={`Open ${word.word}`}>
-        <span className="worldly-word-row-copy"><span className="worldly-word-row-name">{word.word}</span><span className="worldly-word-row-meaning">{word.english}</span><span className="worldly-word-row-meta">{word.category} · {word.difficulty} · {getMasteryLevel(app.recallStats?.[word.id])}</span></span>
-        <ChevronRight size={19} strokeWidth={1.75} className="worldly-row-chev" />
+        <span className="worldly-word-row-copy">
+          <span className="worldly-word-row-name">{word.word}</span>
+          <span className="worldly-word-row-meaning">{getOneLineSimpleMeaning(word)}</span>
+        </span>
+        <ChevronRight size={18} strokeWidth={1.75} className="worldly-row-chev" />
       </button>
       {trailing && <div className="worldly-word-row-trailing">{trailing}</div>}
     </div>;
@@ -3694,9 +3950,15 @@ function Index() {
 
   function renderHome() {
     return <div className="worldly-home-frame">
-      <button type="button" className="worldly-home-streak" aria-label={`${learningStreak} day learning streak. Open streak details.`} onClick={() => setStreakSheetOpen(true)}>
-        <Flame size={18} strokeWidth={2} fill={learningStreak > 0 ? "currentColor" : "none"} />
-        <span className="worldly-home-streak-count">{learningStreak}</span>
+      <button
+        type="button"
+        className="worldly-home-streak worldly-home-streak-clean"
+        aria-label={`${learningStreak} day learning streak. Open streak details.`}
+        onClick={() => setStreakSheetOpen(true)}
+      >
+        <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
+          <ReelStreakFlameIcon size={20} active={learningStreak > 0} />
+        </span>
       </button>
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
         <span>{todayGoalCount}/{app.dailyGoal}</span>
@@ -3800,50 +4062,103 @@ function Index() {
     const activeDates = new Set((app.learningLog ?? []).map((entry) => entry.slice(entry.lastIndexOf("@") + 1)));
     const frozenSet = new Set(app.streakFrozenDates ?? []);
     const freezesLeft = Math.max(0, Math.min(2, Math.trunc(app.streakFreezes ?? 1)));
+    const weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
       date.setHours(0, 0, 0, 0);
       date.setDate(date.getDate() - (6 - index));
       const key = getLocalDateKey(date);
-      return { date, key, active: activeDates.has(key), frozen: !activeDates.has(key) && frozenSet.has(key), isToday: index === 6 };
+      return {
+        date,
+        dayLabel: weekdayShort[date.getDay()] ?? "",
+        key,
+        active: activeDates.has(key),
+        frozen: !activeDates.has(key) && frozenSet.has(key),
+        isToday: index === 6,
+      };
     });
     const activeWeekCount = days.filter((day) => day.active).length;
+    const goalPct = Math.min(100, Math.round((todayGoalCount / Math.max(1, app.dailyGoal)) * 100));
     const closeStreak = () => { giveHaptic("light"); closeDialogAnimated("streak", () => setStreakSheetOpen(false)); };
     return streakSheetOpen ? <div className={`worldly-streak-backdrop ${closingDialog === "streak" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeStreak(); }}>
-      <section className={`worldly-streak-card-modern ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
-        <button type="button" className="worldly-streak-close-btn" aria-label="Close streak details" onClick={closeStreak}><X size={19} /></button>
-        <div className="worldly-streak-hero-badge"><Flame size={28} fill="currentColor" /></div>
-        <h2 id="worldly-streak-title">{learningStreak}-day streak</h2>
-        <p className="worldly-streak-sub">{learningStreak > 0 ? "You're building a steady rhythm" : "Open today's words to start your streak"}</p>
+      <section className={`worldly-streak-card-modern worldly-streak-v2 ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
+        <div className="worldly-streak-top-glow" aria-hidden="true" />
+        <button type="button" className="worldly-streak-close-btn" aria-label="Close streak details" onClick={closeStreak}><X size={18} /></button>
 
-        <div className="worldly-streak-week-box">
+        <div className="worldly-streak-hero-v2">
+          <div key={streakAnimKey} className={`worldly-streak-fire-stage ${streakFlameBurning ? "is-burning" : "is-settled"}`} aria-hidden="true">
+            <span className="worldly-fire-halo" />
+            <span className="worldly-fire-spark is-s1" />
+            <span className="worldly-fire-spark is-s2" />
+            <span className="worldly-fire-spark is-s3" />
+            <span className="worldly-fire-spark is-s4" />
+            <svg className="worldly-fire-svg" viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="wlFireOuter" x1="32" y1="6" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FACC15" />
+                  <stop offset="48%" stopColor="#F97316" />
+                  <stop offset="100%" stopColor="#DC2626" />
+                </linearGradient>
+                <linearGradient id="wlFireMid" x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FEF08A" />
+                  <stop offset="55%" stopColor="#FB923C" />
+                  <stop offset="100%" stopColor="#EA580C" />
+                </linearGradient>
+                <linearGradient id="wlFireCore" x1="32" y1="30" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="100%" stopColor="#FDE047" />
+                </linearGradient>
+              </defs>
+              <g className="worldly-fire-layer-outer">
+                <path d="M33.2 7.5C34.8 15.8 42.5 21 45.2 29.5C47.7 26.8 49.4 23.2 49.4 19.6C54.6 25.4 57 32.6 55.6 40.3C53.9 50.1 44.5 57.5 32.4 57.5C19.8 57.5 10.6 49.4 10.2 38.2C9.9 29.7 15.4 22.8 21.8 17.6C21.2 22.1 22.7 26.2 25.4 28.4C24.7 19.4 28.2 12.2 33.2 7.5Z" fill="url(#wlFireOuter)" />
+              </g>
+              <g className="worldly-fire-layer-mid">
+                <path d="M32.4 20.5C34.5 26.8 41.2 30.8 43.2 37.8C45.3 45.1 40.4 53.6 32.3 53.6C24 53.6 18.8 46.7 19.9 38.6C20.8 32.1 26.9 27.6 32.4 20.5Z" fill="url(#wlFireMid)" />
+              </g>
+              <g className="worldly-fire-layer-core">
+                <path d="M32.2 33.5C34.1 37.5 38 40.8 38.1 45.5C38.2 49.8 35.6 52.8 32.1 52.8C28.5 52.8 25.9 49.7 26.2 45.4C26.5 41 29.8 37.8 32.2 33.5Z" fill="url(#wlFireCore)" />
+              </g>
+            </svg>
+          </div>
+
+          <div className="worldly-streak-count-block">
+            <div className="worldly-streak-number-row">
+              <strong className="worldly-streak-big-num">{learningStreak}</strong>
+              <span id="worldly-streak-title" className="worldly-streak-unit">{learningStreak === 1 ? "day streak" : "days streak"}</span>
+            </div>
+            <p className="worldly-streak-sub">{learningStreak > 0 ? "Your daily flame is burning strong" : "Open today's words to light your flame"}</p>
+          </div>
+        </div>
+
+        <div className="worldly-streak-week-box worldly-streak-week-v2">
           <div className="worldly-streak-week-head">
             <span>Last 7 days</span>
             <strong>{activeWeekCount}/7 active</strong>
           </div>
           <div className="worldly-streak-week">
-            {days.map(({ date, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
-              <span className={`worldly-streak-day-box ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
-                {active ? <Flame size={18} fill="currentColor" /> : frozen ? <ShieldCheck size={17} /> : <span className="worldly-streak-day-empty">·</span>}
+            {days.map(({ dayLabel, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
+              <span className={`worldly-streak-day-box ${active ? "is-active is-fire-lit" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
+                {active ? <Flame size={17} fill="currentColor" /> : frozen ? <ShieldCheck size={16} /> : <span className="worldly-streak-day-empty" />}
               </span>
-              <small>{String(date.getDate()).padStart(2, "0")}/{String(date.getMonth() + 1).padStart(2, "0")}</small>
+              <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
             </div>)}
           </div>
         </div>
 
         <div className="worldly-streak-info-grid">
-          <div className="worldly-streak-stat-box">
+          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
             <span className="worldly-streak-stat-icon is-freeze"><ShieldCheck size={17} /></span>
-            <div>
+            <div className="worldly-streak-stat-copy">
               <strong>{freezesLeft} Freeze</strong>
               <small>Auto-protects</small>
             </div>
           </div>
-          <div className="worldly-streak-stat-box">
+          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
             <span className="worldly-streak-stat-icon is-goal"><Target size={17} /></span>
-            <div>
+            <div className="worldly-streak-stat-copy">
               <strong>{todayGoalCount}/{app.dailyGoal}</strong>
               <small>Today's goal</small>
+              <span className="worldly-streak-mini-bar" aria-hidden="true"><span style={{ width: `${goalPct}%` }} /></span>
             </div>
           </div>
         </div>
@@ -3854,164 +4169,470 @@ function Index() {
   }
 
   function renderExplore() {
+    // 1. Topic Detail View (tapped one of the 6 topics) — Swipeable 12-word flip deck + full List toggle
     if (exploreCategory) {
       const words = filteredExplore;
-      const categoryInfo = VOCABULARY_CATEGORIES.find((category) => category.name === exploreCategory);
-      const Icon = CATEGORY_ICONS[categoryInfo?.icon ?? "sparkles"] ?? OpenPageIcon;
+      const topic = resolveExploreTopic(exploreCategory);
+      const headingTitle = topic?.title ?? exploreCategory;
+      const headingSubtitle = topic?.subtitle ?? "Browse words";
       return <div className="worldly-section worldly-explore-page">
-        <button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setExploreCategory(null); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Explore</span></button>
-        <div className="worldly-explore-category-heading">
-          <span className="worldly-category-mark"><Icon size={22} /></span>
-          <div><h1 className="worldly-page-heading">{exploreCategory}</h1></div>
-          <span className="worldly-tag">{words.length} words</span>
+        <button
+          type="button"
+          className="worldly-back-circle-row"
+          onClick={() => { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); }}
+        >
+          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
+          <span>Explore</span>
+        </button>
+
+        <div className="worldly-explore-topic-head">
+          <ExploreColoredIcon kind={topic?.iconKind ?? "daily"} size={30} />
+          <div className="worldly-explore-topic-head-copy">
+            <h1 className="worldly-page-heading">{headingTitle}</h1>
+            <small>{headingSubtitle}</small>
+          </div>
         </div>
-        <label className="worldly-search worldly-explore-search"><Search size={19} /><input ref={exploreCatSearchRef} enterKeyHint="search" aria-label={`Search ${exploreCategory}`} placeholder="Search words" value={exploreQuery} onChange={(event) => setExploreQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") dismissActiveKeyboard(); }} /></label>{exploreQuery.trim().length >= 2 && <p className="worldly-kicker" role="status">{onlineSearchBusy ? "Searching the online word source…" : onlineSearchNotice}</p>}
-        <div className="worldly-pill-row worldly-explore-filters"><FilterPill label="All levels" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />{DIFFICULTIES.map((item) => <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />)}</div>
-        <div className="worldly-clean-word-list">{words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}</div>{!words.length && <div className="worldly-empty">No words found for this category yet.</div>}
+
+        <div className="worldly-seg-control is-cols-2 worldly-topic-view-toggle" role="tablist" aria-label="Topic browsing mode">
+          <span
+            className="worldly-seg-indicator"
+            aria-hidden="true"
+            style={{ transform: `translate3d(${exploreTopicView === "list" ? 100 : 0}%, 0, 0)` }}
+          />
+          <button
+            type="button"
+            role="tab"
+            aria-selected={exploreTopicView === "swipe"}
+            className={exploreTopicView === "swipe" ? "is-active" : ""}
+            onClick={() => { giveHaptic("light"); setExploreTopicView("swipe"); }}
+          >
+            Swipe
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={exploreTopicView === "list"}
+            className={exploreTopicView === "list" ? "is-active" : ""}
+            onClick={() => { giveHaptic("light"); setExploreTopicView("list"); }}
+          >
+            List
+          </button>
+        </div>
+
+        <div className="worldly-pill-row worldly-explore-filters">
+          <FilterPill label="All" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />
+          {DIFFICULTIES.map((item) => (
+            <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />
+          ))}
+        </div>
+
+        {exploreTopicView === "swipe" ? (
+          <TopicSwipeDeck
+            words={words}
+            topicTitle={headingTitle}
+            savedIds={app.saved}
+            onSpeak={(word) => speakWord(word, 1)}
+            onToggleSave={(word) => toggleSaved(word, true)}
+            onMarkKnown={(word) => {
+              giveHaptic("success");
+              recordLearned(word, false);
+            }}
+            onOpenDetails={(word) => showWord(word)}
+            onSwitchToList={() => { giveHaptic("light"); setExploreTopicView("list"); }}
+          />
+        ) : (
+          <>
+            <div className="worldly-clean-word-list">
+              {words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
+            </div>
+            {words.length > exploreVisibleLimit && (
+              <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
+                Show more ({Math.min(exploreVisibleLimit, words.length)} of {words.length.toLocaleString()})
+              </button>
+            )}
+            {!words.length && <div className="worldly-empty">No words in this level yet.</div>}
+          </>
+        )}
       </div>;
     }
 
-    const activeFilterCount = Number(exploreDifficulty !== "All levels") + Number(Boolean(exploreCategory)) + Number(recentOnly) + Number(exploreCustomOnly);
-    const showResults = Boolean(exploreQuery.trim()) || activeFilterCount > 0;
-    const relatedSuggestions = exploreQuery.trim()
-      ? filteredExplore.slice(0, 4)
-      : dailyExploreWords.slice(0, 3);
-    const hasCustomWords = (app.customWords ?? []).length > 0;
-    const dailyList = dailyExploreWords.filter((word) => getMasteryLevel(app.recallStats?.[word.id]) !== "Mastered").slice(0, 8);
-    return <div className="worldly-section worldly-explore-page">
+    // 2. My Words View (tapped the My words card)
+    if (exploreCustomOnly) {
+      const customList = app.customWords ?? [];
+      return <div className="worldly-section worldly-explore-page">
+        <button
+          type="button"
+          className="worldly-back-circle-row"
+          onClick={() => { giveHaptic("light"); setExploreCustomOnly(false); }}
+        >
+          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
+          <span>Explore</span>
+        </button>
+
+        <header className="worldly-explore-mywords-head">
+          <div>
+            <h1 className="worldly-page-heading">My words</h1>
+            <small>{customList.length} {customList.length === 1 ? "word saved" : "words saved"}</small>
+          </div>
+          <button type="button" className="worldly-mywords-add-pill" onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}>
+            <Plus size={16} strokeWidth={2.3} />
+            <span>Add</span>
+          </button>
+        </header>
+
+        {customList.length > 0 ? (
+          <div className="worldly-clean-word-list">
+            {customList.map((word) => renderWordRow(word))}
+          </div>
+        ) : (
+          <div className="worldly-explore-empty-card">
+            <strong>No custom words yet</strong>
+            <p>Save any word you hear in class, movies, or chats.</p>
+            <button type="button" className="worldly-ink-cta" onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}>
+              <Plus size={16} /> Add your first word
+            </button>
+          </div>
+        )}
+      </div>;
+    }
+
+    // 3. Main Explore Screen — Simple Search Bar (no animations) + Word of the Day + 6 Topics (no counts) + My Words
+    const customCount = (app.customWords ?? []).length;
+    const trimmedQuery = exploreQuery.trim();
+
+    return <div className="worldly-section worldly-explore-page worldly-explore-v2 worldly-explore-spaced">
       <header className="worldly-clean-page-head">
         <h1 className="worldly-page-heading">Explore</h1>
-        <button type="button" className="worldly-header-icon-btn" aria-label="Add custom word" title="Add custom word" onClick={() => openAddCustomWord(exploreQuery.trim())}>
-          <Plus size={20} />
-        </button>
       </header>
 
-      <div className="worldly-explore-search-bar">
-        <label className="worldly-search worldly-explore-search">
-          <Search size={18} />
+      <div ref={exploreSearchWrapRef} className="worldly-explore-search-zone">
+        <div
+          className={`worldly-simple-search-bar ${exploreSearchOpen ? "is-active" : ""}`}
+          onClick={() => {
+            if (!exploreSearchOpen) setExploreSearchOpen(true);
+            exploreSearchInputRef.current?.focus();
+          }}
+        >
+          <span className="worldly-simple-search-left" aria-hidden="true">
+            <Search size={18} strokeWidth={2.1} />
+          </span>
           <input
             ref={exploreSearchInputRef}
             enterKeyHint="search"
-            aria-label="Search vocabulary"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label="Search any word"
             placeholder="Search any word…"
             value={exploreQuery}
-            onFocus={() => setExploreSearchFocused(true)}
-            onBlur={() => window.setTimeout(() => setExploreSearchFocused(false), 180)}
-            onChange={(event) => setExploreQuery(event.target.value)}
+            onFocus={() => setExploreSearchOpen(true)}
+            onChange={(event) => {
+              setExploreQuery(event.target.value);
+              if (!exploreSearchOpen) setExploreSearchOpen(true);
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
                 dismissActiveKeyboard();
+              } else if (event.key === "Escape") {
+                closeExploreSearch(true);
               }
             }}
           />
-          {exploreQuery && <button type="button" className="worldly-search-clear-btn" aria-label="Clear search" onMouseDown={(e) => e.preventDefault()} onClick={() => setExploreQuery("")}><X size={16} /></button>}
-        </label>
-        <button type="button" className={`worldly-explore-filter-btn ${activeFilterCount > 0 ? "is-active" : ""}`} aria-label="Filter words" onClick={() => setExploreFilterOpen(true)}>
-          <SlidersHorizontal size={18} />
-          {activeFilterCount > 0 && <span className="worldly-filter-badge">{activeFilterCount}</span>}
-        </button>
+          {exploreSearchOpen && (
+            <button
+              type="button"
+              className="worldly-simple-search-close"
+              aria-label="Close search"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(event) => {
+                event.stopPropagation();
+                giveHaptic("light");
+                closeExploreSearch(true);
+              }}
+            >
+              <X size={17} strokeWidth={2.2} />
+            </button>
+          )}
+        </div>
+
+        {exploreSearchOpen && (
+          <div className="worldly-simple-search-panel">
+            {!trimmedQuery ? (
+              <>
+                {searchHistory.length > 0 && (
+                  <div className="worldly-spotlight-block">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Recent</span>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchHistory([]);
+                          try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
+                        }}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <div className="worldly-spotlight-chips">
+                      {searchHistory.slice(0, 6).map((term) => (
+                        <button
+                          type="button"
+                          key={term}
+                          className="worldly-spotlight-chip"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            giveHaptic("light");
+                            setExploreQuery(term);
+                          }}
+                        >
+                          <Clock3 size={13} />
+                          <span>{term}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="worldly-spotlight-block">
+                  <div className="worldly-spotlight-block-head">
+                    <span>Suggestions</span>
+                  </div>
+                  <div className="worldly-spotlight-list">
+                    {dailyExploreWords.slice(0, 6).map((word) => (
+                      <button
+                        type="button"
+                        key={word.id}
+                        className="worldly-spotlight-row"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          giveHaptic("light");
+                          saveSearchTerm(word.word);
+                          closeExploreSearch(true);
+                          showWord(word);
+                        }}
+                      >
+                        <span className="worldly-spotlight-row-copy">
+                          <strong>{word.word}</strong>
+                          <small>{getOneLineSimpleMeaning(word)}</small>
+                        </span>
+                        <ChevronRight size={17} className="worldly-row-chev" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {trimmedQuery.length >= 2 && onlineSearchBusy && (
+                  <p className="worldly-spotlight-status" role="status">Searching…</p>
+                )}
+
+                {filteredExplore.length > 0 ? (
+                  <div className="worldly-spotlight-block">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Matches</span>
+                    </div>
+                    <div className="worldly-spotlight-list">
+                      {filteredExplore.slice(0, spotlightMatchLimit).map((word) => (
+                        <button
+                          type="button"
+                          key={word.id}
+                          className="worldly-spotlight-row"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            giveHaptic("light");
+                            saveSearchTerm(trimmedQuery);
+                            closeExploreSearch(true);
+                            showWord(word);
+                          }}
+                        >
+                          <span className="worldly-spotlight-row-copy">
+                            <strong>{word.word}</strong>
+                            <small>{getOneLineSimpleMeaning(word)}</small>
+                          </span>
+                          <ChevronRight size={17} className="worldly-row-chev" />
+                        </button>
+                      ))}
+                    </div>
+                    {filteredExplore.length > spotlightMatchLimit && (
+                      <button
+                        type="button"
+                        className="worldly-spotlight-more-btn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          giveHaptic("light");
+                          setSpotlightMatchLimit((n) => n + 15);
+                        }}
+                      >
+                        Show more matches
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="worldly-spotlight-empty">
+                    <strong>No match for “{trimmedQuery}”</strong>
+                    <p>Save this word to your own list?</p>
+                    <button
+                      type="button"
+                      className="worldly-ink-cta"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        closeExploreSearch(true);
+                        openAddCustomWord(trimmedQuery);
+                      }}
+                    >
+                      <Plus size={16} /> Add “{trimmedQuery}”
+                    </button>
+                  </div>
+                )}
+
+                {(exploreRelatedWords.terms.length > 0 || exploreRelatedWords.words.length > 0) && (
+                  <div className="worldly-spotlight-block worldly-spotlight-related">
+                    <div className="worldly-spotlight-block-head">
+                      <span>Related words</span>
+                    </div>
+                    {exploreRelatedWords.terms.length > 0 && (
+                      <div className="worldly-spotlight-chips">
+                        {exploreRelatedWords.terms.map((term) => (
+                          <button
+                            type="button"
+                            key={term}
+                            className="worldly-spotlight-chip is-related"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              giveHaptic("light");
+                              setExploreQuery(term);
+                            }}
+                          >
+                            <span>{term}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {exploreRelatedWords.words.length > 0 && (
+                      <div className="worldly-spotlight-list">
+                        {exploreRelatedWords.words.slice(0, 4).map((word) => (
+                          <button
+                            type="button"
+                            key={word.id}
+                            className="worldly-spotlight-row"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              giveHaptic("light");
+                              saveSearchTerm(word.word);
+                              closeExploreSearch(true);
+                              showWord(word);
+                            }}
+                          >
+                            <span className="worldly-spotlight-row-copy">
+                              <strong>{word.word}</strong>
+                              <small>{getOneLineSimpleMeaning(word)}</small>
+                            </span>
+                            <ChevronRight size={17} className="worldly-row-chev" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
 
-      {exploreSearchFocused && (searchHistory.length > 0 || relatedSuggestions.length > 0) && (
-        <section className="worldly-search-dropdown" aria-label="Search history and suggestions">
-          {!exploreQuery.trim() && searchHistory.length > 0 && (
-            <div className="worldly-search-history-block">
-              <div className="worldly-search-dropdown-head">
-                <span className="worldly-subtle-label">Recent</span>
-                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setSearchHistory([]); try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ } }}>Clear</button>
-              </div>
-              <div className="worldly-search-history-chips">
-                {searchHistory.map((term) => (
-                  <button type="button" key={term} onMouseDown={(e) => e.preventDefault()} onClick={() => { setExploreQuery(term); dismissActiveKeyboard(); }}>
-                    <Clock3 size={13} />
-                    <span>{term}</span>
-                  </button>
-                ))}
-              </div>
+      {!exploreSearchOpen && (
+        <>
+          <div
+            className="worldly-wotd-editorial worldly-wotd-compact"
+            role="button"
+            tabIndex={0}
+            onClick={() => showWord(wordOfTheDay)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(wordOfTheDay); } }}
+          >
+            <div className="worldly-wotd-top">
+              <span className="worldly-wotd-label">Word of the day</span>
+              <button
+                type="button"
+                className="worldly-wotd-play"
+                aria-label={`Listen to ${wordOfTheDay.word}`}
+                onClick={(e) => { e.stopPropagation(); speakWord(wordOfTheDay, 1); }}
+              >
+                <Volume2 size={16} />
+              </button>
             </div>
-          )}
-          {relatedSuggestions.length > 0 && (
-            <div className="worldly-search-related-block">
-              <span className="worldly-subtle-label">{exploreQuery.trim() ? "Related" : "Suggested"}</span>
-              {relatedSuggestions.map((word) => (
-                <button type="button" className="worldly-search-related-row" key={word.id} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (exploreQuery.trim()) saveSearchTerm(exploreQuery); else saveSearchTerm(word.word); dismissActiveKeyboard(); showWord(word); }}>
-                  <span><strong>{word.word}</strong><small>{word.english}</small></span>
-                  <ChevronRight size={16} />
+            <strong className="worldly-wotd-word">{wordOfTheDay.word}</strong>
+            <p className="worldly-wotd-meaning">{getOneLineSimpleMeaning(wordOfTheDay)}</p>
+          </div>
+
+          <section className="worldly-explore-topics-section" aria-label="Browse topics">
+            <div className="worldly-editorial-list-head">
+              <h2>Topics</h2>
+            </div>
+            <div className="worldly-explore-topic-grid worldly-explore-topic-grid-clean">
+              {EXPLORE_TOPICS.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  className={`worldly-explore-topic-card worldly-explore-topic-card-v2 is-${topic.tint}`}
+                  onClick={() => {
+                    giveHaptic("light");
+                    setExploreQuery("");
+                    setExploreDifficulty("All levels");
+                    setExploreCustomOnly(false);
+                    setExploreTopicView("swipe");
+                    setExploreCategory(topic.id);
+                  }}
+                >
+                  <div className="worldly-explore-topic-card-top">
+                    <ExploreColoredIcon kind={topic.iconKind} size={26} />
+                  </div>
+                  <div className="worldly-explore-topic-card-copy">
+                    <strong>{topic.title}</strong>
+                    <small>{topic.subtitle}</small>
+                  </div>
+                  <div className="worldly-topic-preview-chips" aria-hidden="true">
+                    {topic.sampleWords.map((sample) => (
+                      <span key={sample}>{sample}</span>
+                    ))}
+                  </div>
                 </button>
               ))}
             </div>
-          )}
-        </section>
-      )}
+          </section>
 
-      {!exploreQuery.trim() && (
-        <div className="worldly-category-strip" role="tablist" aria-label="Categories">
-          <button type="button" className={`worldly-cat-chip ${!exploreCategory && !exploreCustomOnly ? "is-active" : ""}`} onClick={() => { setExploreCategory(null); setExploreCustomOnly(false); }}>All</button>
-          {hasCustomWords && (
-            <button type="button" className={`worldly-cat-chip ${exploreCustomOnly ? "is-active" : ""}`} onClick={() => { setExploreCategory(null); setExploreCustomOnly((v) => !v); }}>
-              My words ({(app.customWords ?? []).length})
+          <div className="worldly-explore-mywords-bar worldly-explore-mywords-v2">
+            <button
+              type="button"
+              className="worldly-explore-mywords-main"
+              onClick={() => {
+                giveHaptic("light");
+                if (customCount > 0) {
+                  setExploreCategory(null);
+                  setExploreCustomOnly(true);
+                } else {
+                  openAddCustomWord("");
+                }
+              }}
+            >
+              <ExploreColoredIcon kind="mywords" size={24} />
+              <span className="worldly-explore-mywords-copy">
+                <strong>My words</strong>
+                <small>{customCount > 0 ? `${customCount} saved` : "Save your own words"}</small>
+              </span>
             </button>
-          )}
-          {VOCABULARY_CATEGORIES.map((cat) => (
-            <button type="button" key={cat.name} className={`worldly-cat-chip ${exploreCategory === cat.name ? "is-active" : ""}`} onClick={() => { setExploreCustomOnly(false); setExploreCategory(cat.name); }}>
-              {cat.name.replace(" & Speaking", "").replace(" & Expressions", "").replace(" Vocabulary", "")}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {exploreQuery.trim().length >= 2 && <p className="worldly-subtle-status" role="status">{onlineSearchBusy ? "Searching…" : onlineSearchNotice}</p>}
-
-      {activeFilterCount > 0 && (
-        <div className="worldly-active-filters-bar">
-          {exploreCustomOnly && <span className="worldly-tag">My words</span>}
-          {exploreDifficulty !== "All levels" && <span className="worldly-tag">{exploreDifficulty}</span>}
-          {recentOnly && <span className="worldly-tag">New today</span>}
-          <button type="button" className="worldly-text-button" onClick={clearExploreState}>Reset</button>
-        </div>
-      )}
-
-      {!showResults && (
-        <div className="worldly-wotd-editorial" role="button" tabIndex={0} onClick={() => showWord(wordOfTheDay)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(wordOfTheDay); } }}>
-          <div className="worldly-wotd-top">
-            <span className="worldly-wotd-label">Word of the day</span>
-            <button type="button" className="worldly-wotd-play" aria-label={`Listen to ${wordOfTheDay.word}`} onClick={(e) => { e.stopPropagation(); speakWord(wordOfTheDay, 1); }}>
-              <Volume2 size={16} />
+            <button
+              type="button"
+              className="worldly-mywords-add-pill"
+              onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}
+            >
+              <Plus size={15} strokeWidth={2.4} />
+              <span>Add</span>
             </button>
           </div>
-          <strong className="worldly-wotd-word">{wordOfTheDay.word}</strong>
-          <p className="worldly-wotd-meaning">{wordOfTheDay.english}</p>
-        </div>
+        </>
       )}
-
-      {!showResults && (
-        <section className="worldly-editorial-list-section">
-          <div className="worldly-editorial-list-head">
-            <h2>Picked for today</h2>
-            <span>{dailyList.length} words</span>
-          </div>
-          <div className="worldly-clean-word-list">
-            {dailyList.map((word) => renderWordRow(word))}
-          </div>
-        </section>
-      )}
-
-      {showResults && <>
-        <div className="worldly-editorial-list-head">
-          <h2>{exploreCustomOnly ? "My words" : "Results"}</h2>
-          <span>{filteredExplore.length}</span>
-        </div>
-        <div className="worldly-clean-word-list">
-          {filteredExplore.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
-        </div>
-        {filteredExplore.length > exploreVisibleLimit && (
-          <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
-            Show more words ({Math.min(exploreVisibleLimit, filteredExplore.length)} of {filteredExplore.length.toLocaleString()})
-          </button>
-        )}
-        {!filteredExplore.length && <div className="worldly-empty">No matching words.</div>}
-      </>}
     </div>;
   }
 
@@ -4232,7 +4853,7 @@ function Index() {
       <section className="worldly-tonal-group" aria-label="Study tools">
         <button type="button" className="worldly-grouped-row" onClick={() => { setWordCompareInitialPair(null); setWordCompareOpen(true); }}>
           <span className="worldly-mono-icon"><ArrowLeftRight size={19} strokeWidth={1.85} /></span>
-          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Type any 2 words or browse 36 pairs</small></span>
+          <span className="worldly-grouped-row-copy"><strong>Compare words</strong><small>Type any 2 words or browse 100 pairs</small></span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
         <button type="button" className="worldly-grouped-row" onClick={() => setMicroStoryOpen(true)}>
@@ -4254,7 +4875,7 @@ function Index() {
     </div>;
   }
 
-    function renderPracticeSafely() {
+  function renderPracticeSafely() {
     try {
       const content = renderPractice();
       if (content) return content;
@@ -5084,7 +5705,7 @@ function Index() {
           </button>
           {widgetStatus && <p className="worldly-settings-help-note" role="status">{widgetStatus}</p>}
           <div className={`worldly-widget-preview worldly-widget-centered is-${app.widgetBackground} is-${app.widgetTheme}`}>
-            <span className="worldly-widget-preview-pill">{wordOfTheDay.category}{app.widgetShowDate ? ` · ${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : ""}</span>
+            <span className="worldly-widget-preview-pill">Word of the day{app.widgetShowDate ? ` · ${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : ""}</span>
             <div className="worldly-widget-preview-body">
               <strong className={`size-${app.widgetTextSize}`}>{wordOfTheDay.word}</strong>
               {app.widgetContent !== "word" && <span className="worldly-widget-preview-divider" aria-hidden="true" />}
@@ -5145,7 +5766,7 @@ function Index() {
             />
           </div>
           <SettingRow title="Show meaning" note="Display definition below the word" toggle={app.widgetContent !== "word"} onToggle={() => { updateApp({ widgetContent: app.widgetContent === "word" ? "meaning" : "word" }); }} />
-          <SettingRow title="Show date" note="Show today's date beside category" toggle={app.widgetShowDate} onToggle={() => { updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
+          <SettingRow title="Show date" note="Show today's date on widget" toggle={app.widgetShowDate} onToggle={() => { updateApp({ widgetShowDate: !app.widgetShowDate }); }} />
         </div>
       </section>}
 
@@ -5750,6 +6371,9 @@ function Index() {
     : isDarkAppearance
       ? selectedReelBackground.dark
       : selectedReelBackground.light;
+  const activeAppIconSrc = APP_ICON_PRESETS.find((item) => item.id === (app.appIcon ?? "default"))?.preview ?? "/icons/icon-default.png";
+  const isCustomAccent = (app.accentTheme ?? "pure-monochrome") !== "pure-monochrome";
+  const searchThemeTint = isCustomAccent ? paletteAccent : paletteCtaBg;
   const appStyle = {
     "--background": paletteBg,
     "--card": paletteSurface,
@@ -5776,6 +6400,7 @@ function Index() {
     "--wl-surface": paletteSurface,
     "--wl-elevated": paletteElevated,
     "--worldly-reel-bg": reelBackdrop,
+    "--wl-search-tint": searchThemeTint,
     "--worldly-word-font": selectedFontStyle.word,
     "--font-display": selectedFontStyle.display,
     "--font-sans": selectedFontStyle.body,
@@ -5789,7 +6414,20 @@ function Index() {
       }
       setUpdateDownloadProgress({ percent: 0, downloadedBytes: 0, totalBytes: 0 });
       setAppUpdateApplying(true);
-      void downloadAndInstallNativeUpdate(nativeUpdateInfo.apkUrl).then((result) => {
+      void (async () => {
+        // Re-verify live before downloading so if an even newer release was uploaded after an earlier missed update,
+        // the user ALWAYS downloads the latest version, never an older APK.
+        let targetUpdate = nativeUpdateInfo;
+        try {
+          const fresher = await checkNativeAppUpdate();
+          if (fresher && fresher.versionCode > targetUpdate.versionCode) {
+            targetUpdate = fresher;
+            setNativeUpdateInfo(fresher);
+          }
+        } catch {
+          // Proceed with the currently loaded update if the quick re-check times out.
+        }
+        const result = await downloadAndInstallNativeUpdate(targetUpdate.apkUrl);
         setAppUpdateApplying(false);
         setUpdateDownloadProgress(null);
         if (result.permissionRequired) {
@@ -5800,7 +6438,7 @@ function Index() {
           setAppUpdateAvailable(false);
           setToast("Tap Install to finish updating.");
         }
-      }).catch((error: unknown) => {
+      })().catch((error: unknown) => {
         setAppUpdateApplying(false);
         setUpdateDownloadProgress(null);
         setToast(error instanceof Error ? error.message : "The update could not be downloaded.");
@@ -5834,7 +6472,7 @@ function Index() {
       }
       if (result.status === "available") {
         nativeUpdateDismissedVersionRef.current = null;
-        setNativeUpdateInfo(result.update);
+        setNativeUpdateInfo((prev) => (prev && prev.versionCode > result.update.versionCode ? prev : result.update));
         setUpdateCheckDialog({ open: false, checking: false, result });
         setAppUpdateAvailable(true);
         void notifyAppUpdateAvailable(result.update.versionName, result.update.releaseNotes, result.update.changes);
@@ -5878,7 +6516,7 @@ function Index() {
       </span>
       <span className="worldly-hud-toast-text">{toastNotice.text}</span>
     </button>}
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} currentVersion={SETTINGS_VERSION} appIconSrc={activeAppIconSrc} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
   if (!onboarded) return <div className="worldly-app worldly-onboarding-app" style={appStyle}>
@@ -5901,10 +6539,11 @@ function Index() {
       onFinish={finishOnboarding}
       onTap={animateOnboardingTap}
     />
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} currentVersion={SETTINGS_VERSION} appIconSrc={activeAppIconSrc} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
   return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
+    {tab !== "Home" && <div className="worldly-top-status-scrim" aria-hidden="true" />}
     <div className="worldly-shell">
       <main
         ref={mainContentRef}
@@ -5959,7 +6598,7 @@ function Index() {
         <button type="button" className="worldly-levelup-primary" onClick={() => { giveHaptic("light"); closeDialogAnimated("milestone-win", () => setUnlockedMilestoneDialog(null)); }}>Awesome!</button>
       </section>
     </div>}
-    <CelebrationOverlay burstKey={celebrationBurst} onDone={() => setCelebrationBurst(0)} />
+    <CelebrationOverlay burstKey={celebrationBurst} onDone={clearCelebration} />
     {levelUpRank && <div className={`worldly-levelup-backdrop ${closingDialog === "levelup" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("levelup", () => setLevelUpRank(null)); }}>
       <section className={`worldly-levelup-dialog ${closingDialog === "levelup" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-levelup-title">
         <div className="worldly-levelup-badge"><Award size={30} /></div>
@@ -5969,10 +6608,10 @@ function Index() {
         <button type="button" className="worldly-levelup-primary" onClick={() => { giveHaptic("light"); closeDialogAnimated("levelup", () => setLevelUpRank(null)); }}>Keep going</button>
       </section>
     </div>}
-    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
+    {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} currentVersion={SETTINGS_VERSION} appIconSrc={activeAppIconSrc} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
     {updateCheckDialog.open && (
       <div
-        className="worldly-update-backdrop"
+        className="worldly-update-backdrop worldly-update-backdrop-v3"
         role="presentation"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget && !updateCheckDialog.checking) {
@@ -5980,33 +6619,66 @@ function Index() {
           }
         }}
       >
-        <section className="worldly-update-dialog worldly-update-check-dialog" role="dialog" aria-modal="true" aria-labelledby="worldly-update-check-title">
+        <section className="worldly-update-dialog worldly-update-v3 worldly-update-check-v3" role="dialog" aria-modal="true" aria-labelledby="worldly-update-check-title">
+          <div className="worldly-update-hero-glow" aria-hidden="true" />
+          <header className="worldly-update-brand-row-v3">
+            <div className="worldly-update-brand-left">
+              <img src={activeAppIconSrc} alt="Wordly" className="worldly-update-app-logo-v3" />
+              <div className="worldly-update-brand-copy-v3">
+                <strong>wordly</strong>
+                <span>v{SETTINGS_VERSION}</span>
+              </div>
+            </div>
+            {!updateCheckDialog.checking && (
+              <button
+                type="button"
+                className="worldly-update-close-btn"
+                aria-label="Close"
+                onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
+              >
+                <X size={16} strokeWidth={2.2} />
+              </button>
+            )}
+          </header>
           {updateCheckDialog.checking ? (
-            <>
-              <div className="worldly-update-icon">
-                <Download size={24} strokeWidth={2} />
+            <div className="worldly-update-check-body">
+              <div className="worldly-update-status-ring is-checking" aria-hidden="true">
+                <Download size={22} strokeWidth={2.1} />
               </div>
               <h2 id="worldly-update-check-title">Checking for updates</h2>
               <div className="worldly-three-dot-loader" aria-label="Checking">
                 <span /><span /><span />
               </div>
-            </>
+            </div>
+          ) : updateCheckDialog.result?.status === "error" ? (
+            <div className="worldly-update-check-body">
+              <div className="worldly-update-status-ring is-ok" aria-hidden="true">
+                <AlertCircle size={22} strokeWidth={2.3} />
+              </div>
+              <h2 id="worldly-update-check-title">Couldn&apos;t check</h2>
+              <p className="worldly-card-copy" style={{ textAlign: "center", margin: "0 0 6px" }}>{updateCheckDialog.result.reason}</p>
+              <button
+                type="button"
+                className="worldly-update-primary-v3 worldly-update-check-ok"
+                onClick={() => void checkForAppUpdateNow()}
+              >
+                Try again
+              </button>
+            </div>
           ) : (
-            <>
-              <div className="worldly-update-icon is-ok">
-                <Check size={24} strokeWidth={2.5} />
+            <div className="worldly-update-check-body">
+              <div className="worldly-update-status-ring is-ok" aria-hidden="true">
+                <Check size={22} strokeWidth={2.6} />
               </div>
               <h2 id="worldly-update-check-title">No update available</h2>
-              <div className="worldly-update-check-actions">
-                <button
-                  type="button"
-                  className="worldly-update-primary"
-                  onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
-                >
-                  OK
-                </button>
-              </div>
-            </>
+              <button
+                type="button"
+                className="worldly-update-primary-v3 worldly-update-check-ok"
+                onClick={() => setUpdateCheckDialog({ open: false, checking: false, result: null })}
+              >
+                OK
+              </button>
+            </div>
           )}
         </section>
       </div>
@@ -6291,42 +6963,6 @@ function Index() {
             <span>Opposite words</span>
             <input placeholder="Vague, Unclear" maxLength={100} value={customAntonymsDraft} onChange={(e) => setCustomAntonymsDraft(e.target.value)} />
           </label>
-        </div>
-      </div>
-    </SwipeSheet>}
-    {exploreFilterOpen && <SwipeSheet
-      onClose={() => { giveHaptic("light"); setExploreFilterOpen(false); }}
-      labelledBy="worldly-filter-title"
-      sheetClassName="worldly-filter-popup"
-      header={(close) => (
-        <div className="worldly-modal-top">
-          <h2 id="worldly-filter-title" className="worldly-modal-title">Filter words</h2>
-          <button type="button" className="worldly-icon-button" aria-label="Close filter" onClick={close}><X size={18} strokeWidth={2} /></button>
-        </div>
-      )}
-      footer={
-        <div className="worldly-filter-popup-actions">
-          <button type="button" className="worldly-filter-reset" onClick={() => { setExploreDifficulty("All levels"); setExploreCategory(null); setRecentOnly(false); }}>Reset</button>
-          <button type="button" className="worldly-filter-apply" onClick={() => setExploreFilterOpen(false)}>Apply</button>
-        </div>
-      }
-    >
-      <div className="worldly-filter-section">
-        <span className="worldly-kicker">DIFFICULTY</span>
-        <div className="worldly-filter-chip-grid">
-          {["All levels", ...DIFFICULTIES].map((lvl) => (
-            <button type="button" key={lvl} className="worldly-filter-pill" aria-pressed={exploreDifficulty === lvl} onClick={() => setExploreDifficulty(lvl)}>{lvl}</button>
-          ))}
-          <button type="button" className="worldly-filter-pill" aria-pressed={recentOnly} onClick={() => setRecentOnly((v) => !v)}>New today</button>
-        </div>
-      </div>
-      <div className="worldly-filter-section">
-        <span className="worldly-kicker">CATEGORY</span>
-        <div className="worldly-filter-chip-grid worldly-filter-cat-grid">
-          <button type="button" className="worldly-filter-pill" aria-pressed={!exploreCategory} onClick={() => setExploreCategory(null)}>All categories</button>
-          {VOCABULARY_CATEGORIES.map((cat) => (
-            <button type="button" key={cat.name} className="worldly-filter-pill" aria-pressed={exploreCategory === cat.name} onClick={() => setExploreCategory((cur) => cur === cat.name ? null : cat.name)}>{cat.name}</button>
-          ))}
         </div>
       </div>
     </SwipeSheet>}
