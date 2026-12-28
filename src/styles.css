@@ -8162,38 +8162,38 @@ html.dark .worldly-topic-preview-chips span {
    Reel (Bigger Word + 0.5mm Meaning Gap + Dive Deeper Box), & Dive Sheet Polish
    ========================================================================== */
 
-/* 1) Modern Rounded-Square Streak Icon Box (42x42, 14px corners, icon-only) + Always-Animating 3-Layer Flame */
+/* 1) Top-Right Streak Capsule matching 291114.jpg (52x36 full-rounded pill, centered 18px flame) */
 .worldly-home-streak.worldly-home-streak-clean {
-  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 6px);
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 8px);
+  width: 52px;
+  height: 36px;
+  min-width: 52px;
   padding: 0;
   gap: 0;
-  border-radius: 14px;
+  border-radius: 999px;
   border: 1px solid var(--wl-hairline);
   background: var(--card);
   justify-content: center;
   align-items: center;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 65%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 8%), inset 0 1px 0 rgb(255 255 255 / 55%);
 }
 .worldly-home-streak.worldly-home-streak-clean:active {
   transform: translateZ(0) scale(0.93);
 }
 html.dark .worldly-home-streak.worldly-home-streak-clean {
-  background: #1a1a21;
-  border-color: rgb(255 255 255 / 12%);
-  box-shadow: 0 5px 16px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 7%);
+  background: rgb(45 45 50 / 88%);
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 html.dark.oled .worldly-home-streak.worldly-home-streak-clean {
-  background: #111117;
-  border-color: rgb(255 255 255 / 14%);
-  box-shadow: 0 5px 18px rgb(0 0 0 / 54%), inset 0 1px 0 rgb(255 255 255 / 7%);
+  background: rgb(42 42 46 / 90%);
+  border-color: rgb(255 255 255 / 16%);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 8%);
 }
 .worldly-home-streak-flame-wrap {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   display: grid;
   place-items: center;
 }
@@ -8334,11 +8334,67 @@ html.dark.oled .worldly-dive-deeper-btn {
   box-shadow: 0 8px 24px rgb(0 0 0 / 56%), inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 
-/* 3) Dive Deeper Bottom Sheet Polish */
+.worldly-definition-open {
+  position: relative;
+  z-index: 2;
+  padding: 2px 4px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* 3) Reliable Portaled Word Meaning / Dive Deeper Bottom Sheet (Android WebView Fix) */
 .worldly-sheet-backdrop {
-  z-index: 480;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 680;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(8 8 12 / 60%);
+}
+.worldly-bottom-sheet {
+  contain: none;
+  position: relative;
+  z-index: 1;
+  width: min(100%, 540px);
+  height: auto;
+  max-height: 86dvh;
+  min-height: 180px;
+  background: var(--card);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  visibility: visible;
+  opacity: 1;
+}
+.worldly-sheet-scroll {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(86dvh - 88px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+.worldly-sheet-inner {
+  display: block;
+  width: 100%;
+}
+.worldly-sheet-inner > .worldly-tonal-group {
+  margin-bottom: 4px;
 }
 .worldly-dive-sheet .worldly-sheet-scroll {
+  display: block;
+}
+.worldly-dive-sheet .worldly-sheet-inner {
   display: flex;
   flex-direction: column;
   gap: 14px;

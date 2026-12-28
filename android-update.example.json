@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.9",
-  "versionCode": 7002009,
+  "versionName": "7.2.10",
+  "versionCode": 7002010,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.9 is ready.",
+  "releaseNotes": "Version 7.2.10 is ready.",
   "changes": [
-    "Refined top-right streak box into a balanced 42px modern rounded-square icon-only button",
-    "Updated Dive Deeper button into a smooth modern full-rounded capsule shape"
+    "Matched top-right streak capsule box and centered flame size to reference proportions",
+    "Fixed Word Meaning and Dive Deeper bottom sheet opening and scrolling reliably on Android"
   ]
 }

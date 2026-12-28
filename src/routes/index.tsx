@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.9";
+const SETTINGS_VERSION = "7.2.10";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -3926,7 +3926,7 @@ function Index() {
 
   function renderWordRow(word: VocabularyWord, trailing?: React.ReactNode) {
     return <div className="worldly-word-row" key={word.id}>
-      <button className="worldly-word-row-main" onClick={() => showWord(word)} aria-label={`Open ${word.word}`}>
+      <button type="button" className="worldly-word-row-main" onClick={() => showWord(word)} aria-label={`Open ${word.word}`}>
         <span className="worldly-word-row-copy">
           <span className="worldly-word-row-name">{word.word}</span>
           <span className="worldly-word-row-meaning">{getOneLineSimpleMeaning(word)}</span>
@@ -3966,7 +3966,7 @@ function Index() {
         onClick={() => setStreakSheetOpen(true)}
       >
         <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-          <ReelStreakFlameIcon size={22} active={true} />
+          <ReelStreakFlameIcon size={18} active={true} />
         </span>
       </button>
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
@@ -4007,7 +4007,17 @@ function Index() {
                 >
                   <h2 className="worldly-word">{word.word}</h2>
                 </button>
-                <p className="worldly-definition">{word.english}</p>
+                <button
+                  type="button"
+                  className="worldly-definition-open"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    showWord(word);
+                  }}
+                  aria-label={`Read full meaning and examples for ${word.word}`}
+                >
+                  <p className="worldly-definition">{word.english}</p>
+                </button>
               </div>
               <button
                 type="button"
@@ -6212,7 +6222,12 @@ function Index() {
   }
 
   function renderModals() {
-    const usageDetails = modalWord ? getWordUsageDetails(modalWord.id) : null;
+    let usageDetails = null;
+    try {
+      usageDetails = modalWord ? getWordUsageDetails(modalWord.id) : null;
+    } catch {
+      usageDetails = null;
+    }
     const modalMastery = modalWord ? getMasteryLevel(app.recallStats?.[modalWord.id]) : "New";
     if (modalWord) {
       const modalSyns = Array.isArray(modalWord.synonyms) ? modalWord.synonyms : [];

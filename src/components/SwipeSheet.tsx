@@ -24,6 +24,8 @@ export function SwipeSheet({
   const closeTimerRef = useRef<number | null>(null);
   const closingRef = useRef(false);
   const openedAtRef = useRef<number>(Date.now());
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const [closing, setClosing] = useState(false);
 
   const dragStateRef = useRef({
@@ -41,9 +43,9 @@ export function SwipeSheet({
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
-      onClose();
+      onCloseRef.current();
     }, 165);
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     openedAtRef.current = Date.now();
@@ -163,7 +165,7 @@ export function SwipeSheet({
         </div>
         {renderedHeader && <div className="worldly-sheet-pinned-header">{renderedHeader}</div>}
         <div className="worldly-sheet-scroll" ref={bodyRef}>
-          {children}
+          <div className="worldly-sheet-inner">{children}</div>
         </div>
         {renderedFooter && <div className="worldly-sheet-pinned-footer">{renderedFooter}</div>}
       </section>

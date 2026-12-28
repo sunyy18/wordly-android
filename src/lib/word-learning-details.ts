@@ -123,9 +123,12 @@ export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
     };
   }
   if (!entry) return null;
-  const lower = entry.word.toLowerCase();
-  const syn0 = entry.synonyms[0]?.toLowerCase() ?? "clear";
-  const ant0 = entry.antonyms[0]?.toLowerCase() ?? "opposite";
+  const safeSyns = Array.isArray(entry.synonyms) ? entry.synonyms : [];
+  const safeAnts = Array.isArray(entry.antonyms) ? entry.antonyms : [];
+  const lower = (entry.word ?? "").toLowerCase();
+  const syn0 = safeSyns[0]?.toLowerCase() ?? "clear";
+  const ant0 = safeAnts[0]?.toLowerCase() ?? "opposite";
+  const diffLabel = (entry.difficulty ?? "Intermediate").toLowerCase();
   return {
     collocations: [
       `use "${lower}" naturally`,
@@ -133,11 +136,11 @@ export function getWordUsageDetails(wordId: string): WordUsageDetails | null {
       `truly ${lower}`,
     ],
     forms: [
-      `${entry.word} — ${entry.difficulty.toLowerCase()} core word`,
-      `Similar: ${entry.synonyms.slice(0, 2).join(", ") || syn0}`,
+      `${entry.word} — ${diffLabel} core word`,
+      `Similar: ${safeSyns.slice(0, 2).join(", ") || syn0}`,
     ],
     register: REGISTER_BY_CATEGORY[entry.category] ?? "Neutral and useful across everyday and written English.",
     commonMistake: `Keep "${lower}" close to its core sense (${syn0}) and avoid mixing it up with its opposite (${ant0}).`,
-    memoryHook: buildSmartMemoryHook(entry.word, entry.english, entry.synonyms, entry.antonyms),
+    memoryHook: buildSmartMemoryHook(entry.word ?? wordId, entry.english ?? "", safeSyns, safeAnts),
   };
 }
