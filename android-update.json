@@ -1,11 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.10",
-  "versionCode": 7002010,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.10/wordly-release.apk",
-  "releaseNotes": "Version 7.2.10 is ready.",
+  "versionName": "7.2.11",
+  "versionCode": 7002011,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.11/wordly-release.apk",
+  "releaseNotes": "Version 7.2.11 is ready.",
   "changes": [
-    "Match top-right streak capsule to reference",
-    "Fix Word Meaning / Dive Deeper sheet opening"
+    "Larger bold reel word",
+    "Bigger streak/goal pills",
+    "Icon-free Dive Deeper",
+    "Coloured streak icons",
+    "Direct word detail overlay"
   ]
 }
