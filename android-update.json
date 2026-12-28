@@ -1,14 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.16",
-  "versionCode": 7002016,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.16/wordly-release.apk",
-  "releaseNotes": "Version 7.2.16 is ready.",
+  "versionName": "7.2.17",
+  "versionCode": 7002017,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.17/wordly-release.apk",
+  "releaseNotes": "Version 7.2.17 is ready.",
   "changes": [
-    "2+2 relations layout",
-    "Gemini-style edge fades",
-    "Aurora Prism goal celebration",
-    "Build momentum CTA",
-    "Double-tap only save"
+    "Fix top edge fade overlap",
+    "Redesign Daily Goal Complete card to match native matte aesthetic"
   ]
 }
