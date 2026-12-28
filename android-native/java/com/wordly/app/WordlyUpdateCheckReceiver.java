@@ -144,7 +144,7 @@ public class WordlyUpdateCheckReceiver extends BroadcastReceiver {
             conn.setReadTimeout(10_000);
             conn.setUseCaches(false);
             conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", "Wordly-Android-Updater/7.2.8");
+            conn.setRequestProperty("User-Agent", "Wordly-Android-Updater/7.2.9");
             conn.setRequestProperty("Accept", acceptHeader);
             conn.setRequestProperty("Cache-Control", "no-cache");
             int status = conn.getResponseCode();

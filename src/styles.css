@@ -8162,28 +8162,33 @@ html.dark .worldly-topic-preview-chips span {
    Reel (Bigger Word + 0.5mm Meaning Gap + Dive Deeper Box), & Dive Sheet Polish
    ========================================================================== */
 
-/* 1) Rounded-Corner Streak Box (NOT a circle) + Always-Animating 3-Layer Flame */
+/* 1) Modern Rounded-Square Streak Icon Box (42x42, 14px corners, icon-only) + Always-Animating 3-Layer Flame */
 .worldly-home-streak.worldly-home-streak-clean {
-  width: 40px;
-  height: 40px;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 6px);
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
   padding: 0;
   gap: 0;
-  border-radius: 13px;
+  border-radius: 14px;
   border: 1px solid var(--wl-hairline);
   background: var(--card);
   justify-content: center;
   align-items: center;
-  box-shadow: 0 3px 12px rgb(0 0 0 / 6%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 65%);
+}
+.worldly-home-streak.worldly-home-streak-clean:active {
+  transform: translateZ(0) scale(0.93);
 }
 html.dark .worldly-home-streak.worldly-home-streak-clean {
-  background: #17171c;
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 32%);
+  background: #1a1a21;
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 html.dark.oled .worldly-home-streak.worldly-home-streak-clean {
-  background: #111116;
-  border-color: rgb(255 255 255 / 13%);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  background: #111117;
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 54%), inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 .worldly-home-streak-flame-wrap {
   width: 22px;
@@ -8296,13 +8301,13 @@ html.dark.oled .worldly-home-streak.worldly-home-streak-clean {
   position: relative;
   z-index: 3;
   margin-top: 26px;
-  min-height: 48px;
-  padding: 0 22px;
-  border-radius: 16px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
   border: 1px solid var(--wl-hairline);
   background: var(--card);
   color: var(--foreground);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 45%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 6%), inset 0 1px 0 rgb(255 255 255 / 65%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -8319,14 +8324,14 @@ html.dark.oled .worldly-home-streak.worldly-home-streak-clean {
   background: var(--secondary);
 }
 html.dark .worldly-dive-deeper-btn {
-  background: #1b1b20;
+  background: #1c1c23;
   border-color: rgb(255 255 255 / 13%);
-  box-shadow: 0 8px 22px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 html.dark.oled .worldly-dive-deeper-btn {
-  background: #121218;
+  background: #121219;
   border-color: rgb(255 255 255 / 16%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 56%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 56%), inset 0 1px 0 rgb(255 255 255 / 7%);
 }
 
 /* 3) Dive Deeper Bottom Sheet Polish */
