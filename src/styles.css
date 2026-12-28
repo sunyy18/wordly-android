@@ -6024,7 +6024,9 @@ body,
 /* Crisp variable-font rendering without fake synthetic bolding */
 body {
   font-synthesis-weight: none;
-  text-rendering: optimizeSpeed;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-optical-sizing: auto;
 }
 /* ==========================================================================
    25. v7.1.0: INSTANT APP MODE SWITCH, HORIZONTAL APP ICON RAIL,
@@ -11311,4 +11313,424 @@ html:not(.dark) .worldly-btn-border-fx-soft::before {
     rgb(255 255 255 / 14%) 100%
   );
   background-size: 240% 100%;
+}
+
+/* ==========================================================================
+   WORDLY V7.2.19 — Clean "Goal Achieved" Popup Card (Animated Tick + Green
+   Exp Box + White Animated-Flame Streak Number), True Shadow-Like Border
+   Depth (No Double Line Over Border), & Razor-Sharp App-Wide Text Quality
+   ========================================================================== */
+
+/* 1) Clean Native "Goal Achieved" Popup Card (.worldly-goal-v6) */
+.worldly-goal-v6-backdrop {
+  background: rgb(6 6 10 / 66%);
+  animation: wl-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-goal-v6-backdrop.is-closing {
+  animation: wl-fade-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+.worldly-goal-complete-dialog.worldly-goal-v6 {
+  position: relative;
+  overflow: hidden;
+  width: min(calc(100vw - 28px), 376px);
+  padding: 28px 22px 20px;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--wl-hairline);
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 26%),
+    0 2px 10px rgb(0 0 0 / 8%);
+  display: grid;
+  gap: 20px;
+  text-align: center;
+  animation: wl-goal-v6-open 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.dark .worldly-goal-complete-dialog.worldly-goal-v6 {
+  background: #141418;
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow:
+    0 28px 72px rgb(0 0 0 / 68%),
+    0 0 0 1px rgb(255 255 255 / 4%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v6 {
+  background: #0d0d10;
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow:
+    0 28px 76px rgb(0 0 0 / 84%),
+    0 0 0 1px rgb(255 255 255 / 4%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.worldly-goal-complete-dialog.worldly-goal-v6.is-closing {
+  animation: wl-goal-v6-close 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes wl-goal-v6-open {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wl-goal-v6-close {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+}
+
+.worldly-goal-v6-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+}
+html.dark .worldly-goal-v6-close {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-goal-v6-close:active {
+  transform: scale(0.92);
+}
+
+.worldly-goal-v6-hero {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-top: 6px;
+}
+.worldly-goal-v6-tick-box {
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: rgb(34 197 94 / 11%);
+  border: 1px solid rgb(34 197 94 / 24%);
+  color: #16a34a;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 8px 24px rgb(34 197 94 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 22%);
+  animation: wl-goal-tick-box-pop 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+html.dark .worldly-goal-v6-tick-box,
+html.dark.oled .worldly-goal-v6-tick-box {
+  background: rgb(34 197 94 / 12%);
+  border-color: rgb(52 211 153 / 24%);
+  color: #34d399;
+  box-shadow:
+    0 10px 26px rgb(16 185 129 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+@keyframes wl-goal-tick-box-pop {
+  0%   { opacity: 0; transform: scale(0.76); }
+  62%  { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.worldly-goal-tick-svg {
+  display: block;
+}
+.worldly-goal-tick-circle {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: wl-goal-tick-ring-draw 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+.worldly-goal-tick-path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: wl-goal-tick-check-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+@keyframes wl-goal-tick-ring-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes wl-goal-tick-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.worldly-goal-v6-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 760;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+  color: var(--foreground);
+}
+
+/* Two Modern Rounded-Corner Info Boxes: Green XP + White Streak Number w/ Animated Flame */
+.worldly-goal-v6-pills {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+.worldly-goal-v6-pill {
+  min-height: 54px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 5%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  animation: wl-goal-pill-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+html.dark .worldly-goal-v6-pill,
+html.dark.oled .worldly-goal-v6-pill {
+  background: rgb(255 255 255 / 5.5%);
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.worldly-goal-v6-pill.is-xp {
+  flex: 1.55 1 0;
+  background: rgb(34 197 94 / 9%);
+  border-color: rgb(34 197 94 / 22%);
+}
+html.dark .worldly-goal-v6-pill.is-xp,
+html.dark.oled .worldly-goal-v6-pill.is-xp {
+  background: rgb(34 197 94 / 10%);
+  border-color: rgb(52 211 153 / 22%);
+}
+.worldly-goal-v6-pill.is-streak {
+  flex: 1 1 0;
+  animation-delay: 0.22s;
+}
+@keyframes wl-goal-pill-in {
+  0%   { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.worldly-goal-v6-xp-val {
+  font-family: var(--font-display);
+  font-size: clamp(14.5px, 3.9vw, 16.5px);
+  font-weight: 740;
+  letter-spacing: -0.015em;
+  color: #16a34a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html.dark .worldly-goal-v6-xp-val,
+html.dark.oled .worldly-goal-v6-xp-val {
+  color: #34d399;
+}
+
+.worldly-goal-v6-flame {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: grid;
+  place-items: center;
+}
+.worldly-goal-v6-streak-val {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+html.dark .worldly-goal-v6-streak-val,
+html.dark.oled .worldly-goal-v6-streak-val {
+  color: #ffffff;
+}
+
+.worldly-goal-v6-actions {
+  display: grid;
+  gap: 10px;
+}
+.worldly-goal-v6-primary {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 680;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.worldly-goal-v6-secondary {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--secondary);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+html.dark .worldly-goal-v6-secondary,
+html.dark.oled .worldly-goal-v6-secondary {
+  background: rgb(255 255 255 / 6%);
+}
+
+/* 2) TRUE Soft Border-Shadow Depth (REMOVE Extra Line Drawn Over Border!) */
+.worldly-btn-border-fx,
+.worldly-streak-cta.worldly-btn-border-fx {
+  border: 1px solid rgb(17 17 17 / 14%) !important;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 10%),
+    0 10px 24px rgb(0 0 0 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -1px 0 rgb(0 0 0 / 10%) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.16s ease;
+}
+.worldly-btn-border-fx::before,
+.worldly-btn-border-fx-soft::before,
+.worldly-streak-cta.worldly-btn-border-fx::before {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+html.dark .worldly-btn-border-fx,
+html.dark.oled .worldly-btn-border-fx,
+html.dark .worldly-streak-cta.worldly-btn-border-fx,
+html.dark.oled .worldly-streak-cta.worldly-btn-border-fx {
+  border: 1px solid rgb(255 255 255 / 22%) !important;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 6%),
+    0 6px 18px rgb(0 0 0 / 42%),
+    0 12px 28px rgb(0 0 0 / 32%),
+    inset 0 1px 0 rgb(255 255 255 / 45%) !important;
+}
+.worldly-btn-border-fx:active,
+.worldly-streak-cta.worldly-btn-border-fx:active {
+  transform: scale(0.975);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 25%) !important;
+}
+
+.worldly-btn-border-fx-soft {
+  border: 1px solid rgb(17 17 17 / 10%) !important;
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 5%),
+    0 6px 18px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 65%) !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+html.dark .worldly-btn-border-fx-soft,
+html.dark.oled .worldly-btn-border-fx-soft {
+  border: 1px solid rgb(255 255 255 / 12%) !important;
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 32%),
+    0 8px 22px rgb(0 0 0 / 26%),
+    inset 0 1px 0 rgb(255 255 255 / 8%) !important;
+}
+.worldly-btn-border-fx-soft:active {
+  transform: scale(0.975);
+}
+
+/* Match clean subtle border-shadow finishing on Dive Deeper / Basic View button */
+.worldly-dive-deeper-btn,
+.worldly-dive-deeper-btn.is-expanded {
+  border: 1px solid rgb(17 17 17 / 10%);
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 5%),
+    0 8px 20px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 80%);
+}
+html.dark .worldly-dive-deeper-btn,
+html.dark .worldly-dive-deeper-btn.is-expanded,
+html.dark.oled .worldly-dive-deeper-btn,
+html.dark.oled .worldly-dive-deeper-btn.is-expanded {
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow:
+    0 2px 10px rgb(0 0 0 / 34%),
+    0 10px 24px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 9%);
+}
+
+/* 3) Razor-Sharp Text Rendering & Visual Clarity Across the Entire App */
+html,
+body,
+.worldly-app {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-feature-settings: "kern" 1, "liga" 1;
+  font-synthesis-weight: none;
+  font-synthesis-style: none;
+}
+
+/* Crisp vector-sharp main reel word (NO permanent bitmap will-change: transform or blurry scale!) */
+.worldly-minimal-reel-stage .worldly-word {
+  will-change: auto;
+  transform: none !important;
+  font-size: clamp(46px, 12.8vw, 66px);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 64;
+  transition: font-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-minimal-reel-stage.is-expanded .worldly-word {
+  transform: none !important;
+  font-size: clamp(35px, 9.6vw, 48px);
+  font-variation-settings: "opsz" 44;
+}
+
+/* Crisp serif optical sizing on Basic View meaning & expanded card prose */
+.worldly-word-pair .worldly-definition {
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 20;
+  color: color-mix(in oklab, var(--foreground) 90%, var(--muted-foreground));
+}
+html.dark .worldly-word-pair .worldly-definition {
+  color: #ededf3;
+}
+html.dark.oled .worldly-word-pair .worldly-definition {
+  color: #f2f2f7;
+}
+.worldly-reel-expand-english,
+.worldly-reel-expand-example-box .worldly-reel-expand-quote {
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 18;
+}
+
+/* Sharper headings & body text across Explore, Practice, Profile, Settings & Sheets */
+.worldly-page-heading,
+.worldly-modal-title,
+.worldly-wotd-word,
+.worldly-streak-big-num,
+.worldly-goal-v6-title {
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+}
+html.dark .worldly-page-heading,
+html.dark .worldly-wotd-word,
+html.dark .worldly-word-row-name,
+html.dark .worldly-grouped-row-copy strong,
+html.dark .worldly-setting-row-copy strong {
+  color: #f6f6f9;
+}
+html.dark.oled .worldly-page-heading,
+html.dark.oled .worldly-wotd-word,
+html.dark.oled .worldly-word-row-name,
+html.dark.oled .worldly-grouped-row-copy strong,
+html.dark.oled .worldly-setting-row-copy strong {
+  color: #ffffff;
 }
