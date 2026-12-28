@@ -12,7 +12,7 @@ const SIMPLE_OVERRIDES: Record<string, { short: string; clear: string }> = {
   certain: { short: "Completely sure and fixed", clear: "Known for sure without any doubt." },
   action: { short: "Doing something actively", clear: "Taking a step or moving with energy to make something happen." },
   near: { short: "Close by in distance or time", clear: "Only a short distance or short time away." },
-  early: { short: "Near the start or ahead of time", clear: "Happening near the beginning or sooner than expected." },
+  early: { short: "Near the start or early", clear: "Happening near the beginning or sooner than expected." },
   military: { short: "Related to armed forces", clear: "Connected with soldiers, defense, or the armed forces." },
   kind: { short: "Gentle, caring, and helpful", clear: "Showing genuine warmth, patience, and care toward others." },
   considerable: { short: "Noticeably large or big", clear: "Big enough in size or amount to really matter." },
@@ -24,8 +24,8 @@ const SIMPLE_OVERRIDES: Record<string, { short: string; clear: string }> = {
   complete: { short: "Whole and fully finished", clear: "Having every part needed, with nothing left out." },
   direct: { short: "Straight and clear", clear: "Going straight to the point without detours or confusion." },
   popular: { short: "Liked by many people", clear: "Widely enjoyed, trendy, or well known by lots of people." },
-  broken: { short: "Cracked, split, or not working", clear: "Damaged into pieces or no longer working properly." },
-  individual: { short: "For a single person or thing", clear: "Separate and meant for one person rather than a group." },
+  broken: { short: "Cracked or not working", clear: "Damaged into pieces or no longer working properly." },
+  individual: { short: "For one single person", clear: "Separate and meant for one person rather than a group." },
   normal: { short: "Usual, everyday, and typical", clear: "Matching what is ordinary or commonly expected." },
   wide: { short: "Broad from side to side", clear: "Having plenty of space or distance across." },
   beautiful: { short: "Very pleasing to look at", clear: "Attractive in a way that delights your eyes or feelings." },
@@ -40,7 +40,7 @@ const SIMPLE_OVERRIDES: Record<string, { short: string; clear: string }> = {
   warm: { short: "Pleasantly heated and cozy", clear: "Comfortably warm in temperature, or friendly and welcoming." },
   happy: { short: "Feeling joyful and cheerful", clear: "Experiencing genuine pleasure, gladness, or contentment." },
   silent: { short: "Completely quiet with no sound", clear: "Totally still and free from any noise or speech." },
-  foreign: { short: "From another country or unfamiliar", clear: "Coming from outside your own country, or strange and unfamiliar." },
+  foreign: { short: "From another country", clear: "Coming from outside your own country, or strange and unfamiliar." },
   political: { short: "Related to government and laws", clear: "Connected with public affairs, leadership, or governing a country." },
   fresh: { short: "New, clean, or recently made", clear: "Recently made, clean, crisp, or original and different." },
   firm: { short: "Solid, steady, and decisive", clear: "Not easily moved or shaken; steady, strong, and resolute." },
@@ -55,9 +55,9 @@ const SIMPLE_OVERRIDES: Record<string, { short: string; clear: string }> = {
   enormous: { short: "Extremely huge in size or scale", clear: "Far bigger than normal in size, amount, or importance." },
   useful: { short: "Helpful for getting things done", clear: "Practical and able to help achieve a real purpose." },
   commercial: { short: "Related to business or selling", clear: "Connected with buying, selling, trade, or making a profit." },
-  loud: { short: "Making a strong, high-volume sound", clear: "Producing a strong, easily heard sound or bold impression." },
+  loud: { short: "Making a strong loud sound", clear: "Producing a strong, easily heard sound or bold impression." },
   charming: { short: "Delightful, warm, and attractive", clear: "Naturally pleasing, likable, and winning people over easily." },
-  smooth: { short: "Even and flat with no rough spots", clear: "Free of bumps or roughness, or happening effortlessly." },
+  smooth: { short: "Even, flat, with no bumps", clear: "Free of bumps or roughness, or happening effortlessly." },
   advanced: { short: "Far ahead in skill or progress", clear: "At a higher, more developed stage of learning or technology." },
   distant: { short: "Far away in space or time", clear: "Located a long way off, or emotionally reserved." },
   caustic: { short: "Burning or sharply sarcastic", clear: "Able to burn chemically, or sharply biting and sarcastic in speech." },
@@ -65,25 +65,25 @@ const SIMPLE_OVERRIDES: Record<string, { short: string; clear: string }> = {
   ephemeral: { short: "Lasting for a very short time", clear: "Brief and passing quickly, like a sunset or fleeting trend." },
   serendipity: { short: "Finding something good by chance", clear: "Making a happy, lucky discovery when you weren't expecting it." },
   resilient: { short: "Quick to bounce back strongly", clear: "Able to recover fast from setbacks, stress, or hard times." },
-  articulate: { short: "Putting thoughts into clear words", clear: "Speaking or expressing ideas smoothly, clearly, and effectively." },
+  articulate: { short: "Speaking thoughts clearly", clear: "Speaking or expressing ideas smoothly, clearly, and effectively." },
   solitude: { short: "Peaceful alone time by choice", clear: "Calm, restorative time spent alone without feeling lonely." },
   eloquence: { short: "Smooth, moving, graceful speech", clear: "Fluent, persuasive speaking or writing that moves listeners." },
   prudent: { short: "Smart and careful with choices", clear: "Thinking ahead and acting wisely to avoid unnecessary risks." },
   mellifluous: { short: "Sweet, smooth, pleasant to hear", clear: "Flowing like honey—soft, rich, and soothing to listen to." },
-  ubiquitous: { short: "Seeming to be everywhere at once", clear: "Found or noticed everywhere you look in everyday life." },
-  empathy: { short: "Feeling what another person feels", clear: "Understanding and sharing someone else's emotions deeply." },
-  pragmatic: { short: "Focused on what works in real life", clear: "Practical and realistic rather than purely theoretical." },
-  ambivalent: { short: "Having mixed, conflicting feelings", clear: "Pulled in two directions at once, unsure which way to feel." },
+  ubiquitous: { short: "Found everywhere at once", clear: "Found or noticed everywhere you look in everyday life." },
+  empathy: { short: "Sharing another's feelings", clear: "Understanding and sharing someone else's emotions deeply." },
+  pragmatic: { short: "Practical and realistic", clear: "Practical and realistic rather than purely theoretical." },
+  ambivalent: { short: "Having mixed feelings", clear: "Pulled in two directions at once, unsure which way to feel." },
   meticulous: { short: "Very careful with every detail", clear: "Giving thorough, exact attention to even the smallest details." },
   luminous: { short: "Glowing brightly from within", clear: "Radiating soft light, or shining with clarity and brilliance." },
-  sonder: { short: "Realizing everyone has a deep life", clear: "The sudden feeling that every stranger has a life as vivid as yours." },
+  sonder: { short: "Seeing every life is deep", clear: "The sudden feeling that every stranger has a life as vivid as yours." },
   perceptive: { short: "Quick to notice subtle details", clear: "Sharp at observing and understanding things others miss." },
   candid: { short: "Honest, open, and direct", clear: "Speaking truthfully and openly without hiding anything." },
-  wanderlust: { short: "Strong desire to travel and explore", clear: "A deep, restless urge to see new places around the world." },
-  nuance: { short: "A small but meaningful difference", clear: "A subtle shade of meaning, tone, or feeling that matters." },
+  wanderlust: { short: "Strong urge to travel", clear: "A deep, restless urge to see new places around the world." },
+  nuance: { short: "A subtle, key difference", clear: "A subtle shade of meaning, tone, or feeling that matters." },
   tenacious: { short: "Never giving up easily", clear: "Holding firm and staying determined even when things get hard." },
-  idyllic: { short: "Peaceful, charming, almost perfect", clear: "Calm, picturesque, and wonderfully serene like a postcard." },
-  radiant: { short: "Shining brightly with joy or light", clear: "Glowing with warmth, beauty, or unmistakable happiness." },
+  idyllic: { short: "Peaceful and picture-perfect", clear: "Calm, picturesque, and wonderfully serene like a postcard." },
+  radiant: { short: "Glowing with joy or light", clear: "Glowing with warmth, beauty, or unmistakable happiness." },
   placid: { short: "Calm, still, and unbothered", clear: "Peaceful and quiet, like a still lake with no ripples." },
   zealous: { short: "Deeply passionate and energetic", clear: "Filled with strong enthusiasm and devotion for a goal." },
   ghosting: { short: "Suddenly cutting off all contact", clear: "Stopping all replies and disappearing without any explanation." },
@@ -194,7 +194,7 @@ function cleanDictionaryText(raw: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function shortenToOneLine(cleaned: string, maxChars = 44): string {
+function shortenToOneLine(cleaned: string, maxChars = 38): string {
   let text = cleaned.replace(/[.!?\s]+$/, "").trim();
   if (!text) return "";
 
@@ -233,7 +233,7 @@ export function getOneLineSimpleMeaning(word: Pick<VocabularyWord, "id" | "word"
   const override = SIMPLE_OVERRIDES[word.word.trim().toLowerCase()];
   const result = override
     ? override.short
-    : shortenToOneLine(cleanDictionaryText(word.english), 44);
+    : shortenToOneLine(cleanDictionaryText(word.english), 38);
   if (shortCache.size > 3000) shortCache.clear();
   shortCache.set(cacheKey, result || word.english);
   return result || word.english;

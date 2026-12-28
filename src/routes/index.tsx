@@ -95,7 +95,7 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
-import { ExploreColoredIcon, ReelStreakFlameIcon, StreakFreezeBadgeIcon, StreakGoalTargetIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { ExploreColoredIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.13";
+const SETTINGS_VERSION = "7.2.14";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -3726,7 +3726,7 @@ function Index() {
     setStreakSheetOpen(false);
   }
 
-  function closeDialogAnimated(kind: "streak" | "widget" | "levelup" | "milestone-win" | "goal" | "delete", finish: () => void, durationMs = 155) {
+  function closeDialogAnimated(kind: "streak" | "widget" | "levelup" | "milestone-win" | "goal" | "delete", finish: () => void, durationMs = 190) {
     if (dialogCloseTimerRef.current !== null) window.clearTimeout(dialogCloseTimerRef.current);
     setClosingDialog(kind);
     dialogCloseTimerRef.current = window.setTimeout(() => {
@@ -3749,13 +3749,13 @@ function Index() {
       streakHitTimerRef.current = window.setTimeout(() => {
         setStreakBoxHit(false);
         streakHitTimerRef.current = null;
-      }, 420);
-    }, 240);
+      }, 700);
+    }, 480);
     streakFlareTimerRef.current = window.setTimeout(() => {
       setStreakFlareActive(false);
       streakFlareTimerRef.current = null;
-    }, 580);
-    closeDialogAnimated("streak", () => setStreakSheetOpen(false), 300);
+    }, 1050);
+    closeDialogAnimated("streak", () => setStreakSheetOpen(false), 360);
   }
 
   function animateOnboardingTap(_element: HTMLElement) {
@@ -4470,7 +4470,7 @@ function Index() {
           <div className="worldly-streak-week">
             {days.map(({ dayLabel, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
               <span className={`worldly-streak-day-box ${active ? "is-active is-fire-lit" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
-                {active ? <StreakMiniFlameIcon size={20} /> : frozen ? <StreakFreezeBadgeIcon size={20} /> : <span className="worldly-streak-day-empty" />}
+                {active ? <StreakMiniFlameIcon size={20} /> : frozen ? <span className="worldly-streak-emoji-day" aria-hidden="true">❄️</span> : <span className="worldly-streak-day-empty" />}
               </span>
               <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
             </div>)}
@@ -4479,14 +4479,14 @@ function Index() {
 
         <div className="worldly-streak-info-grid">
           <div className="worldly-streak-stat-box worldly-streak-stat-v2">
-            <span className="worldly-streak-stat-icon is-freeze"><StreakFreezeBadgeIcon size={25} /></span>
+            <span className="worldly-streak-stat-icon is-freeze"><span className="worldly-streak-emoji-stat" aria-hidden="true">❄️</span></span>
             <div className="worldly-streak-stat-copy">
               <strong>{freezesLeft} Freeze</strong>
               <small>Auto-protects</small>
             </div>
           </div>
           <div className="worldly-streak-stat-box worldly-streak-stat-v2">
-            <span className="worldly-streak-stat-icon is-goal"><StreakGoalTargetIcon size={25} /></span>
+            <span className="worldly-streak-stat-icon is-goal"><span className="worldly-streak-emoji-stat" aria-hidden="true">🎯</span></span>
             <div className="worldly-streak-stat-copy">
               <strong>{todayGoalCount}/{app.dailyGoal}</strong>
               <small>Today's goal</small>

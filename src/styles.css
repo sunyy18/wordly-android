@@ -9065,3 +9065,291 @@ html.dark .worldly-reel-expand-quote {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   WORDLY V7.2.14 — Strict 1-Line Basic Meaning, Lighter Airy Glass Surfaces,
+   Soft Blurred Streak Box Glow + Medium-Speed Flame Trail, ❄️ & 🎯 Streak Icons,
+   & Buttery-Smooth GPU-Optimized Reel Expand + Popup Card Transitions
+   ========================================================================== */
+
+/* 1) Basic View Meaning: Clean Single Line */
+.worldly-word-pair .worldly-definition {
+  margin: 0;
+  padding-inline: 10px;
+  max-width: min(92vw, 360px);
+  font-size: clamp(14.5px, 3.85vw, 17px);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+/* 2) Lighter, Airier Backgrounds (Less Heavy) on Streak Box, Goal Counter,
+      Dive Deeper / Basic View Pill, and Expanded Content Card */
+.worldly-home-streak.worldly-home-streak-clean,
+.worldly-goal-counter {
+  background: rgb(255 255 255 / 72%);
+  border: 1px solid rgb(17 17 17 / 7%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 4%), inset 0 1px 0 rgb(255 255 255 / 72%);
+}
+html.dark .worldly-home-streak.worldly-home-streak-clean,
+html.dark .worldly-goal-counter {
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html.dark.oled .worldly-home-streak.worldly-home-streak-clean,
+html.dark.oled .worldly-goal-counter {
+  background: rgb(255 255 255 / 7.5%);
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.worldly-dive-deeper-btn,
+.worldly-dive-deeper-btn.is-expanded {
+  background: rgb(255 255 255 / 74%);
+  border: 1px solid rgb(17 17 17 / 7.5%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 4.5%), inset 0 1px 0 rgb(255 255 255 / 76%);
+}
+.worldly-dive-deeper-btn:active {
+  transform: scale(0.96);
+  background: rgb(255 255 255 / 88%);
+}
+html.dark .worldly-dive-deeper-btn,
+html.dark .worldly-dive-deeper-btn.is-expanded {
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html.dark .worldly-dive-deeper-btn:active {
+  background: rgb(255 255 255 / 12%);
+}
+html.dark.oled .worldly-dive-deeper-btn,
+html.dark.oled .worldly-dive-deeper-btn.is-expanded {
+  background: rgb(255 255 255 / 7.5%);
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 5px 16px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+html.dark.oled .worldly-dive-deeper-btn:active {
+  background: rgb(255 255 255 / 12%);
+}
+
+.worldly-reel-expand-card {
+  background: rgb(255 255 255 / 72%);
+  border: 1px solid rgb(17 17 17 / 7%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 4.5%);
+}
+html.dark .worldly-reel-expand-card {
+  background: rgb(255 255 255 / 6.5%);
+  border-color: rgb(255 255 255 / 9%);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 24%);
+}
+html.dark.oled .worldly-reel-expand-card {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 36%);
+}
+.worldly-reel-expand-quote {
+  background: rgb(17 17 17 / 3.5%);
+}
+html.dark .worldly-reel-expand-quote,
+html.dark.oled .worldly-reel-expand-quote {
+  background: rgb(255 255 255 / 4.5%);
+}
+
+/* 3) Soft Blurred Warm Glow at Streak Box (NO Hard Outline) + Medium-Speed Flame Trail */
+.worldly-home-streak.worldly-home-streak-clean {
+  overflow: visible;
+  isolation: isolate;
+}
+.worldly-home-streak.worldly-home-streak-clean::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgb(251 146 60 / 62%) 0%,
+    rgb(250 204 21 / 34%) 42%,
+    rgb(249 115 22 / 0%) 74%
+  );
+  filter: blur(12px);
+  opacity: 0;
+  transform: scale(0.72);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+}
+.worldly-home-streak.worldly-home-streak-clean.is-flare-hit {
+  border-color: inherit !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 10%) !important;
+  animation: wl-streak-box-soft-pulse 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-home-streak.worldly-home-streak-clean.is-flare-hit::after {
+  animation: wl-streak-soft-blur-bloom 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wl-streak-box-soft-pulse {
+  0%   { transform: translateZ(0) scale(1); }
+  36%  { transform: translateZ(0) scale(1.09); }
+  74%  { transform: translateZ(0) scale(0.99); }
+  100% { transform: translateZ(0) scale(1); }
+}
+@keyframes wl-streak-soft-blur-bloom {
+  0%   { opacity: 0; transform: scale(0.68); }
+  34%  { opacity: 0.95; transform: scale(1.22); }
+  70%  { opacity: 0.55; transform: scale(1.32); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
+/* Medium-speed, silky flame particle trail toward top-right streak box */
+.worldly-streak-flare-path-glow {
+  stroke-dasharray: 28 115;
+  stroke-dashoffset: 32;
+  animation: wl-flare-ribbon-shoot 0.74s cubic-bezier(0.25, 0.72, 0.3, 1) both;
+}
+.worldly-streak-flare-path-core {
+  stroke-dasharray: 20 115;
+  stroke-dashoffset: 32;
+  animation: wl-flare-ribbon-shoot 0.7s cubic-bezier(0.25, 0.72, 0.3, 1) both;
+}
+.worldly-flare-comet {
+  animation: wl-flare-comet-fly 0.66s cubic-bezier(0.25, 0.72, 0.3, 1) both;
+}
+.worldly-flare-ember.is-e1 { animation: wl-flare-ember-a 0.64s cubic-bezier(0.25, 0.72, 0.3, 1) 0.04s both; }
+.worldly-flare-ember.is-e2 { animation: wl-flare-ember-b 0.68s cubic-bezier(0.25, 0.72, 0.3, 1) 0.08s both; }
+.worldly-flare-ember.is-e3 { animation: wl-flare-ember-a 0.7s cubic-bezier(0.25, 0.72, 0.3, 1) 0.12s both; }
+.worldly-flare-ember.is-e4 { animation: wl-flare-ember-b 0.72s cubic-bezier(0.25, 0.72, 0.3, 1) 0.16s both; }
+.worldly-flare-ember.is-e5 { animation: wl-flare-ember-a 0.74s cubic-bezier(0.25, 0.72, 0.3, 1) 0.2s both; }
+.worldly-flare-ember.is-e6 { animation: wl-flare-ember-b 0.76s cubic-bezier(0.25, 0.72, 0.3, 1) 0.24s both; }
+
+/* 4) Crisp ❄️ Snowflake & 🎯 Target Emoji Icons Inside Streak Popup Card */
+.worldly-streak-emoji-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+}
+.worldly-streak-emoji-stat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* 5) Ultra-Smooth, GPU-Optimized Reel Expand/Collapse & Popup Open/Close Animations */
+.worldly-feed-slide {
+  transition: none;
+}
+.worldly-word-stage.worldly-minimal-reel-stage {
+  transition: margin-top 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.worldly-minimal-reel-stage .worldly-word-context-line {
+  transition:
+    margin-bottom 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.worldly-minimal-reel-stage .worldly-word {
+  transition: transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+.worldly-basic-meaning-wrap {
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.worldly-reel-expand-wrap {
+  transition:
+    grid-template-rows 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    margin-top 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.worldly-reel-expand-card {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.965);
+  transition:
+    transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition-delay: 0.04s;
+}
+.worldly-dive-deeper-btn {
+  transition:
+    margin-top 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.worldly-dive-arrow {
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Smoother Popup Card Open & Close Curves */
+.worldly-streak-backdrop {
+  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-streak-backdrop.is-closing {
+  animation: wl-streak-backdrop-fade 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+.worldly-streak-card-modern.worldly-streak-v2 {
+  animation: wl-streak-pop-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-streak-card-modern.worldly-streak-v2.is-closing {
+  transform-origin: 86% 10%;
+  animation: wl-streak-fold-to-box 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+@keyframes wl-streak-pop-in {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.91); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wl-streak-fold-to-box {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1, 1); }
+  48%  { opacity: 0.9; transform: translate3d(14%, -16%, 0) scale(0.58, 0.4); }
+  100% { opacity: 0; transform: translate3d(36%, -42%, 0) scale(0.16, 0.12); }
+}
+
+.worldly-picker-card,
+.worldly-widget-welcome-card,
+.worldly-levelup-dialog,
+.worldly-goal-complete-dialog,
+.worldly-account-delete-dialog,
+.worldly-confirm-card {
+  animation: wl-popup-smooth-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+.worldly-picker-card.is-closing,
+.worldly-widget-welcome-card.is-closing,
+.worldly-levelup-dialog.is-closing,
+.worldly-goal-complete-dialog.is-closing,
+.worldly-account-delete-dialog.is-closing,
+.worldly-confirm-card.is-closing {
+  animation: wl-popup-smooth-out 0.19s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes wl-popup-smooth-in {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wl-popup-smooth-out {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95); }
+}
+
+/* Smooth transform-only entrance on Word Detail card (keeps opacity: 1 always visible!) */
+.worldly-word-detail-sheet {
+  animation: wl-detail-slide-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  will-change: transform;
+}
+@keyframes wl-detail-slide-in {
+  0%   { transform: translate3d(0, 16px, 0) scale(0.965); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}

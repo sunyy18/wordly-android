@@ -1,14 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.13",
-  "versionCode": 7002013,
+  "versionName": "7.2.14",
+  "versionCode": 7002014,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.13 is ready.",
+  "releaseNotes": "Version 7.2.14 is ready.",
   "changes": [
-    "Refined top-right streak capsule and daily goal counter proportions",
-    "Added subtle letter spacing on main reel words and upgraded 1-line meaning normalizer",
-    "Added smooth inline Dive Deeper <-> Basic View uplift animation with rotating down/up arrow",
-    "Upgraded Streak popup coloured icons and added fold-up glowing flame flare closing animation",
-    "Optimized startup speed, lazy search indexing, and O(K) word lookups for faster loading"
+    "Locked Basic View meanings to a clean single line with tighter 1-line simplification",
+    "Lightened background surfaces on Dive Deeper, Basic View, top-right Streak box, and Expanded card",
+    "Replaced streak box outline flash with a soft radial blur glow and medium-speed flame trail",
+    "Updated Streak popup card with crisp snowflake and target icons plus smoother reel & popup animations"
   ]
 }
