@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.9",
-  "versionCode": 7002009,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.9/wordly-release.apk",
-  "releaseNotes": "Version 7.2.9 is ready.",
+  "versionName": "7.2.10",
+  "versionCode": 7002010,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.10/wordly-release.apk",
+  "releaseNotes": "Version 7.2.10 is ready.",
   "changes": [
-    "Modern rounded-square streak icon box",
-    "Full-rounded Dive Deeper capsule"
+    "Match top-right streak capsule to reference",
+    "Fix Word Meaning / Dive Deeper sheet opening"
   ]
 }
