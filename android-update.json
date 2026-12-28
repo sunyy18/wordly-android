@@ -1,14 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.15",
-  "versionCode": 7002015,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.15/wordly-release.apk",
-  "releaseNotes": "Version 7.2.15 is ready.",
+  "versionName": "7.2.16",
+  "versionCode": 7002016,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.16/wordly-release.apk",
+  "releaseNotes": "Version 7.2.16 is ready.",
   "changes": [
-    "Brighter basic meaning",
-    "Gemini-grade typography",
-    "Labeled example box",
-    "Modern goal complete card",
-    "Soft-bordered rounded buttons"
+    "2+2 relations layout",
+    "Gemini-style edge fades",
+    "Aurora Prism goal celebration",
+    "Build momentum CTA",
+    "Double-tap only save"
   ]
 }
