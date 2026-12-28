@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.8",
-  "versionCode": 7002008,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.8/wordly-release.apk",
-  "releaseNotes": "Version 7.2.8 is ready.",
+  "versionName": "7.2.9",
+  "versionCode": 7002009,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.9/wordly-release.apk",
+  "releaseNotes": "Version 7.2.9 is ready.",
   "changes": [
-    "Rounded animated streak box",
-    "Minimal Home reel with Dive Deeper",
-    "Modal fix"
+    "Modern rounded-square streak icon box",
+    "Full-rounded Dive Deeper capsule"
   ]
 }
