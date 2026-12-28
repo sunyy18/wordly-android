@@ -479,34 +479,21 @@ export function GoalCompleteMinimalRing({ size = 80 }: { size?: number }) {
     </svg>
   );
 }
-export function GoalAchievedTickIcon({ size = 46 }: { size?: number }) {
+export function GoalAchievedTickIcon({ size = 60 }: { size?: number }) {
   return (
-    <svg className="worldly-goal-tick-svg" width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <svg className="worldly-goal-tick-svg" width={size} height={size} viewBox="0 0 60 60" fill="none" aria-hidden="true">
       <circle
-        cx="24"
-        cy="24"
-        r="20.5"
-        stroke="currentColor"
-        strokeOpacity="0.16"
-        strokeWidth="2.8"
-      />
-      <circle
-        className="worldly-goal-tick-circle"
-        cx="24"
-        cy="24"
-        r="20.5"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeDasharray="130"
-        strokeDashoffset="0"
-        transform="rotate(-90 24 24)"
+        className="worldly-goal-v8-disc"
+        cx="30"
+        cy="30"
+        r="28"
+        fill="currentColor"
       />
       <path
-        className="worldly-goal-tick-path"
-        d="M15 24.6L21.2 30.8L33.6 18"
-        stroke="currentColor"
-        strokeWidth="3.8"
+        className="worldly-goal-v8-check"
+        d="M19.2 30.8L26.5 38L41 22.8"
+        stroke="#FFFFFF"
+        strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.20",
-  "versionCode": 7002020,
+  "versionName": "7.2.21",
+  "versionCode": 7002021,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.20 is ready.",
+  "releaseNotes": "Version 7.2.21 is ready.",
   "changes": [
-    "Elevated the Goal Achieved popup card with a sculpted animated tick medallion and balanced bento stat tiles",
-    "Made the green Exp number and Exp label bold alongside a bold white streak number with animating flame"
+    "Rebuilt the Goal Achieved popup card in a flat, solid matte native style with zero glows or gradients",
+    "Kept the bold green Exp number and Exp text, bold white streak number with animating flame, and solid animated tick disc"
   ]
 }

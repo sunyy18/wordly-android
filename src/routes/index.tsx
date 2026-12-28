@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.20";
+const SETTINGS_VERSION = "7.2.21";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -7209,49 +7209,42 @@ function Index() {
     {globalLoading && <div className="worldly-loading-backdrop" role="status" aria-label="Loading">
       <div className="worldly-three-dot-loader"><span /><span /><span /></div>
     </div>}
-    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop worldly-goal-v7-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); } }}>
-      <section className={`worldly-goal-complete-dialog worldly-goal-v7 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
-        <div className="worldly-goal-v7-ambient" aria-hidden="true" />
+    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop worldly-goal-v8-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 180); } }}>
+      <section className={`worldly-goal-complete-dialog worldly-goal-v8 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
         <button
           type="button"
-          className="worldly-goal-v7-close"
+          className="worldly-goal-v8-close"
           aria-label="Close"
-          onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); }}
+          onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 180); }}
         >
-          <X size={17} strokeWidth={2.1} />
+          <X size={18} strokeWidth={2} />
         </button>
 
-        <div className="worldly-goal-v7-hero">
-          <div className="worldly-goal-v7-medallion" aria-hidden="true">
-            <span className="worldly-goal-v7-ripple" />
-            <span className="worldly-goal-v7-halo" />
-            <GoalAchievedTickIcon size={46} />
+        <div className="worldly-goal-v8-hero">
+          <div className="worldly-goal-v8-tick" aria-hidden="true">
+            <GoalAchievedTickIcon size={58} />
           </div>
-          <h2 id="worldly-goal-complete-title" className="worldly-goal-v7-title">Goal Achieved</h2>
-          <span className="worldly-goal-v7-divider" aria-hidden="true" />
+          <h2 id="worldly-goal-complete-title" className="worldly-goal-v8-title">Goal Achieved</h2>
         </div>
 
-        <div className="worldly-goal-v7-grid">
-          <div className="worldly-goal-v7-tile is-xp" aria-label={`Plus ${todayEarnedXp} Exp earned`}>
-            <div className="worldly-goal-v7-xp-main">
-              <strong className="worldly-goal-v7-xp-num">+{todayEarnedXp}</strong>
-              <strong className="worldly-goal-v7-xp-unit">Exp</strong>
-            </div>
-            <span className="worldly-goal-v7-xp-sub">earned</span>
-          </div>
-
-          <div className="worldly-goal-v7-tile is-streak" aria-label={`${learningStreak} day streak`}>
-            <span className="worldly-goal-v7-flame-stage" aria-hidden="true">
-              <ReelStreakFlameIcon size={30} active={true} />
+        <div className="worldly-goal-v8-stats">
+          <div className="worldly-goal-v8-stat is-xp" aria-label={`Plus ${todayEarnedXp} Exp earned`}>
+            <span className="worldly-goal-v8-xp-text">
+              <strong>+ {todayEarnedXp} Exp</strong> earned
             </span>
-            <strong className="worldly-goal-v7-streak-num">{learningStreak}</strong>
+          </div>
+          <div className="worldly-goal-v8-stat is-streak" aria-label={`${learningStreak} day streak`}>
+            <span className="worldly-goal-v8-flame" aria-hidden="true">
+              <ReelStreakFlameIcon size={22} active={true} />
+            </span>
+            <strong className="worldly-goal-v8-streak-num">{learningStreak}</strong>
           </div>
         </div>
 
-        <div className="worldly-goal-v7-actions">
+        <div className="worldly-goal-v8-actions">
           <button
             type="button"
-            className="worldly-goal-v6-primary worldly-btn-border-fx"
+            className="worldly-goal-v8-primary"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
@@ -7265,7 +7258,7 @@ function Index() {
           </button>
           <button
             type="button"
-            className="worldly-goal-v6-secondary worldly-btn-border-fx-soft"
+            className="worldly-goal-v8-secondary"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
@@ -7277,8 +7270,8 @@ function Index() {
           </button>
           <button
             type="button"
-            className="worldly-goal-complete-dismiss"
-            onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); }}
+            className="worldly-goal-v8-done"
+            onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 180); }}
           >
             Done
           </button>
