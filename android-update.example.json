@@ -1,13 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.14",
-  "versionCode": 7002014,
+  "versionName": "7.2.15",
+  "versionCode": 7002015,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.14 is ready.",
+  "releaseNotes": "Version 7.2.15 is ready.",
   "changes": [
-    "Locked Basic View meanings to a clean single line with tighter 1-line simplification",
-    "Lightened background surfaces on Dive Deeper, Basic View, top-right Streak box, and Expanded card",
-    "Replaced streak box outline flash with a soft radial blur glow and medium-speed flame trail",
-    "Updated Streak popup card with crisp snowflake and target icons plus smoother reel & popup animations"
+    "Made Basic View word meaning slightly larger and brighter directly below the main word",
+    "Standardized comfortable Gemini-like text sizing across the entire app",
+    "Added a clean Example label box inside the Home reel expanded content card",
+    "Redesigned the Daily Goal Complete popup card with a modern celebratory bento layout",
+    "Upgraded button boxes to modern rounded corners with soft border finishing and smoother animations"
   ]
 }

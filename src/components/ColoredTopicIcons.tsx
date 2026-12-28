@@ -309,3 +309,70 @@ export function StreakGoalTargetIcon({ size = 24 }: { size?: number }) {
     </svg>
   );
 }
+export function GoalCompleteTrophyIcon({ size = 56 }: { size?: number }) {
+  return (
+    <svg className="worldly-goal-trophy-svg" width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlGoalCupGold" x1="16" y1="8" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="38%" stopColor="#FACC15" />
+          <stop offset="76%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+        <linearGradient id="wlGoalCupShine" x1="20" y1="10" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="wlGoalBaseGold" x1="20" y1="48" x2="44" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="55%" stopColor="#D97706" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+        <linearGradient id="wlGoalStarMint" x1="26" y1="17" x2="38" y2="31" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#FEF9C3" />
+        </linearGradient>
+      </defs>
+      {/* Left & Right Handles */}
+      <path
+        d="M19 15H13.5C11.2 15 9.5 16.9 9.8 19.2C10.5 25.2 14.2 30.2 19.8 31.8"
+        stroke="url(#wlGoalCupGold)"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M45 15H50.5C52.8 15 54.5 16.9 54.2 19.2C53.5 25.2 49.8 30.2 44.2 31.8"
+        stroke="url(#wlGoalCupGold)"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Stem & Pedestal */}
+      <rect x="28.5" y="38.5" width="7" height="10.5" rx="2.5" fill="url(#wlGoalCupGold)" />
+      <path
+        d="M21 53.5C21 50.5 23.4 48.2 26.4 48.2H37.6C40.6 48.2 43 50.5 43 53.5V54.5C43 55.9 41.9 57 40.5 57H23.5C22.1 57 21 55.9 21 54.5V53.5Z"
+        fill="url(#wlGoalBaseGold)"
+      />
+      <rect x="25" y="51.2" width="14" height="2.4" rx="1.2" fill="#FEF9C3" fillOpacity="0.65" />
+      {/* Main Trophy Cup */}
+      <path
+        d="M18.5 11.5C18.5 10.1 19.6 9 21 9H43C44.4 9 45.5 10.1 45.5 11.5V24.8C45.5 33.4 39.5 40.5 32 40.5C24.5 40.5 18.5 33.4 18.5 24.8V11.5Z"
+        fill="url(#wlGoalCupGold)"
+      />
+      {/* Specular Left Shine */}
+      <path
+        d="M21.2 11.8H29.5V25C29.5 30.8 27.6 35.6 25.2 37.8C22.4 34.8 21.2 30.1 21.2 24.8V11.8Z"
+        fill="url(#wlGoalCupShine)"
+      />
+      {/* Center Victory Star */}
+      <path
+        d="M32 17.2L34.1 21.5L38.8 22.2L35.4 25.5L36.2 30.2L32 28L27.8 30.2L28.6 25.5L25.2 22.2L29.9 21.5L32 17.2Z"
+        fill="url(#wlGoalStarMint)"
+      />
+      {/* Crisp Sparkle Accents */}
+      <path d="M52 8.5L53 11L55.5 12L53 13L52 15.5L51 13L48.5 12L51 11L52 8.5Z" fill="#34D399" />
+      <circle cx="11.5" cy="10.5" r="2" fill="#FDE047" />
+    </svg>
+  );
+}
