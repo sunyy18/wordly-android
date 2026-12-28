@@ -95,7 +95,7 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
-import { ExploreColoredIcon, GoalCompleteTrophyIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { ExploreColoredIcon, GoalCompleteAuroraEmblem, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.15";
+const SETTINGS_VERSION = "7.2.16";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4210,16 +4210,17 @@ function Index() {
     if (target?.closest("button, a, input, select, textarea")) return;
     const now = Date.now();
     const prev = lastSlideTapRef.current;
-    if (prev.wordId === word.id && now - prev.time < 320) {
+    if (prev.wordId === word.id && now - prev.time < 340) {
       lastSlideTapRef.current = { time: 0, wordId: "" };
       const willBeSaved = !app.saved.includes(word.id);
+      giveHaptic(willBeSaved ? "success" : "light");
       toggleSaved(word, false);
       setSaveBurst({ wordId: word.id, saved: willBeSaved, key: now });
       if (saveBurstTimerRef.current !== null) window.clearTimeout(saveBurstTimerRef.current);
       saveBurstTimerRef.current = window.setTimeout(() => {
         setSaveBurst((cur) => (cur?.key === now ? null : cur));
         saveBurstTimerRef.current = null;
-      }, 760);
+      }, 780);
     } else {
       lastSlideTapRef.current = { time: now, wordId: word.id };
     }
@@ -4249,15 +4250,13 @@ function Index() {
       <div className="worldly-home-feed" ref={feedScroll} onScroll={handleFeedScroll} onKeyDown={handleFeedKeyDown} onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd} aria-label="Word discovery feed. Swipe up or down to move between today's words." tabIndex={0}>
         {reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or browse Explore.</p></div></div> : reelWords.map((baseWord, index) => {
           const word = reelEnrichedWords[baseWord.id] ?? baseWord;
-          const isSaved = app.saved.includes(word.id);
-          const isKnownToday = todayKnownIds.has(word.id);
           const showBurst = saveBurst?.wordId === word.id;
           const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
           const isExpanded = expandedReelWordId === word.id;
           const simpleOneLine = getOneLineSimpleMeaning(word);
           const expandedMeaning = getExpandedSimpleMeaning(word);
-          const syns = Array.isArray(word.synonyms) ? word.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 5) : [];
-          const ants = Array.isArray(word.antonyms) ? word.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 5) : [];
+          const syns = Array.isArray(word.synonyms) ? word.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
+          const ants = Array.isArray(word.antonyms) ? word.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
           return <section className={`worldly-feed-slide ${isExpanded ? "is-word-expanded" : ""}`} key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
             {showBurst && saveBurst && (
               <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
@@ -4395,25 +4394,7 @@ function Index() {
                 <ChevronDown size={17} strokeWidth={2.35} className="worldly-dive-arrow" aria-hidden="true" />
               </button>
             </div>
-            <div className={`worldly-home-actions ${isExpanded ? "is-subtle" : ""}`} aria-label="Word actions">
-              <button
-                type="button"
-                className={`worldly-primary-word-action ${isSaved ? "is-active" : ""}`}
-                onPointerDown={() => startSavePress(word)}
-                onPointerUp={endSavePress}
-                onPointerCancel={endSavePress}
-                onPointerLeave={endSavePress}
-                onContextMenu={(event) => { event.preventDefault(); endSavePress(); suppressSaveClick.current = true; setCollectionWordId(word.id); setCollectionName(""); setModal("collection"); }}
-                onClick={() => activateSave(word)}
-                aria-pressed={isSaved}
-                aria-label={isSaved ? `Remove ${word.word} from saved words. Hold to choose a collection.` : `Save ${word.word}. Hold to choose a collection.`}
-              >
-                <BookmarkMarkIcon size={22} filled={isSaved} strokeWidth={1.85} />
-              </button>
-              <button type="button" className={`worldly-learned-action ${isKnownToday ? "is-active" : ""}`} onClick={() => isKnownToday ? unmarkLearned(word) : recordLearned(word)} aria-pressed={isKnownToday} aria-label={isKnownToday ? `Undo today's Known mark for ${word.word}` : `Mark ${word.word} as known today`}>
-                <CheckCheck size={23} strokeWidth={1.9} />
-              </button>
-            </div>
+
           </section>;
         })}
       </div>
@@ -4499,7 +4480,7 @@ function Index() {
           </div>
         </div>
 
-        <button type="button" className="worldly-streak-cta" onClick={closeStreak}>Keep going</button>
+        <button type="button" className="worldly-streak-cta" onClick={closeStreak}>Build momentum</button>
       </section>
     </div> : null;
   }
@@ -7038,7 +7019,8 @@ function Index() {
   </div>;
 
   return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
-    {tab !== "Home" && <div className="worldly-top-status-scrim" aria-hidden="true" />}
+    <div className={`worldly-edge-fade-top ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
+    <div className={`worldly-edge-fade-bottom ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
     <div className="worldly-shell">
       <main
         ref={mainContentRef}
@@ -7219,50 +7201,54 @@ function Index() {
     {globalLoading && <div className="worldly-loading-backdrop" role="status" aria-label="Loading">
       <div className="worldly-three-dot-loader"><span /><span /><span /></div>
     </div>}
-    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); } }}>
-      <section className={`worldly-goal-complete-dialog worldly-goal-v2 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
-        <div className="worldly-goal-v2-glow" aria-hidden="true" />
+    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop worldly-goal-v3-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 220); } }}>
+      <section className={`worldly-goal-complete-dialog worldly-goal-v3 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
+        <div className="worldly-goal-v3-mesh" aria-hidden="true" />
+        <div className="worldly-goal-v3-shimmer-border" aria-hidden="true" />
         <button
           type="button"
           className="worldly-streak-close-btn"
           aria-label="Close goal celebration"
-          onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); }}
+          onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 220); }}
         >
           <X size={18} />
         </button>
 
-        <div className="worldly-goal-v2-hero">
-          <div className="worldly-goal-v2-stage" aria-hidden="true">
-            <span className="worldly-goal-v2-halo" />
-            <GoalCompleteTrophyIcon size={54} />
+        <div className="worldly-goal-v3-hero">
+          <div className="worldly-goal-v3-orbit" aria-hidden="true">
+            <span className="worldly-goal-v3-pulse-ring is-r1" />
+            <span className="worldly-goal-v3-pulse-ring is-r2" />
+            <span className="worldly-goal-v3-orb-glow" />
+            <GoalCompleteAuroraEmblem size={88} />
           </div>
-          <span className="worldly-goal-v2-pill">100% Daily Goal</span>
-          <h2 id="worldly-goal-complete-title">Today's goal complete!</h2>
-          <p className="worldly-goal-v2-sub">You discovered <strong>{todayGoalCount} words</strong> today. Keep your learning streak shining.</p>
+          <span className="worldly-goal-v3-badge">✨ Daily Milestone · 100%</span>
+          <h2 id="worldly-goal-complete-title">
+            Goal <span className="worldly-goal-v3-grad-text">Crushed!</span>
+          </h2>
+          <p className="worldly-goal-v3-sub">
+            You unlocked <strong>{todayGoalCount} new words</strong> today — your vocabulary momentum is soaring.
+          </p>
         </div>
 
-        <div className="worldly-goal-v2-stats">
-          <div className="worldly-goal-v2-stat">
-            <span className="worldly-goal-v2-stat-ico is-target" aria-hidden="true">🎯</span>
-            <div className="worldly-goal-v2-stat-copy">
-              <strong>{todayGoalCount}/{app.dailyGoal}</strong>
-              <small>Words today</small>
-              <span className="worldly-goal-v2-bar" aria-hidden="true"><span style={{ width: "100%" }} /></span>
-            </div>
+        <div className="worldly-goal-v3-metrics">
+          <div className="worldly-goal-v3-metric is-cyan">
+            <strong>{todayGoalCount}/{app.dailyGoal}</strong>
+            <small>Words</small>
           </div>
-          <div className="worldly-goal-v2-stat">
-            <span className="worldly-goal-v2-stat-ico is-flame" aria-hidden="true">🔥</span>
-            <div className="worldly-goal-v2-stat-copy">
-              <strong>{learningStreak} {learningStreak === 1 ? "day" : "days"}</strong>
-              <small>Active streak</small>
-            </div>
+          <div className="worldly-goal-v3-metric is-violet">
+            <strong>+{Math.max(10, todayGoalCount * 10)} XP</strong>
+            <small>Earned</small>
+          </div>
+          <div className="worldly-goal-v3-metric is-coral">
+            <strong>{learningStreak}d</strong>
+            <small>Streak</small>
           </div>
         </div>
 
-        <div className="worldly-goal-v2-actions">
+        <div className="worldly-goal-v3-actions">
           <button
             type="button"
-            className="worldly-goal-complete-primary"
+            className="worldly-goal-v3-primary"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
@@ -7272,11 +7258,11 @@ function Index() {
             }}
           >
             <span>Explore more words</span>
-            <ArrowRight size={17} strokeWidth={2.2} />
+            <ArrowRight size={17} strokeWidth={2.3} />
           </button>
           <button
             type="button"
-            className="worldly-goal-complete-secondary"
+            className="worldly-goal-v3-secondary"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
@@ -7289,7 +7275,7 @@ function Index() {
           <button
             type="button"
             className="worldly-goal-complete-dismiss"
-            onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); }}
+            onClick={() => { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 220); }}
           >
             Maybe later
           </button>

@@ -1,14 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.15",
-  "versionCode": 7002015,
+  "versionName": "7.2.16",
+  "versionCode": 7002016,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.15 is ready.",
+  "releaseNotes": "Version 7.2.16 is ready.",
   "changes": [
-    "Made Basic View word meaning slightly larger and brighter directly below the main word",
-    "Standardized comfortable Gemini-like text sizing across the entire app",
-    "Added a clean Example label box inside the Home reel expanded content card",
-    "Redesigned the Daily Goal Complete popup card with a modern celebratory bento layout",
-    "Upgraded button boxes to modern rounded corners with soft border finishing and smoother animations"
+    "Limited Similar and Opposite words on the expanded Home reel card to 2 each with balanced zero-overlap layout",
+    "Removed Home reel Save and Known side buttons while keeping smooth double-tap to save and remove",
+    "Added Gemini-style top and bottom scroll edge fades placed cleanly behind all floating bars and boxes",
+    "Redesigned Daily Goal Complete popup with vibrant Aurora Prism styling and starburst shockwave celebration",
+    "Updated Streak popup CTA button text to Build momentum"
   ]
 }

@@ -376,3 +376,58 @@ export function GoalCompleteTrophyIcon({ size = 56 }: { size?: number }) {
     </svg>
   );
 }
+export function GoalCompleteAuroraEmblem({ size = 86 }: { size?: number }) {
+  return (
+    <svg className="worldly-goal-aurora-svg" width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlAuroraRing" x1="12" y1="10" x2="84" y2="86" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#22D3EE" />
+          <stop offset="46%" stopColor="#8B5CF6" />
+          <stop offset="82%" stopColor="#EC4899" />
+          <stop offset="100%" stopColor="#F59E0B" />
+        </linearGradient>
+        <linearGradient id="wlAuroraCore" x1="20" y1="18" x2="76" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="52%" stopColor="#7C3AED" />
+          <stop offset="100%" stopColor="#EC4899" />
+        </linearGradient>
+        <linearGradient id="wlAuroraShine" x1="26" y1="22" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.48" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Track ring */}
+      <circle cx="48" cy="48" r="41" stroke="currentColor" strokeOpacity="0.12" strokeWidth="4.5" />
+      {/* Animated 100% Aurora progress stroke */}
+      <circle
+        className="worldly-goal-aurora-ring-fill"
+        cx="48"
+        cy="48"
+        r="41"
+        stroke="url(#wlAuroraRing)"
+        strokeWidth="4.5"
+        strokeLinecap="round"
+        strokeDasharray="258"
+        strokeDashoffset="0"
+        transform="rotate(-90 48 48)"
+      />
+      {/* Central Iridescent Prism Disc */}
+      <circle cx="48" cy="48" r="30.5" fill="url(#wlAuroraCore)" />
+      <path d="M24 38C28 24 44 17 58 20C42 24 30 36 27 52C24 48 22.8 43 24 38Z" fill="url(#wlAuroraShine)" />
+      {/* Bold Luminous Checkmark */}
+      <path
+        className="worldly-goal-aurora-check"
+        d="M35.5 48.8L44 57.2L61.5 39.2"
+        stroke="#FFFFFF"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Floating Prism Sparkles */}
+      <path className="worldly-goal-spark is-p1" d="M81 15L82.8 19.2L87 21L82.8 22.8L81 27L79.2 22.8L75 21L79.2 19.2L81 15Z" fill="#22D3EE" />
+      <path className="worldly-goal-spark is-p2" d="M15 70L16.4 73.2L19.6 74.6L16.4 76L15 79.2L13.6 76L10.4 74.6L13.6 73.2L15 70Z" fill="#F472B6" />
+      <circle className="worldly-goal-spark is-p3" cx="16" cy="21" r="2.8" fill="#FDE047" />
+      <circle className="worldly-goal-spark is-p4" cx="81" cy="75" r="2.4" fill="#34D399" />
+    </svg>
+  );
+}
