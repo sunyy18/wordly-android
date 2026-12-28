@@ -11734,3 +11734,336 @@ html.dark.oled .worldly-grouped-row-copy strong,
 html.dark.oled .worldly-setting-row-copy strong {
   color: #ffffff;
 }
+
+/* ==========================================================================
+   WORDLY V7.2.20 — Elevated, Crafted "Goal Achieved" Popup Card (.worldly-goal-v7)
+   Bold Emerald Exp Number + Bold "Exp" Text & Bold White Streak Number w/ Flame
+   ========================================================================== */
+
+.worldly-goal-v7-backdrop {
+  background: rgb(6 6 10 / 68%);
+  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-goal-v7-backdrop.is-closing {
+  animation: wl-fade-out 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+.worldly-goal-complete-dialog.worldly-goal-v7 {
+  position: relative;
+  overflow: hidden;
+  width: min(calc(100vw - 26px), 386px);
+  padding: 28px 22px 20px;
+  border-radius: 30px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--wl-hairline);
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 28%),
+    0 4px 14px rgb(0 0 0 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 55%);
+  display: grid;
+  gap: 22px;
+  text-align: center;
+  animation: wl-goal-v7-open 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.dark .worldly-goal-complete-dialog.worldly-goal-v7 {
+  background: linear-gradient(180deg, #18181e 0%, #131317 100%);
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow:
+    0 30px 76px rgb(0 0 0 / 70%),
+    0 2px 10px rgb(0 0 0 / 32%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v7 {
+  background: linear-gradient(180deg, #111116 0%, #0b0b0e 100%);
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 86%),
+    0 2px 12px rgb(0 0 0 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+.worldly-goal-complete-dialog.worldly-goal-v7.is-closing {
+  animation: wl-goal-v7-close 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes wl-goal-v7-open {
+  0%   { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.93); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wl-goal-v7-close {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
+}
+
+/* Soft, understated emerald & warm ambient top wash (echoes Streak card craft, never neon) */
+.worldly-goal-v7-ambient {
+  position: absolute;
+  top: -46px;
+  left: -18px;
+  right: -18px;
+  height: 156px;
+  background:
+    radial-gradient(ellipse 64% 76% at 50% 6%, rgb(34 197 94 / 16%) 0%, transparent 72%),
+    radial-gradient(ellipse 46% 60% at 84% 12%, rgb(249 115 22 / 9%) 0%, transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.worldly-goal-v7-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+}
+html.dark .worldly-goal-v7-close,
+html.dark.oled .worldly-goal-v7-close {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-goal-v7-close:active {
+  transform: scale(0.92);
+}
+
+/* Hero Section: Tactile Tick Medallion + "Goal Achieved" */
+.worldly-goal-v7-hero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+.worldly-goal-v7-medallion {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 42%, rgb(34 197 94 / 20%) 0%, rgb(34 197 94 / 7%) 68%, var(--secondary) 100%);
+  border: 1px solid rgb(34 197 94 / 28%);
+  color: #16a34a;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  box-shadow:
+    0 12px 28px rgb(22 163 74 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 38%);
+  animation: wl-goal-v7-medallion-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+html.dark .worldly-goal-v7-medallion,
+html.dark.oled .worldly-goal-v7-medallion {
+  background: radial-gradient(circle at 50% 42%, rgb(52 211 153 / 22%) 0%, rgb(16 185 129 / 8%) 66%, rgb(255 255 255 / 3%) 100%);
+  border-color: rgb(52 211 153 / 28%);
+  color: #34d399;
+  box-shadow:
+    0 14px 32px rgb(16 185 129 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+@keyframes wl-goal-v7-medallion-pop {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.78); }
+  62%  { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.045); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.worldly-goal-v7-halo {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(52 211 153 / 36%) 0%, transparent 74%);
+  filter: blur(10px);
+  z-index: 0;
+  pointer-events: none;
+}
+.worldly-goal-v7-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 28px;
+  border: 1.5px solid rgb(52 211 153 / 52%);
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  animation: wl-goal-v7-ripple-out 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s 1 both;
+}
+@keyframes wl-goal-v7-ripple-out {
+  0%   { opacity: 0.72; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+.worldly-goal-v7-medallion .worldly-goal-tick-svg {
+  position: relative;
+  z-index: 1;
+}
+.worldly-goal-v7-medallion .worldly-goal-tick-circle {
+  stroke-dasharray: 130;
+  stroke-dashoffset: 130;
+  animation: wl-goal-tick-ring-draw 0.54s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+.worldly-goal-v7-medallion .worldly-goal-tick-path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: wl-goal-tick-check-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.worldly-goal-v7-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  color: var(--foreground);
+}
+html.dark .worldly-goal-v7-title,
+html.dark.oled .worldly-goal-v7-title {
+  color: #ffffff;
+}
+.worldly-goal-v7-divider {
+  display: block;
+  width: 36px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgb(52 211 153 / 75%) 50%, transparent 100%);
+  margin-top: -2px;
+}
+
+/* Two Elevated Modern Rounded-Corner Stat Tiles */
+.worldly-goal-v7-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.48fr 1fr;
+  gap: 11px;
+  width: 100%;
+}
+.worldly-goal-v7-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 82px;
+  padding: 14px 14px;
+  border-radius: 22px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 55%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: wl-goal-v7-tile-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+html.dark .worldly-goal-v7-tile,
+html.dark.oled .worldly-goal-v7-tile {
+  background: rgb(255 255 255 / 5%);
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow:
+    0 8px 22px rgb(0 0 0 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+.worldly-goal-v7-tile.is-xp {
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(155deg, rgb(34 197 94 / 12%) 0%, rgb(16 185 129 / 6%) 100%);
+  border-color: rgb(34 197 94 / 24%);
+}
+html.dark .worldly-goal-v7-tile.is-xp,
+html.dark.oled .worldly-goal-v7-tile.is-xp {
+  background: linear-gradient(155deg, rgb(34 197 94 / 14%) 0%, rgb(16 185 129 / 5%) 100%);
+  border-color: rgb(52 211 153 / 24%);
+}
+.worldly-goal-v7-tile.is-streak {
+  flex-direction: row;
+  gap: 10px;
+  background: linear-gradient(155deg, rgb(249 115 22 / 10%) 0%, rgb(255 255 255 / 4%) 100%);
+  border-color: rgb(249 115 22 / 22%);
+  animation-delay: 0.22s;
+}
+html.dark .worldly-goal-v7-tile.is-streak,
+html.dark.oled .worldly-goal-v7-tile.is-streak {
+  background: linear-gradient(155deg, rgb(249 115 22 / 12%) 0%, rgb(255 255 255 / 4%) 100%);
+  border-color: rgb(251 146 60 / 22%);
+}
+@keyframes wl-goal-v7-tile-in {
+  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* BOLD Exp Number + BOLD "Exp" Text in Crisp Green */
+.worldly-goal-v7-xp-main {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.05;
+}
+.worldly-goal-v7-xp-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  color: #15803d;
+  font-variant-numeric: tabular-nums;
+}
+.worldly-goal-v7-xp-unit {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #16a34a;
+}
+.worldly-goal-v7-xp-sub {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.02em;
+  color: rgb(21 128 61 / 82%);
+  line-height: 1.2;
+}
+html.dark .worldly-goal-v7-xp-num,
+html.dark.oled .worldly-goal-v7-xp-num {
+  color: #4ade80;
+}
+html.dark .worldly-goal-v7-xp-unit,
+html.dark.oled .worldly-goal-v7-xp-unit {
+  color: #34d399;
+}
+html.dark .worldly-goal-v7-xp-sub,
+html.dark.oled .worldly-goal-v7-xp-sub {
+  color: rgb(110 231 183 / 82%);
+}
+
+/* Animated Flame + BOLD White Streak Number Only */
+.worldly-goal-v7-flame-stage {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+}
+.worldly-goal-v7-streak-num {
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+html.dark .worldly-goal-v7-streak-num,
+html.dark.oled .worldly-goal-v7-streak-num {
+  color: #ffffff;
+}
+
+.worldly-goal-v7-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+}

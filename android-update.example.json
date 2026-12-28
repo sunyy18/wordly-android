@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.19",
-  "versionCode": 7002019,
+  "versionName": "7.2.20",
+  "versionCode": 7002020,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.19 is ready.",
+  "releaseNotes": "Version 7.2.20 is ready.",
   "changes": [
-    "Redesigned Daily Goal Completed popup into a clean Goal Achieved card with animated tick, green Exp earned box, and animated-flame streak number box",
-    "Replaced double-line button border overlays with true soft shadow-like border depth across action buttons",
-    "Upgraded app-wide text sharpness and clarity with optimizeLegibility, optical sizing, higher dark/OLED contrast, and crisp vector-rendered reel words"
+    "Elevated the Goal Achieved popup card with a sculpted animated tick medallion and balanced bento stat tiles",
+    "Made the green Exp number and Exp label bold alongside a bold white streak number with animating flame"
   ]
 }
