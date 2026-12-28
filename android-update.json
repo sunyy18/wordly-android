@@ -1,11 +1,10 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.20",
-  "versionCode": 7002020,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.20/wordly-release.apk",
-  "releaseNotes": "Version 7.2.20 is ready.",
+  "versionName": "7.2.21",
+  "versionCode": 7002021,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.21/wordly-release.apk",
+  "releaseNotes": "Version 7.2.21 is ready.",
   "changes": [
-    "Elevated Goal Achieved popup card with bold green Exp",
-    "Bold white streak number"
+    "Flat matte native Goal Achieved popup card (no AI glows or gradients)"
   ]
 }
