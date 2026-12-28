@@ -12362,3 +12362,378 @@ html.dark.oled .worldly-goal-v8-done {
 .worldly-goal-v8-done:active {
   opacity: 0.65;
 }
+
+/* ==========================================================================
+   WORDLY V7.2.22 — Matte Editorial Streak Popup Card (.worldly-streak-v3)
+   Bare Animated Flame, Stacked 54px Numeral, Connected 7-Day Track, Hairline
+   Emoji Stat Row (❄️ & 🎯), & Preserved Fold-Up Flame Flare Close Animation
+   ========================================================================== */
+
+.worldly-streak-v3-backdrop {
+  background: rgb(0 0 0 / 56%);
+  animation: wl-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-streak-v3-backdrop.is-closing {
+  animation: wl-streak-backdrop-fade 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  pointer-events: none;
+}
+
+.worldly-streak-card-modern.worldly-streak-v3 {
+  position: relative;
+  overflow: hidden;
+  width: min(calc(100vw - 32px), 372px);
+  padding: 28px 20px 18px;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #141416;
+  border: 1px solid rgb(17 17 20 / 9%);
+  box-shadow: 0 20px 52px rgb(0 0 0 / 16%);
+  display: grid;
+  gap: 20px;
+  text-align: center;
+  transform-origin: 50% 50%;
+  animation: wl-streak-v3-open 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+html.dark .worldly-streak-card-modern.worldly-streak-v3 {
+  background: #151518;
+  color: #f3f1ec;
+  border-color: rgb(255 255 255 / 9%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 58%);
+}
+html.dark.oled .worldly-streak-card-modern.worldly-streak-v3 {
+  background: #0e0e11;
+  color: #f3f1ec;
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 26px 68px rgb(0 0 0 / 78%);
+}
+.worldly-streak-card-modern.worldly-streak-v3.is-closing {
+  transform-origin: 86% 10%;
+  animation: wl-streak-fold-to-box 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+@keyframes wl-streak-v3-open {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.95); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.worldly-streak-v3-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(17 17 20 / 6%);
+  color: #555560;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+html.dark .worldly-streak-v3-close,
+html.dark.oled .worldly-streak-v3-close {
+  background: rgb(255 255 255 / 7%);
+  color: #a1a1aa;
+}
+.worldly-streak-v3-close:active {
+  transform: scale(0.92);
+}
+
+/* Bare Floating Animated Flame + Stacked Giant Numeral */
+.worldly-streak-v3-hero {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.worldly-streak-v3-flame {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+.worldly-streak-v3-flame .worldly-fire-svg {
+  width: 54px;
+  height: 54px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgb(234 88 12 / 22%));
+}
+.worldly-streak-v3-flame.is-burning .worldly-fire-layer-outer {
+  animation: wl-fire-outer 0.56s ease-in-out 5 alternate;
+}
+.worldly-streak-v3-flame.is-burning .worldly-fire-layer-mid {
+  animation: wl-fire-mid 0.44s ease-in-out 6 alternate;
+}
+.worldly-streak-v3-flame.is-burning .worldly-fire-layer-core {
+  animation: wl-fire-core 0.36s ease-in-out 7 alternate;
+}
+.worldly-streak-v3-flame.is-settled .worldly-fire-layer-outer {
+  animation: wl-fire-outer 1.5s ease-in-out infinite alternate;
+}
+.worldly-streak-v3-flame.is-settled .worldly-fire-layer-mid {
+  animation: wl-fire-mid 1.15s ease-in-out infinite alternate;
+}
+.worldly-streak-v3-flame.is-settled .worldly-fire-layer-core {
+  animation: wl-fire-core 0.92s ease-in-out infinite alternate;
+}
+
+.worldly-streak-v3-count {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.worldly-streak-v3-num {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #141416;
+}
+html.dark .worldly-streak-v3-num,
+html.dark.oled .worldly-streak-v3-num {
+  color: #f3f1ec;
+}
+.worldly-streak-v3-unit {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  color: #5a5a66;
+}
+html.dark .worldly-streak-v3-unit,
+html.dark.oled .worldly-streak-v3-unit {
+  color: #a4a4b0;
+}
+.worldly-streak-v3-sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #6b6b76;
+}
+html.dark .worldly-streak-v3-sub,
+html.dark.oled .worldly-streak-v3-sub {
+  color: #8f8f9b;
+}
+
+/* Connected 7-Day Rhythm Strip (No Outer Box, No Nested Squares) */
+.worldly-streak-v3-week-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(17 17 20 / 8%);
+}
+html.dark .worldly-streak-v3-week-section,
+html.dark.oled .worldly-streak-v3-week-section {
+  border-top-color: rgb(255 255 255 / 8%);
+}
+.worldly-streak-v3-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2px;
+  font-size: 13.5px;
+  color: #666672;
+}
+html.dark .worldly-streak-v3-week-head,
+html.dark.oled .worldly-streak-v3-week-head {
+  color: #9a9aa6;
+}
+.worldly-streak-v3-week-head strong {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #141416;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .worldly-streak-v3-week-head strong,
+html.dark.oled .worldly-streak-v3-week-head strong {
+  color: #f3f1ec;
+}
+
+.worldly-streak-v3-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+}
+.worldly-streak-v3-day {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.worldly-streak-v3-node-row {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.worldly-streak-v3-track {
+  position: absolute;
+  top: 50%;
+  height: 2.5px;
+  width: 50%;
+  margin-top: -1.25px;
+  background: rgb(17 17 20 / 8%);
+  z-index: 0;
+}
+html.dark .worldly-streak-v3-track,
+html.dark.oled .worldly-streak-v3-track {
+  background: rgb(255 255 255 / 8%);
+}
+.worldly-streak-v3-track.is-left {
+  left: 0;
+}
+.worldly-streak-v3-track.is-right {
+  right: 0;
+}
+.worldly-streak-v3-track.is-lit {
+  background: #e0652b;
+}
+.worldly-streak-v3-dot {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #f1f1f4;
+  border: 1.5px solid transparent;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+html.dark .worldly-streak-v3-dot {
+  background: #202025;
+}
+html.dark.oled .worldly-streak-v3-dot {
+  background: #18181d;
+}
+.worldly-streak-v3-dot.is-active {
+  background: #e0652b;
+  color: #ffffff;
+}
+.worldly-streak-v3-dot.is-frozen {
+  background: rgb(56 189 248 / 15%);
+  border-color: rgb(56 189 248 / 28%);
+}
+.worldly-streak-v3-dot.is-today:not(.is-active):not(.is-frozen) {
+  border-color: #e0652b;
+}
+.worldly-streak-v3-dot-emoji {
+  font-size: 13.5px;
+  line-height: 1;
+}
+.worldly-streak-v3-day small {
+  font-size: 12px;
+  font-weight: 560;
+  color: #777784;
+  line-height: 1;
+}
+html.dark .worldly-streak-v3-day small,
+html.dark.oled .worldly-streak-v3-day small {
+  color: #888894;
+}
+.worldly-streak-v3-day small.is-today-label {
+  color: #141416;
+  font-weight: 720;
+}
+html.dark .worldly-streak-v3-day small.is-today-label,
+html.dark.oled .worldly-streak-v3-day small.is-today-label {
+  color: #f3f1ec;
+}
+
+/* Flat Hairline 2-Column Stat Footer with ❄️ & 🎯 Emojis (Zero Nested Boxes) */
+.worldly-streak-v3-meta-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 15px;
+  border-top: 1px solid rgb(17 17 20 / 8%);
+}
+html.dark .worldly-streak-v3-meta-row,
+html.dark.oled .worldly-streak-v3-meta-row {
+  border-top-color: rgb(255 255 255 / 8%);
+}
+.worldly-streak-v3-meta-item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding-inline: 8px;
+}
+.worldly-streak-v3-meta-item + .worldly-streak-v3-meta-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 1px;
+  background: rgb(17 17 20 / 8%);
+}
+html.dark .worldly-streak-v3-meta-item + .worldly-streak-v3-meta-item::before,
+html.dark.oled .worldly-streak-v3-meta-item + .worldly-streak-v3-meta-item::before {
+  background: rgb(255 255 255 / 8%);
+}
+.worldly-streak-v3-meta-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.worldly-streak-v3-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+.worldly-streak-v3-meta-val strong {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 760;
+  line-height: 1.15;
+  color: #141416;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .worldly-streak-v3-meta-val strong,
+html.dark.oled .worldly-streak-v3-meta-val strong {
+  color: #f3f1ec;
+}
+.worldly-streak-v3-meta-item small {
+  font-size: 13px;
+  color: #6b6b76;
+  line-height: 1.25;
+}
+html.dark .worldly-streak-v3-meta-item small,
+html.dark.oled .worldly-streak-v3-meta-item small {
+  color: #8f8f9b;
+}
+
+/* Native High-Contrast "Build momentum" CTA Matching Goal Achieved v8 */
+.worldly-streak-v3-cta {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 16px;
+  border: 1px solid rgb(17 17 20 / 12%);
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 680;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+html.dark .worldly-streak-v3-cta,
+html.dark.oled .worldly-streak-v3-cta {
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 34%);
+}
+.worldly-streak-v3-cta:active {
+  transform: scale(0.98);
+  opacity: 0.92;
+}

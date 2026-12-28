@@ -95,7 +95,7 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
-import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.21";
+const SETTINGS_VERSION = "7.2.22";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4413,7 +4413,7 @@ function Index() {
     const activeDates = new Set((app.learningLog ?? []).map((entry) => entry.slice(entry.lastIndexOf("@") + 1)));
     const frozenSet = new Set(app.streakFrozenDates ?? []);
     const freezesLeft = Math.max(0, Math.min(2, Math.trunc(app.streakFreezes ?? 1)));
-    const weekdayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const weekdayLetter = ["S", "M", "T", "W", "T", "F", "S"];
     const days = Array.from({ length: 7 }, (_, index) => {
       const date = new Date();
       date.setHours(0, 0, 0, 0);
@@ -4421,7 +4421,7 @@ function Index() {
       const key = getLocalDateKey(date);
       return {
         date,
-        dayLabel: weekdayShort[date.getDay()] ?? "",
+        dayLabel: weekdayLetter[date.getDay()] ?? "",
         key,
         active: activeDates.has(key),
         frozen: !activeDates.has(key) && frozenSet.has(key),
@@ -4429,66 +4429,74 @@ function Index() {
       };
     });
     const activeWeekCount = days.filter((day) => day.active).length;
-    const goalPct = Math.min(100, Math.round((todayGoalCount / Math.max(1, app.dailyGoal)) * 100));
+    const todayActive = Boolean(days[6]?.active);
+    const subtitleText = learningStreak > 0
+      ? (todayActive ? "Active today — your streak is safe" : "Read 1 word today to keep your streak")
+      : "Read today's words to start your streak";
     const closeStreak = () => { triggerStreakCloseWithFlare(); };
-    return streakSheetOpen ? <div className={`worldly-streak-backdrop ${closingDialog === "streak" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeStreak(); }}>
-      <section className={`worldly-streak-card-modern worldly-streak-v2 ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
-        <div className="worldly-streak-top-glow" aria-hidden="true" />
-        <button type="button" className="worldly-streak-close-btn" aria-label="Close streak details" onClick={closeStreak}><X size={18} /></button>
+    return streakSheetOpen ? <div className={`worldly-streak-backdrop worldly-streak-v3-backdrop ${closingDialog === "streak" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeStreak(); }}>
+      <section className={`worldly-streak-card-modern worldly-streak-v3 ${closingDialog === "streak" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-streak-title">
+        <button type="button" className="worldly-streak-v3-close" aria-label="Close streak details" onClick={closeStreak}><X size={18} strokeWidth={2} /></button>
 
-        <div className="worldly-streak-hero-v2">
-          <div key={streakAnimKey} className={`worldly-streak-fire-stage ${streakFlameBurning ? "is-burning" : "is-settled"}`} aria-hidden="true">
-            <span className="worldly-fire-halo" />
-            <span className="worldly-fire-spark is-s1" />
-            <span className="worldly-fire-spark is-s2" />
-            <span className="worldly-fire-spark is-s3" />
-            <span className="worldly-fire-spark is-s4" />
-            <StreakHeroFlameIcon size={58} />
+        <div className="worldly-streak-v3-hero">
+          <div key={streakAnimKey} className={`worldly-streak-v3-flame ${streakFlameBurning ? "is-burning" : "is-settled"}`} aria-hidden="true">
+            <StreakHeroFlameIcon size={54} />
           </div>
-
-          <div className="worldly-streak-count-block">
-            <div className="worldly-streak-number-row">
-              <strong className="worldly-streak-big-num">{learningStreak}</strong>
-              <span id="worldly-streak-title" className="worldly-streak-unit">{learningStreak === 1 ? "day streak" : "days streak"}</span>
-            </div>
-            <p className="worldly-streak-sub">{learningStreak > 0 ? "Your daily flame is burning strong" : "Open today's words to light your flame"}</p>
+          <div className="worldly-streak-v3-count">
+            <strong className="worldly-streak-v3-num">{learningStreak}</strong>
+            <span id="worldly-streak-title" className="worldly-streak-v3-unit">{learningStreak === 1 ? "day streak" : "days streak"}</span>
           </div>
+          <p className="worldly-streak-v3-sub">{subtitleText}</p>
         </div>
 
-        <div className="worldly-streak-week-box worldly-streak-week-v2">
-          <div className="worldly-streak-week-head">
+        <div className="worldly-streak-v3-week-section">
+          <div className="worldly-streak-v3-week-head">
             <span>Last 7 days</span>
-            <strong>{activeWeekCount}/7 active</strong>
+            <strong>{activeWeekCount} of 7</strong>
           </div>
-          <div className="worldly-streak-week">
-            {days.map(({ dayLabel, key, active, frozen, isToday }) => <div className="worldly-streak-day" key={key}>
-              <span className={`worldly-streak-day-box ${active ? "is-active is-fire-lit" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`} aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}>
-                {active ? <StreakMiniFlameIcon size={20} /> : frozen ? <span className="worldly-streak-emoji-day" aria-hidden="true">❄️</span> : <span className="worldly-streak-day-empty" />}
-              </span>
-              <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
-            </div>)}
+          <div className="worldly-streak-v3-days">
+            {days.map(({ dayLabel, key, active, frozen, isToday }, idxDay) => {
+              const prevDay = idxDay > 0 ? days[idxDay - 1] : null;
+              const nextDay = idxDay < days.length - 1 ? days[idxDay + 1] : null;
+              const linkLeft = Boolean(prevDay && (prevDay.active || prevDay.frozen) && (active || frozen));
+              const linkRight = Boolean(nextDay && (nextDay.active || nextDay.frozen) && (active || frozen));
+              return (
+                <div className="worldly-streak-v3-day" key={key}>
+                  <div className="worldly-streak-v3-node-row">
+                    {idxDay > 0 && <span className={`worldly-streak-v3-track is-left ${linkLeft ? "is-lit" : ""}`} aria-hidden="true" />}
+                    <span
+                      className={`worldly-streak-v3-dot ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`}
+                      aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}
+                    >
+                      {active ? <Check size={14} strokeWidth={2.9} /> : frozen ? <span className="worldly-streak-v3-dot-emoji" aria-hidden="true">❄️</span> : null}
+                    </span>
+                    {idxDay < days.length - 1 && <span className={`worldly-streak-v3-track is-right ${linkRight ? "is-lit" : ""}`} aria-hidden="true" />}
+                  </div>
+                  <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="worldly-streak-info-grid">
-          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
-            <span className="worldly-streak-stat-icon is-freeze"><span className="worldly-streak-emoji-stat" aria-hidden="true">❄️</span></span>
-            <div className="worldly-streak-stat-copy">
+        <div className="worldly-streak-v3-meta-row">
+          <div className="worldly-streak-v3-meta-item">
+            <span className="worldly-streak-v3-meta-val">
+              <span className="worldly-streak-v3-emoji" aria-hidden="true">❄️</span>
               <strong>{freezesLeft} Freeze</strong>
-              <small>Auto-protects</small>
-            </div>
+            </span>
+            <small>Auto-protects</small>
           </div>
-          <div className="worldly-streak-stat-box worldly-streak-stat-v2">
-            <span className="worldly-streak-stat-icon is-goal"><span className="worldly-streak-emoji-stat" aria-hidden="true">🎯</span></span>
-            <div className="worldly-streak-stat-copy">
+          <div className="worldly-streak-v3-meta-item">
+            <span className="worldly-streak-v3-meta-val">
+              <span className="worldly-streak-v3-emoji" aria-hidden="true">🎯</span>
               <strong>{todayGoalCount}/{app.dailyGoal}</strong>
-              <small>Today's goal</small>
-              <span className="worldly-streak-mini-bar" aria-hidden="true"><span style={{ width: `${goalPct}%` }} /></span>
-            </div>
+            </span>
+            <small>Today's goal</small>
           </div>
         </div>
 
-        <button type="button" className="worldly-streak-cta worldly-btn-border-fx" onClick={closeStreak}><span>Build momentum</span></button>
+        <button type="button" className="worldly-streak-v3-cta" onClick={closeStreak}>Build momentum</button>
       </section>
     </div> : null;
   }

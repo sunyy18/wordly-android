@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.21",
-  "versionCode": 7002021,
+  "versionName": "7.2.22",
+  "versionCode": 7002022,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.21 is ready.",
+  "releaseNotes": "Version 7.2.22 is ready.",
   "changes": [
-    "Rebuilt the Goal Achieved popup card in a flat, solid matte native style with zero glows or gradients",
-    "Kept the bold green Exp number and Exp text, bold white streak number with animating flame, and solid animated tick disc"
+    "Redesigned the Streak popup card in a clean Matte Editorial layout with bare animated flame and stacked 54px numeral",
+    "Replaced nested week and stat boxes with a connected 7-day rhythm track and a hairline-divided Freeze (snowflake) & Today goal (target) row",
+    "Preserved the smooth fold-up and glowing flame particle trail closing animation back to the top-right streak box"
   ]
 }
