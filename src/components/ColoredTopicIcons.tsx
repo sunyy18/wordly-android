@@ -431,48 +431,51 @@ export function GoalCompleteAuroraEmblem({ size = 86 }: { size?: number }) {
     </svg>
   );
 }
-export function GoalCompleteMinimalRing({ size = 74 }: { size?: number }) {
+export function GoalCompleteMinimalRing({ size = 80 }: { size?: number }) {
   return (
-    <svg className="worldly-goal-seal-svg" width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
-      {/* Subtle outer precision ring track */}
-      <circle
-        cx="40"
-        cy="40"
-        r="34"
-        stroke="currentColor"
-        strokeOpacity="0.14"
-        strokeWidth="3.2"
-      />
-      {/* Crisp animated 100% completion ring in native foreground/accent tone */}
+    <svg className="worldly-goal-seal-svg" width={size} height={size} viewBox="0 0 88 88" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlGoalGoldRing" x1="12" y1="10" x2="76" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F5E4B7" />
+          <stop offset="48%" stopColor="#D7AA57" />
+          <stop offset="100%" stopColor="#A67A2E" />
+        </linearGradient>
+        <linearGradient id="wlGoalGoldInner" x1="20" y1="18" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F5E4B7" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#D7AA57" stopOpacity="0.06" />
+        </linearGradient>
+      </defs>
+      {/* Subtle outer halo ring */}
+      <circle cx="44" cy="44" r="39" stroke="url(#wlGoalGoldRing)" strokeOpacity="0.22" strokeWidth="1.2" />
+      {/* Precision track */}
+      <circle cx="44" cy="44" r="33.5" stroke="currentColor" strokeOpacity="0.12" strokeWidth="3.2" />
+      {/* Animated 100% warm champagne-gold completion ring */}
       <circle
         className="worldly-goal-seal-ring"
-        cx="40"
-        cy="40"
-        r="34"
-        stroke="currentColor"
-        strokeWidth="3.2"
+        cx="44"
+        cy="44"
+        r="33.5"
+        stroke="url(#wlGoalGoldRing)"
+        strokeWidth="3.4"
         strokeLinecap="round"
-        strokeDasharray="214"
+        strokeDasharray="211"
         strokeDashoffset="0"
-        transform="rotate(-90 40 40)"
+        transform="rotate(-90 44 44)"
       />
-      {/* Quiet matte inner medallion */}
-      <circle
-        cx="40"
-        cy="40"
-        r="24.5"
-        fill="currentColor"
-        fillOpacity="0.075"
-      />
-      {/* Clean hand-drawn checkmark */}
+      {/* Matte warm-tinted inner medallion */}
+      <circle cx="44" cy="44" r="24.5" fill="url(#wlGoalGoldInner)" stroke="url(#wlGoalGoldRing)" strokeOpacity="0.32" strokeWidth="1" />
+      {/* Clean animated checkmark */}
       <path
         className="worldly-goal-seal-check"
-        d="M30.5 40.6L37 47L50.2 33.8"
-        stroke="currentColor"
-        strokeWidth="3.6"
+        d="M34 44.8L41 51.6L55 37.6"
+        stroke="url(#wlGoalGoldRing)"
+        strokeWidth="3.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Two quiet editorial diamond glints */}
+      <path className="worldly-goal-glint is-g1" d="M74 16L75.4 19.2L78.6 20.6L75.4 22L74 25.2L72.6 22L69.4 20.6L72.6 19.2L74 16Z" fill="#E8CA82" />
+      <circle className="worldly-goal-glint is-g2" cx="15" cy="68" r="2" fill="#D7AA57" fillOpacity="0.85" />
     </svg>
   );
 }

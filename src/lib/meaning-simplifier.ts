@@ -194,36 +194,66 @@ function cleanDictionaryText(raw: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function shortenToOneLine(cleaned: string, maxChars = 38): string {
+function shortenToOneLine(cleaned: string, maxChars = 68): string {
   let text = cleaned.replace(/[.!?\s]+$/, "").trim();
   if (!text) return "";
 
   const semiIdx = text.search(/[;:]/);
-  if (semiIdx >= 12) {
+  if (semiIdx >= 14) {
     text = text.slice(0, semiIdx).trim();
   }
   if (text.length <= maxChars) return text;
 
   const clauseBreak = text.search(/,\s|\s(?:as opposed to|which|who|where|when|especially|such as|in order to)\b/i);
-  if (clauseBreak >= 14 && clauseBreak <= maxChars) {
+  if (clauseBreak >= 18 && clauseBreak <= maxChars) {
     return text.slice(0, clauseBreak).replace(/[,;:\s]+$/, "").trim();
   }
 
   const cut = text.slice(0, maxChars - 1);
   const lastSpace = cut.lastIndexOf(" ");
-  const safe = (lastSpace > 14 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, "");
+  let safe = (lastSpace > 18 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, "");
 
-  return safe
-    .replace(/\s+(?:of|to|in|for|or|and|with|by|at|on|a|an|the|that|from|as|into|than)$/i, "")
-    .replace(/\s+(?:of|to|in|for|or|and|with|by|at|on|a|an|the)$/i, "")
-    .trim();
+  // Never end with a dangling connector, preposition, or possessive pronoun
+  const dangling = /\s+(?:of|to|in|for|or|and|with|by|at|on|a|an|the|that|from|as|into|than|your|my|his|her|its|their|our|this|these|those|not|very|more|most|some|any)$/i;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = safe.replace(dangling, "").trim();
+    if (next === safe) break;
+    safe = next;
+  }
+  return safe;
 }
 
 const shortCache = new Map<string, string>();
+const basicCache = new Map<string, string>();
 const clearCache = new Map<string, string>();
 
 /**
- * Returns an ultra-clear, everyday single-line meaning for instant 1-glance understanding.
+ * Returns a complete, crisp meaning for Home reel Basic View:
+ * stays on 1 line when concise and wraps gracefully to 2 lines when longer — NEVER cuts off!
+ */
+export function getBasicViewMeaning(word: Pick<VocabularyWord, "id" | "word" | "english">): string {
+  const cacheKey = `${word.id}:${word.english}`;
+  const cached = basicCache.get(cacheKey);
+  if (cached) return cached;
+
+  const override = SIMPLE_OVERRIDES[word.word.trim().toLowerCase()];
+  let result = override ? override.short : cleanDictionaryText(word.english);
+  if (!override) {
+    // Only split at an explicit semicolon if the first complete thought is already self-contained
+    const semiIdx = result.indexOf(";");
+    if (semiIdx >= 18) {
+      result = result.slice(0, semiIdx).trim();
+    }
+  }
+  result = result.trim();
+  if (result && !/[.!?]$/.test(result)) result += ".";
+  if (basicCache.size > 3000) basicCache.clear();
+  basicCache.set(cacheKey, result || word.english);
+  return result || word.english;
+}
+
+/**
+ * Returns a clean, complete concise meaning for Explore rows & Word of the Day.
  */
 export function getOneLineSimpleMeaning(word: Pick<VocabularyWord, "id" | "word" | "english">): string {
   const cacheKey = `${word.id}:${word.english}`;
@@ -233,7 +263,7 @@ export function getOneLineSimpleMeaning(word: Pick<VocabularyWord, "id" | "word"
   const override = SIMPLE_OVERRIDES[word.word.trim().toLowerCase()];
   const result = override
     ? override.short
-    : shortenToOneLine(cleanDictionaryText(word.english), 38);
+    : shortenToOneLine(cleanDictionaryText(word.english), 68);
   if (shortCache.size > 3000) shortCache.clear();
   shortCache.set(cacheKey, result || word.english);
   return result || word.english;

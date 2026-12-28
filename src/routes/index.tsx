@@ -97,7 +97,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { ExploreColoredIcon, GoalCompleteMinimalRing, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
-import { getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
+import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
 import { SwipeSheet, Modal } from "@/components/SwipeSheet";
 import { OptionPicker } from "@/components/OptionPicker";
@@ -198,7 +198,7 @@ const DEFAULT_STATE: AppState = {
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
 };
-const SETTINGS_VERSION = "7.2.17";
+const SETTINGS_VERSION = "7.2.18";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4235,7 +4235,7 @@ function Index() {
         onClick={() => { giveHaptic("light"); setStreakSheetOpen(true); }}
       >
         <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-          <ReelStreakFlameIcon size={21} active={true} />
+          <ReelStreakFlameIcon size={23} active={true} />
         </span>
       </button>
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
@@ -4253,7 +4253,7 @@ function Index() {
           const showBurst = saveBurst?.wordId === word.id;
           const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
           const isExpanded = expandedReelWordId === word.id;
-          const simpleOneLine = getOneLineSimpleMeaning(word);
+          const basicMeaning = getBasicViewMeaning(word);
           const expandedMeaning = getExpandedSimpleMeaning(word);
           const syns = Array.isArray(word.synonyms) ? word.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
           const ants = Array.isArray(word.antonyms) ? word.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
@@ -4268,7 +4268,7 @@ function Index() {
               <div className="worldly-word-context-line">
                 <span>{contextTag}</span>
               </div>
-              <div className="worldly-word-pair">
+              <div className="worldly-word-pair worldly-editorial-quote-pair">
                 <button
                   type="button"
                   className="worldly-word-open"
@@ -4278,6 +4278,7 @@ function Index() {
                 >
                   <h2 className="worldly-word">{word.word}</h2>
                 </button>
+                <span className={`worldly-reel-editorial-rule ${isExpanded ? "is-compact" : ""}`} aria-hidden="true" />
                 <div className={`worldly-basic-meaning-wrap ${isExpanded ? "is-hidden" : ""}`} aria-hidden={isExpanded}>
                   <div className="worldly-basic-meaning-inner">
                     <button
@@ -4287,7 +4288,7 @@ function Index() {
                       tabIndex={isExpanded ? -1 : 0}
                       aria-label={`Dive deeper into ${word.word}`}
                     >
-                      <p className="worldly-definition">{simpleOneLine}</p>
+                      <p className="worldly-definition">{basicMeaning}</p>
                     </button>
                   </div>
                 </div>
@@ -4480,7 +4481,7 @@ function Index() {
           </div>
         </div>
 
-        <button type="button" className="worldly-streak-cta" onClick={closeStreak}>Build momentum</button>
+        <button type="button" className="worldly-streak-cta worldly-btn-border-fx" onClick={closeStreak}><span>Build momentum</span></button>
       </section>
     </div> : null;
   }
@@ -7201,12 +7202,13 @@ function Index() {
     {globalLoading && <div className="worldly-loading-backdrop" role="status" aria-label="Loading">
       <div className="worldly-three-dot-loader"><span /><span /><span /></div>
     </div>}
-    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop worldly-goal-v4-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); } }}>
-      <section className={`worldly-goal-complete-dialog worldly-goal-v4 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
+    {dailyGoalCompleteOpen && <div className={`worldly-goal-complete-backdrop worldly-goal-v5-backdrop ${closingDialog === "goal" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { giveHaptic("light"); closeDialogAnimated("goal", () => setDailyGoalCompleteOpen(false), 210); } }}>
+      <section className={`worldly-goal-complete-dialog worldly-goal-v5 ${closingDialog === "goal" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-goal-complete-title">
+        <div className="worldly-goal-v5-glow" aria-hidden="true" />
         <div className="worldly-goal-v4-topbar">
-          <span className="worldly-goal-v4-status">
-            <span className="worldly-goal-v4-dot" aria-hidden="true" />
-            <span>Daily goal met</span>
+          <span className="worldly-goal-v5-status">
+            <span className="worldly-goal-v5-dot" aria-hidden="true" />
+            <span>Daily goal complete</span>
           </span>
           <button
             type="button"
@@ -7218,31 +7220,33 @@ function Index() {
           </button>
         </div>
 
-        <div className="worldly-goal-v4-hero">
-          <div className="worldly-goal-v4-seal" aria-hidden="true">
-            <GoalCompleteMinimalRing size={74} />
+        <div className="worldly-goal-v5-hero">
+          <div className="worldly-goal-v5-seal-wrap" aria-hidden="true">
+            <span className="worldly-goal-v5-seal-halo" />
+            <GoalCompleteMinimalRing size={82} />
           </div>
-          <h2 id="worldly-goal-complete-title">Today's goal is complete</h2>
-          <p className="worldly-goal-v4-sub">
-            You finished <strong>{todayGoalCount} {todayGoalCount === 1 ? "word" : "words"}</strong> today.
+          <h2 id="worldly-goal-complete-title">Well done today.</h2>
+          <span className="worldly-goal-v5-rule" aria-hidden="true" />
+          <p className="worldly-goal-v5-sub">
+            You completed all <strong>{todayGoalCount} {todayGoalCount === 1 ? "word" : "words"}</strong> in your daily goal.
           </p>
         </div>
 
-        <div className="worldly-goal-v4-summary">
+        <div className="worldly-goal-v5-summary">
           <div className="worldly-goal-v4-bar-head">
-            <span>Daily progress</span>
-            <strong>{todayGoalCount}/{app.dailyGoal}</strong>
+            <span>Daily target</span>
+            <strong>{todayGoalCount} / {app.dailyGoal}</strong>
           </div>
           <div className="worldly-goal-v4-segments" aria-hidden="true">
             {Array.from({ length: Math.max(5, Math.min(10, app.dailyGoal)) }).map((_, segIdx) => (
               <span
                 key={segIdx}
-                className="worldly-goal-v4-seg"
+                className="worldly-goal-v5-seg"
                 style={{ animationDelay: `${0.08 + segIdx * 0.032}s` }}
               />
             ))}
           </div>
-          <div className="worldly-goal-v4-stats">
+          <div className="worldly-goal-v5-stats">
             <div>
               <strong>{todayGoalCount}</strong>
               <span>Words</span>
@@ -7252,8 +7256,8 @@ function Index() {
               <span>Streak</span>
             </div>
             <div>
-              <strong>100%</strong>
-              <span>Goal</span>
+              <strong>+{Math.max(10, todayGoalCount * 10)}</strong>
+              <span>XP</span>
             </div>
           </div>
         </div>
@@ -7261,7 +7265,7 @@ function Index() {
         <div className="worldly-goal-v4-actions">
           <button
             type="button"
-            className="worldly-goal-v4-primary"
+            className="worldly-goal-v5-primary worldly-btn-border-fx"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
@@ -7275,7 +7279,7 @@ function Index() {
           </button>
           <button
             type="button"
-            className="worldly-goal-v4-secondary"
+            className="worldly-goal-v5-secondary worldly-btn-border-fx-soft"
             onClick={() => {
               giveHaptic("light");
               setDailyGoalCompleteOpen(false);
