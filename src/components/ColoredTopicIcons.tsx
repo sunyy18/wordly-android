@@ -162,3 +162,76 @@ export function ReelStreakFlameIcon({ size = 20, active = true }: { size?: numbe
     </svg>
   );
 }
+export function StreakMiniFlameIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlMiniFireOuter" x1="16" y1="3" x2="16" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="55%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#FFEDD5" />
+        </linearGradient>
+        <linearGradient id="wlMiniFireCore" x1="16" y1="13" x2="16" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#EA580C" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M16.7 3.2C17.6 7.4 21.4 10.2 22.8 14.5C24.1 13.1 25 11.2 25 9.4C27.5 12.3 28.8 16 28 19.9C27.1 24.9 22.5 28.6 16.2 28.6C9.9 28.6 5.2 24.5 5 18.8C4.8 14.5 7.6 11 10.8 8.3C10.5 10.6 11.3 12.7 12.6 13.8C12.3 9.2 14.1 5.6 16.7 3.2Z"
+        fill="url(#wlMiniFireOuter)"
+      />
+      <path
+        d="M16.2 14.2C17.2 16.9 19.8 18.7 20.6 21.6C21.3 24.5 19.4 26.8 16.2 26.8C12.9 26.8 11.1 24.5 11.6 21.5C12.1 18.7 14.2 16.8 16.2 14.2Z"
+        fill="url(#wlMiniFireCore)"
+      />
+    </svg>
+  );
+}
+
+export function StreakFreezeBadgeIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlFreezeShieldGrad" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#7DD3FC" />
+          <stop offset="50%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#0284C7" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M16 3L6.5 6.8V14.7C6.5 21.1 10.5 26.6 16 29C21.5 26.6 25.5 21.1 25.5 14.7V6.8L16 3Z"
+        fill="url(#wlFreezeShieldGrad)"
+      />
+      <path
+        d="M16 9.5V21.5M10.8 12.5L21.2 18.5M21.2 12.5L10.8 18.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      <circle cx="16" cy="15.5" r="2.2" fill="#E0F2FE" />
+    </svg>
+  );
+}
+
+export function StreakGoalTargetIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wlTargetOuter" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FB7185" />
+          <stop offset="100%" stopColor="#E11D48" />
+        </linearGradient>
+        <linearGradient id="wlTargetBull" x1="12" y1="12" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F97316" />
+          <stop offset="100%" stopColor="#DC2626" />
+        </linearGradient>
+      </defs>
+      <circle cx="15" cy="17" r="11.5" fill="url(#wlTargetOuter)" />
+      <circle cx="15" cy="17" r="7.8" fill="#FFFFFF" />
+      <circle cx="15" cy="17" r="4.3" fill="url(#wlTargetBull)" />
+      <path d="M15.6 16.4L25.5 6.5" stroke="#F59E0B" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M23 5.2L26.2 5.8L26.8 9L24 8.4L23 5.2Z" fill="#10B981" />
+      <circle cx="15" cy="17" r="1.4" fill="#FEF08A" />
+    </svg>
+  );
+}

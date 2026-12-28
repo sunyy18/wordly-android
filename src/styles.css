@@ -2614,8 +2614,7 @@ html.dark .worldly-account-danger { color: #d89b93; }
 .worldly-profile-hero-v2,
 .worldly-rhythm-card,
 .worldly-practice-hero,
-.worldly-wotd-editorial,
-.worldly-feed-slide {
+.worldly-wotd-editorial {
   contain: layout paint style;
 }
 .worldly-nav-indicator,
@@ -8440,4 +8439,174 @@ html.dark .worldly-dive-meaning-card {
   .worldly-reel-flame-core {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   WORDLY V7.2.11 — Bigger Bold Reel Word, Larger Streak & Daily Goal Pills,
+   Clean Icon-Free Dive Deeper Pill, Coloured Streak Popup Icons, & Direct
+   Reliable Word Detail Overlay (Bypasses Portal/Sheet Clipping)
+   ========================================================================== */
+
+/* 1) Larger & bolder main word + scaled meaning on Home reel */
+.worldly-word-stage.worldly-minimal-reel-stage {
+  position: relative;
+  z-index: 2;
+}
+.worldly-minimal-reel-stage .worldly-word {
+  margin: 0;
+  font-family: var(--worldly-word-font, 'Newsreader', Georgia, serif);
+  font-size: clamp(54px, 15vw, 76px);
+  font-weight: 760;
+  line-height: 1.06;
+  letter-spacing: -0.036em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.worldly-word-pair .worldly-definition {
+  margin: 0;
+  padding-inline: 12px;
+  max-width: 28ch;
+  font-size: clamp(18.5px, 4.9vw, 21.5px);
+  line-height: 1.44;
+  font-weight: 520;
+  color: var(--muted-foreground);
+}
+.worldly-minimal-reel-stage .worldly-word-open,
+.worldly-definition-open {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 2) Bigger Top-Right Streak Capsule (64x44 + 24px flame) & Matching Daily Goal Pill */
+.worldly-home-streak.worldly-home-streak-clean {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 6px);
+  width: 64px;
+  height: 44px;
+  min-width: 64px;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
+}
+.worldly-home-streak-flame-wrap {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+}
+.worldly-goal-counter {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 6px);
+  left: 16px;
+  height: 44px;
+  min-width: 66px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 700;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.worldly-goal-complete-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+}
+
+/* 3) Clean Icon-Free Dive Deeper Pill — Balanced Size & Instant Tap Response */
+.worldly-dive-deeper-btn {
+  margin-top: 28px;
+  min-height: 48px;
+  min-width: 156px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 680;
+  letter-spacing: -0.012em;
+  gap: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 4) Crisp Coloured Icon Containers Inside Streak Popup Card */
+.worldly-streak-stat-icon.is-freeze,
+.worldly-streak-stat-icon.is-goal {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 13px;
+}
+.worldly-streak-day-box.is-frozen {
+  background: rgb(56 189 248 / 15%);
+  border-color: rgb(56 189 248 / 32%);
+}
+
+/* 5) Direct Fixed Word Meaning / Dive Deeper Overlay (Guaranteed Open on Android WebView) */
+.worldly-word-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 900;
+  padding: max(18px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px));
+  background: rgb(8 8 12 / 64%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  visibility: visible;
+  opacity: 1;
+  animation: wl-fade-in 0.16s ease both;
+}
+.worldly-word-detail-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  max-height: 86dvh;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--wl-elevated-border);
+  box-shadow: 0 20px 56px rgb(0 0 0 / 38%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  visibility: visible;
+  opacity: 1;
+  animation: wl-card-open 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dark .worldly-word-detail-sheet {
+  background: #17171c;
+  border-color: rgb(255 255 255 / 12%);
+}
+html.dark.oled .worldly-word-detail-sheet {
+  background: #0d0d11;
+  border-color: rgb(255 255 255 / 15%);
+}
+.worldly-word-detail-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 14px 20px;
+  border-bottom: 1px solid var(--wl-hairline);
+}
+.worldly-word-detail-header .worldly-modal-title {
+  margin: 0;
+  font-family: var(--worldly-word-font, var(--font-display));
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.worldly-word-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px 20px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
