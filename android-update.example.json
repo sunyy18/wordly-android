@@ -1,13 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.11",
-  "versionCode": 7002011,
+  "versionName": "7.2.13",
+  "versionCode": 7002013,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.11 is ready.",
+  "releaseNotes": "Version 7.2.13 is ready.",
   "changes": [
-    "Made Home reel main word bolder and larger with proportionally scaled meaning text",
-    "Enlarged top-right streak capsule and flame icon alongside matching daily goal pill",
-    "Removed icons from Dive Deeper pill with balanced sizing and added coloured icons in Streak popup",
-    "Fixed Dive Deeper and Word Meaning opening reliably via direct in-app word detail overlay"
+    "Refined top-right streak capsule and daily goal counter proportions",
+    "Added subtle letter spacing on main reel words and upgraded 1-line meaning normalizer",
+    "Added smooth inline Dive Deeper <-> Basic View uplift animation with rotating down/up arrow",
+    "Upgraded Streak popup coloured icons and added fold-up glowing flame flare closing animation",
+    "Optimized startup speed, lazy search indexing, and O(K) word lookups for faster loading"
   ]
 }
