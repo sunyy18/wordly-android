@@ -1,11 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.17",
-  "versionCode": 7002017,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.17/wordly-release.apk",
-  "releaseNotes": "Version 7.2.17 is ready.",
+  "versionName": "7.2.18",
+  "versionCode": 7002018,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.18/wordly-release.apk",
+  "releaseNotes": "Version 7.2.18 is ready.",
   "changes": [
-    "Fix top edge fade overlap",
-    "Redesign Daily Goal Complete card to match native matte aesthetic"
+    "Editorial serif reel design",
+    "Full 1-2 line meanings",
+    "Bottom fade blur",
+    "Bigger pills",
+    "Refined goal card"
   ]
 }
