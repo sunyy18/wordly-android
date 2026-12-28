@@ -1,13 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.13",
-  "versionCode": 7002013,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.13/wordly-release.apk",
-  "releaseNotes": "Version 7.2.13 is ready.",
+  "versionName": "7.2.14",
+  "versionCode": 7002014,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.14/wordly-release.apk",
+  "releaseNotes": "Version 7.2.14 is ready.",
   "changes": [
-    "Inline Dive Deeper uplift animation",
-    "Flame flare streak close",
-    "1-line meaning normalizer",
-    "Startup optimization"
+    "1-line basic meaning",
+    "Lighter airy surfaces",
+    "Soft blur streak glow",
+    "Snowflake/target icons",
+    "Smoother animations"
   ]
 }
