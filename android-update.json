@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.19",
-  "versionCode": 7002019,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.19/wordly-release.apk",
-  "releaseNotes": "Version 7.2.19 is ready.",
+  "versionName": "7.2.20",
+  "versionCode": 7002020,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.20/wordly-release.apk",
+  "releaseNotes": "Version 7.2.20 is ready.",
   "changes": [
-    "Clean Goal Achieved popup",
-    "Shadow-only button border depth",
-    "Sharper app-wide typography"
+    "Elevated Goal Achieved popup card with bold green Exp",
+    "Bold white streak number"
   ]
 }
