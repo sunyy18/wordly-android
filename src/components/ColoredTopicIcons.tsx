@@ -431,3 +431,48 @@ export function GoalCompleteAuroraEmblem({ size = 86 }: { size?: number }) {
     </svg>
   );
 }
+export function GoalCompleteMinimalRing({ size = 74 }: { size?: number }) {
+  return (
+    <svg className="worldly-goal-seal-svg" width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true">
+      {/* Subtle outer precision ring track */}
+      <circle
+        cx="40"
+        cy="40"
+        r="34"
+        stroke="currentColor"
+        strokeOpacity="0.14"
+        strokeWidth="3.2"
+      />
+      {/* Crisp animated 100% completion ring in native foreground/accent tone */}
+      <circle
+        className="worldly-goal-seal-ring"
+        cx="40"
+        cy="40"
+        r="34"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeDasharray="214"
+        strokeDashoffset="0"
+        transform="rotate(-90 40 40)"
+      />
+      {/* Quiet matte inner medallion */}
+      <circle
+        cx="40"
+        cy="40"
+        r="24.5"
+        fill="currentColor"
+        fillOpacity="0.075"
+      />
+      {/* Clean hand-drawn checkmark */}
+      <path
+        className="worldly-goal-seal-check"
+        d="M30.5 40.6L37 47L50.2 33.8"
+        stroke="currentColor"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

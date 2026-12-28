@@ -1,14 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.16",
-  "versionCode": 7002016,
+  "versionName": "7.2.17",
+  "versionCode": 7002017,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.16 is ready.",
+  "releaseNotes": "Version 7.2.17 is ready.",
   "changes": [
-    "Limited Similar and Opposite words on the expanded Home reel card to 2 each with balanced zero-overlap layout",
-    "Removed Home reel Save and Known side buttons while keeping smooth double-tap to save and remove",
-    "Added Gemini-style top and bottom scroll edge fades placed cleanly behind all floating bars and boxes",
-    "Redesigned Daily Goal Complete popup with vibrant Aurora Prism styling and starburst shockwave celebration",
-    "Updated Streak popup CTA button text to Build momentum"
+    "Fixed top edge fade overlapping page headers and dimming top-left goal & top-right streak pills",
+    "Redesigned Daily Goal Complete popup card in Wordly native editorial style with segmented progress & clean ring",
+    "Refined celebration confetti into understated editorial paper-foil tones matching Light, Dark, and OLED themes"
   ]
 }

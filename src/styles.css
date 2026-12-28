@@ -10447,3 +10447,351 @@ html.dark .worldly-goal-v3-secondary {
 .worldly-goal-v3-secondary:active {
   transform: scale(0.97);
 }
+
+/* ==========================================================================
+   WORDLY V7.2.17 — Fix Top Edge Fade Overlap & Stacking Context Trap, Plus
+   Native Editorial Daily Goal Complete Card (Zero AI Neon / Matches App Theme)
+   ========================================================================== */
+
+/* 1) Fix Stacking Context & Exact Top/Bottom Edge Fade Bounds */
+.worldly-shell {
+  position: static;
+  z-index: auto;
+}
+.worldly-edge-fade-top {
+  top: 0;
+  z-index: 65;
+  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 18px);
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    var(--background) 54%,
+    color-mix(in srgb, var(--background) 62%, transparent) 78%,
+    transparent 100%
+  );
+}
+.worldly-edge-fade-top.is-reel {
+  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 16px);
+  background: linear-gradient(
+    to bottom,
+    var(--worldly-reel-bg) 0%,
+    var(--worldly-reel-bg) 52%,
+    color-mix(in srgb, var(--worldly-reel-bg) 56%, transparent) 78%,
+    transparent 100%
+  );
+}
+.worldly-edge-fade-bottom {
+  bottom: 0;
+  z-index: 65;
+  height: calc(76px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  background: linear-gradient(
+    to top,
+    var(--background) 0%,
+    var(--background) 42%,
+    color-mix(in srgb, var(--background) 65%, transparent) 72%,
+    transparent 100%
+  );
+}
+.worldly-edge-fade-bottom.is-reel {
+  height: calc(76px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  background: linear-gradient(
+    to top,
+    var(--worldly-reel-bg) 0%,
+    var(--worldly-reel-bg) 42%,
+    color-mix(in srgb, var(--worldly-reel-bg) 65%, transparent) 72%,
+    transparent 100%
+  );
+}
+
+/* Ensure resting headers on Explore / Practice / Profile start cleanly BELOW the top fade */
+.worldly-main:not(.worldly-main-feed) {
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 24px);
+  padding-bottom: calc(136px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), 12px));
+}
+
+/* Keep top Streak box & Daily Goal pill cleanly ABOVE the top fade on Home */
+.worldly-home-streak.worldly-home-streak-clean,
+.worldly-goal-counter {
+  z-index: 140;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 10px);
+}
+
+/* 2) Native Editorial Minimal Daily Goal Complete Card (.worldly-goal-v4) */
+.worldly-goal-v4-backdrop {
+  background: rgb(8 8 12 / 64%);
+  animation: wl-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.worldly-goal-v4-backdrop.is-closing {
+  animation: wl-fade-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+.worldly-goal-complete-dialog.worldly-goal-v4 {
+  position: relative;
+  overflow: hidden;
+  width: min(calc(100vw - 30px), 376px);
+  padding: 20px 20px 18px;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--wl-hairline);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 26%);
+  display: grid;
+  gap: 18px;
+  text-align: center;
+  animation: wl-goal-v4-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+html.dark .worldly-goal-complete-dialog.worldly-goal-v4 {
+  background: #141417;
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 26px 68px rgb(0 0 0 / 62%), inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v4 {
+  background: #0d0d10;
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: 0 28px 72px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.worldly-goal-complete-dialog.worldly-goal-v4.is-closing {
+  animation: wl-goal-v4-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes wl-goal-v4-in {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes wl-goal-v4-out {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+}
+
+.worldly-goal-v4-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.worldly-goal-v4-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+html.dark .worldly-goal-v4-status {
+  background: rgb(255 255 255 / 5.5%);
+  border-color: rgb(255 255 255 / 9%);
+}
+.worldly-goal-v4-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  flex: 0 0 7px;
+}
+.worldly-goal-v4-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+}
+html.dark .worldly-goal-v4-close {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-goal-v4-close:active {
+  transform: scale(0.92);
+}
+
+.worldly-goal-v4-hero {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding-top: 2px;
+}
+.worldly-goal-v4-seal {
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.worldly-goal-seal-svg {
+  display: block;
+}
+.worldly-goal-seal-ring {
+  stroke-dasharray: 214;
+  stroke-dashoffset: 214;
+  animation: wl-goal-seal-draw 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+@keyframes wl-goal-seal-draw {
+  to { stroke-dashoffset: 0; }
+}
+.worldly-goal-seal-check {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: wl-goal-seal-check-draw 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+@keyframes wl-goal-seal-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+.worldly-goal-v4-hero h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 740;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+.worldly-goal-v4-sub {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.46;
+  color: var(--muted-foreground);
+}
+.worldly-goal-v4-sub strong {
+  color: var(--foreground);
+  font-weight: 660;
+}
+
+/* Recessed Summary Card Matching Profile's Segmented Bar & 3-Column Stats */
+.worldly-goal-v4-summary {
+  padding: 14px 14px 13px;
+  border-radius: 20px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  display: grid;
+  gap: 12px;
+}
+html.dark .worldly-goal-v4-summary {
+  background: rgb(255 255 255 / 4%);
+  border-color: rgb(255 255 255 / 8.5%);
+}
+.worldly-goal-v4-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+.worldly-goal-v4-bar-head strong {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 720;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-goal-v4-segments {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.worldly-goal-v4-seg {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0;
+  transform: scaleX(0.45);
+  animation: wl-goal-seg-fill 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes wl-goal-seg-fill {
+  to { opacity: 1; transform: scaleX(1); }
+}
+.worldly-goal-v4-stats {
+  padding-top: 11px;
+  border-top: 1px solid var(--wl-hairline);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.worldly-goal-v4-stats > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  position: relative;
+}
+.worldly-goal-v4-stats > div + div::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 16%;
+  bottom: 16%;
+  width: 1px;
+  background: var(--wl-hairline);
+}
+.worldly-goal-v4-stats strong {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 740;
+  color: var(--foreground);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.worldly-goal-v4-stats span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+
+.worldly-goal-v4-actions {
+  display: grid;
+  gap: 9px;
+}
+.worldly-goal-v4-primary {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--wl-cta-bg) 82%, rgb(255 255 255 / 18%));
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 680;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 22%);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+.worldly-goal-v4-primary:active {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+.worldly-goal-v4-secondary {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+}
+html.dark .worldly-goal-v4-secondary {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 11%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.worldly-goal-v4-secondary:active {
+  transform: scale(0.97);
+}
