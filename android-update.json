@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.28",
-  "versionCode": 7002028,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.28/wordly-release.apk",
-  "releaseNotes": "Version 7.2.28 is ready.",
+  "versionName": "7.2.29",
+  "versionCode": 7002029,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.29/wordly-release.apk",
+  "releaseNotes": "Version 7.2.29 is ready.",
   "changes": [
-    "Butter-smooth 120fps Home reel Dive Deeper",
-    "Basic View animation + memoized slides"
+    "Fix Explore search close button",
+    "Build 4-block Gen Z Explore hub"
   ]
 }
