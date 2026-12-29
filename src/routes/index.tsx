@@ -95,6 +95,7 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
+import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
 import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
@@ -200,7 +201,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.26";
+const SETTINGS_VERSION = "7.2.27";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -836,7 +837,6 @@ function Index() {
   const notificationScheduleKey = useRef("");
   const dailySourceRequestRef = useRef("");
   const categorySourceRequestRef = useRef("");
-  const saveHoldTimer = useRef<number | null>(null);
   const refreshTimer = useRef<number | null>(null);
   const networkTimer = useRef<number | null>(null);
   const updateWorkerRef = useRef<ServiceWorker | null>(null);
@@ -849,7 +849,6 @@ function Index() {
   const pageTouchStartY = useRef<number | null>(null);
   const pageTouchStartX = useRef<number | null>(null);
   const pageRefreshTimer = useRef<number | null>(null);
-  const suppressSaveClick = useRef(false);
   const speechRecognitionRef = useRef<{ stop: () => void } | null>(null);
   const difficulty = DIFFICULTIES.includes(exploreDifficulty as Difficulty) ? exploreDifficulty as Difficulty : null;
 
@@ -1620,7 +1619,6 @@ function Index() {
   }, [streakSheetOpen, modalWord]);
 
   useEffect(() => () => {
-    if (saveHoldTimer.current !== null) window.clearTimeout(saveHoldTimer.current);
     if (saveBurstTimerRef.current !== null) window.clearTimeout(saveBurstTimerRef.current);
     if (feedScrollRafRef.current !== null) window.cancelAnimationFrame(feedScrollRafRef.current);
     if (dialogCloseTimerRef.current !== null) window.clearTimeout(dialogCloseTimerRef.current);
@@ -3752,57 +3750,33 @@ function Index() {
     }, durationMs);
   }
 
+  const handleStreakFlareArrive = useCallback(() => {
+    if (streakHitTimerRef.current !== null) window.clearTimeout(streakHitTimerRef.current);
+    setStreakBoxHit(true);
+    streakHitTimerRef.current = window.setTimeout(() => {
+      setStreakBoxHit(false);
+      streakHitTimerRef.current = null;
+    }, 520);
+  }, []);
+
+  const handleStreakFlareDone = useCallback(() => {
+    setStreakFlareActive(false);
+  }, []);
+
   function triggerStreakCloseWithFlare() {
     if (closingDialog === "streak") return;
     giveHaptic("light");
     if (streakFlareTimerRef.current !== null) window.clearTimeout(streakFlareTimerRef.current);
     if (streakHitTimerRef.current !== null) window.clearTimeout(streakHitTimerRef.current);
+    setStreakBoxHit(false);
     setStreakFlareKey((k) => k + 1);
     setStreakFlareActive(true);
-    setStreakBoxHit(false);
-    streakHitTimerRef.current = window.setTimeout(() => {
-      setStreakBoxHit(true);
-      streakHitTimerRef.current = window.setTimeout(() => {
-        setStreakBoxHit(false);
-        streakHitTimerRef.current = null;
-      }, 700);
-    }, 480);
-    streakFlareTimerRef.current = window.setTimeout(() => {
-      setStreakFlareActive(false);
-      streakFlareTimerRef.current = null;
-    }, 1050);
-    closeDialogAnimated("streak", () => setStreakSheetOpen(false), 360);
+    closeDialogAnimated("streak", () => setStreakSheetOpen(false), 260);
   }
 
   function animateOnboardingTap(_element: HTMLElement) {
     // Pure tactile haptic only — smooth CSS animations handle press/select transitions cleanly.
     void performHaptic(app.preferences.haptics !== false, "light");
-  }
-
-  function startSavePress(word: VocabularyWord) {
-    if (saveHoldTimer.current !== null) window.clearTimeout(saveHoldTimer.current);
-    suppressSaveClick.current = false;
-    saveHoldTimer.current = window.setTimeout(() => {
-      suppressSaveClick.current = true;
-      setCollectionWordId(word.id);
-      setCollectionName("");
-      setModal("collection");
-    }, 560);
-  }
-
-  function endSavePress() {
-    if (saveHoldTimer.current !== null) {
-      window.clearTimeout(saveHoldTimer.current);
-      saveHoldTimer.current = null;
-    }
-  }
-
-  function activateSave(word: VocabularyWord) {
-    if (suppressSaveClick.current) {
-      suppressSaveClick.current = false;
-      return;
-    }
-    toggleSaved(word);
   }
 
   function showWord(word: VocabularyWord) {
@@ -7055,26 +7029,7 @@ function Index() {
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} currentVersion={SETTINGS_VERSION} appIconSrc={activeAppIconSrc} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
-  const anyModalOverlayOpen = Boolean(
-    (streakSheetOpen && closingDialog !== "streak") ||
-    (dailyGoalCompleteOpen && closingDialog !== "goal") ||
-    (widgetWelcomeOpen && closingDialog !== "widget") ||
-    (levelUpRank && closingDialog !== "levelup") ||
-    (unlockedMilestoneDialog && closingDialog !== "milestone-win") ||
-    (deleteAccountDialogOpen && closingDialog !== "delete") ||
-    modalWord ||
-    modal ||
-    synonymLookup ||
-    milestoneSheet ||
-    practiceSheet ||
-    addWordOpen ||
-    confirmAction ||
-    avatarPickerOpen ||
-    appUpdateAvailable ||
-    updateCheckDialog.open
-  );
-
-  return <div className="worldly-app" style={appStyle} data-overlay-open={anyModalOverlayOpen ? "true" : "false"} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
+  return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
     <div className={`worldly-edge-fade-top ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
     <div className={`worldly-edge-fade-bottom ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
     <div className="worldly-shell">
@@ -7110,41 +7065,11 @@ function Index() {
     {tab !== "Home" && showScrollTop && <button className="worldly-scroll-top" type="button" aria-label="Scroll to top" title="Back to top" onClick={scrollToPageTop}><ArrowUp size={21} strokeWidth={2.1} /></button>}
     {renderStreakSheet()}
     {streakFlareActive && (
-      <div key={`streak-flare-${streakFlareKey}`} className="worldly-streak-flare-layer" aria-hidden="true">
-        <svg className="worldly-streak-flare-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="wlFlareTrailGrad" x1="50" y1="52" x2="90" y2="7" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F97316" stopOpacity="0.1" />
-              <stop offset="45%" stopColor="#FB923C" stopOpacity="0.9" />
-              <stop offset="80%" stopColor="#FDE047" stopOpacity="1" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
-            </linearGradient>
-          </defs>
-          <path
-            className="worldly-streak-flare-path-glow"
-            d="M 50 52 Q 76 34 89 8"
-            fill="none"
-            stroke="url(#wlFlareTrailGrad)"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-          <path
-            className="worldly-streak-flare-path-core"
-            d="M 50 52 Q 76 34 89 8"
-            fill="none"
-            stroke="#FFFBEB"
-            strokeWidth="1.05"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="worldly-flare-comet" />
-        <span className="worldly-flare-ember is-e1" />
-        <span className="worldly-flare-ember is-e2" />
-        <span className="worldly-flare-ember is-e3" />
-        <span className="worldly-flare-ember is-e4" />
-        <span className="worldly-flare-ember is-e5" />
-        <span className="worldly-flare-ember is-e6" />
-      </div>
+      <StreakFlareOverlay
+        flareKey={streakFlareKey}
+        onArrive={handleStreakFlareArrive}
+        onDone={handleStreakFlareDone}
+      />
     )}
     {renderWordDetailDialog()}
     {widgetWelcomeOpen && <div className={`worldly-widget-welcome-backdrop ${closingDialog === "widget" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("widget", () => setWidgetWelcomeOpen(false)); }}>

@@ -1,12 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.26",
-  "versionCode": 7002026,
+  "versionName": "7.2.27",
+  "versionCode": 7002027,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.26 is ready.",
+  "releaseNotes": "Version 7.2.27 is ready.",
   "changes": [
-    "Fixed 3D Flashcards and Topic Swipe Deck card bleed-through by making flip faces opaque with frosted rim finishes and softly blurring the tucked under-card",
-    "Added real depth-of-field background blur and gentle dimming to the underlying page whenever any popup, modal, picker, or bottom sheet opens",
-    "Calibrated frosted glass surface opacity and blur intensity across modals, floating nav bar, search panel, and cards for crisp readability"
+    "Eliminated full-screen blur lag and simultaneous scroll backdrop readbacks for smooth 60/120fps performance across all Android phones",
+    "Rebuilt the Streak close flame particle trail on a lightweight 120fps Canvas targeting the exact top-right streak box coordinates",
+    "Replaced bold touch focus/active borders with soft, instant GPU micro-scale press feedback across all boxes and buttons",
+    "Pruned over 2,300 lines of unused legacy CSS and dead helper code to speed up rendering and app startup"
   ]
 }

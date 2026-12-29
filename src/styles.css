@@ -8965,96 +8965,6 @@ html.dark .worldly-reel-expand-quote {
   100% { opacity: 0; }
 }
 
-/* Glowing Flame Particle Flare Line moving from folded card -> top-right streak capsule */
-.worldly-streak-flare-layer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 985;
-  pointer-events: none;
-  overflow: hidden;
-}
-.worldly-streak-flare-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgb(249 115 22 / 85%));
-}
-.worldly-streak-flare-path-glow,
-.worldly-streak-flare-path-core {
-  stroke-dasharray: 28 110;
-  stroke-dashoffset: 30;
-  opacity: 0;
-  animation: wl-flare-ribbon-shoot 0.44s cubic-bezier(0.22, 0.86, 0.34, 1) both;
-}
-.worldly-streak-flare-path-core {
-  stroke-dasharray: 20 110;
-  animation-duration: 0.42s;
-}
-@keyframes wl-flare-ribbon-shoot {
-  0%   { stroke-dashoffset: 30; opacity: 0; }
-  16%  { opacity: 1; }
-  78%  { opacity: 0.95; }
-  100% { stroke-dashoffset: -74; opacity: 0; }
-}
-.worldly-flare-comet {
-  position: fixed;
-  left: 50%;
-  top: 52%;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  margin-top: -7px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #FFFFFF 0%, #FDE047 45%, #F97316 80%, transparent 100%);
-  box-shadow: 0 0 18px 5px rgb(249 115 22 / 80%), 0 0 8px 2px rgb(254 240 138 / 90%);
-  animation: wl-flare-comet-fly 0.36s cubic-bezier(0.22, 0.85, 0.32, 1) both;
-  will-change: transform, opacity;
-}
-@keyframes wl-flare-comet-fly {
-  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
-  15%  { opacity: 1; transform: translate3d(8vw, -8vh, 0) scale(1.2); }
-  60%  { opacity: 1; transform: translate3d(26vw, -26vh, 0) scale(1.05); }
-  100% { opacity: 0; transform: translate3d(calc(50vw - 44px), calc(-52vh + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 26px), 0) scale(0.35); }
-}
-.worldly-flare-ember {
-  position: fixed;
-  left: 50%;
-  top: 52%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FDE047;
-  box-shadow: 0 0 10px 2px rgb(249 115 22 / 85%);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.worldly-flare-ember.is-e1 { animation: wl-flare-ember-a 0.38s cubic-bezier(0.22, 0.82, 0.32, 1) 0.03s both; }
-.worldly-flare-ember.is-e2 { width: 5px; height: 5px; background: #FB923C; animation: wl-flare-ember-b 0.4s cubic-bezier(0.22, 0.82, 0.32, 1) 0.06s both; }
-.worldly-flare-ember.is-e3 { width: 4.5px; height: 4.5px; background: #FEF08A; animation: wl-flare-ember-a 0.42s cubic-bezier(0.22, 0.82, 0.32, 1) 0.09s both; }
-.worldly-flare-ember.is-e4 { width: 5px; height: 5px; background: #F97316; animation: wl-flare-ember-b 0.44s cubic-bezier(0.22, 0.82, 0.32, 1) 0.12s both; }
-.worldly-flare-ember.is-e5 { width: 4px; height: 4px; background: #FFFFFF; animation: wl-flare-ember-a 0.42s cubic-bezier(0.22, 0.82, 0.32, 1) 0.15s both; }
-.worldly-flare-ember.is-e6 { width: 4px; height: 4px; background: #FACC15; animation: wl-flare-ember-b 0.45s cubic-bezier(0.22, 0.82, 0.32, 1) 0.18s both; }
-
-@keyframes wl-flare-ember-a {
-  0%   { opacity: 0; transform: translate3d(-4px, 4px, 0) scale(0.8); }
-  20%  { opacity: 1; transform: translate3d(10vw, -12vh, 0) scale(1.1); }
-  70%  { opacity: 0.9; transform: translate3d(28vw, -30vh, 0) scale(0.85); }
-  100% { opacity: 0; transform: translate3d(calc(50vw - 44px), calc(-52vh + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 26px), 0) scale(0.2); }
-}
-@keyframes wl-flare-ember-b {
-  0%   { opacity: 0; transform: translate3d(6px, -2px, 0) scale(0.8); }
-  22%  { opacity: 1; transform: translate3d(14vw, -8vh, 0) scale(1.05); }
-  72%  { opacity: 0.85; transform: translate3d(32vw, -24vh, 0) scale(0.8); }
-  100% { opacity: 0; transform: translate3d(calc(50vw - 44px), calc(-52vh + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 26px) + 26px), 0) scale(0.2); }
-}
-
 /* 6) Faster, Snappier Switching & Reduced-Motion Respect */
 .worldly-section {
   animation: wl-page-glide 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -9161,71 +9071,6 @@ html.dark .worldly-reel-expand-quote,
 html.dark.oled .worldly-reel-expand-quote {
   background: rgb(255 255 255 / 4.5%);
 }
-
-/* 3) Soft Blurred Warm Glow at Streak Box (NO Hard Outline) + Medium-Speed Flame Trail */
-.worldly-home-streak.worldly-home-streak-clean {
-  overflow: visible;
-  isolation: isolate;
-}
-.worldly-home-streak.worldly-home-streak-clean::after {
-  content: "";
-  position: absolute;
-  inset: -14px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    rgb(251 146 60 / 62%) 0%,
-    rgb(250 204 21 / 34%) 42%,
-    rgb(249 115 22 / 0%) 74%
-  );
-  filter: blur(12px);
-  opacity: 0;
-  transform: scale(0.72);
-  pointer-events: none;
-  z-index: -1;
-  will-change: transform, opacity;
-}
-.worldly-home-streak.worldly-home-streak-clean.is-flare-hit {
-  border-color: inherit !important;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 10%) !important;
-  animation: wl-streak-box-soft-pulse 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.worldly-home-streak.worldly-home-streak-clean.is-flare-hit::after {
-  animation: wl-streak-soft-blur-bloom 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes wl-streak-box-soft-pulse {
-  0%   { transform: translateZ(0) scale(1); }
-  36%  { transform: translateZ(0) scale(1.09); }
-  74%  { transform: translateZ(0) scale(0.99); }
-  100% { transform: translateZ(0) scale(1); }
-}
-@keyframes wl-streak-soft-blur-bloom {
-  0%   { opacity: 0; transform: scale(0.68); }
-  34%  { opacity: 0.95; transform: scale(1.22); }
-  70%  { opacity: 0.55; transform: scale(1.32); }
-  100% { opacity: 0; transform: scale(1.42); }
-}
-
-/* Medium-speed, silky flame particle trail toward top-right streak box */
-.worldly-streak-flare-path-glow {
-  stroke-dasharray: 28 115;
-  stroke-dashoffset: 32;
-  animation: wl-flare-ribbon-shoot 0.74s cubic-bezier(0.25, 0.72, 0.3, 1) both;
-}
-.worldly-streak-flare-path-core {
-  stroke-dasharray: 20 115;
-  stroke-dashoffset: 32;
-  animation: wl-flare-ribbon-shoot 0.7s cubic-bezier(0.25, 0.72, 0.3, 1) both;
-}
-.worldly-flare-comet {
-  animation: wl-flare-comet-fly 0.66s cubic-bezier(0.25, 0.72, 0.3, 1) both;
-}
-.worldly-flare-ember.is-e1 { animation: wl-flare-ember-a 0.64s cubic-bezier(0.25, 0.72, 0.3, 1) 0.04s both; }
-.worldly-flare-ember.is-e2 { animation: wl-flare-ember-b 0.68s cubic-bezier(0.25, 0.72, 0.3, 1) 0.08s both; }
-.worldly-flare-ember.is-e3 { animation: wl-flare-ember-a 0.7s cubic-bezier(0.25, 0.72, 0.3, 1) 0.12s both; }
-.worldly-flare-ember.is-e4 { animation: wl-flare-ember-b 0.72s cubic-bezier(0.25, 0.72, 0.3, 1) 0.16s both; }
-.worldly-flare-ember.is-e5 { animation: wl-flare-ember-a 0.74s cubic-bezier(0.25, 0.72, 0.3, 1) 0.2s both; }
-.worldly-flare-ember.is-e6 { animation: wl-flare-ember-b 0.76s cubic-bezier(0.25, 0.72, 0.3, 1) 0.24s both; }
 
 /* 4) Crisp ❄️ Snowflake & 🎯 Target Emoji Icons Inside Streak Popup Card */
 .worldly-streak-emoji-day {
@@ -9557,229 +9402,6 @@ html.dark.oled .worldly-reel-expand-example-box {
   color: var(--foreground);
 }
 
-/* 4) Modern Redesigned Daily Goal Complete Popup Card (.worldly-goal-v2) */
-.worldly-goal-complete-backdrop {
-  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-complete-backdrop.is-closing {
-  animation: wl-fade-out 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-.worldly-goal-complete-dialog.worldly-goal-v2 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 28px), 388px);
-  padding: 26px 20px 20px;
-  border-radius: 30px;
-  background: var(--card);
-  border: 1px solid color-mix(in oklab, var(--wl-elevated-border) 85%, rgb(255 255 255 / 12%));
-  box-shadow: 0 26px 68px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 10%);
-  display: grid;
-  gap: 16px;
-  text-align: center;
-  animation: wl-goal-v2-open 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v2 {
-  background: #16161c;
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow: 0 28px 72px rgb(0 0 0 / 62%), inset 0 1px 0 rgb(255 255 255 / 8%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v2 {
-  background: #0e0e13;
-  border-color: rgb(255 255 255 / 13%);
-  box-shadow: 0 28px 76px rgb(0 0 0 / 78%), inset 0 1px 0 rgb(255 255 255 / 8%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v2.is-closing {
-  animation: wl-goal-v2-close 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes wl-goal-v2-open {
-  0%   { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.92); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v2-close {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
-}
-.worldly-goal-v2-glow {
-  position: absolute;
-  top: -42px;
-  left: -14px;
-  right: -14px;
-  height: 156px;
-  background:
-    radial-gradient(ellipse 58% 72% at 22% 8%, rgb(250 204 21 / 18%) 0%, transparent 72%),
-    radial-gradient(ellipse 58% 72% at 78% 8%, rgb(52 211 153 / 15%) 0%, transparent 72%),
-    radial-gradient(ellipse 72% 82% at 50% 0%, rgb(245 158 11 / 16%) 0%, transparent 74%);
-  filter: blur(18px);
-  pointer-events: none;
-  z-index: 0;
-}
-.worldly-goal-v2-hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding-top: 4px;
-}
-.worldly-goal-v2-stage {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  border-radius: 26px;
-  background: radial-gradient(circle at 50% 58%, rgb(250 204 21 / 22%) 0%, rgb(52 211 153 / 9%) 64%, var(--background) 100%);
-  border: 1px solid rgb(250 204 21 / 26%);
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  box-shadow: 0 10px 26px rgb(245 158 11 / 16%), inset 0 1px 0 rgb(255 255 255 / 35%);
-  animation: wl-goal-trophy-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
-}
-html.dark .worldly-goal-v2-stage {
-  background: radial-gradient(circle at 50% 58%, rgb(250 204 21 / 22%) 0%, rgb(52 211 153 / 10%) 66%, rgb(255 255 255 / 4%) 100%);
-  border-color: rgb(250 204 21 / 28%);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 34%), inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-@keyframes wl-goal-trophy-pop {
-  0%   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.8); }
-  65%  { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.04); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-.worldly-goal-v2-halo {
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(250 204 21 / 42%) 0%, rgb(245 158 11 / 12%) 58%, transparent 78%);
-  filter: blur(8px);
-  z-index: 0;
-  animation: wl-fire-halo 2.2s ease-in-out infinite alternate;
-}
-.worldly-goal-trophy-svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  filter: drop-shadow(0 6px 12px rgb(217 119 6 / 34%));
-}
-.worldly-goal-v2-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: rgb(16 185 129 / 13%);
-  border: 1px solid rgb(16 185 129 / 26%);
-  color: #059669;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-html.dark .worldly-goal-v2-pill {
-  background: rgb(52 211 153 / 14%);
-  border-color: rgb(52 211 153 / 28%);
-  color: #34d399;
-}
-.worldly-goal-v2-hero h2 {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 760;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  color: var(--foreground);
-}
-.worldly-goal-v2-sub {
-  margin: 0;
-  max-width: 30ch;
-  font-size: 15px;
-  line-height: 1.48;
-  color: var(--muted-foreground);
-}
-.worldly-goal-v2-sub strong {
-  color: var(--foreground);
-  font-weight: 680;
-}
-.worldly-goal-v2-stats {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.worldly-goal-v2-stat {
-  padding: 12px 13px;
-  border-radius: 18px;
-  background: rgb(17 17 17 / 3.5%);
-  border: 1px solid var(--wl-hairline);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-}
-html.dark .worldly-goal-v2-stat {
-  background: rgb(255 255 255 / 4.5%);
-  border-color: rgb(255 255 255 / 9%);
-}
-.worldly-goal-v2-stat-ico {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  line-height: 1;
-}
-.worldly-goal-v2-stat-ico.is-target {
-  background: rgb(16 185 129 / 14%);
-}
-.worldly-goal-v2-stat-ico.is-flame {
-  background: rgb(249 115 22 / 14%);
-}
-.worldly-goal-v2-stat-copy {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: grid;
-  gap: 2px;
-}
-.worldly-goal-v2-stat-copy strong {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 740;
-  color: var(--foreground);
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v2-stat-copy small {
-  font-size: 13px;
-  color: var(--muted-foreground);
-  line-height: 1.25;
-}
-.worldly-goal-v2-bar {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin-top: 3px;
-  border-radius: 999px;
-  background: rgb(16 185 129 / 18%);
-  overflow: hidden;
-}
-.worldly-goal-v2-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #10b981 0%, #facc15 100%);
-}
-.worldly-goal-v2-actions {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 10px;
-}
-
 /* 5) Smoother Staggered Reveal Inside Expanded Reel Card & Fluid Global Transitions */
 .worldly-reel-expand-wrap {
   transition:
@@ -10101,355 +9723,6 @@ html.dark .worldly-rel-token {
   margin-top: 18px;
 }
 
-/* 3) Aurora Prism Daily Goal Complete Popup Card (.worldly-goal-v3) */
-.worldly-goal-v3-backdrop {
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgb(76 29 149 / 34%) 0%,
-    rgb(8 10 18 / 76%) 64%
-  );
-  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-v3-backdrop.is-closing {
-  animation: wl-fade-out 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-.worldly-goal-complete-dialog.worldly-goal-v3 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 26px), 392px);
-  padding: 26px 20px 20px;
-  border-radius: 32px;
-  background: linear-gradient(168deg, #ffffff 0%, #f7f8ff 52%, #fef6fb 100%);
-  border: 1px solid rgb(139 92 246 / 22%);
-  box-shadow:
-    0 28px 72px rgb(15 23 42 / 22%),
-    0 0 0 1px rgb(255 255 255 / 75%) inset;
-  display: grid;
-  gap: 17px;
-  text-align: center;
-  animation: wl-goal-v3-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v3 {
-  background: linear-gradient(168deg, #131526 0%, #151225 52%, #1b1121 100%);
-  border-color: rgb(167 139 250 / 26%);
-  box-shadow:
-    0 30px 80px rgb(0 0 0 / 70%),
-    0 0 42px rgb(139 92 246 / 18%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v3 {
-  background: linear-gradient(168deg, #0b0d18 0%, #0d0a18 54%, #130916 100%);
-  border-color: rgb(56 189 248 / 26%);
-  box-shadow:
-    0 32px 84px rgb(0 0 0 / 86%),
-    0 0 48px rgb(56 189 248 / 16%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v3.is-closing {
-  animation: wl-goal-v3-out 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes wl-goal-v3-in {
-  0%   { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.89); }
-  68%  { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.015); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v3-out {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
-}
-
-.worldly-goal-v3-mesh {
-  position: absolute;
-  top: -54px;
-  left: -24px;
-  right: -24px;
-  height: 190px;
-  background:
-    radial-gradient(ellipse 56% 74% at 18% 18%, rgb(34 211 238 / 28%) 0%, transparent 72%),
-    radial-gradient(ellipse 62% 80% at 50% 6%, rgb(139 92 246 / 30%) 0%, transparent 74%),
-    radial-gradient(ellipse 56% 74% at 84% 20%, rgb(236 72 153 / 26%) 0%, transparent 72%);
-  filter: blur(20px);
-  pointer-events: none;
-  z-index: 0;
-  animation: wl-aurora-breathe 4.2s ease-in-out infinite alternate;
-}
-@keyframes wl-aurora-breathe {
-  0%   { opacity: 0.78; transform: translate3d(-4px, 0, 0) scale(1); }
-  100% { opacity: 1; transform: translate3d(4px, 4px, 0) scale(1.06); }
-}
-.worldly-goal-v3-shimmer-border {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(135deg, rgb(34 211 238 / 22%) 0%, transparent 34%, transparent 66%, rgb(236 72 153 / 20%) 100%);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  padding: 1.5px;
-  z-index: 2;
-}
-
-.worldly-goal-v3-hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding-top: 6px;
-}
-.worldly-goal-v3-orbit {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-.worldly-goal-v3-orb-glow {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, #22d3ee, #8b5cf6, #ec4899, #f59e0b, #22d3ee);
-  filter: blur(16px);
-  opacity: 0.42;
-  z-index: 0;
-  animation: wl-aurora-spin 6s linear infinite;
-}
-@keyframes wl-aurora-spin {
-  to { transform: rotate(360deg); }
-}
-.worldly-goal-v3-pulse-ring {
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  border: 1.5px solid rgb(34 211 238 / 55%);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-.worldly-goal-v3-pulse-ring.is-r1 {
-  animation: wl-goal-pulse-wave 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.12s infinite;
-}
-.worldly-goal-v3-pulse-ring.is-r2 {
-  border-color: rgb(236 72 153 / 48%);
-  animation: wl-goal-pulse-wave 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.72s infinite;
-}
-@keyframes wl-goal-pulse-wave {
-  0%   { opacity: 0.72; transform: scale(0.86); }
-  100% { opacity: 0; transform: scale(1.48); }
-}
-
-.worldly-goal-aurora-svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 8px 18px rgb(124 58 237 / 36%));
-  animation: wl-goal-trophy-pop 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
-}
-.worldly-goal-aurora-ring-fill {
-  stroke-dasharray: 258;
-  stroke-dashoffset: 258;
-  animation: wl-goal-ring-draw 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
-}
-@keyframes wl-goal-ring-draw {
-  to { stroke-dashoffset: 0; }
-}
-.worldly-goal-aurora-check {
-  stroke-dasharray: 44;
-  stroke-dashoffset: 44;
-  animation: wl-goal-check-draw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
-}
-@keyframes wl-goal-check-draw {
-  to { stroke-dashoffset: 0; }
-}
-.worldly-goal-spark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wl-goal-spark-twinkle 1.9s ease-in-out infinite alternate;
-}
-.worldly-goal-spark.is-p2 { animation-delay: 0.4s; }
-.worldly-goal-spark.is-p3 { animation-delay: 0.8s; }
-.worldly-goal-spark.is-p4 { animation-delay: 1.1s; }
-@keyframes wl-goal-spark-twinkle {
-  0%   { opacity: 0.45; transform: scale(0.76); }
-  100% { opacity: 1; transform: scale(1.18); }
-}
-
-.worldly-goal-v3-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 27px;
-  padding: 4px 13px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgb(34 211 238 / 15%) 0%, rgb(139 92 246 / 16%) 55%, rgb(236 72 153 / 15%) 100%);
-  border: 1px solid rgb(139 92 246 / 30%);
-  color: #6d28d9;
-  font-size: 12px;
-  font-weight: 740;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-html.dark .worldly-goal-v3-badge {
-  color: #67e8f9;
-  border-color: rgb(103 232 249 / 28%);
-}
-.worldly-goal-v3-hero h2 {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.028em;
-  color: var(--foreground);
-}
-.worldly-goal-v3-grad-text {
-  background: linear-gradient(110deg, #06b6d4 0%, #8b5cf6 52%, #ec4899 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-html.dark .worldly-goal-v3-grad-text {
-  background: linear-gradient(110deg, #22d3ee 0%, #a78bfa 52%, #f472b6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.worldly-goal-v3-sub {
-  margin: 0;
-  max-width: 30ch;
-  font-size: 15px;
-  line-height: 1.48;
-  color: var(--muted-foreground);
-}
-.worldly-goal-v3-sub strong {
-  color: var(--foreground);
-  font-weight: 700;
-}
-
-.worldly-goal-v3-metrics {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.worldly-goal-v3-metric {
-  padding: 11px 8px;
-  border-radius: 18px;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  border: 1px solid transparent;
-}
-.worldly-goal-v3-metric strong {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 780;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v3-metric small {
-  font-size: 12.5px;
-  font-weight: 600;
-  opacity: 0.8;
-}
-.worldly-goal-v3-metric.is-cyan {
-  background: rgb(6 182 212 / 10%);
-  border-color: rgb(6 182 212 / 22%);
-  color: #0e7490;
-}
-.worldly-goal-v3-metric.is-violet {
-  background: rgb(139 92 246 / 10%);
-  border-color: rgb(139 92 246 / 22%);
-  color: #6d28d9;
-}
-.worldly-goal-v3-metric.is-coral {
-  background: rgb(244 63 94 / 10%);
-  border-color: rgb(244 63 94 / 22%);
-  color: #be123c;
-}
-html.dark .worldly-goal-v3-metric.is-cyan {
-  background: rgb(34 211 238 / 11%);
-  border-color: rgb(34 211 238 / 24%);
-  color: #67e8f9;
-}
-html.dark .worldly-goal-v3-metric.is-violet {
-  background: rgb(167 139 250 / 12%);
-  border-color: rgb(167 139 250 / 26%);
-  color: #ddd6fe;
-}
-html.dark .worldly-goal-v3-metric.is-coral {
-  background: rgb(251 113 133 / 11%);
-  border-color: rgb(251 113 133 / 24%);
-  color: #fda4af;
-}
-
-.worldly-goal-v3-actions {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 10px;
-}
-.worldly-goal-v3-primary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  border: 1px solid rgb(255 255 255 / 22%);
-  background: linear-gradient(125deg, #6366f1 0%, #8b5cf6 48%, #06b6d4 100%);
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow:
-    0 10px 26px rgb(99 102 241 / 36%),
-    inset 0 1px 0 rgb(255 255 255 / 35%);
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
-}
-.worldly-goal-v3-primary:active {
-  transform: scale(0.97);
-  filter: brightness(1.06);
-}
-.worldly-goal-v3-secondary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 72%);
-  border: 1px solid rgb(139 92 246 / 18%);
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 75%);
-  cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
-}
-html.dark .worldly-goal-v3-secondary {
-  background: rgb(255 255 255 / 7.5%);
-  border-color: rgb(167 139 250 / 22%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-.worldly-goal-v3-secondary:active {
-  transform: scale(0.97);
-}
-
 /* ==========================================================================
    WORDLY V7.2.17 — Fix Top Edge Fade Overlap & Stacking Context Trap, Plus
    Native Editorial Daily Goal Complete Card (Zero AI Neon / Matches App Theme)
@@ -10518,285 +9791,8 @@ html.dark .worldly-goal-v3-secondary {
   top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 10px);
 }
 
-/* 2) Native Editorial Minimal Daily Goal Complete Card (.worldly-goal-v4) */
-.worldly-goal-v4-backdrop {
-  background: rgb(8 8 12 / 64%);
-  animation: wl-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-v4-backdrop.is-closing {
-  animation: wl-fade-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-.worldly-goal-complete-dialog.worldly-goal-v4 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 30px), 376px);
-  padding: 20px 20px 18px;
-  border-radius: 28px;
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--wl-hairline);
-  box-shadow: 0 24px 64px rgb(0 0 0 / 26%);
-  display: grid;
-  gap: 18px;
-  text-align: center;
-  animation: wl-goal-v4-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v4 {
-  background: #141417;
-  border-color: rgb(255 255 255 / 10%);
-  box-shadow: 0 26px 68px rgb(0 0 0 / 62%), inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v4 {
-  background: #0d0d10;
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow: 0 28px 72px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v4.is-closing {
-  animation: wl-goal-v4-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes wl-goal-v4-in {
-  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v4-out {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
-}
 
-.worldly-goal-v4-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.worldly-goal-v4-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--foreground);
-}
-html.dark .worldly-goal-v4-status {
-  background: rgb(255 255 255 / 5.5%);
-  border-color: rgb(255 255 255 / 9%);
-}
-.worldly-goal-v4-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
-  flex: 0 0 7px;
-}
-.worldly-goal-v4-close {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 999px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--secondary);
-  color: var(--muted-foreground);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
-}
-html.dark .worldly-goal-v4-close {
-  background: rgb(255 255 255 / 6%);
-  border-color: rgb(255 255 255 / 10%);
-}
-.worldly-goal-v4-close:active {
-  transform: scale(0.92);
-}
-
-.worldly-goal-v4-hero {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  padding-top: 2px;
-}
-.worldly-goal-v4-seal {
-  color: var(--primary);
-  margin-bottom: 4px;
-}
-.worldly-goal-seal-svg {
-  display: block;
-}
-.worldly-goal-seal-ring {
-  stroke-dasharray: 214;
-  stroke-dashoffset: 214;
-  animation: wl-goal-seal-draw 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
-}
-@keyframes wl-goal-seal-draw {
-  to { stroke-dashoffset: 0; }
-}
-.worldly-goal-seal-check {
-  stroke-dasharray: 34;
-  stroke-dashoffset: 34;
-  animation: wl-goal-seal-check-draw 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
-}
-@keyframes wl-goal-seal-check-draw {
-  to { stroke-dashoffset: 0; }
-}
-.worldly-goal-v4-hero h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 740;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--foreground);
-}
-.worldly-goal-v4-sub {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.46;
-  color: var(--muted-foreground);
-}
-.worldly-goal-v4-sub strong {
-  color: var(--foreground);
-  font-weight: 660;
-}
-
-/* Recessed Summary Card Matching Profile's Segmented Bar & 3-Column Stats */
-.worldly-goal-v4-summary {
-  padding: 14px 14px 13px;
-  border-radius: 20px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  display: grid;
-  gap: 12px;
-}
-html.dark .worldly-goal-v4-summary {
-  background: rgb(255 255 255 / 4%);
-  border-color: rgb(255 255 255 / 8.5%);
-}
-.worldly-goal-v4-bar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13.5px;
-  color: var(--muted-foreground);
-}
-.worldly-goal-v4-bar-head strong {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 720;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v4-segments {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.worldly-goal-v4-seg {
-  flex: 1 1 0;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--primary);
-  opacity: 0;
-  transform: scaleX(0.45);
-  animation: wl-goal-seg-fill 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes wl-goal-seg-fill {
-  to { opacity: 1; transform: scaleX(1); }
-}
-.worldly-goal-v4-stats {
-  padding-top: 11px;
-  border-top: 1px solid var(--wl-hairline);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.worldly-goal-v4-stats > div {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  position: relative;
-}
-.worldly-goal-v4-stats > div + div::before {
-  content: "";
-  position: absolute;
-  left: -3px;
-  top: 16%;
-  bottom: 16%;
-  width: 1px;
-  background: var(--wl-hairline);
-}
-.worldly-goal-v4-stats strong {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 740;
-  color: var(--foreground);
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v4-stats span {
-  font-size: 13px;
-  color: var(--muted-foreground);
-}
-
-.worldly-goal-v4-actions {
-  display: grid;
-  gap: 9px;
-}
-.worldly-goal-v4-primary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  border: 1px solid color-mix(in oklab, var(--wl-cta-bg) 82%, rgb(255 255 255 / 18%));
-  background: var(--wl-cta-bg);
-  color: var(--wl-cta-fg);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 680;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 22%);
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-}
-.worldly-goal-v4-primary:active {
-  transform: scale(0.97);
-  opacity: 0.92;
-}
-.worldly-goal-v4-secondary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 640;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
-}
-html.dark .worldly-goal-v4-secondary {
-  background: rgb(255 255 255 / 6%);
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-.worldly-goal-v4-secondary:active {
-  transform: scale(0.97);
-}
+@keyframes wl-goal-seg-fill { to { opacity: 1; transform: scaleX(1); } }
 
 /* ==========================================================================
    WORDLY V7.2.18 — Classic Editorial Serif Home Reel (291178.jpg Design +
@@ -10823,62 +9819,6 @@ html.dark .worldly-goal-v4-secondary {
   font-size: 15px;
   font-weight: 700;
   top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 9px);
-}
-
-/* 2) Progressive Fade + Blur at Bottom (Starting Just Above Bottom Nav Bar) & Matching Top */
-.worldly-edge-fade-top {
-  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 20px);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgb(0 0 0 / 45%) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgb(0 0 0 / 45%) 78%, transparent 100%);
-  background: linear-gradient(
-    to bottom,
-    var(--background) 0%,
-    color-mix(in srgb, var(--background) 88%, transparent) 48%,
-    color-mix(in srgb, var(--background) 42%, transparent) 78%,
-    transparent 100%
-  );
-}
-.worldly-edge-fade-top.is-reel {
-  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 18px);
-  background: linear-gradient(
-    to bottom,
-    var(--worldly-reel-bg) 0%,
-    color-mix(in srgb, var(--worldly-reel-bg) 86%, transparent) 48%,
-    color-mix(in srgb, var(--worldly-reel-bg) 38%, transparent) 78%,
-    transparent 100%
-  );
-}
-.worldly-edge-fade-bottom {
-  bottom: 0;
-  z-index: 65;
-  height: calc(106px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
-  backdrop-filter: blur(11px);
-  -webkit-backdrop-filter: blur(11px);
-  mask-image: linear-gradient(to top, #000 0%, #000 56%, rgb(0 0 0 / 52%) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 56%, rgb(0 0 0 / 52%) 78%, transparent 100%);
-  background: linear-gradient(
-    to top,
-    var(--background) 0%,
-    color-mix(in srgb, var(--background) 92%, transparent) 46%,
-    color-mix(in srgb, var(--background) 54%, transparent) 74%,
-    transparent 100%
-  );
-}
-.worldly-edge-fade-bottom.is-reel {
-  height: calc(106px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
-  background: linear-gradient(
-    to top,
-    var(--worldly-reel-bg) 0%,
-    color-mix(in srgb, var(--worldly-reel-bg) 92%, transparent) 46%,
-    color-mix(in srgb, var(--worldly-reel-bg) 52%, transparent) 74%,
-    transparent 100%
-  );
-}
-/* Ensure bottom nav stays razor sharp above the bottom blur fade */
-.worldly-nav {
-  z-index: 180;
 }
 
 /* 3) Classic Editorial Home Reel Typography Matching Uploaded Reference (291178.jpg)
@@ -10966,703 +9906,11 @@ html.dark.oled .worldly-word-pair .worldly-definition {
   font-size: 16.5px;
 }
 
-/* 4) Refined Warm Editorial Daily Goal Complete Popup Card (.worldly-goal-v5) */
-.worldly-goal-v5-backdrop {
-  background: rgb(6 6 10 / 68%);
-  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-v5-backdrop.is-closing {
-  animation: wl-fade-out 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-.worldly-goal-complete-dialog.worldly-goal-v5 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 24px), 392px);
-  padding: 22px 22px 20px;
-  border-radius: 30px;
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid color-mix(in oklab, var(--wl-hairline) 75%, rgb(215 170 87 / 24%));
-  box-shadow: 0 26px 68px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 12%);
-  display: grid;
-  gap: 18px;
-  text-align: center;
-  animation: wl-goal-v4-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v5 {
-  background: #141418;
-  border-color: rgb(215 170 87 / 18%);
-  box-shadow: 0 28px 74px rgb(0 0 0 / 66%), inset 0 1px 0 rgb(245 228 183 / 10%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v5 {
-  background: #0d0d10;
-  border-color: rgb(215 170 87 / 20%);
-  box-shadow: 0 30px 78px rgb(0 0 0 / 84%), inset 0 1px 0 rgb(245 228 183 / 11%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v5.is-closing {
-  animation: wl-goal-v4-out 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-.worldly-goal-v5-glow {
-  position: absolute;
-  top: -48px;
-  left: -18px;
-  right: -18px;
-  height: 158px;
-  background: radial-gradient(
-    ellipse 68% 78% at 50% 6%,
-    rgb(215 170 87 / 16%) 0%,
-    rgb(245 228 183 / 6%) 46%,
-    transparent 76%
-  );
-  filter: blur(18px);
-  pointer-events: none;
-  z-index: 0;
-}
-.worldly-goal-v5-status {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgb(215 170 87 / 11%);
-  border: 1px solid rgb(215 170 87 / 24%);
-  font-size: 13px;
-  font-weight: 640;
-  color: #8c641f;
-}
-html.dark .worldly-goal-v5-status {
-  background: rgb(215 170 87 / 11%);
-  border-color: rgb(215 170 87 / 24%);
-  color: #ebd08c;
-}
-.worldly-goal-v5-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #d7aa57;
-  box-shadow: 0 0 8px rgb(215 170 87 / 70%);
-  flex: 0 0 7px;
-}
-
-.worldly-goal-v5-hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-.worldly-goal-v5-seal-wrap {
-  position: relative;
-  width: 84px;
-  height: 84px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
-}
-.worldly-goal-v5-seal-halo {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(215 170 87 / 28%) 0%, transparent 72%);
-  filter: blur(10px);
-  pointer-events: none;
-}
-.worldly-goal-glint {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wl-goal-glint-twinkle 2.4s ease-in-out infinite alternate;
-}
-.worldly-goal-glint.is-g2 {
-  animation-delay: 0.7s;
-}
-@keyframes wl-goal-glint-twinkle {
-  0%   { opacity: 0.45; transform: scale(0.8); }
-  100% { opacity: 1; transform: scale(1.15); }
-}
-.worldly-goal-v5-hero h2 {
-  margin: 0;
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  color: var(--foreground);
-}
-.worldly-goal-v5-rule {
-  display: block;
-  width: 38px;
-  height: 2px;
-  margin: 3px auto 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent 0%, #d7aa57 50%, transparent 100%);
-  opacity: 0.85;
-}
-.worldly-goal-v5-sub {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.46;
-  color: var(--muted-foreground);
-  max-width: 28ch;
-}
-.worldly-goal-v5-sub strong {
-  color: var(--foreground);
-  font-weight: 680;
-}
-
-.worldly-goal-v5-summary {
-  position: relative;
-  z-index: 1;
-  padding: 15px 15px 14px;
-  border-radius: 20px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  display: grid;
-  gap: 13px;
-}
-html.dark .worldly-goal-v5-summary {
-  background: rgb(255 255 255 / 4%);
-  border-color: rgb(255 255 255 / 9%);
-}
-.worldly-goal-v5-seg {
-  flex: 1 1 0;
-  height: 7px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ecd393 0%, #d7aa57 100%);
-  opacity: 0;
-  transform: scaleX(0.45);
-  animation: wl-goal-seg-fill 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.worldly-goal-v5-stats {
-  padding-top: 12px;
-  border-top: 1px solid var(--wl-hairline);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.worldly-goal-v5-stats > div {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  position: relative;
-}
-.worldly-goal-v5-stats > div + div::before {
-  content: "";
-  position: absolute;
-  left: -3px;
-  top: 16%;
-  bottom: 16%;
-  width: 1px;
-  background: var(--wl-hairline);
-}
-.worldly-goal-v5-stats strong {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 740;
-  color: var(--foreground);
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v5-stats span {
-  font-size: 13px;
-  color: var(--muted-foreground);
-}
-
-.worldly-goal-v5-primary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: var(--wl-cta-bg);
-  color: var(--wl-cta-fg);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 680;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-.worldly-goal-v5-secondary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: var(--secondary);
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 640;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-html.dark .worldly-goal-v5-secondary {
-  background: rgb(255 255 255 / 6%);
-}
-
-/* 5) Luminous Rim Border Effect on Action Buttons (Build momentum, Goal Card CTAs) */
-.worldly-btn-border-fx {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1.5px solid transparent !important;
-  background-clip: padding-box;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 32%),
-    0 8px 24px rgb(0 0 0 / 22%),
-    0 0 18px rgb(235 208 140 / 16%) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.16s ease;
-}
-.worldly-btn-border-fx::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(
-    115deg,
-    rgb(255 255 255 / 15%) 0%,
-    rgb(245 228 183 / 92%) 32%,
-    rgb(255 255 255 / 95%) 50%,
-    rgb(215 170 87 / 85%) 68%,
-    rgb(255 255 255 / 15%) 100%
-  );
-  background-size: 240% 100%;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: 2;
-  animation: wl-btn-rim-sweep 3.2s linear infinite;
-}
-.worldly-btn-border-fx > * {
-  position: relative;
-  z-index: 1;
-}
-.worldly-btn-border-fx:active {
-  transform: scale(0.97);
-}
-@keyframes wl-btn-rim-sweep {
-  0%   { background-position: 180% 0; }
-  100% { background-position: -60% 0; }
-}
-
-/* Soft luminous glass-bevel border effect on secondary action buttons */
-.worldly-btn-border-fx-soft {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid transparent !important;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 16%) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
-}
-.worldly-btn-border-fx-soft::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.25px;
-  background: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 34%) 0%,
-    rgb(255 255 255 / 10%) 44%,
-    rgb(215 170 87 / 32%) 100%
-  );
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: 1;
-}
-html:not(.dark) .worldly-btn-border-fx-soft::before {
-  background: linear-gradient(
-    135deg,
-    rgb(17 17 17 / 20%) 0%,
-    rgb(17 17 17 / 8%) 48%,
-    rgb(180 130 45 / 34%) 100%
-  );
-}
-.worldly-btn-border-fx-soft:active {
-  transform: scale(0.97);
-}
-
-/* Warm amber-gold rim specifically tuned for Streak "Build momentum" button */
-.worldly-streak-cta.worldly-btn-border-fx {
-  box-shadow:
-    0 0 0 1px rgb(251 146 60 / 32%),
-    0 8px 24px rgb(0 0 0 / 22%),
-    0 0 20px rgb(249 115 22 / 22%) !important;
-}
-.worldly-streak-cta.worldly-btn-border-fx::before {
-  background: linear-gradient(
-    115deg,
-    rgb(255 255 255 / 14%) 0%,
-    rgb(253 224 71 / 92%) 30%,
-    rgb(251 146 60 / 95%) 50%,
-    rgb(255 255 255 / 90%) 70%,
-    rgb(255 255 255 / 14%) 100%
-  );
-  background-size: 240% 100%;
-}
-
 /* ==========================================================================
    WORDLY V7.2.19 — Clean "Goal Achieved" Popup Card (Animated Tick + Green
    Exp Box + White Animated-Flame Streak Number), True Shadow-Like Border
    Depth (No Double Line Over Border), & Razor-Sharp App-Wide Text Quality
    ========================================================================== */
-
-/* 1) Clean Native "Goal Achieved" Popup Card (.worldly-goal-v6) */
-.worldly-goal-v6-backdrop {
-  background: rgb(6 6 10 / 66%);
-  animation: wl-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-v6-backdrop.is-closing {
-  animation: wl-fade-out 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-.worldly-goal-complete-dialog.worldly-goal-v6 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 28px), 376px);
-  padding: 28px 22px 20px;
-  border-radius: 28px;
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--wl-hairline);
-  box-shadow:
-    0 24px 60px rgb(0 0 0 / 26%),
-    0 2px 10px rgb(0 0 0 / 8%);
-  display: grid;
-  gap: 20px;
-  text-align: center;
-  animation: wl-goal-v6-open 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v6 {
-  background: #141418;
-  border-color: rgb(255 255 255 / 10%);
-  box-shadow:
-    0 28px 72px rgb(0 0 0 / 68%),
-    0 0 0 1px rgb(255 255 255 / 4%),
-    inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v6 {
-  background: #0d0d10;
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow:
-    0 28px 76px rgb(0 0 0 / 84%),
-    0 0 0 1px rgb(255 255 255 / 4%),
-    inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v6.is-closing {
-  animation: wl-goal-v6-close 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes wl-goal-v6-open {
-  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v6-close {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
-}
-
-.worldly-goal-v6-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--secondary);
-  color: var(--muted-foreground);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
-}
-html.dark .worldly-goal-v6-close {
-  background: rgb(255 255 255 / 6%);
-  border-color: rgb(255 255 255 / 10%);
-}
-.worldly-goal-v6-close:active {
-  transform: scale(0.92);
-}
-
-.worldly-goal-v6-hero {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding-top: 6px;
-}
-.worldly-goal-v6-tick-box {
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
-  background: rgb(34 197 94 / 11%);
-  border: 1px solid rgb(34 197 94 / 24%);
-  color: #16a34a;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    0 8px 24px rgb(34 197 94 / 14%),
-    inset 0 1px 0 rgb(255 255 255 / 22%);
-  animation: wl-goal-tick-box-pop 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
-}
-html.dark .worldly-goal-v6-tick-box,
-html.dark.oled .worldly-goal-v6-tick-box {
-  background: rgb(34 197 94 / 12%);
-  border-color: rgb(52 211 153 / 24%);
-  color: #34d399;
-  box-shadow:
-    0 10px 26px rgb(16 185 129 / 18%),
-    inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-@keyframes wl-goal-tick-box-pop {
-  0%   { opacity: 0; transform: scale(0.76); }
-  62%  { opacity: 1; transform: scale(1.05); }
-  100% { opacity: 1; transform: scale(1); }
-}
-.worldly-goal-tick-svg {
-  display: block;
-}
-.worldly-goal-tick-circle {
-  stroke-dasharray: 120;
-  stroke-dashoffset: 120;
-  animation: wl-goal-tick-ring-draw 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-}
-.worldly-goal-tick-path {
-  stroke-dasharray: 32;
-  stroke-dashoffset: 32;
-  animation: wl-goal-tick-check-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
-}
-@keyframes wl-goal-tick-ring-draw {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes wl-goal-tick-check-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-.worldly-goal-v6-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 25px;
-  font-weight: 760;
-  line-height: 1.18;
-  letter-spacing: -0.024em;
-  color: var(--foreground);
-}
-
-/* Two Modern Rounded-Corner Info Boxes: Green XP + White Streak Number w/ Animated Flame */
-.worldly-goal-v6-pills {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-}
-.worldly-goal-v6-pill {
-  min-height: 54px;
-  padding: 10px 14px;
-  border-radius: 18px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  box-shadow:
-    0 4px 14px rgb(0 0 0 / 5%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  animation: wl-goal-pill-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
-}
-html.dark .worldly-goal-v6-pill,
-html.dark.oled .worldly-goal-v6-pill {
-  background: rgb(255 255 255 / 5.5%);
-  border-color: rgb(255 255 255 / 10%);
-  box-shadow:
-    0 6px 18px rgb(0 0 0 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-.worldly-goal-v6-pill.is-xp {
-  flex: 1.55 1 0;
-  background: rgb(34 197 94 / 9%);
-  border-color: rgb(34 197 94 / 22%);
-}
-html.dark .worldly-goal-v6-pill.is-xp,
-html.dark.oled .worldly-goal-v6-pill.is-xp {
-  background: rgb(34 197 94 / 10%);
-  border-color: rgb(52 211 153 / 22%);
-}
-.worldly-goal-v6-pill.is-streak {
-  flex: 1 1 0;
-  animation-delay: 0.22s;
-}
-@keyframes wl-goal-pill-in {
-  0%   { opacity: 0; transform: translate3d(0, 10px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.worldly-goal-v6-xp-val {
-  font-family: var(--font-display);
-  font-size: clamp(14.5px, 3.9vw, 16.5px);
-  font-weight: 740;
-  letter-spacing: -0.015em;
-  color: #16a34a;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-html.dark .worldly-goal-v6-xp-val,
-html.dark.oled .worldly-goal-v6-xp-val {
-  color: #34d399;
-}
-
-.worldly-goal-v6-flame {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  display: grid;
-  place-items: center;
-}
-.worldly-goal-v6-streak-val {
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 760;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-html.dark .worldly-goal-v6-streak-val,
-html.dark.oled .worldly-goal-v6-streak-val {
-  color: #ffffff;
-}
-
-.worldly-goal-v6-actions {
-  display: grid;
-  gap: 10px;
-}
-.worldly-goal-v6-primary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: var(--wl-cta-bg);
-  color: var(--wl-cta-fg);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 680;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-.worldly-goal-v6-secondary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 18px;
-  background: var(--secondary);
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 640;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-}
-html.dark .worldly-goal-v6-secondary,
-html.dark.oled .worldly-goal-v6-secondary {
-  background: rgb(255 255 255 / 6%);
-}
-
-/* 2) TRUE Soft Border-Shadow Depth (REMOVE Extra Line Drawn Over Border!) */
-.worldly-btn-border-fx,
-.worldly-streak-cta.worldly-btn-border-fx {
-  border: 1px solid rgb(17 17 17 / 14%) !important;
-  box-shadow:
-    0 2px 6px rgb(0 0 0 / 10%),
-    0 10px 24px rgb(0 0 0 / 16%),
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    inset 0 -1px 0 rgb(0 0 0 / 10%) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.16s ease;
-}
-.worldly-btn-border-fx::before,
-.worldly-btn-border-fx-soft::before,
-.worldly-streak-cta.worldly-btn-border-fx::before {
-  content: none !important;
-  display: none !important;
-  animation: none !important;
-}
-html.dark .worldly-btn-border-fx,
-html.dark.oled .worldly-btn-border-fx,
-html.dark .worldly-streak-cta.worldly-btn-border-fx,
-html.dark.oled .worldly-streak-cta.worldly-btn-border-fx {
-  border: 1px solid rgb(255 255 255 / 22%) !important;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 6%),
-    0 6px 18px rgb(0 0 0 / 42%),
-    0 12px 28px rgb(0 0 0 / 32%),
-    inset 0 1px 0 rgb(255 255 255 / 45%) !important;
-}
-.worldly-btn-border-fx:active,
-.worldly-streak-cta.worldly-btn-border-fx:active {
-  transform: scale(0.975);
-  box-shadow:
-    0 2px 8px rgb(0 0 0 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 25%) !important;
-}
-
-.worldly-btn-border-fx-soft {
-  border: 1px solid rgb(17 17 17 / 10%) !important;
-  box-shadow:
-    0 2px 8px rgb(0 0 0 / 5%),
-    0 6px 18px rgb(0 0 0 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 65%) !important;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
-}
-html.dark .worldly-btn-border-fx-soft,
-html.dark.oled .worldly-btn-border-fx-soft {
-  border: 1px solid rgb(255 255 255 / 12%) !important;
-  box-shadow:
-    0 2px 8px rgb(0 0 0 / 32%),
-    0 8px 22px rgb(0 0 0 / 26%),
-    inset 0 1px 0 rgb(255 255 255 / 8%) !important;
-}
-.worldly-btn-border-fx-soft:active {
-  transform: scale(0.975);
-}
-
-/* Match clean subtle border-shadow finishing on Dive Deeper / Basic View button */
-.worldly-dive-deeper-btn,
-.worldly-dive-deeper-btn.is-expanded {
-  border: 1px solid rgb(17 17 17 / 10%);
-  box-shadow:
-    0 2px 8px rgb(0 0 0 / 5%),
-    0 8px 20px rgb(0 0 0 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 80%);
-}
-html.dark .worldly-dive-deeper-btn,
-html.dark .worldly-dive-deeper-btn.is-expanded,
-html.dark.oled .worldly-dive-deeper-btn,
-html.dark.oled .worldly-dive-deeper-btn.is-expanded {
-  border: 1px solid rgb(255 255 255 / 12%);
-  box-shadow:
-    0 2px 10px rgb(0 0 0 / 34%),
-    0 10px 24px rgb(0 0 0 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 9%);
-}
 
 /* 3) Razor-Sharp Text Rendering & Visual Clarity Across the Entire App */
 html,
@@ -11735,633 +9983,12 @@ html.dark.oled .worldly-setting-row-copy strong {
   color: #ffffff;
 }
 
-/* ==========================================================================
-   WORDLY V7.2.20 — Elevated, Crafted "Goal Achieved" Popup Card (.worldly-goal-v7)
-   Bold Emerald Exp Number + Bold "Exp" Text & Bold White Streak Number w/ Flame
-   ========================================================================== */
 
-.worldly-goal-v7-backdrop {
-  background: rgb(6 6 10 / 68%);
-  animation: wl-fade-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.worldly-goal-v7-backdrop.is-closing {
-  animation: wl-fade-out 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-
-.worldly-goal-complete-dialog.worldly-goal-v7 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 26px), 386px);
-  padding: 28px 22px 20px;
-  border-radius: 30px;
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--wl-hairline);
-  box-shadow:
-    0 24px 64px rgb(0 0 0 / 28%),
-    0 4px 14px rgb(0 0 0 / 8%),
-    inset 0 1px 0 rgb(255 255 255 / 55%);
-  display: grid;
-  gap: 22px;
-  text-align: center;
-  animation: wl-goal-v7-open 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v7 {
-  background: linear-gradient(180deg, #18181e 0%, #131317 100%);
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow:
-    0 30px 76px rgb(0 0 0 / 70%),
-    0 2px 10px rgb(0 0 0 / 32%),
-    inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v7 {
-  background: linear-gradient(180deg, #111116 0%, #0b0b0e 100%);
-  border-color: rgb(255 255 255 / 12%);
-  box-shadow:
-    0 30px 80px rgb(0 0 0 / 86%),
-    0 2px 12px rgb(0 0 0 / 44%),
-    inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v7.is-closing {
-  animation: wl-goal-v7-close 0.21s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes wl-goal-v7-open {
-  0%   { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.93); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v7-close {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.95); }
-}
-
-/* Soft, understated emerald & warm ambient top wash (echoes Streak card craft, never neon) */
-.worldly-goal-v7-ambient {
-  position: absolute;
-  top: -46px;
-  left: -18px;
-  right: -18px;
-  height: 156px;
-  background:
-    radial-gradient(ellipse 64% 76% at 50% 6%, rgb(34 197 94 / 16%) 0%, transparent 72%),
-    radial-gradient(ellipse 46% 60% at 84% 12%, rgb(249 115 22 / 9%) 0%, transparent 70%);
-  filter: blur(18px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.worldly-goal-v7-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--secondary);
-  color: var(--muted-foreground);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
-}
-html.dark .worldly-goal-v7-close,
-html.dark.oled .worldly-goal-v7-close {
-  background: rgb(255 255 255 / 6%);
-  border-color: rgb(255 255 255 / 10%);
-}
-.worldly-goal-v7-close:active {
-  transform: scale(0.92);
-}
-
-/* Hero Section: Tactile Tick Medallion + "Goal Achieved" */
-.worldly-goal-v7-hero {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding-top: 6px;
-}
-.worldly-goal-v7-medallion {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  border-radius: 26px;
-  background: radial-gradient(circle at 50% 42%, rgb(34 197 94 / 20%) 0%, rgb(34 197 94 / 7%) 68%, var(--secondary) 100%);
-  border: 1px solid rgb(34 197 94 / 28%);
-  color: #16a34a;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  box-shadow:
-    0 12px 28px rgb(22 163 74 / 16%),
-    inset 0 1px 0 rgb(255 255 255 / 38%);
-  animation: wl-goal-v7-medallion-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
-}
-html.dark .worldly-goal-v7-medallion,
-html.dark.oled .worldly-goal-v7-medallion {
-  background: radial-gradient(circle at 50% 42%, rgb(52 211 153 / 22%) 0%, rgb(16 185 129 / 8%) 66%, rgb(255 255 255 / 3%) 100%);
-  border-color: rgb(52 211 153 / 28%);
-  color: #34d399;
-  box-shadow:
-    0 14px 32px rgb(16 185 129 / 20%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
-}
-@keyframes wl-goal-v7-medallion-pop {
-  0%   { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.78); }
-  62%  { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.045); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-.worldly-goal-v7-halo {
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(52 211 153 / 36%) 0%, transparent 74%);
-  filter: blur(10px);
-  z-index: 0;
-  pointer-events: none;
-}
-.worldly-goal-v7-ripple {
-  position: absolute;
-  inset: -2px;
-  border-radius: 28px;
-  border: 1.5px solid rgb(52 211 153 / 52%);
-  opacity: 0;
-  z-index: 0;
-  pointer-events: none;
-  animation: wl-goal-v7-ripple-out 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s 1 both;
-}
-@keyframes wl-goal-v7-ripple-out {
-  0%   { opacity: 0.72; transform: scale(0.96); }
-  100% { opacity: 0; transform: scale(1.3); }
-}
-.worldly-goal-v7-medallion .worldly-goal-tick-svg {
-  position: relative;
-  z-index: 1;
-}
-.worldly-goal-v7-medallion .worldly-goal-tick-circle {
-  stroke-dasharray: 130;
-  stroke-dashoffset: 130;
-  animation: wl-goal-tick-ring-draw 0.54s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-}
-.worldly-goal-v7-medallion .worldly-goal-tick-path {
-  stroke-dasharray: 36;
-  stroke-dashoffset: 36;
-  animation: wl-goal-tick-check-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
-}
-
-.worldly-goal-v7-title {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: 27px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.028em;
-  color: var(--foreground);
-}
-html.dark .worldly-goal-v7-title,
-html.dark.oled .worldly-goal-v7-title {
-  color: #ffffff;
-}
-.worldly-goal-v7-divider {
-  display: block;
-  width: 36px;
-  height: 2.5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent 0%, rgb(52 211 153 / 75%) 50%, transparent 100%);
-  margin-top: -2px;
-}
-
-/* Two Elevated Modern Rounded-Corner Stat Tiles */
-.worldly-goal-v7-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1.48fr 1fr;
-  gap: 11px;
-  width: 100%;
-}
-.worldly-goal-v7-tile {
-  position: relative;
-  overflow: hidden;
-  min-height: 82px;
-  padding: 14px 14px;
-  border-radius: 22px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  box-shadow:
-    0 6px 18px rgb(0 0 0 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 55%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: wl-goal-v7-tile-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
-}
-html.dark .worldly-goal-v7-tile,
-html.dark.oled .worldly-goal-v7-tile {
-  background: rgb(255 255 255 / 5%);
-  border-color: rgb(255 255 255 / 10%);
-  box-shadow:
-    0 8px 22px rgb(0 0 0 / 34%),
-    inset 0 1px 0 rgb(255 255 255 / 8%);
-}
-.worldly-goal-v7-tile.is-xp {
-  flex-direction: column;
-  gap: 2px;
-  background: linear-gradient(155deg, rgb(34 197 94 / 12%) 0%, rgb(16 185 129 / 6%) 100%);
-  border-color: rgb(34 197 94 / 24%);
-}
-html.dark .worldly-goal-v7-tile.is-xp,
-html.dark.oled .worldly-goal-v7-tile.is-xp {
-  background: linear-gradient(155deg, rgb(34 197 94 / 14%) 0%, rgb(16 185 129 / 5%) 100%);
-  border-color: rgb(52 211 153 / 24%);
-}
-.worldly-goal-v7-tile.is-streak {
-  flex-direction: row;
-  gap: 10px;
-  background: linear-gradient(155deg, rgb(249 115 22 / 10%) 0%, rgb(255 255 255 / 4%) 100%);
-  border-color: rgb(249 115 22 / 22%);
-  animation-delay: 0.22s;
-}
-html.dark .worldly-goal-v7-tile.is-streak,
-html.dark.oled .worldly-goal-v7-tile.is-streak {
-  background: linear-gradient(155deg, rgb(249 115 22 / 12%) 0%, rgb(255 255 255 / 4%) 100%);
-  border-color: rgb(251 146 60 / 22%);
-}
-@keyframes wl-goal-v7-tile-in {
-  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-/* BOLD Exp Number + BOLD "Exp" Text in Crisp Green */
-.worldly-goal-v7-xp-main {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 5px;
-  line-height: 1.05;
-}
-.worldly-goal-v7-xp-num {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 850;
-  letter-spacing: -0.025em;
-  color: #15803d;
-  font-variant-numeric: tabular-nums;
-}
-.worldly-goal-v7-xp-unit {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: #16a34a;
-}
-.worldly-goal-v7-xp-sub {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 680;
-  letter-spacing: 0.02em;
-  color: rgb(21 128 61 / 82%);
-  line-height: 1.2;
-}
-html.dark .worldly-goal-v7-xp-num,
-html.dark.oled .worldly-goal-v7-xp-num {
-  color: #4ade80;
-}
-html.dark .worldly-goal-v7-xp-unit,
-html.dark.oled .worldly-goal-v7-xp-unit {
-  color: #34d399;
-}
-html.dark .worldly-goal-v7-xp-sub,
-html.dark.oled .worldly-goal-v7-xp-sub {
-  color: rgb(110 231 183 / 82%);
-}
-
-/* Animated Flame + BOLD White Streak Number Only */
-.worldly-goal-v7-flame-stage {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  display: grid;
-  place-items: center;
-}
-.worldly-goal-v7-streak-num {
-  font-family: var(--font-display);
-  font-size: 29px;
-  font-weight: 850;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-html.dark .worldly-goal-v7-streak-num,
-html.dark.oled .worldly-goal-v7-streak-num {
-  color: #ffffff;
-}
-
-.worldly-goal-v7-actions {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 10px;
-}
-
-/* ==========================================================================
-   WORDLY V7.2.21 — Native Matte "Goal Achieved" Card (.worldly-goal-v8)
-   Zero AI Glows, Zero Gradients, Zero Tinted Washes — Pure Wordly Craft
-   ========================================================================== */
-
-.worldly-goal-v8-backdrop {
-  background: rgb(0 0 0 / 56%);
-  animation: wl-fade-in 0.18s ease both;
-}
-.worldly-goal-v8-backdrop.is-closing {
-  animation: wl-fade-out 0.18s ease forwards;
-  pointer-events: none;
-}
-
-.worldly-goal-complete-dialog.worldly-goal-v8 {
-  position: relative;
-  overflow: hidden;
-  width: min(calc(100vw - 32px), 372px);
-  padding: 30px 20px 16px;
-  border-radius: 26px;
-  background: #ffffff;
-  color: #141416;
-  border: 1px solid rgb(17 17 20 / 9%);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 16%);
-  display: grid;
-  gap: 22px;
-  text-align: center;
-  animation: wl-goal-v8-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-html.dark .worldly-goal-complete-dialog.worldly-goal-v8 {
-  background: #151518;
-  color: #f3f1ec;
-  border-color: rgb(255 255 255 / 9%);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 58%);
-}
-html.dark.oled .worldly-goal-complete-dialog.worldly-goal-v8 {
-  background: #0e0e11;
-  color: #f3f1ec;
-  border-color: rgb(255 255 255 / 11%);
-  box-shadow: 0 26px 68px rgb(0 0 0 / 78%);
-}
-.worldly-goal-complete-dialog.worldly-goal-v8.is-closing {
-  animation: wl-goal-v8-out 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-@keyframes wl-goal-v8-in {
-  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes wl-goal-v8-out {
-  0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
-}
-
-.worldly-goal-v8-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 0;
-  background: rgb(17 17 20 / 6%);
-  color: #555560;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-html.dark .worldly-goal-v8-close,
-html.dark.oled .worldly-goal-v8-close {
-  background: rgb(255 255 255 / 7%);
-  color: #a1a1aa;
-}
-.worldly-goal-v8-close:active {
-  transform: scale(0.92);
-}
-
-/* Solid Matte Animated Checkmark Disc + Crisp "Goal Achieved" */
-.worldly-goal-v8-hero {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding-top: 4px;
-}
-.worldly-goal-v8-tick {
-  width: 58px;
-  height: 58px;
-  color: #16a34a;
-  display: grid;
-  place-items: center;
-}
-html.dark .worldly-goal-v8-tick,
-html.dark.oled .worldly-goal-v8-tick {
-  color: #239b63;
-}
-.worldly-goal-v8-disc {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wl-goal-v8-disc-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
-}
-.worldly-goal-v8-check {
-  stroke-dasharray: 34;
-  stroke-dashoffset: 34;
-  animation: wl-goal-v8-check-draw 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
-}
-@keyframes wl-goal-v8-disc-pop {
-  0%   { opacity: 0; transform: scale(0.72); }
-  72%  { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes wl-goal-v8-check-draw {
-  to { stroke-dashoffset: 0; }
-}
-.worldly-goal-v8-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 720;
-  line-height: 1.2;
-  letter-spacing: -0.022em;
-  color: #141416;
-}
-html.dark .worldly-goal-v8-title,
-html.dark.oled .worldly-goal-v8-title {
-  color: #f3f1ec;
-}
-
-/* Two Clean Neutral Matte Rounded Boxes — NO colored washes, NO gradients */
-.worldly-goal-v8-stats {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  width: 100%;
-}
-.worldly-goal-v8-stat {
-  min-height: 58px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #f3f3f5;
-  border: 1px solid rgb(17 17 20 / 7%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-html.dark .worldly-goal-v8-stat {
-  background: #1e1e22;
-  border-color: rgb(255 255 255 / 7%);
-}
-html.dark.oled .worldly-goal-v8-stat {
-  background: #16161a;
-  border-color: rgb(255 255 255 / 8%);
-}
-.worldly-goal-v8-stat.is-xp {
-  flex: 1.65 1 0;
-}
-.worldly-goal-v8-stat.is-streak {
-  flex: 0.95 1 0;
-}
-
-/* Bold "+ 76 Exp" + regular "earned" in clean readable green */
-.worldly-goal-v8-xp-text {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: #15803d;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.worldly-goal-v8-xp-text strong {
-  font-size: 17px;
-  font-weight: 800;
-  color: #15803d;
-}
-html.dark .worldly-goal-v8-xp-text,
-html.dark.oled .worldly-goal-v8-xp-text {
-  color: #3ec780;
-}
-html.dark .worldly-goal-v8-xp-text strong,
-html.dark.oled .worldly-goal-v8-xp-text strong {
-  color: #46d18a;
-}
-
-/* Animating Flame + Bold Off-White/White Streak Number Only */
-.worldly-goal-v8-flame {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  display: grid;
-  place-items: center;
-}
-.worldly-goal-v8-streak-num {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: #141416;
-  font-variant-numeric: tabular-nums;
-}
-html.dark .worldly-goal-v8-streak-num,
-html.dark.oled .worldly-goal-v8-streak-num {
-  color: #f7f6f2;
-}
-
-/* Crisp Native Action Buttons with Soft Shadow Depth Only */
-.worldly-goal-v8-actions {
-  display: grid;
-  gap: 9px;
-}
-.worldly-goal-v8-primary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 16px;
-  border: 1px solid rgb(17 17 20 / 12%);
-  background: var(--wl-cta-bg);
-  color: var(--wl-cta-fg);
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 660;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
-  cursor: pointer;
-  transition: transform 0.14s ease, opacity 0.14s ease;
-}
-html.dark .worldly-goal-v8-primary,
-html.dark.oled .worldly-goal-v8-primary {
-  border-color: rgb(255 255 255 / 12%);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 34%);
-}
-.worldly-goal-v8-primary:active {
-  transform: scale(0.98);
-  opacity: 0.92;
-}
-
-.worldly-goal-v8-secondary {
-  width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 16px;
-  background: #f3f3f5;
-  border: 1px solid rgb(17 17 20 / 8%);
-  color: #141416;
-  font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 620;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 5%);
-  cursor: pointer;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-html.dark .worldly-goal-v8-secondary {
-  background: #1e1e22;
-  border-color: rgb(255 255 255 / 8%);
-  color: #f3f1ec;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 26%);
-}
-html.dark.oled .worldly-goal-v8-secondary {
-  background: #16161a;
-  border-color: rgb(255 255 255 / 9%);
-  color: #f3f1ec;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 38%);
-}
-.worldly-goal-v8-secondary:active {
-  transform: scale(0.98);
-}
-
-.worldly-goal-v8-done {
-  min-height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: #666672;
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.14s ease;
-}
-html.dark .worldly-goal-v8-done,
-html.dark.oled .worldly-goal-v8-done {
-  color: #9e9ea8;
-}
-.worldly-goal-v8-done:active {
-  opacity: 0.65;
-}
+@keyframes wl-goal-v8-out { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } 100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); } }
+.worldly-goal-v8-disc { transform-box: fill-box; transform-origin: center; animation: wl-goal-v8-disc-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+.worldly-goal-v8-check { stroke-dasharray: 34; stroke-dashoffset: 34; animation: wl-goal-v8-check-draw 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards; }
+@keyframes wl-goal-v8-disc-pop { 0% { opacity: 0; transform: scale(0.76); } 72% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes wl-goal-v8-check-draw { to { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
    WORDLY V7.2.22 — Matte Editorial Streak Popup Card (.worldly-streak-v3)
@@ -13104,255 +10731,350 @@ html.dark.oled .worldly-goal-v9-done {
 }
 
 /* ==========================================================================
-   WORDLY V7.2.24 — Whole-App Frosted Glassmorphism Theme (Light / Dark / OLED)
-   + Same Continuously Animating Living Flame Inside Streak 7-Day Circles
+   WORDLY V7.2.27 — 120FPS PERFORMANCE & SMOOTHNESS ENGINE
+   1) Soft Touch Focus & Press Polish (Zero Bold Border Flash on Touch)
+   2) 120fps Canvas Flame Flare + Zero-Filter Soft Streak Box Pulse
+   3) Larger Unconnected Streak Circles + Animated Living Flames (No Drop-Shadow Lag)
+   4) Unified Lightweight Frosted Glass Theme (Zero Full-Screen Blur Lag &
+      Zero 3D Card Ghosting Across Light, Dark, and OLED)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   PART A: STREAK POPUP 7-DAY CIRCLES — SAME ANIMATING 3-LAYER LIVING FLAME
+   1) SOFT TOUCH FEEDBACK — ELIMINATE BOLD FOCUS/ACTIVE BORDERS ON TAP
    -------------------------------------------------------------------------- */
+button,
+[role="button"],
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none !important;
+}
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 1.5px solid color-mix(in oklab, var(--foreground) 24%, transparent);
+  outline-offset: 2px;
+}
+
+.worldly-search:focus-within,
+.worldly-settings-search:focus-within,
+.worldly-journal-search:focus-within,
+.worldly-auth-input-wrap:focus-within,
+.worldly-simple-search-bar.is-active,
+.worldly-simple-search-bar:focus-within,
+.worldly-modal-text-input:focus,
+.worldly-compare-v2-inputs input:focus,
+.worldly-journal-v3-field-card:focus-within,
+.worldly-bot-setup-card:focus-within,
+.worldly-bot-composer:focus-within {
+  border-color: rgb(17 17 20 / 20%) !important;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 5%) !important;
+}
+html.dark .worldly-search:focus-within,
+html.dark .worldly-settings-search:focus-within,
+html.dark .worldly-journal-search:focus-within,
+html.dark .worldly-auth-input-wrap:focus-within,
+html.dark .worldly-simple-search-bar.is-active,
+html.dark .worldly-simple-search-bar:focus-within,
+html.dark .worldly-modal-text-input:focus,
+html.dark .worldly-compare-v2-inputs input:focus,
+html.dark .worldly-journal-v3-field-card:focus-within,
+html.dark .worldly-bot-setup-card:focus-within,
+html.dark .worldly-bot-composer:focus-within {
+  border-color: rgb(255 255 255 / 22%) !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 26%) !important;
+}
+
+.worldly-home-streak.worldly-home-streak-clean,
+.worldly-dive-deeper-btn,
+.worldly-tonal-tile,
+.worldly-explore-topic-card,
+.worldly-grouped-row,
+.worldly-setting-row,
+.worldly-word-row-main,
+.worldly-rel-token,
+.worldly-filter-pill,
+.worldly-cat-chip,
+.worldly-option-card {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.14s ease !important;
+}
+.worldly-home-streak.worldly-home-streak-clean:active,
+.worldly-dive-deeper-btn:active,
+.worldly-tonal-tile:active,
+.worldly-explore-topic-card:active {
+  transform: translateZ(0) scale(0.965);
+}
+
+/* --------------------------------------------------------------------------
+   2) 120FPS CANVAS FLAME FLARE + ZERO-FILTER SOFT STREAK BOX ARRIVAL PULSE
+   -------------------------------------------------------------------------- */
+.worldly-streak-flare-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 985;
+  pointer-events: none;
+}
+
+.worldly-home-streak.worldly-home-streak-clean {
+  overflow: visible;
+  isolation: isolate;
+}
+.worldly-home-streak.worldly-home-streak-clean::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgb(251 146 60 / 46%) 0%,
+    rgb(250 204 21 / 22%) 38%,
+    rgb(249 115 22 / 0%) 70%
+  );
+  filter: none !important;
+  opacity: 0;
+  transform: scale(0.75);
+  pointer-events: none;
+  z-index: -1;
+}
+.worldly-home-streak.worldly-home-streak-clean.is-flare-hit {
+  border-color: var(--wl-hairline) !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%) !important;
+  animation: wl-streak-box-soft-pulse 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dark .worldly-home-streak.worldly-home-streak-clean.is-flare-hit,
+html.dark.oled .worldly-home-streak.worldly-home-streak-clean.is-flare-hit {
+  border-color: rgb(255 255 255 / 15%) !important;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 32%) !important;
+}
+.worldly-home-streak.worldly-home-streak-clean.is-flare-hit::after {
+  animation: wl-streak-soft-bloom-fast 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wl-streak-box-soft-pulse {
+  0%   { transform: translateZ(0) scale(1); }
+  38%  { transform: translateZ(0) scale(1.08); }
+  100% { transform: translateZ(0) scale(1); }
+}
+@keyframes wl-streak-soft-bloom-fast {
+  0%   { opacity: 0; transform: scale(0.72); }
+  36%  { opacity: 0.9; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+.worldly-streak-card-modern.worldly-streak-v3.is-closing {
+  transform-origin: 86% 10%;
+  animation: wl-streak-fold-to-box 0.26s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+.worldly-streak-v3-backdrop.is-closing {
+  animation: wl-streak-backdrop-fade 0.26s ease forwards;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   3) STREAK 7-DAY UNCONNECTED CIRCLES (38px) + SMOOTH ANIMATING LIVING FLAMES
+   -------------------------------------------------------------------------- */
+.worldly-reel-flame-svg,
+.worldly-streak-v3-flame .worldly-fire-svg,
+.worldly-mini-fire-svg {
+  filter: none !important;
+  display: block;
+  overflow: visible;
+}
+.worldly-streak-v3-days {
+  gap: 5px;
+}
+.worldly-streak-v3-node-row {
+  height: 38px;
+}
+.worldly-streak-v3-track {
+  display: none !important;
+}
 .worldly-streak-v3-dot {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
 }
 .worldly-streak-v3-dot.is-active {
   background: rgb(249 115 22 / 14%);
-  border: 1px solid rgb(249 115 22 / 34%);
-  box-shadow:
-    0 3px 10px rgb(249 115 22 / 16%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
+  border: 1px solid rgb(249 115 22 / 28%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%);
 }
 html.dark .worldly-streak-v3-dot.is-active,
 html.dark.oled .worldly-streak-v3-dot.is-active {
-  background: rgb(249 115 22 / 16%);
-  border: 1px solid rgb(251 146 60 / 34%);
-  box-shadow:
-    0 4px 12px rgb(234 88 12 / 22%),
-    inset 0 1px 0 rgb(255 255 255 / 14%);
+  background: rgb(249 115 22 / 15%);
+  border: 1px solid rgb(251 146 60 / 28%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
 }
-.worldly-streak-v3-mini-flame {
-  width: 20px;
-  height: 20px;
+.worldly-streak-v3-mini-flame,
+.worldly-mini-fire-svg {
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
 }
-.worldly-mini-fire-svg {
-  width: 19px;
-  height: 19px;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 1px 3px rgb(234 88 12 / 34%));
+.worldly-streak-v3-dot-emoji {
+  font-size: 16px;
 }
 .worldly-streak-v3-dot.is-active .worldly-fire-layer-outer {
   transform-box: fill-box;
   transform-origin: 50% 92%;
-  animation: wl-fire-outer 1.42s ease-in-out var(--flame-delay, 0s) infinite alternate;
-  will-change: transform;
+  animation: wl-fire-outer 1.48s ease-in-out var(--flame-delay, 0s) infinite alternate;
 }
 .worldly-streak-v3-dot.is-active .worldly-fire-layer-mid {
   transform-box: fill-box;
   transform-origin: 50% 92%;
-  animation: wl-fire-mid 1.12s ease-in-out var(--flame-delay, 0s) infinite alternate;
-  will-change: transform;
+  animation: wl-fire-mid 1.18s ease-in-out var(--flame-delay, 0s) infinite alternate;
 }
 .worldly-streak-v3-dot.is-active .worldly-fire-layer-core {
   transform-box: fill-box;
   transform-origin: 50% 92%;
-  animation: wl-fire-core 0.88s ease-in-out var(--flame-delay, 0s) infinite alternate;
-  will-change: transform, opacity;
+  animation: wl-fire-core 0.92s ease-in-out var(--flame-delay, 0s) infinite alternate;
 }
 
 /* --------------------------------------------------------------------------
-   PART B: WHOLE-APP FROSTED GLASSMORPHISM THEME (html.worldly-glass)
+   4) ZERO-LAG TOP & BOTTOM EDGE FADES (Pure Linear Gradients)
    -------------------------------------------------------------------------- */
-html.worldly-glass {
-  --wl-glass-surface: rgb(255 255 255 / 64%);
-  --wl-glass-surface-strong: rgb(255 255 255 / 76%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 50%);
-  --wl-glass-border: rgb(255 255 255 / 72%);
-  --wl-glass-border-outer: rgb(17 17 20 / 8%);
-  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 88%);
-  --wl-glass-shadow: 0 10px 30px rgb(15 23 42 / 7%), 0 2px 8px rgb(15 23 42 / 4%);
-  --wl-glass-shadow-float: 0 14px 36px rgb(15 23 42 / 11%), 0 2px 10px rgb(15 23 42 / 5%);
-  --wl-glass-blur-card: blur(18px) saturate(155%);
-  --wl-glass-blur-float: blur(24px) saturate(175%);
-  --wl-glass-blur-modal: blur(26px) saturate(165%);
+.worldly-edge-fade-top {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 18px);
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    var(--background) 44%,
+    color-mix(in srgb, var(--background) 58%, transparent) 74%,
+    transparent 100%
+  );
 }
-html.dark.worldly-glass {
-  --wl-glass-surface: rgb(28 28 34 / 58%);
-  --wl-glass-surface-strong: rgb(26 26 32 / 74%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 6.5%);
-  --wl-glass-border: rgb(255 255 255 / 13%);
-  --wl-glass-border-outer: rgb(255 255 255 / 11%);
-  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 15%);
-  --wl-glass-shadow: 0 12px 32px rgb(0 0 0 / 34%), 0 2px 8px rgb(0 0 0 / 22%);
-  --wl-glass-shadow-float: 0 16px 40px rgb(0 0 0 / 48%), 0 2px 10px rgb(0 0 0 / 28%);
+.worldly-edge-fade-top.is-reel {
+  height: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 16px);
+  background: linear-gradient(
+    to bottom,
+    var(--worldly-reel-bg) 0%,
+    var(--worldly-reel-bg) 44%,
+    color-mix(in srgb, var(--worldly-reel-bg) 56%, transparent) 74%,
+    transparent 100%
+  );
 }
-html.dark.oled.worldly-glass {
-  --wl-glass-surface: rgb(20 20 26 / 62%);
-  --wl-glass-surface-strong: rgb(16 16 21 / 78%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 6%);
-  --wl-glass-border: rgb(255 255 255 / 14%);
-  --wl-glass-border-outer: rgb(255 255 255 / 12%);
-  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
-  --wl-glass-shadow: 0 14px 36px rgb(0 0 0 / 56%), 0 2px 10px rgb(0 0 0 / 38%);
-  --wl-glass-shadow-float: 0 18px 44px rgb(0 0 0 / 68%), 0 2px 12px rgb(0 0 0 / 45%);
+.worldly-edge-fade-bottom {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  height: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  background: linear-gradient(
+    to top,
+    var(--background) 0%,
+    var(--background) 48%,
+    color-mix(in srgb, var(--background) 68%, transparent) 76%,
+    transparent 100%
+  );
+}
+.worldly-edge-fade-bottom.is-reel {
+  height: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  background: linear-gradient(
+    to top,
+    var(--worldly-reel-bg) 0%,
+    var(--worldly-reel-bg) 48%,
+    color-mix(in srgb, var(--worldly-reel-bg) 68%, transparent) 76%,
+    transparent 100%
+  );
 }
 
-/* Subtle Ambient Canvas Luminance Behind Glass (Neutral, Calm, Zero Neon) */
+/* --------------------------------------------------------------------------
+   5) UNIFIED 120FPS FROSTED GLASSMORPHISM THEME (html.worldly-glass)
+   -------------------------------------------------------------------------- */
+html.worldly-glass {
+  --wl-glass-surface: linear-gradient(170deg, rgb(255 255 255 / 92%) 0%, rgb(246 247 251 / 86%) 100%);
+  --wl-glass-surface-solid: linear-gradient(170deg, #ffffff 0%, #f5f6fa 100%);
+  --wl-glass-surface-float: rgb(255 255 255 / 84%);
+  --wl-glass-border: rgb(17 17 20 / 9%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 90%);
+  --wl-glass-shadow: 0 8px 24px rgb(15 23 42 / 6%), 0 1px 4px rgb(15 23 42 / 4%);
+  --wl-glass-shadow-float: 0 12px 30px rgb(15 23 42 / 10%), 0 2px 8px rgb(15 23 42 / 5%);
+}
+html.dark.worldly-glass {
+  --wl-glass-surface: linear-gradient(170deg, rgb(30 30 38 / 86%) 0%, rgb(20 20 26 / 82%) 100%);
+  --wl-glass-surface-solid: linear-gradient(170deg, #1d1d24 0%, #14141a 100%);
+  --wl-glass-surface-float: rgb(26 26 33 / 82%);
+  --wl-glass-border: rgb(255 255 255 / 12%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 13%);
+  --wl-glass-shadow: 0 10px 26px rgb(0 0 0 / 30%), 0 2px 6px rgb(0 0 0 / 20%);
+  --wl-glass-shadow-float: 0 14px 34px rgb(0 0 0 / 44%), 0 2px 8px rgb(0 0 0 / 26%);
+}
+html.dark.oled.worldly-glass {
+  --wl-glass-surface: linear-gradient(170deg, rgb(22 22 29 / 90%) 0%, rgb(13 13 18 / 86%) 100%);
+  --wl-glass-surface-solid: linear-gradient(170deg, #15151c 0%, #0d0d12 100%);
+  --wl-glass-surface-float: rgb(18 18 24 / 86%);
+  --wl-glass-border: rgb(255 255 255 / 13%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 12%);
+  --wl-glass-shadow: 0 12px 30px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 34%);
+  --wl-glass-shadow-float: 0 16px 38px rgb(0 0 0 / 62%), 0 2px 10px rgb(0 0 0 / 42%);
+}
+
 html.worldly-glass .worldly-app {
   background-image:
-    radial-gradient(ellipse 85% 50% at 14% 4%, rgb(203 213 225 / 34%) 0%, transparent 66%),
-    radial-gradient(ellipse 75% 48% at 88% 18%, rgb(226 232 240 / 30%) 0%, transparent 64%),
-    radial-gradient(ellipse 90% 52% at 50% 96%, rgb(212 212 216 / 26%) 0%, transparent 68%);
+    radial-gradient(ellipse 80% 45% at 14% 4%, rgb(203 213 225 / 26%) 0%, transparent 66%),
+    radial-gradient(ellipse 75% 44% at 88% 18%, rgb(226 232 240 / 22%) 0%, transparent 64%);
 }
 html.dark.worldly-glass .worldly-app {
   background-image:
-    radial-gradient(ellipse 80% 46% at 16% 6%, rgb(255 255 255 / 5.5%) 0%, transparent 64%),
-    radial-gradient(ellipse 72% 44% at 86% 16%, rgb(148 163 184 / 6.5%) 0%, transparent 62%),
-    radial-gradient(ellipse 85% 48% at 50% 94%, rgb(255 255 255 / 4%) 0%, transparent 68%);
+    radial-gradient(ellipse 78% 44% at 16% 6%, rgb(255 255 255 / 4.5%) 0%, transparent 64%),
+    radial-gradient(ellipse 70% 40% at 86% 16%, rgb(148 163 184 / 5%) 0%, transparent 62%);
 }
 html.dark.oled.worldly-glass .worldly-app {
   background-image:
-    radial-gradient(ellipse 74% 40% at 18% 6%, rgb(255 255 255 / 4%) 0%, transparent 60%),
-    radial-gradient(ellipse 68% 38% at 84% 18%, rgb(148 163 184 / 4.5%) 0%, transparent 58%),
-    radial-gradient(ellipse 78% 42% at 50% 94%, rgb(255 255 255 / 3%) 0%, transparent 64%);
-}
-html.worldly-glass .worldly-home-frame {
-  background-image:
-    radial-gradient(ellipse 75% 44% at 50% 34%, rgb(255 255 255 / 32%) 0%, transparent 68%),
-    radial-gradient(ellipse 65% 40% at 85% 8%, rgb(203 213 225 / 24%) 0%, transparent 62%);
-}
-html.dark.worldly-glass .worldly-home-frame {
-  background-image:
-    radial-gradient(ellipse 74% 42% at 50% 38%, rgb(255 255 255 / 4.8%) 0%, transparent 66%),
-    radial-gradient(ellipse 60% 36% at 88% 8%, rgb(148 163 184 / 5%) 0%, transparent 58%);
-}
-html.dark.oled.worldly-glass .worldly-home-frame {
-  background-image:
-    radial-gradient(ellipse 70% 38% at 50% 38%, rgb(255 255 255 / 3.5%) 0%, transparent 64%),
-    radial-gradient(ellipse 55% 32% at 88% 8%, rgb(148 163 184 / 3.8%) 0%, transparent 56%);
+    radial-gradient(ellipse 72% 38% at 18% 6%, rgb(255 255 255 / 3.2%) 0%, transparent 60%),
+    radial-gradient(ellipse 64% 36% at 84% 18%, rgb(148 163 184 / 3.5%) 0%, transparent 58%);
 }
 
-/* --------------------------------------------------------------------------
-   TIER 1: FLOATING NAVIGATION, TOP PILLS, SEARCH, TOASTS & REEL CONTROLS
-   -------------------------------------------------------------------------- */
+/* Floating Chrome: Lightweight 10px–12px Real Frost */
 html.worldly-glass .worldly-nav-track {
-  background: var(--wl-glass-surface-strong);
-  backdrop-filter: var(--wl-glass-blur-float);
-  -webkit-backdrop-filter: var(--wl-glass-blur-float);
+  background: var(--wl-glass-surface-float);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--wl-glass-border);
   box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
 }
 html.worldly-glass .worldly-nav-indicator {
-  background: rgb(17 17 20 / 8%);
-  border: 1px solid rgb(255 255 255 / 55%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%), 0 2px 8px rgb(0 0 0 / 5%);
+  background: rgb(17 17 20 / 7.5%);
+  border: 1px solid rgb(255 255 255 / 50%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 65%);
 }
 html.dark.worldly-glass .worldly-nav-indicator,
 html.dark.oled.worldly-glass .worldly-nav-indicator {
-  background: rgb(255 255 255 / 12%);
-  border: 1px solid rgb(255 255 255 / 14%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 2px 10px rgb(0 0 0 / 28%);
+  background: rgb(255 255 255 / 11%);
+  border: 1px solid rgb(255 255 255 / 13%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
 }
 
-/* Top-Right Streak Capsule, Top-Left Goal Counter & Scroll-to-Top */
 html.worldly-glass .worldly-home-streak.worldly-home-streak-clean,
 html.worldly-glass .worldly-goal-counter,
-html.worldly-glass .worldly-scroll-top {
-  background: var(--wl-glass-surface);
-  backdrop-filter: var(--wl-glass-blur-float);
-  -webkit-backdrop-filter: var(--wl-glass-blur-float);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
-}
-html.worldly-glass .worldly-home-streak.worldly-home-streak-clean:active,
-html.worldly-glass .worldly-scroll-top:active {
-  background: var(--wl-glass-surface-strong);
-}
-
-/* Home Reel Dive Deeper / Basic View Pill & Expanded Reel Card */
+html.worldly-glass .worldly-scroll-top,
 html.worldly-glass .worldly-dive-deeper-btn,
 html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
-  background: var(--wl-glass-surface);
-  backdrop-filter: var(--wl-glass-blur-card);
-  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  background: var(--wl-glass-surface-float);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--wl-glass-border);
   box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
 }
-html.worldly-glass .worldly-dive-deeper-btn:active {
-  background: var(--wl-glass-surface-strong);
-}
-html.worldly-glass .worldly-reel-expand-card {
-  background: var(--wl-glass-surface);
-  backdrop-filter: var(--wl-glass-blur-card);
-  -webkit-backdrop-filter: var(--wl-glass-blur-card);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
-}
-html.worldly-glass .worldly-reel-expand-example-box {
-  background: rgb(17 17 20 / 4%);
-  border: 1px solid rgb(17 17 20 / 7%);
-}
-html.dark.worldly-glass .worldly-reel-expand-example-box,
-html.dark.oled.worldly-glass .worldly-reel-expand-example-box {
-  background: rgb(255 255 255 / 5%);
-  border-color: rgb(255 255 255 / 10%);
-}
 
-/* Floating Toasts, Refresh Pill, Network Banner & Double-Tap Save Burst */
-html.worldly-glass .worldly-hud-toast,
-html.worldly-glass .worldly-page-refresh-indicator,
-html.worldly-glass .worldly-network-notice,
-html.worldly-glass .worldly-doubletap-burst {
-  backdrop-filter: var(--wl-glass-blur-float);
-  -webkit-backdrop-filter: var(--wl-glass-blur-float);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
-}
-html.worldly-glass .worldly-hud-toast {
-  background: rgb(24 24 28 / 78%);
-  border-color: rgb(255 255 255 / 15%);
-}
-html.worldly-glass .worldly-page-refresh-indicator,
-html.worldly-glass .worldly-doubletap-burst {
-  background: var(--wl-glass-surface-strong);
-}
-
-/* Header Action Buttons & Segmented Controls */
-html.worldly-glass .worldly-header-icon-btn,
-html.worldly-glass .worldly-icon-button,
-html.worldly-glass .worldly-settings-back,
-html.worldly-glass .worldly-back-circle,
-html.worldly-glass .worldly-seg-control {
-  background: var(--wl-glass-surface);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  border: 1px solid var(--wl-glass-border-outer);
-  box-shadow: var(--wl-glass-highlight);
-}
-
-/* --------------------------------------------------------------------------
-   TIER 2: PRIMARY CARDS, BENTO TILES, SEARCH, PRACTICE, PROFILE & SETTINGS
-   -------------------------------------------------------------------------- */
+/* Scrolling Cards & Panels: Crisp Zero-Lag Frosted Surfaces */
+html.worldly-glass .worldly-reel-expand-card,
 html.worldly-glass .worldly-simple-search-bar,
+html.worldly-glass .worldly-simple-search-panel,
 html.worldly-glass .worldly-settings-search,
-html.worldly-glass .worldly-search {
-  background: var(--wl-glass-surface);
-  backdrop-filter: var(--wl-glass-blur-card);
-  -webkit-backdrop-filter: var(--wl-glass-blur-card);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
-}
-html.worldly-glass .worldly-simple-search-panel {
-  background: var(--wl-glass-surface-strong);
-  backdrop-filter: var(--wl-glass-blur-float);
-  -webkit-backdrop-filter: var(--wl-glass-blur-float);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
-}
-
-/* Core App Cards Across Explore, Practice, Profile & Settings */
+html.worldly-glass .worldly-search,
 html.worldly-glass .worldly-wotd-editorial,
 html.worldly-glass .worldly-explore-mywords-v2,
 html.worldly-glass .worldly-practice-hero,
@@ -13367,8 +11089,6 @@ html.worldly-glass .worldly-about-hero-box,
 html.worldly-glass .worldly-about-doc-hero,
 html.worldly-glass .worldly-about-doc-card,
 html.worldly-glass .worldly-policy-content,
-html.worldly-glass .worldly-topic-flip-face,
-html.worldly-glass .worldly-flashcard-face,
 html.worldly-glass .worldly-quiz-prompt-card,
 html.worldly-glass .worldly-compare-card,
 html.worldly-glass .worldly-compare-insight,
@@ -13381,43 +11101,110 @@ html.worldly-glass .worldly-goal-meter,
 html.worldly-glass .worldly-review-card,
 html.worldly-glass .worldly-levels-hero,
 html.worldly-glass .worldly-ms-detail-hero,
-html.worldly-glass .worldly-ms-howto-box {
+html.worldly-glass .worldly-ms-howto-box,
+html.worldly-glass .worldly-header-icon-btn,
+html.worldly-glass .worldly-icon-button,
+html.worldly-glass .worldly-settings-back,
+html.worldly-glass .worldly-back-circle,
+html.worldly-glass .worldly-seg-control {
   background: var(--wl-glass-surface);
-  backdrop-filter: var(--wl-glass-blur-card);
-  -webkit-backdrop-filter: var(--wl-glass-blur-card);
-  border: 1px solid var(--wl-glass-border-outer);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--wl-glass-border);
   box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
 }
 
-/* Explore 6 Topic Cards: Preserve Per-Topic Color Wash + Add Frosted Glass Specular Depth */
 html.worldly-glass .worldly-explore-topic-card {
-  backdrop-filter: var(--wl-glass-blur-card);
-  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
 }
 html.dark.worldly-glass .worldly-explore-topic-card,
 html.dark.oled.worldly-glass .worldly-explore-topic-card {
-  border-color: rgb(255 255 255 / 12%);
+  border-color: rgb(255 255 255 / 11%);
 }
 
-/* Lightweight Glass-Tinted Surfaces for High-Count Scroll Rows (Zero Per-Row Blur Lag) */
-html.worldly-glass .worldly-word-row,
-html.worldly-glass .worldly-quiz-option:not([data-state="correct"]):not([data-state="incorrect"]),
-html.worldly-glass .worldly-option-card:not([aria-pressed="true"]),
-html.worldly-glass .worldly-theme-option:not([aria-pressed="true"]),
-html.worldly-glass .worldly-combo-option:not([aria-pressed="true"]),
-html.worldly-glass .worldly-swatch-option:not([aria-pressed="true"]),
-html.worldly-glass .worldly-accent-option:not([aria-pressed="true"]),
-html.worldly-glass .worldly-font-choice:not([aria-pressed="true"]),
-html.worldly-glass .worldly-text-size-option:not([aria-pressed="true"]) {
-  background: var(--wl-glass-surface-soft);
-  border-color: var(--wl-glass-border-outer);
-  box-shadow: var(--wl-glass-highlight);
+/* 3D Stacked Flashcards & Topic Swipe Deck: 100% Opaque Frosted Finish */
+html.worldly-glass .worldly-flashcard-face,
+html.worldly-glass .worldly-topic-flip-face {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--wl-glass-surface-solid) !important;
+  border: 1px solid var(--wl-glass-border) !important;
+  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight) !important;
+}
+.worldly-flashcard-under {
+  inset: 14px 12px 4px 12px;
+  border-radius: 26px;
+  background: #eceef4;
+  border: 1px solid rgb(17 17 20 / 7%);
+  opacity: 0.68;
+}
+html.dark .worldly-flashcard-under {
+  background: #121217;
+  border-color: rgb(255 255 255 / 7%);
+}
+html.dark.oled .worldly-flashcard-under {
+  background: #0a0a0e;
+  border-color: rgb(255 255 255 / 8%);
+}
+.worldly-flashcard-under span {
+  opacity: 0.14;
+  filter: none;
 }
 
-/* --------------------------------------------------------------------------
-   TIER 3: MODALS, POPUPS & BOTTOM SHEETS (DEEP FROSTED GLASS)
-   -------------------------------------------------------------------------- */
+/* Modals, Popups & Bottom Sheets: 120FPS Clean Rich Dim Scrim + Dense Opaque Frosted Cards */
+.worldly-sheet-backdrop,
+.worldly-picker-backdrop,
+.worldly-streak-backdrop,
+.worldly-streak-v3-backdrop,
+.worldly-goal-complete-backdrop,
+.worldly-goal-v9-backdrop,
+.worldly-word-detail-backdrop,
+.worldly-widget-welcome-backdrop,
+.worldly-levelup-backdrop,
+.worldly-account-delete-backdrop,
+.worldly-confirm-backdrop,
+.worldly-update-backdrop,
+.worldly-update-backdrop-v3,
+.worldly-startguide-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgb(14 16 24 / 48%) !important;
+}
+html.dark .worldly-sheet-backdrop,
+html.dark .worldly-picker-backdrop,
+html.dark .worldly-streak-backdrop,
+html.dark .worldly-streak-v3-backdrop,
+html.dark .worldly-goal-complete-backdrop,
+html.dark .worldly-goal-v9-backdrop,
+html.dark .worldly-word-detail-backdrop,
+html.dark .worldly-widget-welcome-backdrop,
+html.dark .worldly-levelup-backdrop,
+html.dark .worldly-account-delete-backdrop,
+html.dark .worldly-confirm-backdrop,
+html.dark .worldly-update-backdrop,
+html.dark .worldly-update-backdrop-v3,
+html.dark .worldly-startguide-backdrop {
+  background: rgb(4 4 8 / 74%) !important;
+}
+html.dark.oled .worldly-sheet-backdrop,
+html.dark.oled .worldly-picker-backdrop,
+html.dark.oled .worldly-streak-backdrop,
+html.dark.oled .worldly-streak-v3-backdrop,
+html.dark.oled .worldly-goal-complete-backdrop,
+html.dark.oled .worldly-goal-v9-backdrop,
+html.dark.oled .worldly-word-detail-backdrop,
+html.dark.oled .worldly-widget-welcome-backdrop,
+html.dark.oled .worldly-levelup-backdrop,
+html.dark.oled .worldly-account-delete-backdrop,
+html.dark.oled .worldly-confirm-backdrop,
+html.dark.oled .worldly-update-backdrop,
+html.dark.oled .worldly-update-backdrop-v3,
+html.dark.oled .worldly-startguide-backdrop {
+  background: rgb(2 2 5 / 80%) !important;
+}
+
 html.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
 html.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
 html.worldly-glass .worldly-word-detail-sheet,
@@ -13429,211 +11216,13 @@ html.worldly-glass .worldly-widget-welcome-card,
 html.worldly-glass .worldly-levelup-dialog,
 html.worldly-glass .worldly-account-delete-dialog,
 html.worldly-glass .worldly-startguide-card {
-  background: var(--wl-glass-surface-strong);
-  backdrop-filter: var(--wl-glass-blur-modal);
-  -webkit-backdrop-filter: var(--wl-glass-blur-modal);
-  border: 1px solid var(--wl-glass-border);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(168deg, #ffffff 0%, #f5f6fa 100%);
+  border: 1px solid rgb(17 17 20 / 10%);
   box-shadow:
-    0 24px 64px rgb(0 0 0 / 22%),
-    0 4px 16px rgb(0 0 0 / 8%),
-    var(--wl-glass-highlight);
-}
-html.dark.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.dark.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.dark.worldly-glass .worldly-word-detail-sheet,
-html.dark.worldly-glass .worldly-bottom-sheet,
-html.dark.worldly-glass .worldly-confirm-card,
-html.dark.worldly-glass .worldly-picker-card,
-html.dark.worldly-glass .worldly-update-dialog,
-html.dark.worldly-glass .worldly-widget-welcome-card,
-html.dark.worldly-glass .worldly-levelup-dialog,
-html.dark.worldly-glass .worldly-account-delete-dialog {
-  background: rgb(22 22 28 / 76%);
-  border-color: rgb(255 255 255 / 14%);
-  box-shadow:
-    0 28px 72px rgb(0 0 0 / 62%),
-    0 4px 18px rgb(0 0 0 / 34%),
-    inset 0 1px 0 rgb(255 255 255 / 16%);
-}
-html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.dark.oled.worldly-glass .worldly-word-detail-sheet,
-html.dark.oled.worldly-glass .worldly-bottom-sheet,
-html.dark.oled.worldly-glass .worldly-confirm-card,
-html.dark.oled.worldly-glass .worldly-picker-card,
-html.dark.oled.worldly-glass .worldly-update-dialog,
-html.dark.oled.worldly-glass .worldly-widget-welcome-card,
-html.dark.oled.worldly-glass .worldly-levelup-dialog,
-html.dark.oled.worldly-glass .worldly-account-delete-dialog {
-  background: rgb(14 14 19 / 80%);
-  border-color: rgb(255 255 255 / 15%);
-  box-shadow:
-    0 30px 78px rgb(0 0 0 / 80%),
-    0 4px 20px rgb(0 0 0 / 48%),
-    inset 0 1px 0 rgb(255 255 255 / 15%);
-}
-
-/* Keep SwipeSheet pinned header/footer transparent inside frosted sheet so blur is seamless */
-html.worldly-glass .worldly-sheet-pinned-header,
-html.worldly-glass .worldly-sheet-pinned-footer {
-  background: transparent;
-}
-
-/* Frosted Translucent Secondary Buttons Inside Popups */
-html.worldly-glass .worldly-goal-v9-secondary,
-html.worldly-glass .worldly-goal-v8-secondary {
-  background: rgb(17 17 20 / 5.5%);
-  border-color: rgb(17 17 20 / 10%);
-}
-html.dark.worldly-glass .worldly-goal-v9-secondary,
-html.dark.oled.worldly-glass .worldly-goal-v9-secondary,
-html.dark.worldly-glass .worldly-goal-v8-secondary,
-html.dark.oled.worldly-glass .worldly-goal-v8-secondary {
-  background: rgb(255 255 255 / 7.5%);
-  border-color: rgb(255 255 255 / 13%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
-}
-
-/* Respect prefers-reduced-motion for small circle flames */
-@media (prefers-reduced-motion: reduce) {
-  .worldly-streak-v3-dot.is-active .worldly-fire-layer-outer,
-  .worldly-streak-v3-dot.is-active .worldly-fire-layer-mid,
-  .worldly-streak-v3-dot.is-active .worldly-fire-layer-core {
-    animation: none !important;
-  }
-}
-
-/* ==========================================================================
-   WORDLY V7.2.25 — Finished Frosted Glassmorphism Blur (Zero Sharp Bleed-
-   Through on Any Popup, Sheet, or Card) + Larger Unconnected Streak Circles
-   & Larger Living Flames
-   ========================================================================== */
-
-/* 1) TRUE Frosted Blur on EVERY Popup, Modal & Bottom Sheet Backdrop
-      Fixes sharp background text (like reel words) bleeding through open cards! */
-html.worldly-glass .worldly-sheet-backdrop,
-html.worldly-glass .worldly-picker-backdrop,
-html.worldly-glass .worldly-streak-backdrop,
-html.worldly-glass .worldly-streak-v3-backdrop,
-html.worldly-glass .worldly-goal-complete-backdrop,
-html.worldly-glass .worldly-goal-v9-backdrop,
-html.worldly-glass .worldly-word-detail-backdrop,
-html.worldly-glass .worldly-widget-welcome-backdrop,
-html.worldly-glass .worldly-levelup-backdrop,
-html.worldly-glass .worldly-account-delete-backdrop,
-html.worldly-glass .worldly-confirm-backdrop,
-html.worldly-glass .worldly-update-backdrop,
-html.worldly-glass .worldly-update-backdrop-v3,
-html.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(15 18 28 / 34%) !important;
-  backdrop-filter: blur(18px) saturate(145%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
-  animation: wl-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-html.dark.worldly-glass .worldly-sheet-backdrop,
-html.dark.worldly-glass .worldly-picker-backdrop,
-html.dark.worldly-glass .worldly-streak-backdrop,
-html.dark.worldly-glass .worldly-streak-v3-backdrop,
-html.dark.worldly-glass .worldly-goal-complete-backdrop,
-html.dark.worldly-glass .worldly-goal-v9-backdrop,
-html.dark.worldly-glass .worldly-word-detail-backdrop,
-html.dark.worldly-glass .worldly-widget-welcome-backdrop,
-html.dark.worldly-glass .worldly-levelup-backdrop,
-html.dark.worldly-glass .worldly-account-delete-backdrop,
-html.dark.worldly-glass .worldly-confirm-backdrop,
-html.dark.worldly-glass .worldly-update-backdrop,
-html.dark.worldly-glass .worldly-update-backdrop-v3,
-html.dark.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(6 6 10 / 54%) !important;
-  backdrop-filter: blur(20px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-}
-html.dark.oled.worldly-glass .worldly-sheet-backdrop,
-html.dark.oled.worldly-glass .worldly-picker-backdrop,
-html.dark.oled.worldly-glass .worldly-streak-backdrop,
-html.dark.oled.worldly-glass .worldly-streak-v3-backdrop,
-html.dark.oled.worldly-glass .worldly-goal-complete-backdrop,
-html.dark.oled.worldly-glass .worldly-goal-v9-backdrop,
-html.dark.oled.worldly-glass .worldly-word-detail-backdrop,
-html.dark.oled.worldly-glass .worldly-widget-welcome-backdrop,
-html.dark.oled.worldly-glass .worldly-levelup-backdrop,
-html.dark.oled.worldly-glass .worldly-account-delete-backdrop,
-html.dark.oled.worldly-glass .worldly-confirm-backdrop,
-html.dark.oled.worldly-glass .worldly-update-backdrop,
-html.dark.oled.worldly-glass .worldly-update-backdrop-v3,
-html.dark.oled.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(2 2 5 / 60%) !important;
-  backdrop-filter: blur(22px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
-}
-
-/* Keep smooth fade-out when closing */
-html.worldly-glass .worldly-streak-v3-backdrop.is-closing {
-  animation: wl-streak-backdrop-fade 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
-}
-html.worldly-glass .worldly-goal-v9-backdrop.is-closing,
-html.worldly-glass .worldly-sheet-backdrop.is-closing,
-html.worldly-glass .worldly-picker-backdrop.is-closing,
-html.worldly-glass .worldly-confirm-backdrop.is-closing,
-html.worldly-glass .worldly-update-backdrop-v3.is-closing {
-  animation: wl-fade-out 0.19s ease forwards;
-}
-
-/* 2) Finished, Cleanly Opaque-Enough Frosted Glass Surfaces Across Whole App
-      (Prevents muddy overlapping text while preserving authentic frosted depth) */
-html.worldly-glass {
-  --wl-glass-surface: rgb(255 255 255 / 76%);
-  --wl-glass-surface-strong: rgb(255 255 255 / 86%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 64%);
-  --wl-glass-border: rgb(255 255 255 / 82%);
-  --wl-glass-border-outer: rgb(17 17 20 / 9%);
-  --wl-glass-blur-card: blur(22px) saturate(165%);
-  --wl-glass-blur-float: blur(26px) saturate(180%);
-  --wl-glass-blur-modal: blur(28px) saturate(170%);
-}
-html.dark.worldly-glass {
-  --wl-glass-surface: rgb(28 28 35 / 74%);
-  --wl-glass-surface-strong: rgb(24 24 31 / 86%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 8%);
-  --wl-glass-border: rgb(255 255 255 / 15%);
-  --wl-glass-border-outer: rgb(255 255 255 / 12%);
-}
-html.dark.oled.worldly-glass {
-  --wl-glass-surface: rgb(20 20 26 / 78%);
-  --wl-glass-surface-strong: rgb(16 16 22 / 88%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 7.5%);
-  --wl-glass-border: rgb(255 255 255 / 16%);
-  --wl-glass-border-outer: rgb(255 255 255 / 13%);
-}
-
-/* Remove permanent opacity fill-mode on .worldly-section so child cards' backdrop-filter never breaks */
-html.worldly-glass .worldly-section {
-  animation: wl-page-glide 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Finished Frosted Modals, Popups & Sheets (Crisp Frosted Glass Without Ghosting) */
-html.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.worldly-glass .worldly-word-detail-sheet,
-html.worldly-glass .worldly-bottom-sheet,
-html.worldly-glass .worldly-confirm-card,
-html.worldly-glass .worldly-picker-card,
-html.worldly-glass .worldly-update-dialog,
-html.worldly-glass .worldly-widget-welcome-card,
-html.worldly-glass .worldly-levelup-dialog,
-html.worldly-glass .worldly-account-delete-dialog,
-html.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    165deg,
-    rgb(255 255 255 / 90%) 0%,
-    rgb(248 249 252 / 84%) 100%
-  );
-  backdrop-filter: var(--wl-glass-blur-modal);
-  -webkit-backdrop-filter: var(--wl-glass-blur-modal);
-  border: 1px solid rgb(255 255 255 / 86%);
-  box-shadow:
-    0 24px 64px rgb(15 23 42 / 18%),
-    0 2px 10px rgb(15 23 42 / 8%),
+    0 24px 58px rgb(15 23 42 / 20%),
+    0 2px 10px rgb(15 23 42 / 7%),
     inset 0 1px 0 rgb(255 255 255 / 95%);
 }
 html.dark.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
@@ -13647,387 +11236,47 @@ html.dark.worldly-glass .worldly-widget-welcome-card,
 html.dark.worldly-glass .worldly-levelup-dialog,
 html.dark.worldly-glass .worldly-account-delete-dialog,
 html.dark.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    165deg,
-    rgb(32 32 40 / 88%) 0%,
-    rgb(20 20 26 / 84%) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 16%);
+  background: linear-gradient(168deg, #1e1e26 0%, #14141a 100%);
+  border: 1px solid rgb(255 255 255 / 14%);
   box-shadow:
-    0 28px 72px rgb(0 0 0 / 64%),
-    0 2px 12px rgb(0 0 0 / 34%),
-    inset 0 1px 0 rgb(255 255 255 / 18%);
-}
-html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.dark.oled.worldly-glass .worldly-word-detail-sheet,
-html.dark.oled.worldly-glass .worldly-bottom-sheet,
-html.dark.oled.worldly-glass .worldly-confirm-card,
-html.dark.oled.worldly-glass .worldly-picker-card,
-html.dark.oled.worldly-glass .worldly-update-dialog,
-html.dark.oled.worldly-glass .worldly-widget-welcome-card,
-html.dark.oled.worldly-glass .worldly-levelup-dialog,
-html.dark.oled.worldly-glass .worldly-account-delete-dialog,
-html.dark.oled.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    165deg,
-    rgb(24 24 31 / 90%) 0%,
-    rgb(13 13 18 / 86%) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 16%);
-  box-shadow:
-    0 30px 78px rgb(0 0 0 / 82%),
-    0 2px 14px rgb(0 0 0 / 48%),
-    inset 0 1px 0 rgb(255 255 255 / 16%);
-}
-
-/* Polished Frosted Nav Bar, Search Panel & Expanded Reel Card (Zero Overlapping Mess) */
-html.dark.worldly-glass .worldly-nav-track,
-html.dark.worldly-glass .worldly-simple-search-panel {
-  background: linear-gradient(180deg, rgb(32 32 40 / 84%) 0%, rgb(22 22 28 / 80%) 100%);
-  border-color: rgb(255 255 255 / 15%);
-}
-html.dark.oled.worldly-glass .worldly-nav-track,
-html.dark.oled.worldly-glass .worldly-simple-search-panel {
-  background: linear-gradient(180deg, rgb(24 24 31 / 86%) 0%, rgb(14 14 19 / 82%) 100%);
-  border-color: rgb(255 255 255 / 16%);
-}
-html.dark.worldly-glass .worldly-reel-expand-card {
-  background: linear-gradient(170deg, rgb(32 32 40 / 82%) 0%, rgb(22 22 28 / 76%) 100%);
-  border-color: rgb(255 255 255 / 14%);
-}
-html.dark.oled.worldly-glass .worldly-reel-expand-card {
-  background: linear-gradient(170deg, rgb(24 24 30 / 84%) 0%, rgb(14 14 19 / 78%) 100%);
-  border-color: rgb(255 255 255 / 15%);
-}
-
-/* 3) Streak Popup 7-Day Circles: No Connecting Lines + Larger Circles (38px) & Larger Living Flame (24px) */
-.worldly-streak-v3-days {
-  gap: 5px;
-}
-.worldly-streak-v3-node-row {
-  height: 38px;
-}
-.worldly-streak-v3-track {
-  display: none !important;
-}
-.worldly-streak-v3-dot {
-  width: 38px;
-  height: 38px;
-}
-.worldly-streak-v3-mini-flame {
-  width: 24px;
-  height: 24px;
-}
-.worldly-mini-fire-svg {
-  width: 24px;
-  height: 24px;
-}
-.worldly-streak-v3-dot-emoji {
-  font-size: 16px;
-}
-
-/* ==========================================================================
-   WORDLY V7.2.26 — Real Depth-of-Field Background Blur on Open Cards/Modals,
-   Zero Bleed-Through on 3D Stacked Flashcards & Topic Decks, & Dense Frosted
-   Glass Calibration Across the Entire App
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1) FIX 3D STACKED CARDS BLEED-THROUGH (Flashcards & Explore Topic Swipe Deck)
-      In Android WebView, `transform-style: preserve-3d` disables `backdrop-filter`.
-      Front/back faces MUST be 100% opaque with frosted rim finishing so the
-      next card in the deck NEVER ghosts through the active word!
-   -------------------------------------------------------------------------- */
-html.worldly-glass .worldly-flashcard-face,
-html.worldly-glass .worldly-topic-flip-face {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: linear-gradient(170deg, #ffffff 0%, #f5f6fa 100%) !important;
-  border: 1px solid rgb(17 17 20 / 10%) !important;
-  box-shadow:
-    0 18px 44px rgb(15 23 42 / 12%),
-    0 2px 10px rgb(15 23 42 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 95%) !important;
-}
-html.worldly-glass .worldly-flashcard-face.is-back,
-html.worldly-glass .worldly-topic-flip-back {
-  background: linear-gradient(170deg, #f8f9fc 0%, #eff1f6 100%) !important;
-}
-html.dark.worldly-glass .worldly-flashcard-face,
-html.dark.worldly-glass .worldly-topic-flip-face {
-  background: linear-gradient(170deg, #1d1d24 0%, #14141a 100%) !important;
-  border: 1px solid rgb(255 255 255 / 13%) !important;
-  box-shadow:
-    0 20px 48px rgb(0 0 0 / 54%),
-    0 2px 10px rgb(0 0 0 / 30%),
-    inset 0 1px 0 rgb(255 255 255 / 14%) !important;
-}
-html.dark.worldly-glass .worldly-flashcard-face.is-back,
-html.dark.worldly-glass .worldly-topic-flip-back {
-  background: linear-gradient(170deg, #21212a 0%, #16161d 100%) !important;
-}
-html.dark.oled.worldly-glass .worldly-flashcard-face,
-html.dark.oled.worldly-glass .worldly-topic-flip-face {
-  background: linear-gradient(170deg, #15151c 0%, #0d0d12 100%) !important;
-  border: 1px solid rgb(255 255 255 / 14%) !important;
-  box-shadow:
-    0 22px 52px rgb(0 0 0 / 74%),
-    0 2px 12px rgb(0 0 0 / 42%),
-    inset 0 1px 0 rgb(255 255 255 / 13%) !important;
-}
-html.dark.oled.worldly-glass .worldly-flashcard-face.is-back,
-html.dark.oled.worldly-glass .worldly-topic-flip-back {
-  background: linear-gradient(170deg, #191922 0%, #101016 100%) !important;
-}
-
-/* Keep the next card tucked cleanly behind the active flashcard — blurred & quiet until revealed */
-.worldly-flashcard-under {
-  inset: 14px 12px 4px 12px;
-  border-radius: 26px;
-  background: #eceef4;
-  border: 1px solid rgb(17 17 20 / 7%);
-  opacity: 0.72;
-}
-html.dark .worldly-flashcard-under {
-  background: #121217;
-  border-color: rgb(255 255 255 / 7%);
-  opacity: 0.78;
-}
-html.dark.oled .worldly-flashcard-under {
-  background: #0a0a0e;
-  border-color: rgb(255 255 255 / 8%);
-  opacity: 0.82;
-}
-.worldly-flashcard-under span {
-  opacity: 0.22;
-  filter: blur(5px);
-  -webkit-filter: blur(5px);
-  transition: opacity 0.2s ease, filter 0.2s ease;
-}
-
-/* --------------------------------------------------------------------------
-   2) TRUE DEPTH-OF-FIELD BACKGROUND BLUR WHEN ANY POPUP / MODAL / SHEET OPENS
-      Blurs & gently dims the entire underlying page (.worldly-shell + nav)
-      so background text melts cleanly out of focus on EVERY Android WebView.
-   -------------------------------------------------------------------------- */
-.worldly-shell,
-.worldly-nav {
-  transition:
-    filter 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease;
-}
-
-html.worldly-glass .worldly-app[data-overlay-open="true"] .worldly-shell,
-html.worldly-glass.worldly-picker-open .worldly-app .worldly-shell {
-  filter: blur(12px) brightness(0.88);
-  -webkit-filter: blur(12px) brightness(0.88);
-  transform: scale(0.982);
-  pointer-events: none;
-}
-html.dark.worldly-glass .worldly-app[data-overlay-open="true"] .worldly-shell,
-html.dark.worldly-glass.worldly-picker-open .worldly-app .worldly-shell {
-  filter: blur(14px) brightness(0.64);
-  -webkit-filter: blur(14px) brightness(0.64);
-  transform: scale(0.982);
-  pointer-events: none;
-}
-html.dark.oled.worldly-glass .worldly-app[data-overlay-open="true"] .worldly-shell,
-html.dark.oled.worldly-glass.worldly-picker-open .worldly-app .worldly-shell {
-  filter: blur(15px) brightness(0.58);
-  -webkit-filter: blur(15px) brightness(0.58);
-  transform: scale(0.982);
-  pointer-events: none;
-}
-
-html.worldly-glass .worldly-app[data-overlay-open="true"] .worldly-nav,
-html.worldly-glass.worldly-picker-open .worldly-app .worldly-nav {
-  filter: blur(10px);
-  -webkit-filter: blur(10px);
-  opacity: 0.48;
-  pointer-events: none;
-}
-
-/* Deep Frosted Backdrop Scrims (Strong Blur + Clean Dimming) */
-html.worldly-glass .worldly-sheet-backdrop,
-html.worldly-glass .worldly-picker-backdrop,
-html.worldly-glass .worldly-streak-backdrop,
-html.worldly-glass .worldly-streak-v3-backdrop,
-html.worldly-glass .worldly-goal-complete-backdrop,
-html.worldly-glass .worldly-goal-v9-backdrop,
-html.worldly-glass .worldly-word-detail-backdrop,
-html.worldly-glass .worldly-widget-welcome-backdrop,
-html.worldly-glass .worldly-levelup-backdrop,
-html.worldly-glass .worldly-account-delete-backdrop,
-html.worldly-glass .worldly-confirm-backdrop,
-html.worldly-glass .worldly-update-backdrop,
-html.worldly-glass .worldly-update-backdrop-v3,
-html.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(15 18 28 / 44%) !important;
-  backdrop-filter: blur(26px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(140%) !important;
-}
-html.dark.worldly-glass .worldly-sheet-backdrop,
-html.dark.worldly-glass .worldly-picker-backdrop,
-html.dark.worldly-glass .worldly-streak-backdrop,
-html.dark.worldly-glass .worldly-streak-v3-backdrop,
-html.dark.worldly-glass .worldly-goal-complete-backdrop,
-html.dark.worldly-glass .worldly-goal-v9-backdrop,
-html.dark.worldly-glass .worldly-word-detail-backdrop,
-html.dark.worldly-glass .worldly-widget-welcome-backdrop,
-html.dark.worldly-glass .worldly-levelup-backdrop,
-html.dark.worldly-glass .worldly-account-delete-backdrop,
-html.dark.worldly-glass .worldly-confirm-backdrop,
-html.dark.worldly-glass .worldly-update-backdrop,
-html.dark.worldly-glass .worldly-update-backdrop-v3,
-html.dark.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(4 4 8 / 64%) !important;
-  backdrop-filter: blur(28px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(135%) !important;
-}
-html.dark.oled.worldly-glass .worldly-sheet-backdrop,
-html.dark.oled.worldly-glass .worldly-picker-backdrop,
-html.dark.oled.worldly-glass .worldly-streak-backdrop,
-html.dark.oled.worldly-glass .worldly-streak-v3-backdrop,
-html.dark.oled.worldly-glass .worldly-goal-complete-backdrop,
-html.dark.oled.worldly-glass .worldly-goal-v9-backdrop,
-html.dark.oled.worldly-glass .worldly-word-detail-backdrop,
-html.dark.oled.worldly-glass .worldly-widget-welcome-backdrop,
-html.dark.oled.worldly-glass .worldly-levelup-backdrop,
-html.dark.oled.worldly-glass .worldly-account-delete-backdrop,
-html.dark.oled.worldly-glass .worldly-confirm-backdrop,
-html.dark.oled.worldly-glass .worldly-update-backdrop,
-html.dark.oled.worldly-glass .worldly-update-backdrop-v3,
-html.dark.oled.worldly-glass .worldly-startguide-backdrop {
-  background: rgb(2 2 5 / 72%) !important;
-  backdrop-filter: blur(30px) saturate(130%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(130%) !important;
-}
-
-/* --------------------------------------------------------------------------
-   3) DENSE, CRISP FROSTED GLASS CALIBRATION ACROSS ALL MODALS, CARDS & CHROME
-      (Apple/iOS-grade 90–96% frosted density + heavy blur = ZERO ghost text)
-   -------------------------------------------------------------------------- */
-html.worldly-glass {
-  --wl-glass-surface: rgb(255 255 255 / 88%);
-  --wl-glass-surface-strong: rgb(255 255 255 / 94%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 78%);
-  --wl-glass-blur-card: blur(24px) saturate(160%);
-  --wl-glass-blur-float: blur(32px) saturate(175%);
-  --wl-glass-blur-modal: blur(34px) saturate(165%);
-}
-html.dark.worldly-glass {
-  --wl-glass-surface: rgb(26 26 33 / 88%);
-  --wl-glass-surface-strong: rgb(22 22 29 / 94%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 8.5%);
-}
-html.dark.oled.worldly-glass {
-  --wl-glass-surface: rgb(18 18 24 / 90%);
-  --wl-glass-surface-strong: rgb(14 14 20 / 95%);
-  --wl-glass-surface-soft: rgb(255 255 255 / 8%);
-}
-
-/* Dense Frosted Glass Modals, Popups & Sheets — 100% Clean & Legible */
-html.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.worldly-glass .worldly-word-detail-sheet,
-html.worldly-glass .worldly-bottom-sheet,
-html.worldly-glass .worldly-confirm-card,
-html.worldly-glass .worldly-picker-card,
-html.worldly-glass .worldly-update-dialog,
-html.worldly-glass .worldly-widget-welcome-card,
-html.worldly-glass .worldly-levelup-dialog,
-html.worldly-glass .worldly-account-delete-dialog,
-html.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    168deg,
-    rgb(255 255 255 / 96%) 0%,
-    rgb(248 249 252 / 92%) 100%
-  );
-  backdrop-filter: var(--wl-glass-blur-modal);
-  -webkit-backdrop-filter: var(--wl-glass-blur-modal);
-  border: 1px solid rgb(255 255 255 / 90%);
-}
-html.dark.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.dark.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.dark.worldly-glass .worldly-word-detail-sheet,
-html.dark.worldly-glass .worldly-bottom-sheet,
-html.dark.worldly-glass .worldly-confirm-card,
-html.dark.worldly-glass .worldly-picker-card,
-html.dark.worldly-glass .worldly-update-dialog,
-html.dark.worldly-glass .worldly-widget-welcome-card,
-html.dark.worldly-glass .worldly-levelup-dialog,
-html.dark.worldly-glass .worldly-account-delete-dialog,
-html.dark.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    168deg,
-    rgb(30 30 38 / 95%) 0%,
-    rgb(20 20 26 / 93%) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 15%);
-  box-shadow:
-    0 28px 72px rgb(0 0 0 / 68%),
-    0 2px 12px rgb(0 0 0 / 36%),
-    inset 0 1px 0 rgb(255 255 255 / 16%);
-}
-html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
-html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
-html.dark.oled.worldly-glass .worldly-word-detail-sheet,
-html.dark.oled.worldly-glass .worldly-bottom-sheet,
-html.dark.oled.worldly-glass .worldly-confirm-card,
-html.dark.oled.worldly-glass .worldly-picker-card,
-html.dark.oled.worldly-glass .worldly-update-dialog,
-html.dark.oled.worldly-glass .worldly-widget-welcome-card,
-html.dark.oled.worldly-glass .worldly-levelup-dialog,
-html.dark.oled.worldly-glass .worldly-account-delete-dialog,
-html.dark.oled.worldly-glass .worldly-startguide-card {
-  background: linear-gradient(
-    168deg,
-    rgb(22 22 29 / 96%) 0%,
-    rgb(12 12 17 / 94%) 100%
-  );
-  border: 1px solid rgb(255 255 255 / 16%);
-  box-shadow:
-    0 30px 78px rgb(0 0 0 / 84%),
-    0 2px 14px rgb(0 0 0 / 50%),
+    0 26px 64px rgb(0 0 0 / 62%),
+    0 2px 10px rgb(0 0 0 / 32%),
     inset 0 1px 0 rgb(255 255 255 / 15%);
 }
+html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.dark.oled.worldly-glass .worldly-word-detail-sheet,
+html.dark.oled.worldly-glass .worldly-bottom-sheet,
+html.dark.oled.worldly-glass .worldly-confirm-card,
+html.dark.oled.worldly-glass .worldly-picker-card,
+html.dark.oled.worldly-glass .worldly-update-dialog,
+html.dark.oled.worldly-glass .worldly-widget-welcome-card,
+html.dark.oled.worldly-glass .worldly-levelup-dialog,
+html.dark.oled.worldly-glass .worldly-account-delete-dialog,
+html.dark.oled.worldly-glass .worldly-startguide-card {
+  background: linear-gradient(168deg, #15151c 0%, #0d0d12 100%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  box-shadow:
+    0 28px 68px rgb(0 0 0 / 78%),
+    0 2px 12px rgb(0 0 0 / 44%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+}
 
-/* Dense Frosted Floating Nav Bar, Search Panel & Expanded Reel Card */
-html.worldly-glass .worldly-nav-track,
-html.worldly-glass .worldly-simple-search-panel {
-  background: linear-gradient(180deg, rgb(255 255 255 / 92%) 0%, rgb(247 248 251 / 88%) 100%);
-  backdrop-filter: blur(32px) saturate(175%);
-  -webkit-backdrop-filter: blur(32px) saturate(175%);
+html.worldly-glass .worldly-sheet-pinned-header,
+html.worldly-glass .worldly-sheet-pinned-footer {
+  background: transparent;
 }
-html.dark.worldly-glass .worldly-nav-track,
-html.dark.worldly-glass .worldly-simple-search-panel {
-  background: linear-gradient(180deg, rgb(30 30 38 / 90%) 0%, rgb(20 20 27 / 88%) 100%);
-  border-color: rgb(255 255 255 / 15%);
-}
-html.dark.oled.worldly-glass .worldly-nav-track,
-html.dark.oled.worldly-glass .worldly-simple-search-panel {
-  background: linear-gradient(180deg, rgb(22 22 29 / 92%) 0%, rgb(13 13 18 / 90%) 100%);
-  border-color: rgb(255 255 255 / 16%);
-}
-html.worldly-glass .worldly-reel-expand-card {
-  background: linear-gradient(170deg, rgb(255 255 255 / 92%) 0%, rgb(248 249 252 / 88%) 100%);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-}
-html.dark.worldly-glass .worldly-reel-expand-card {
-  background: linear-gradient(170deg, rgb(30 30 38 / 90%) 0%, rgb(20 20 26 / 86%) 100%);
-  border-color: rgb(255 255 255 / 14%);
-}
-html.dark.oled.worldly-glass .worldly-reel-expand-card {
-  background: linear-gradient(170deg, rgb(22 22 28 / 92%) 0%, rgb(13 13 18 / 88%) 100%);
-  border-color: rgb(255 255 255 / 15%);
+
+.worldly-streak-card-modern.worldly-streak-v3,
+.worldly-goal-complete-dialog.worldly-goal-v9,
+.worldly-reel-expand-card {
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .worldly-shell,
-  .worldly-nav {
-    transition: none !important;
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-outer,
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-mid,
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-core {
+    animation: none !important;
   }
 }
