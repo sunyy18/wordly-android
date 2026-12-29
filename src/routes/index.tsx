@@ -95,7 +95,7 @@ import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
-import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, StreakMiniFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -182,6 +182,7 @@ type AppState = {
   notificationWordsPerDay: number; notificationStreakReminder: boolean; notificationQuizReminder: boolean;
   streakFreezes: number; streakFrozenDates: string[]; lastFreezeWeek: string;
   wotdDateKey?: string; wotdWordId?: string;
+  frostedGlass?: boolean;
 };
 
 const DEFAULT_PREFERENCES: Preferences = { hindi: true, pronunciation: true, examples: true, synonyms: true, antonyms: true, haptics: true };
@@ -197,15 +198,16 @@ const DEFAULT_STATE: AppState = {
   notificationWordsPerDay: 3, notificationStreakReminder: true, notificationQuizReminder: true,
   streakFreezes: 1, streakFrozenDates: [], lastFreezeWeek: "",
   wotdDateKey: "", wotdWordId: "",
+  frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.23";
+const SETTINGS_VERSION = "7.2.24";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
   { id: "widget", group: "Learning", title: "Home Widget", note: "Daily word card on home screen", icon: Smartphone, keywords: "widget home screen add customise background content text size theme frosted" },
   { id: "notification", group: "Learning", title: "Notifications", note: "Daily reminder schedule", icon: Bell, keywords: "notification notifications daily reminder time frequency" },
   { id: "offline", group: "Learning", title: "Offline Packs", note: "Saved word categories", icon: Download, keywords: "offline download storage cache packs" },
-  { id: "appearance", group: "Appearance", title: "Appearance", note: "Theme, OLED, backgrounds & fonts", icon: Palette, keywords: "appearance customize customise combo background reel colours colors theme accent ink violet indigo rose teal amber ocean emerald coral font typography text size light dark oled black amoled system" },
+  { id: "appearance", group: "Appearance", title: "Appearance", note: "Frosted glass, theme, OLED & fonts", icon: Palette, keywords: "appearance customize customise combo background reel colours colors theme accent ink violet indigo rose teal amber ocean emerald coral font typography text size light dark oled black amoled system" },
   { id: "account", group: "Account & App", title: "Account & Sync", note: "Profile, email, password & cloud sync", icon: UserRound, keywords: "account profile avatar name display email password sign in sign out logout sync cloud guest delete" },
   { id: "privacy", group: "Account & App", title: "Privacy & Backup", note: "Backup, data & privacy", icon: ShieldCheck, keywords: "privacy safety data policy terms backup export import restore json clear saved reset progress" },
   { id: "about", group: "Account & App", title: "About Wordly", note: "App overview & developer contact", icon: Mail, keywords: "about support contact developer email version" },
@@ -576,6 +578,7 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         lastFreezeWeek: typeof parsed.lastFreezeWeek === "string" ? parsed.lastFreezeWeek : "",
         wotdDateKey: typeof parsed.wotdDateKey === "string" ? parsed.wotdDateKey : "",
         wotdWordId: typeof parsed.wotdWordId === "string" ? parsed.wotdWordId : "",
+        frostedGlass: parsed.frostedGlass !== false,
       };
     }
   } catch { /* start with the safe local demo defaults */ }
@@ -1414,6 +1417,11 @@ function Index() {
     const useDark = app.theme === "oled" || app.theme === "dark" || (app.theme === "system" && systemDark);
     void syncNativeSystemBars(useDark);
   }, [app.theme, ready, systemDark]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.toggle("worldly-glass", app.frostedGlass !== false);
+  }, [app.frostedGlass]);
 
   useEffect(() => {
     if (!ready || splashDone) return;
@@ -4466,9 +4474,16 @@ function Index() {
                     {idxDay > 0 && <span className={`worldly-streak-v3-track is-left ${linkLeft ? "is-lit" : ""}`} aria-hidden="true" />}
                     <span
                       className={`worldly-streak-v3-dot ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`}
+                      style={active ? ({ "--flame-delay": `${((idxDay * 0.19) % 0.95).toFixed(2)}s` } as React.CSSProperties) : undefined}
                       aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}
                     >
-                      {active ? <StreakMiniFlameIcon size={17} /> : frozen ? <span className="worldly-streak-v3-dot-emoji" aria-hidden="true">❄️</span> : null}
+                      {active ? (
+                        <span className="worldly-streak-v3-mini-flame" aria-hidden="true">
+                          <StreakHeroFlameIcon size={19} className="worldly-fire-svg worldly-mini-fire-svg" />
+                        </span>
+                      ) : frozen ? (
+                        <span className="worldly-streak-v3-dot-emoji" aria-hidden="true">❄️</span>
+                      ) : null}
                     </span>
                     {idxDay < days.length - 1 && <span className={`worldly-streak-v3-track is-right ${linkRight ? "is-lit" : ""}`} aria-hidden="true" />}
                   </div>
@@ -6241,6 +6256,20 @@ function Index() {
                 </div>
               </div></div>
             </div>}
+
+            {settingMatches("frosted", "glass", "glassmorphism", "blur", "translucent", "surface", "theme") && (
+              <SettingRow
+                title="Frosted glass theme"
+                note="Translucent frosted blur on cards, nav bar & popups"
+                toggle={app.frostedGlass !== false}
+                onToggle={() => {
+                  const next = app.frostedGlass === false;
+                  giveHaptic("light");
+                  updateApp({ frostedGlass: next });
+                  showToast(next ? "Frosted glass enabled" : "Solid matte enabled", "info");
+                }}
+              />
+            )}
 
             {settingMatches("combo", "preset", "pair", "theme", "background", "colour", "color", "edition", "bold", "warm", "cool", "other", "custom") && <div className={`worldly-custom-accordion ${isOpen("combos") ? "is-open" : ""}`}>
               <button type="button" className="worldly-custom-accordion-head" aria-expanded={isOpen("combos")} onClick={() => toggleGroup("combos")}>

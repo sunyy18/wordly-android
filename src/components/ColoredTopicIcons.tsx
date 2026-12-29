@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 export type ExploreIconKind = "daily" | "slang" | "work" | "feelings" | "study" | "levelup" | "mywords";
 
 export function ExploreColoredIcon({
@@ -116,6 +118,7 @@ export function ExploreColoredIcon({
 }
 
 export function ReelStreakFlameIcon({ size = 20, active = true }: { size?: number; active?: boolean }) {
+  const uid = useId().replace(/:/g, "");
   return (
     <svg
       className={`worldly-reel-flame-svg ${active ? "is-lit" : "is-idle"}`}
@@ -126,17 +129,17 @@ export function ReelStreakFlameIcon({ size = 20, active = true }: { size?: numbe
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="wlReelFireOuter" x1="32" y1="6" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlReelFireOuter-${uid}`} x1="32" y1="6" x2="32" y2="60" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FACC15" />
           <stop offset="48%" stopColor="#F97316" />
           <stop offset="100%" stopColor="#DC2626" />
         </linearGradient>
-        <linearGradient id="wlReelFireMid" x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlReelFireMid-${uid}`} x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FEF08A" />
           <stop offset="55%" stopColor="#FB923C" />
           <stop offset="100%" stopColor="#EA580C" />
         </linearGradient>
-        <linearGradient id="wlReelFireCore" x1="32" y1="30" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlReelFireCore-${uid}`} x1="32" y1="30" x2="32" y2="55" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
           <stop offset="100%" stopColor="#FDE047" />
         </linearGradient>
@@ -144,40 +147,42 @@ export function ReelStreakFlameIcon({ size = 20, active = true }: { size?: numbe
       <g className="worldly-reel-flame-outer">
         <path
           d="M33.2 7.5C34.8 15.8 42.5 21 45.2 29.5C47.7 26.8 49.4 23.2 49.4 19.6C54.6 25.4 57 32.6 55.6 40.3C53.9 50.1 44.5 57.5 32.4 57.5C19.8 57.5 10.6 49.4 10.2 38.2C9.9 29.7 15.4 22.8 21.8 17.6C21.2 22.1 22.7 26.2 25.4 28.4C24.7 19.4 28.2 12.2 33.2 7.5Z"
-          fill="url(#wlReelFireOuter)"
+          fill={`url(#wlReelFireOuter-${uid})`}
         />
       </g>
       <g className="worldly-reel-flame-mid">
         <path
           d="M32.4 20.5C34.5 26.8 41.2 30.8 43.2 37.8C45.3 45.1 40.4 53.6 32.3 53.6C24 53.6 18.8 46.7 19.9 38.6C20.8 32.1 26.9 27.6 32.4 20.5Z"
-          fill="url(#wlReelFireMid)"
+          fill={`url(#wlReelFireMid-${uid})`}
         />
       </g>
       <g className="worldly-reel-flame-core">
         <path
           d="M32.2 33.5C34.1 37.5 38 40.8 38.1 45.5C38.2 49.8 35.6 52.8 32.1 52.8C28.5 52.8 25.9 49.7 26.2 45.4C26.5 41 29.8 37.8 32.2 33.5Z"
-          fill="url(#wlReelFireCore)"
+          fill={`url(#wlReelFireCore-${uid})`}
         />
       </g>
     </svg>
   );
 }
-export function StreakHeroFlameIcon({ size = 58 }: { size?: number }) {
+
+export function StreakHeroFlameIcon({ size = 58, className = "worldly-fire-svg" }: { size?: number; className?: string }) {
+  const uid = useId().replace(/:/g, "");
   return (
-    <svg className="worldly-fire-svg" width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <svg className={className} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="wlHeroFireOuter" x1="32" y1="5" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlHeroFireOuter-${uid}`} x1="32" y1="5" x2="32" y2="60" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FDE047" />
           <stop offset="36%" stopColor="#FB923C" />
           <stop offset="74%" stopColor="#EA580C" />
           <stop offset="100%" stopColor="#B91C1C" />
         </linearGradient>
-        <linearGradient id="wlHeroFireMid" x1="32" y1="17" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlHeroFireMid-${uid}`} x1="32" y1="17" x2="32" y2="56" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FEF9C3" />
           <stop offset="46%" stopColor="#FACC15" />
           <stop offset="100%" stopColor="#F97316" />
         </linearGradient>
-        <linearGradient id="wlHeroFireCore" x1="32" y1="30" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`wlHeroFireCore-${uid}`} x1="32" y1="30" x2="32" y2="54" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" />
           <stop offset="65%" stopColor="#FEF08A" />
           <stop offset="100%" stopColor="#FDE047" />
@@ -186,7 +191,7 @@ export function StreakHeroFlameIcon({ size = 58 }: { size?: number }) {
       <g className="worldly-fire-layer-outer">
         <path
           d="M33.2 6.5C35.2 15.2 43.2 20.6 46 29.4C48.4 26.7 50.1 23 50.1 19.2C55.4 25.2 57.8 32.8 56.2 40.8C54.2 50.8 44.6 58.2 32.4 58.2C19.6 58.2 10.2 49.9 9.8 38.4C9.5 29.6 15.2 22.4 21.8 17C21.2 21.7 22.8 26 25.5 28.3C24.8 19 28.2 11.4 33.2 6.5Z"
-          fill="url(#wlHeroFireOuter)"
+          fill={`url(#wlHeroFireOuter-${uid})`}
         />
         <path
           d="M21 37.5C21.2 32.4 24.1 28.2 26.8 25.2C24.9 30 24.4 34.4 25.6 38.5C23.2 39.2 21 39.2 21 37.5Z"
@@ -197,19 +202,18 @@ export function StreakHeroFlameIcon({ size = 58 }: { size?: number }) {
       <g className="worldly-fire-layer-mid">
         <path
           d="M32.4 19.8C34.8 26.5 41.6 30.8 43.7 38C45.8 45.4 40.7 54 32.3 54C23.8 54 18.4 46.9 19.6 38.6C20.5 31.9 26.8 27.2 32.4 19.8Z"
-          fill="url(#wlHeroFireMid)"
+          fill={`url(#wlHeroFireMid-${uid})`}
         />
       </g>
       <g className="worldly-fire-layer-core">
         <path
           d="M32.2 32.8C34.2 37 38.2 40.6 38.3 45.4C38.4 49.9 35.7 53 32.1 53C28.4 53 25.8 49.8 26.1 45.3C26.4 40.8 29.8 37.3 32.2 32.8Z"
-          fill="url(#wlHeroFireCore)"
+          fill={`url(#wlHeroFireCore-${uid})`}
         />
       </g>
     </svg>
   );
 }
-
 export function StreakMiniFlameIcon({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">

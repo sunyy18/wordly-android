@@ -13102,3 +13102,403 @@ html.dark.oled .worldly-goal-v9-done {
 .worldly-goal-v9-done:active {
   opacity: 0.65;
 }
+
+/* ==========================================================================
+   WORDLY V7.2.24 — Whole-App Frosted Glassmorphism Theme (Light / Dark / OLED)
+   + Same Continuously Animating Living Flame Inside Streak 7-Day Circles
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   PART A: STREAK POPUP 7-DAY CIRCLES — SAME ANIMATING 3-LAYER LIVING FLAME
+   -------------------------------------------------------------------------- */
+.worldly-streak-v3-dot {
+  width: 32px;
+  height: 32px;
+}
+.worldly-streak-v3-dot.is-active {
+  background: rgb(249 115 22 / 14%);
+  border: 1px solid rgb(249 115 22 / 34%);
+  box-shadow:
+    0 3px 10px rgb(249 115 22 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+html.dark .worldly-streak-v3-dot.is-active,
+html.dark.oled .worldly-streak-v3-dot.is-active {
+  background: rgb(249 115 22 / 16%);
+  border: 1px solid rgb(251 146 60 / 34%);
+  box-shadow:
+    0 4px 12px rgb(234 88 12 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+.worldly-streak-v3-mini-flame {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.worldly-mini-fire-svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 3px rgb(234 88 12 / 34%));
+}
+.worldly-streak-v3-dot.is-active .worldly-fire-layer-outer {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-outer 1.42s ease-in-out var(--flame-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+.worldly-streak-v3-dot.is-active .worldly-fire-layer-mid {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-mid 1.12s ease-in-out var(--flame-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+.worldly-streak-v3-dot.is-active .worldly-fire-layer-core {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: wl-fire-core 0.88s ease-in-out var(--flame-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   PART B: WHOLE-APP FROSTED GLASSMORPHISM THEME (html.worldly-glass)
+   -------------------------------------------------------------------------- */
+html.worldly-glass {
+  --wl-glass-surface: rgb(255 255 255 / 64%);
+  --wl-glass-surface-strong: rgb(255 255 255 / 76%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 50%);
+  --wl-glass-border: rgb(255 255 255 / 72%);
+  --wl-glass-border-outer: rgb(17 17 20 / 8%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 88%);
+  --wl-glass-shadow: 0 10px 30px rgb(15 23 42 / 7%), 0 2px 8px rgb(15 23 42 / 4%);
+  --wl-glass-shadow-float: 0 14px 36px rgb(15 23 42 / 11%), 0 2px 10px rgb(15 23 42 / 5%);
+  --wl-glass-blur-card: blur(18px) saturate(155%);
+  --wl-glass-blur-float: blur(24px) saturate(175%);
+  --wl-glass-blur-modal: blur(26px) saturate(165%);
+}
+html.dark.worldly-glass {
+  --wl-glass-surface: rgb(28 28 34 / 58%);
+  --wl-glass-surface-strong: rgb(26 26 32 / 74%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 6.5%);
+  --wl-glass-border: rgb(255 255 255 / 13%);
+  --wl-glass-border-outer: rgb(255 255 255 / 11%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 15%);
+  --wl-glass-shadow: 0 12px 32px rgb(0 0 0 / 34%), 0 2px 8px rgb(0 0 0 / 22%);
+  --wl-glass-shadow-float: 0 16px 40px rgb(0 0 0 / 48%), 0 2px 10px rgb(0 0 0 / 28%);
+}
+html.dark.oled.worldly-glass {
+  --wl-glass-surface: rgb(20 20 26 / 62%);
+  --wl-glass-surface-strong: rgb(16 16 21 / 78%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 6%);
+  --wl-glass-border: rgb(255 255 255 / 14%);
+  --wl-glass-border-outer: rgb(255 255 255 / 12%);
+  --wl-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 14%);
+  --wl-glass-shadow: 0 14px 36px rgb(0 0 0 / 56%), 0 2px 10px rgb(0 0 0 / 38%);
+  --wl-glass-shadow-float: 0 18px 44px rgb(0 0 0 / 68%), 0 2px 12px rgb(0 0 0 / 45%);
+}
+
+/* Subtle Ambient Canvas Luminance Behind Glass (Neutral, Calm, Zero Neon) */
+html.worldly-glass .worldly-app {
+  background-image:
+    radial-gradient(ellipse 85% 50% at 14% 4%, rgb(203 213 225 / 34%) 0%, transparent 66%),
+    radial-gradient(ellipse 75% 48% at 88% 18%, rgb(226 232 240 / 30%) 0%, transparent 64%),
+    radial-gradient(ellipse 90% 52% at 50% 96%, rgb(212 212 216 / 26%) 0%, transparent 68%);
+}
+html.dark.worldly-glass .worldly-app {
+  background-image:
+    radial-gradient(ellipse 80% 46% at 16% 6%, rgb(255 255 255 / 5.5%) 0%, transparent 64%),
+    radial-gradient(ellipse 72% 44% at 86% 16%, rgb(148 163 184 / 6.5%) 0%, transparent 62%),
+    radial-gradient(ellipse 85% 48% at 50% 94%, rgb(255 255 255 / 4%) 0%, transparent 68%);
+}
+html.dark.oled.worldly-glass .worldly-app {
+  background-image:
+    radial-gradient(ellipse 74% 40% at 18% 6%, rgb(255 255 255 / 4%) 0%, transparent 60%),
+    radial-gradient(ellipse 68% 38% at 84% 18%, rgb(148 163 184 / 4.5%) 0%, transparent 58%),
+    radial-gradient(ellipse 78% 42% at 50% 94%, rgb(255 255 255 / 3%) 0%, transparent 64%);
+}
+html.worldly-glass .worldly-home-frame {
+  background-image:
+    radial-gradient(ellipse 75% 44% at 50% 34%, rgb(255 255 255 / 32%) 0%, transparent 68%),
+    radial-gradient(ellipse 65% 40% at 85% 8%, rgb(203 213 225 / 24%) 0%, transparent 62%);
+}
+html.dark.worldly-glass .worldly-home-frame {
+  background-image:
+    radial-gradient(ellipse 74% 42% at 50% 38%, rgb(255 255 255 / 4.8%) 0%, transparent 66%),
+    radial-gradient(ellipse 60% 36% at 88% 8%, rgb(148 163 184 / 5%) 0%, transparent 58%);
+}
+html.dark.oled.worldly-glass .worldly-home-frame {
+  background-image:
+    radial-gradient(ellipse 70% 38% at 50% 38%, rgb(255 255 255 / 3.5%) 0%, transparent 64%),
+    radial-gradient(ellipse 55% 32% at 88% 8%, rgb(148 163 184 / 3.8%) 0%, transparent 56%);
+}
+
+/* --------------------------------------------------------------------------
+   TIER 1: FLOATING NAVIGATION, TOP PILLS, SEARCH, TOASTS & REEL CONTROLS
+   -------------------------------------------------------------------------- */
+html.worldly-glass .worldly-nav-track {
+  background: var(--wl-glass-surface-strong);
+  backdrop-filter: var(--wl-glass-blur-float);
+  -webkit-backdrop-filter: var(--wl-glass-blur-float);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-nav-indicator {
+  background: rgb(17 17 20 / 8%);
+  border: 1px solid rgb(255 255 255 / 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%), 0 2px 8px rgb(0 0 0 / 5%);
+}
+html.dark.worldly-glass .worldly-nav-indicator,
+html.dark.oled.worldly-glass .worldly-nav-indicator {
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 2px 10px rgb(0 0 0 / 28%);
+}
+
+/* Top-Right Streak Capsule, Top-Left Goal Counter & Scroll-to-Top */
+html.worldly-glass .worldly-home-streak.worldly-home-streak-clean,
+html.worldly-glass .worldly-goal-counter,
+html.worldly-glass .worldly-scroll-top {
+  background: var(--wl-glass-surface);
+  backdrop-filter: var(--wl-glass-blur-float);
+  -webkit-backdrop-filter: var(--wl-glass-blur-float);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-home-streak.worldly-home-streak-clean:active,
+html.worldly-glass .worldly-scroll-top:active {
+  background: var(--wl-glass-surface-strong);
+}
+
+/* Home Reel Dive Deeper / Basic View Pill & Expanded Reel Card */
+html.worldly-glass .worldly-dive-deeper-btn,
+html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
+  background: var(--wl-glass-surface);
+  backdrop-filter: var(--wl-glass-blur-card);
+  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-dive-deeper-btn:active {
+  background: var(--wl-glass-surface-strong);
+}
+html.worldly-glass .worldly-reel-expand-card {
+  background: var(--wl-glass-surface);
+  backdrop-filter: var(--wl-glass-blur-card);
+  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-reel-expand-example-box {
+  background: rgb(17 17 20 / 4%);
+  border: 1px solid rgb(17 17 20 / 7%);
+}
+html.dark.worldly-glass .worldly-reel-expand-example-box,
+html.dark.oled.worldly-glass .worldly-reel-expand-example-box {
+  background: rgb(255 255 255 / 5%);
+  border-color: rgb(255 255 255 / 10%);
+}
+
+/* Floating Toasts, Refresh Pill, Network Banner & Double-Tap Save Burst */
+html.worldly-glass .worldly-hud-toast,
+html.worldly-glass .worldly-page-refresh-indicator,
+html.worldly-glass .worldly-network-notice,
+html.worldly-glass .worldly-doubletap-burst {
+  backdrop-filter: var(--wl-glass-blur-float);
+  -webkit-backdrop-filter: var(--wl-glass-blur-float);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-hud-toast {
+  background: rgb(24 24 28 / 78%);
+  border-color: rgb(255 255 255 / 15%);
+}
+html.worldly-glass .worldly-page-refresh-indicator,
+html.worldly-glass .worldly-doubletap-burst {
+  background: var(--wl-glass-surface-strong);
+}
+
+/* Header Action Buttons & Segmented Controls */
+html.worldly-glass .worldly-header-icon-btn,
+html.worldly-glass .worldly-icon-button,
+html.worldly-glass .worldly-settings-back,
+html.worldly-glass .worldly-back-circle,
+html.worldly-glass .worldly-seg-control {
+  background: var(--wl-glass-surface);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  border: 1px solid var(--wl-glass-border-outer);
+  box-shadow: var(--wl-glass-highlight);
+}
+
+/* --------------------------------------------------------------------------
+   TIER 2: PRIMARY CARDS, BENTO TILES, SEARCH, PRACTICE, PROFILE & SETTINGS
+   -------------------------------------------------------------------------- */
+html.worldly-glass .worldly-simple-search-bar,
+html.worldly-glass .worldly-settings-search,
+html.worldly-glass .worldly-search {
+  background: var(--wl-glass-surface);
+  backdrop-filter: var(--wl-glass-blur-card);
+  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+html.worldly-glass .worldly-simple-search-panel {
+  background: var(--wl-glass-surface-strong);
+  backdrop-filter: var(--wl-glass-blur-float);
+  -webkit-backdrop-filter: var(--wl-glass-blur-float);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow-float), var(--wl-glass-highlight);
+}
+
+/* Core App Cards Across Explore, Practice, Profile & Settings */
+html.worldly-glass .worldly-wotd-editorial,
+html.worldly-glass .worldly-explore-mywords-v2,
+html.worldly-glass .worldly-practice-hero,
+html.worldly-glass .worldly-tonal-tile,
+html.worldly-glass .worldly-tonal-group,
+html.worldly-glass .worldly-profile-hero-v2,
+html.worldly-glass .worldly-rhythm-card,
+html.worldly-glass .worldly-milestone-pill,
+html.worldly-glass .worldly-settings-panel,
+html.worldly-glass .worldly-custom-accordion,
+html.worldly-glass .worldly-about-hero-box,
+html.worldly-glass .worldly-about-doc-hero,
+html.worldly-glass .worldly-about-doc-card,
+html.worldly-glass .worldly-policy-content,
+html.worldly-glass .worldly-topic-flip-face,
+html.worldly-glass .worldly-flashcard-face,
+html.worldly-glass .worldly-quiz-prompt-card,
+html.worldly-glass .worldly-compare-card,
+html.worldly-glass .worldly-compare-insight,
+html.worldly-glass .worldly-story-card,
+html.worldly-glass .worldly-speaking-card,
+html.worldly-glass .worldly-journal-v2-card,
+html.worldly-glass .worldly-journal-v2-form,
+html.worldly-glass .worldly-explore-empty-card,
+html.worldly-glass .worldly-goal-meter,
+html.worldly-glass .worldly-review-card,
+html.worldly-glass .worldly-levels-hero,
+html.worldly-glass .worldly-ms-detail-hero,
+html.worldly-glass .worldly-ms-howto-box {
+  background: var(--wl-glass-surface);
+  backdrop-filter: var(--wl-glass-blur-card);
+  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  border: 1px solid var(--wl-glass-border-outer);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+
+/* Explore 6 Topic Cards: Preserve Per-Topic Color Wash + Add Frosted Glass Specular Depth */
+html.worldly-glass .worldly-explore-topic-card {
+  backdrop-filter: var(--wl-glass-blur-card);
+  -webkit-backdrop-filter: var(--wl-glass-blur-card);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+html.dark.worldly-glass .worldly-explore-topic-card,
+html.dark.oled.worldly-glass .worldly-explore-topic-card {
+  border-color: rgb(255 255 255 / 12%);
+}
+
+/* Lightweight Glass-Tinted Surfaces for High-Count Scroll Rows (Zero Per-Row Blur Lag) */
+html.worldly-glass .worldly-word-row,
+html.worldly-glass .worldly-quiz-option:not([data-state="correct"]):not([data-state="incorrect"]),
+html.worldly-glass .worldly-option-card:not([aria-pressed="true"]),
+html.worldly-glass .worldly-theme-option:not([aria-pressed="true"]),
+html.worldly-glass .worldly-combo-option:not([aria-pressed="true"]),
+html.worldly-glass .worldly-swatch-option:not([aria-pressed="true"]),
+html.worldly-glass .worldly-accent-option:not([aria-pressed="true"]),
+html.worldly-glass .worldly-font-choice:not([aria-pressed="true"]),
+html.worldly-glass .worldly-text-size-option:not([aria-pressed="true"]) {
+  background: var(--wl-glass-surface-soft);
+  border-color: var(--wl-glass-border-outer);
+  box-shadow: var(--wl-glass-highlight);
+}
+
+/* --------------------------------------------------------------------------
+   TIER 3: MODALS, POPUPS & BOTTOM SHEETS (DEEP FROSTED GLASS)
+   -------------------------------------------------------------------------- */
+html.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.worldly-glass .worldly-word-detail-sheet,
+html.worldly-glass .worldly-bottom-sheet,
+html.worldly-glass .worldly-confirm-card,
+html.worldly-glass .worldly-picker-card,
+html.worldly-glass .worldly-update-dialog,
+html.worldly-glass .worldly-widget-welcome-card,
+html.worldly-glass .worldly-levelup-dialog,
+html.worldly-glass .worldly-account-delete-dialog,
+html.worldly-glass .worldly-startguide-card {
+  background: var(--wl-glass-surface-strong);
+  backdrop-filter: var(--wl-glass-blur-modal);
+  -webkit-backdrop-filter: var(--wl-glass-blur-modal);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 22%),
+    0 4px 16px rgb(0 0 0 / 8%),
+    var(--wl-glass-highlight);
+}
+html.dark.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.dark.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.dark.worldly-glass .worldly-word-detail-sheet,
+html.dark.worldly-glass .worldly-bottom-sheet,
+html.dark.worldly-glass .worldly-confirm-card,
+html.dark.worldly-glass .worldly-picker-card,
+html.dark.worldly-glass .worldly-update-dialog,
+html.dark.worldly-glass .worldly-widget-welcome-card,
+html.dark.worldly-glass .worldly-levelup-dialog,
+html.dark.worldly-glass .worldly-account-delete-dialog {
+  background: rgb(22 22 28 / 76%);
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow:
+    0 28px 72px rgb(0 0 0 / 62%),
+    0 4px 18px rgb(0 0 0 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.dark.oled.worldly-glass .worldly-word-detail-sheet,
+html.dark.oled.worldly-glass .worldly-bottom-sheet,
+html.dark.oled.worldly-glass .worldly-confirm-card,
+html.dark.oled.worldly-glass .worldly-picker-card,
+html.dark.oled.worldly-glass .worldly-update-dialog,
+html.dark.oled.worldly-glass .worldly-widget-welcome-card,
+html.dark.oled.worldly-glass .worldly-levelup-dialog,
+html.dark.oled.worldly-glass .worldly-account-delete-dialog {
+  background: rgb(14 14 19 / 80%);
+  border-color: rgb(255 255 255 / 15%);
+  box-shadow:
+    0 30px 78px rgb(0 0 0 / 80%),
+    0 4px 20px rgb(0 0 0 / 48%),
+    inset 0 1px 0 rgb(255 255 255 / 15%);
+}
+
+/* Keep SwipeSheet pinned header/footer transparent inside frosted sheet so blur is seamless */
+html.worldly-glass .worldly-sheet-pinned-header,
+html.worldly-glass .worldly-sheet-pinned-footer {
+  background: transparent;
+}
+
+/* Frosted Translucent Secondary Buttons Inside Popups */
+html.worldly-glass .worldly-goal-v9-secondary,
+html.worldly-glass .worldly-goal-v8-secondary {
+  background: rgb(17 17 20 / 5.5%);
+  border-color: rgb(17 17 20 / 10%);
+}
+html.dark.worldly-glass .worldly-goal-v9-secondary,
+html.dark.oled.worldly-glass .worldly-goal-v9-secondary,
+html.dark.worldly-glass .worldly-goal-v8-secondary,
+html.dark.oled.worldly-glass .worldly-goal-v8-secondary {
+  background: rgb(255 255 255 / 7.5%);
+  border-color: rgb(255 255 255 / 13%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+/* Respect prefers-reduced-motion for small circle flames */
+@media (prefers-reduced-motion: reduce) {
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-outer,
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-mid,
+  .worldly-streak-v3-dot.is-active .worldly-fire-layer-core {
+    animation: none !important;
+  }
+}
