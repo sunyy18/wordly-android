@@ -1,11 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.29",
-  "versionCode": 7002029,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.29/wordly-release.apk",
-  "releaseNotes": "Version 7.2.29 is ready.",
+  "versionName": "7.2.30",
+  "versionCode": 7002030,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.30/wordly-release.apk",
+  "releaseNotes": "Version 7.2.30 is ready.",
   "changes": [
-    "Fix Explore search close button",
-    "Build 4-block Gen Z Explore hub"
+    "Colourful horizontal Explore shelves with PNG art",
+    "Full-screen Search page",
+    "Frosted liquid-glass nav bar",
+    "Bolder icons"
   ]
 }
