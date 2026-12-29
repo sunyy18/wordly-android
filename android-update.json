@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.25",
-  "versionCode": 7002025,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.25/wordly-release.apk",
-  "releaseNotes": "Version 7.2.25 is ready.",
+  "versionName": "7.2.26",
+  "versionCode": 7002026,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.26/wordly-release.apk",
+  "releaseNotes": "Version 7.2.26 is ready.",
   "changes": [
-    "True frosted glass backdrop blur across all cards/popups",
-    "Larger unconnected Streak circles"
+    "Depth-of-field background blur on overlays",
+    "Opaque frosted 3D flashcards",
+    "Denser frosted glass calibration"
   ]
 }
