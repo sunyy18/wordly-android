@@ -1,14 +1,13 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   FolderHeart,
   Plus,
   Search,
+  Trash2,
   X,
 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
@@ -19,6 +18,47 @@ export interface ExploreCollectionSummary {
   id: string;
   name: string;
   wordIds: string[];
+}
+
+export interface SearchHistoryEntry {
+  term: string;
+  searchedAt: number;
+}
+
+const ROTATING_SEARCH_TERMS = [
+  "words",
+  "phrases",
+  "idioms",
+  "slang",
+  "synonyms",
+  "meanings",
+] as const;
+
+function useRotatingSearchWord(active: boolean): string {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => {
+      setIdx((prev) => (prev + 1) % ROTATING_SEARCH_TERMS.length);
+    }, 2300);
+    return () => window.clearInterval(id);
+  }, [active]);
+  return ROTATING_SEARCH_TERMS[idx] ?? "words";
+}
+
+function formatSearchAgo(searchedAt: number, nowMs: number): string {
+  const diffSec = Math.max(0, Math.floor((nowMs - searchedAt) / 1000));
+  if (diffSec < 45) return "Just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  const diffWeek = Math.floor(diffDay / 7);
+  if (diffWeek < 5) return `${diffWeek}w ago`;
+  const diffMonth = Math.floor(diffDay / 30);
+  return `${Math.max(1, diffMonth)}mo ago`;
 }
 
 export const ExploreHub = memo(function ExploreHub({
@@ -32,37 +72,39 @@ export const ExploreHub = memo(function ExploreHub({
   onOpenSaved: () => void;
   onSelectCard: (card: ExploreCardDef) => void;
 }) {
+  const rotatingWord = useRotatingSearchWord(true);
+
   return (
     <div className="worldly-section worldly-explore-page worldly-exp-hub">
-      {/* Top Bar: Tall ~1cm Elongated Search Bar + Separate Matching Square Save Button */}
+      {/* Top Bar matching 291407.jpg: Big Pill Search Bar + Bare Save Icon (NO Box!) */}
       <div className="worldly-exp-topbar">
         <button
           type="button"
-          className="worldly-exp-search-trigger"
-          aria-label="Search words"
+          className="worldly-exp-search-pill"
+          aria-label="Search words, phrases, idioms"
           onClick={onOpenSearch}
         >
           <Search size={21} strokeWidth={2.2} className="worldly-exp-search-ico" aria-hidden="true" />
-          <span className="worldly-exp-search-placeholder">Search words, meanings, Hindi…</span>
+          <span className="worldly-exp-placeholder-line" aria-hidden="true">
+            <span className="worldly-exp-placeholder-static">Search any&nbsp;</span>
+            <span key={rotatingWord} className="worldly-exp-placeholder-rot">
+              {rotatingWord}
+            </span>
+          </span>
         </button>
 
         <button
           type="button"
-          className="worldly-exp-save-square"
+          className="worldly-exp-save-bare"
           aria-label={`Open saved items (${savedCount} saved)`}
           title="Saved"
           onClick={onOpenSaved}
         >
-          <Bookmark size={23} strokeWidth={2.15} fill="none" />
-          {savedCount > 0 && (
-            <span className="worldly-exp-save-badge" aria-hidden="true">
-              {savedCount > 99 ? "99+" : savedCount}
-            </span>
-          )}
+          <Bookmark size={25} strokeWidth={2.15} fill="none" />
         </button>
       </div>
 
-      {/* 4 Colourful Horizontally Scrollable Category Shelves (YouTube Music Poster Style) */}
+      {/* 4 Symmetrical Bright Colourful Horizontal Shelves (All Cards Identical Size!) */}
       <div className="worldly-exp-shelves">
         {EXPLORE_SHELVES.map((shelf, shelfIndex) => (
           <section
@@ -79,10 +121,10 @@ export const ExploreHub = memo(function ExploreHub({
                 <button
                   key={card.id}
                   type="button"
-                  className={`worldly-exp-card ${shelf.variant === "hero" ? "is-hero" : "is-poster"}`}
+                  className="worldly-exp-card"
                   style={{
                     backgroundImage: card.fallbackGradient,
-                    ["--exp-float-delay" as string]: `${((shelfIndex * 0.7 + cardIndex * 0.55) % 2.8).toFixed(2)}s`,
+                    ["--exp-float-delay" as string]: `${((shelfIndex * 0.6 + cardIndex * 0.45) % 2.6).toFixed(2)}s`,
                   }}
                   onClick={() => onSelectCard(card)}
                 >
@@ -127,7 +169,6 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onSubmitQuery,
   searchHistory,
   onClearHistory,
-  suggestions,
   matches,
   matchLimit,
   onShowMoreMatches,
@@ -142,9 +183,8 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onQueryChange: (value: string) => void;
   onClose: () => void;
   onSubmitQuery: (value: string) => void;
-  searchHistory: readonly string[];
+  searchHistory: readonly SearchHistoryEntry[];
   onClearHistory: () => void;
-  suggestions: readonly VocabularyWord[];
   matches: readonly VocabularyWord[];
   matchLimit: number;
   onShowMoreMatches: () => void;
@@ -155,13 +195,32 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onAddCustomWord: (term: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const lastBackFiredRef = useRef(0);
+  const backLockRef = useRef(0);
   const trimmed = query.trim();
+  const rotatingWord = useRotatingSearchWord(open && query.length === 0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const triggerBackToExplore = () => {
+  useEffect(() => {
+    if (!open) return;
+    setNowMs(Date.now());
+    const raf = window.requestAnimationFrame(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    });
+    const tick = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearInterval(tick);
+    };
+  }, [open]);
+
+  if (!open) return null;
+
+  // Fires cleanly AFTER finger lifts (onPointerUp) or onClick — NEVER on pointerdown
+  // so no ghost click can ever fall through onto the Explore search bar underneath!
+  const handleBackPress = () => {
     const now = Date.now();
-    if (now - lastBackFiredRef.current < 350) return;
-    lastBackFiredRef.current = now;
+    if (now - backLockRef.current < 400) return;
+    backLockRef.current = now;
     inputRef.current?.blur();
     if (typeof document !== "undefined") {
       const active = document.activeElement;
@@ -171,74 +230,71 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
     onClose();
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const raf = window.requestAnimationFrame(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [open]);
-
-  if (!open || typeof document === "undefined") return null;
-
-  return createPortal(
-    <div className="worldly-exp-search-screen" role="dialog" aria-modal="true" aria-label="Search vocabulary">
-      {/* Top Search Header: Bare Back Arrow Outside on Left + Elongated Search Bar to Right Edge */}
+  return (
+    <div className="worldly-exp-search-screen" role="dialog" aria-modal="true" aria-label="Search">
+      {/* Header: Bare Left Back Arrow (NO Box) + Full-Width Pill Search Bar to Right Edge */}
       <header className="worldly-exp-search-header">
         <button
           type="button"
           className="worldly-exp-search-back"
           aria-label="Back to Explore"
-          onPointerDown={(event) => {
-            event.preventDefault();
+          onPointerUp={(event) => {
             event.stopPropagation();
-            triggerBackToExplore();
+            handleBackPress();
           }}
           onClick={(event) => {
-            event.preventDefault();
             event.stopPropagation();
-            triggerBackToExplore();
+            handleBackPress();
           }}
         >
           <ArrowLeft size={24} strokeWidth={2.3} />
         </button>
 
-        <div className="worldly-exp-search-field">
-          <Search size={18} strokeWidth={2.15} className="worldly-exp-search-field-ico" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            autoFocus
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label="Search any word"
-            placeholder="Search any word…"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                if (trimmed) onSubmitQuery(trimmed);
-                inputRef.current?.blur();
-              } else if (event.key === "Escape") {
-                inputRef.current?.blur();
-                onClose();
-              }
-            }}
-          />
-          {trimmed.length > 0 && (
+        <div
+          className="worldly-exp-search-field"
+          onClick={() => inputRef.current?.focus()}
+        >
+          <Search size={19} strokeWidth={2.2} className="worldly-exp-search-field-ico" aria-hidden="true" />
+          <div className="worldly-exp-input-stack">
+            {query.length === 0 && (
+              <span className="worldly-exp-placeholder-line is-overlay" aria-hidden="true">
+                <span className="worldly-exp-placeholder-static">Search any&nbsp;</span>
+                <span key={rotatingWord} className="worldly-exp-placeholder-rot">
+                  {rotatingWord}
+                </span>
+              </span>
+            )}
+            <input
+              ref={inputRef}
+              autoFocus
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Search any word, phrase, or idiom"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  if (trimmed) onSubmitQuery(trimmed);
+                  inputRef.current?.blur();
+                } else if (event.key === "Escape") {
+                  handleBackPress();
+                }
+              }}
+            />
+          </div>
+          {query.length > 0 && (
             <button
               type="button"
               className="worldly-exp-search-clear"
               aria-label="Clear search text"
-              onPointerDown={(event) => {
-                event.preventDefault();
+              onPointerUp={(event) => {
                 event.stopPropagation();
                 onQueryChange("");
                 inputRef.current?.focus();
               }}
               onClick={(event) => {
-                event.preventDefault();
                 event.stopPropagation();
                 onQueryChange("");
                 inputRef.current?.focus();
@@ -250,58 +306,54 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
         </div>
       </header>
 
-      {/* Full-Screen Plain Scrollable Body */}
+      {/* Plain Full-Screen Smoothly Scrollable Body */}
       <div className="worldly-exp-search-body">
         {!trimmed ? (
-          <>
-            {searchHistory.length > 0 && (
-              <div className="worldly-exp-search-section">
-                <div className="worldly-exp-search-section-head">
-                  <span>Recent</span>
-                  <button type="button" onClick={onClearHistory}>Clear</button>
-                </div>
-                <div className="worldly-spotlight-chips">
-                  {searchHistory.slice(0, 8).map((term) => (
-                    <button
-                      type="button"
-                      key={term}
-                      className="worldly-spotlight-chip"
-                      onClick={() => onQueryChange(term)}
-                    >
-                      <Clock3 size={13} />
-                      <span>{term}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+          /* Empty State: ONLY Search History + "Clear history" below search bar */
+          <div className="worldly-exp-history-wrap">
+            <div className="worldly-exp-history-bar">
+              <span className="worldly-exp-history-label">Recent searches</span>
+              <button
+                type="button"
+                className="worldly-exp-clear-history-btn"
+                disabled={searchHistory.length === 0}
+                onClick={onClearHistory}
+              >
+                <Trash2 size={14} strokeWidth={2.1} />
+                <span>Clear history</span>
+              </button>
+            </div>
 
-            <div className="worldly-exp-search-section">
-              <div className="worldly-exp-search-section-head">
-                <span>Suggested for you</span>
-              </div>
-              <div className="worldly-exp-search-list">
-                {suggestions.slice(0, 10).map((word) => (
+            {searchHistory.length > 0 ? (
+              <div className="worldly-exp-history-list">
+                {searchHistory.map((item) => (
                   <button
                     type="button"
-                    key={word.id}
-                    className="worldly-exp-search-row"
+                    key={`${item.term}:${item.searchedAt}`}
+                    className="worldly-exp-history-card"
                     onClick={() => {
-                      onSubmitQuery(word.word);
-                      onSelectWord(word);
+                      onQueryChange(item.term);
+                      onSubmitQuery(item.term);
                     }}
                   >
-                    <span className="worldly-exp-search-row-copy">
-                      <strong>{word.word}</strong>
-                      <small>{getOneLineSimpleMeaning(word)}</small>
+                    <span className="worldly-exp-history-time">
+                      {formatSearchAgo(item.searchedAt, nowMs)}
                     </span>
-                    <ChevronRight size={17} className="worldly-row-chev" />
+                    <div className="worldly-exp-history-card-body">
+                      <Search size={15} strokeWidth={2.1} className="worldly-exp-history-ico" aria-hidden="true" />
+                      <strong className="worldly-exp-history-term">{item.term}</strong>
+                    </div>
                   </button>
                 ))}
               </div>
-            </div>
-          </>
+            ) : (
+              <div className="worldly-exp-history-empty">
+                <p>Your recent searches will appear here.</p>
+              </div>
+            )}
+          </div>
         ) : (
+          /* Live Search Results */
           <>
             {trimmed.length >= 2 && onlineBusy && (
               <p className="worldly-spotlight-status" role="status">Searching…</p>
@@ -348,7 +400,10 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                 <button
                   type="button"
                   className="worldly-ink-cta"
-                  onClick={() => onAddCustomWord(trimmed)}
+                  onClick={() => {
+                    onSubmitQuery(trimmed);
+                    onAddCustomWord(trimmed);
+                  }}
                 >
                   <Plus size={16} /> Add “{trimmed}”
                 </button>
@@ -400,8 +455,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
           </>
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 });
 

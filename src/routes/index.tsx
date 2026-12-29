@@ -98,7 +98,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
 import { GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon } from "@/components/ColoredTopicIcons";
-import { ExploreHub, ExploreSavedView, ExploreSearchPage } from "@/components/ExploreHub";
+import { ExploreHub, ExploreSavedView, ExploreSearchPage, type SearchHistoryEntry } from "@/components/ExploreHub";
 import { findExploreCard, getExploreCardWords } from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
@@ -204,7 +204,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.31";
+const SETTINGS_VERSION = "7.2.33";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -610,13 +610,34 @@ function Index() {
   const [exploreSearchOpen, setExploreSearchOpen] = useState(false);
   const [spotlightMatchLimit, setSpotlightMatchLimit] = useState(10);
   const [exploreTopicView, setExploreTopicView] = useState<"swipe" | "list">("swipe");
-  const [searchHistory, setSearchHistory] = useState<string[]>(() => {
+  const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const parsed: unknown = JSON.parse(window.localStorage.getItem(SEARCH_HISTORY_KEY) ?? "[]");
-      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 8) : [];
+      if (!Array.isArray(parsed)) return [];
+      const now = Date.now();
+      const normalized: SearchHistoryEntry[] = [];
+      for (let i = 0; i < parsed.length; i += 1) {
+        const entry = parsed[i];
+        if (typeof entry === "string" && entry.trim().length > 0) {
+          normalized.push({ term: entry.trim(), searchedAt: now - (i + 1) * 60000 });
+        } else if (
+          entry &&
+          typeof entry === "object" &&
+          typeof (entry as { term?: unknown }).term === "string" &&
+          ((entry as { term: string }).term).trim().length > 0
+        ) {
+          const ts = Number((entry as { searchedAt?: unknown }).searchedAt);
+          normalized.push({
+            term: (entry as { term: string }).term.trim(),
+            searchedAt: Number.isFinite(ts) && ts > 0 ? ts : now,
+          });
+        }
+      }
+      return normalized.slice(0, 20);
     } catch { return []; }
   });
+  const exploreSearchClosedAtRef = useRef<number>(0);
   const tabHistoryRef = useRef<MainTab[]>(["Home"]);
   const [levelUpRank, setLevelUpRank] = useState<{ level: number; title: string; xp: number } | null>(null);
   const prevXpLevelRef = useRef<number | null>(null);
@@ -3303,7 +3324,7 @@ function Index() {
     setBackupBusy(true);
     try {
       const journalEntries = readStoredJournalEntries();
-      const payload = buildWordlyBackup(app, SETTINGS_VERSION, journalEntries, searchHistory);
+      const payload = buildWordlyBackup(app, SETTINGS_VERSION, journalEntries, searchHistory.map((h) => h.term));
       const { shared } = await downloadOrShareBackupFile(payload, todayKey);
       showToast(shared ? "Backup shared" : `Saved wordly-backup-${todayKey}.json`, "success");
     } catch {
@@ -3340,9 +3361,14 @@ function Index() {
         writeStoredJournalEntries(result.data.journalEntries);
       }
       if (result.data.searchHistory.length > 0) {
-        setSearchHistory(result.data.searchHistory);
+        const restoredNow = Date.now();
+        const restoredEntries: SearchHistoryEntry[] = result.data.searchHistory.map((term, i) => ({
+          term,
+          searchedAt: restoredNow - (i + 1) * 60000,
+        }));
+        setSearchHistory(restoredEntries);
         try {
-          window.localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(result.data.searchHistory));
+          window.localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(restoredEntries));
         } catch { /* optional */ }
       }
       showToast("Backup restored successfully", "success");
@@ -3372,9 +3398,13 @@ function Index() {
 
   const saveSearchTerm = useCallback((rawTerm: string) => {
     const clean = rawTerm.trim();
-    if (clean.length < 2) return;
+    if (clean.length < 1) return;
+    const now = Date.now();
     setSearchHistory((prev) => {
-      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+      const next: SearchHistoryEntry[] = [
+        { term: clean, searchedAt: now },
+        ...prev.filter((item) => item.term.toLowerCase() !== clean.toLowerCase()),
+      ].slice(0, 20);
       try { window.localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next)); } catch { /* optional */ }
       return next;
     });
@@ -3454,10 +3484,12 @@ function Index() {
   }, []);
 
   const openExploreSearch = useCallback(() => {
+    if (Date.now() - exploreSearchClosedAtRef.current < 450) return;
     setExploreSearchOpen(true);
   }, []);
 
   const closeExploreSearch = useCallback((clearQuery = true) => {
+    exploreSearchClosedAtRef.current = Date.now();
     exploreSearchInputRef.current?.blur();
     dismissActiveKeyboard();
     setExploreSearchOpen(false);
@@ -6576,7 +6608,6 @@ function Index() {
         setSearchHistory([]);
         try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
       }}
-      suggestions={dailyExploreWords}
       matches={filteredExplore}
       matchLimit={spotlightMatchLimit}
       onShowMoreMatches={() => {
