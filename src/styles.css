@@ -11485,3 +11485,501 @@ html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
 .worldly-dive-deeper-btn.is-expanded .worldly-dive-arrow {
   transform: rotate(180deg);
 }
+
+/* ==========================================================================
+   WORDLY V7.2.29 — FULL GEN Z EXPLORE 4-BLOCK REDESIGN & FIXED SEARCH BAR
+   Slim Daily Drop Strip · Quick Drops Rail · Don't Mix These Up (A vs B) ·
+   Asymmetric Bento Vibes Grid · My Vault · Reliable Single-Tap Search Cut
+   ========================================================================== */
+
+.worldly-explore-v3 {
+  gap: 16px;
+}
+
+/* 1) Upgraded Search Bar & Reliable Single-Tap Cut (×) Button */
+.worldly-explore-search-v3 {
+  height: 52px;
+  padding: 5px 6px 5px 16px;
+  gap: 10px;
+  border-radius: 999px;
+}
+.worldly-explore-search-v3::before,
+.worldly-explore-search-v3::after {
+  display: none !important;
+}
+.worldly-search-cut-btn {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  border-radius: 999px;
+  background: rgb(17 17 20 / 7%);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 4;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+html.dark .worldly-search-cut-btn,
+html.dark.oled .worldly-search-cut-btn {
+  background: rgb(255 255 255 / 10%);
+}
+.worldly-search-cut-btn:active {
+  transform: scale(0.9);
+}
+.worldly-search-panel-v3 {
+  margin-top: 10px;
+  padding: 15px 15px 16px;
+  border-radius: 22px;
+  gap: 15px;
+}
+.worldly-spotlight-chip.is-shortcut {
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  font-weight: 640;
+}
+html.dark .worldly-spotlight-chip.is-shortcut,
+html.dark.oled .worldly-spotlight-chip.is-shortcut {
+  background: rgb(255 255 255 / 7%);
+  border-color: rgb(255 255 255 / 11%);
+}
+
+/* 2) Slim 1-Line Daily Drop Strip */
+.worldly-daily-drop-strip {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--wl-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+}
+html.worldly-glass .worldly-daily-drop-strip {
+  background: var(--wl-glass-surface);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-daily-drop-strip:active {
+  transform: translateZ(0) scale(0.982);
+}
+.worldly-daily-drop-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.worldly-daily-drop-tag {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 760;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.worldly-daily-drop-sep {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+.worldly-daily-drop-word {
+  flex: 0 0 auto;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.worldly-daily-drop-meaning {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+}
+.worldly-daily-drop-play {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease;
+}
+html.dark .worldly-daily-drop-play,
+html.dark.oled .worldly-daily-drop-play {
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 11%);
+}
+.worldly-daily-drop-play:active {
+  transform: scale(0.9);
+}
+
+/* Shared Section Headers for Explore Blocks */
+.worldly-explore-block {
+  display: grid;
+  gap: 10px;
+}
+.worldly-explore-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 2px;
+}
+.worldly-explore-block-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.worldly-explore-block-hint {
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--muted-foreground);
+}
+.worldly-explore-head-link {
+  border: 0;
+  padding: 4px 8px;
+  margin-right: -6px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 660;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.worldly-explore-head-link:active {
+  opacity: 0.7;
+}
+
+/* 3) BLOCK 1: Quick Drops Horizontal Snap Carousel */
+.worldly-quick-drops-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 11px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-inline: -16px;
+  padding: 2px 16px 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.worldly-quick-drops-rail::-webkit-scrollbar {
+  display: none;
+}
+.worldly-quick-drop-card {
+  flex: 0 0 184px;
+  scroll-snap-align: start;
+  padding: 14px 14px 13px;
+  border-radius: 22px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.worldly-glass .worldly-quick-drop-card {
+  background: var(--wl-glass-surface);
+  border-color: var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-quick-drop-card.is-amber {
+  background: linear-gradient(155deg, rgb(245 158 11 / 12%) 0%, var(--card) 72%);
+  border-color: rgb(245 158 11 / 22%);
+}
+.worldly-quick-drop-card.is-indigo {
+  background: linear-gradient(155deg, rgb(99 102 241 / 12%) 0%, var(--card) 72%);
+  border-color: rgb(99 102 241 / 22%);
+}
+.worldly-quick-drop-card.is-sky {
+  background: linear-gradient(155deg, rgb(14 165 233 / 12%) 0%, var(--card) 72%);
+  border-color: rgb(14 165 233 / 22%);
+}
+.worldly-quick-drop-card.is-emerald {
+  background: linear-gradient(155deg, rgb(16 185 129 / 12%) 0%, var(--card) 72%);
+  border-color: rgb(16 185 129 / 22%);
+}
+.worldly-quick-drop-card.is-violet {
+  background: linear-gradient(155deg, rgb(139 92 246 / 12%) 0%, var(--card) 72%);
+  border-color: rgb(139 92 246 / 22%);
+}
+html.dark .worldly-quick-drop-card.is-amber,
+html.dark.oled .worldly-quick-drop-card.is-amber {
+  background: linear-gradient(155deg, rgb(245 158 11 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
+  border-color: rgb(251 191 36 / 18%);
+}
+html.dark .worldly-quick-drop-card.is-indigo,
+html.dark.oled .worldly-quick-drop-card.is-indigo {
+  background: linear-gradient(155deg, rgb(99 102 241 / 15%) 0%, rgb(20 20 26 / 92%) 78%);
+  border-color: rgb(129 140 248 / 18%);
+}
+html.dark .worldly-quick-drop-card.is-sky,
+html.dark.oled .worldly-quick-drop-card.is-sky {
+  background: linear-gradient(155deg, rgb(14 165 233 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
+  border-color: rgb(56 189 248 / 18%);
+}
+html.dark .worldly-quick-drop-card.is-emerald,
+html.dark.oled .worldly-quick-drop-card.is-emerald {
+  background: linear-gradient(155deg, rgb(16 185 129 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
+  border-color: rgb(52 211 153 / 18%);
+}
+html.dark .worldly-quick-drop-card.is-violet,
+html.dark.oled .worldly-quick-drop-card.is-violet {
+  background: linear-gradient(155deg, rgb(139 92 246 / 15%) 0%, rgb(20 20 26 / 92%) 78%);
+  border-color: rgb(167 139 250 / 18%);
+}
+.worldly-quick-drop-card:active {
+  transform: translateZ(0) scale(0.965);
+}
+.worldly-quick-drop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.worldly-quick-drop-emoji {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 55%);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+}
+html.dark .worldly-quick-drop-emoji,
+html.dark.oled .worldly-quick-drop-emoji {
+  background: rgb(255 255 255 / 8%);
+}
+.worldly-quick-drop-time {
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--muted-foreground);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(17 17 20 / 5%);
+}
+html.dark .worldly-quick-drop-time,
+html.dark.oled .worldly-quick-drop-time {
+  background: rgb(255 255 255 / 7%);
+}
+.worldly-quick-drop-copy {
+  display: grid;
+  gap: 3px;
+}
+.worldly-quick-drop-copy strong {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 740;
+  line-height: 1.22;
+  color: var(--foreground);
+}
+.worldly-quick-drop-copy small {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.worldly-quick-drop-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.worldly-quick-drop-progress {
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(17 17 20 / 10%);
+  overflow: hidden;
+}
+html.dark .worldly-quick-drop-progress,
+html.dark.oled .worldly-quick-drop-progress {
+  background: rgb(255 255 255 / 11%);
+}
+.worldly-quick-drop-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--foreground);
+}
+.worldly-quick-drop-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quick Drop Detail Page Header Badge */
+.worldly-explore-drop-head-ico {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  line-height: 1;
+}
+
+/* 4) BLOCK 2: Don't Mix These Up (A vs B Confused Pairs Strip) */
+.worldly-explore-vs-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-inline: -16px;
+  padding: 2px 16px 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.worldly-explore-vs-rail::-webkit-scrollbar {
+  display: none;
+}
+.worldly-explore-vs-card {
+  flex: 0 0 218px;
+  scroll-snap-align: start;
+  padding: 14px 14px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.worldly-glass .worldly-explore-vs-card {
+  background: var(--wl-glass-surface);
+  border-color: var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-explore-vs-card:active {
+  transform: translateZ(0) scale(0.97);
+}
+.worldly-explore-vs-match {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.worldly-explore-vs-match strong {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+.worldly-explore-vs-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 780;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(17 17 20 / 7%);
+  color: var(--muted-foreground);
+}
+html.dark .worldly-explore-vs-badge,
+html.dark.oled .worldly-explore-vs-badge {
+  background: rgb(255 255 255 / 10%);
+  color: #d4d4dc;
+}
+.worldly-explore-vs-diff {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 5) BLOCK 3: Browse by Vibe — Asymmetric Bento Grid */
+.worldly-explore-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.worldly-explore-bento-card {
+  padding: 15px 14px 14px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 132px;
+  text-align: left;
+}
+.worldly-explore-bento-card.is-featured {
+  grid-column: 1 / -1;
+  min-height: 114px;
+  padding: 16px 16px 15px;
+}
+.worldly-explore-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.worldly-explore-featured-tag {
+  font-size: 11px;
+  font-weight: 740;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(245 158 11 / 16%);
+  color: #b45309;
+}
+html.dark .worldly-explore-featured-tag,
+html.dark.oled .worldly-explore-featured-tag {
+  background: rgb(251 191 36 / 16%);
+  color: #fcd34d;
+}
+.worldly-explore-bento-card .worldly-explore-topic-card-copy strong {
+  font-size: 16px;
+  font-weight: 740;
+}
+.worldly-explore-bento-card .worldly-explore-topic-card-copy small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* 6) BLOCK 4: My Vault Bottom Frosted Bar */
+.worldly-explore-vault-bar {
+  margin-top: 2px;
+  border-radius: 20px;
+}

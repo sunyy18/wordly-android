@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.28",
-  "versionCode": 7002028,
+  "versionName": "7.2.29",
+  "versionCode": 7002029,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.28 is ready.",
+  "releaseNotes": "Version 7.2.29 is ready.",
   "changes": [
-    "Rebuilt Home reel Dive Deeper and Basic View transition for butter-smooth 120fps motion with zero font-size or margin reflows",
-    "Extracted memoized HomeReelSlide component and deferred tap bookkeeping so only the active slide updates on tap",
-    "Added quiet active-slide pre-enrichment and smooth label crossfade between Dive Deeper and Basic View"
+    "Fixed Explore search bar cut (X) button so a single tap reliably closes search, clears query, and hides keyboard",
+    "Redesigned Explore into a 4-block Gen Z hub: Slim Daily Drop, 8-word Quick Drops rail, Don't Mix These Up (A vs B), Bento Vibes grid & My Vault",
+    "Added quick vibe-search shortcuts inside Search and direct embedded Compare Studio navigation from Explore"
   ]
 }
