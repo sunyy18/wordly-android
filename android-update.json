@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.23",
-  "versionCode": 7002023,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.23/wordly-release.apk",
-  "releaseNotes": "Version 7.2.23 is ready.",
+  "versionName": "7.2.24",
+  "versionCode": 7002024,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.24/wordly-release.apk",
+  "releaseNotes": "Version 7.2.24 is ready.",
   "changes": [
-    "Matte Editorial Goal Achieved popup",
-    "Small flame icons in active Streak circles"
+    "Whole-app frosted glassmorphism theme",
+    "Animated living flames in Streak 7-day circles"
   ]
 }
