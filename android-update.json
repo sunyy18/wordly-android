@@ -1,12 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.26",
-  "versionCode": 7002026,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.26/wordly-release.apk",
-  "releaseNotes": "Version 7.2.26 is ready.",
+  "versionName": "7.2.27",
+  "versionCode": 7002027,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.27/wordly-release.apk",
+  "releaseNotes": "Version 7.2.27 is ready.",
   "changes": [
-    "Depth-of-field background blur on overlays",
-    "Opaque frosted 3D flashcards",
-    "Denser frosted glass calibration"
+    "120fps performance optimization",
+    "Canvas streak flame flare",
+    "Soft touch borders",
+    "Dead code cleanup"
   ]
 }
