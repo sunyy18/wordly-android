@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.22",
-  "versionCode": 7002022,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.22/wordly-release.apk",
-  "releaseNotes": "Version 7.2.22 is ready.",
+  "versionName": "7.2.23",
+  "versionCode": 7002023,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.23/wordly-release.apk",
+  "releaseNotes": "Version 7.2.23 is ready.",
   "changes": [
-    "Matte Editorial Streak popup card with bare flame",
-    "Connected 7-day track",
-    "Snowflake/target emojis"
+    "Matte Editorial Goal Achieved popup",
+    "Small flame icons in active Streak circles"
   ]
 }
