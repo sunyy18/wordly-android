@@ -91,14 +91,15 @@ import { getWordAt, VOCABULARY, VOCABULARY_CATEGORIES, type Difficulty, type Voc
 import { countLearnedOnDate, getAutoFreezeDate, getLearningStreak, getLocalDateKey, getLocalWeekKey } from "@/lib/learning-stats";
 import { getDailyKnownWordIds, getDailyViewedWordIds } from "@/lib/daily-goal";
 import { getWordUsageDetails } from "@/lib/word-learning-details";
-import { PRELOADED_COMPARISONS } from "@/lib/word-comparisons";
 import type { FlashcardPoolKind } from "@/components/FlashcardSwipeDeck";
 import { AuthScreen } from "@/components/AuthScreen";
 import { AutoGrowTextarea } from "@/components/AutoGrowTextarea";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
-import { ExploreColoredIcon, GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon, type ExploreIconKind } from "@/components/ColoredTopicIcons";
+import { GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon } from "@/components/ColoredTopicIcons";
+import { ExploreHub, ExploreSavedView, ExploreSearchPage } from "@/components/ExploreHub";
+import { findExploreCard, getExploreCardWords } from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -203,7 +204,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.29";
+const SETTINGS_VERSION = "7.2.30";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -414,145 +415,6 @@ const CATEGORY_ICONS: Record<string, UiIcon> = {
   target: Target, flame: QuotesIcon, feather: Feather,
 };
 
-interface ExploreTopic {
-  id: string;
-  title: string;
-  subtitle: string;
-  tint: "sky" | "amber" | "indigo" | "rose" | "emerald" | "violet";
-  iconKind: ExploreIconKind;
-  sampleWords: readonly string[];
-  categories: readonly VocabularyCategory[];
-}
-
-const EXPLORE_TOPICS: readonly ExploreTopic[] = [
-  {
-    id: "slang-vibes",
-    title: "Slang & Culture",
-    subtitle: "What people actually say",
-    tint: "amber",
-    iconKind: "slang",
-    sampleWords: ["Lowkey", "Vibe", "Sonder"],
-    categories: ["Modern Slang & Expressions"],
-  },
-  {
-    id: "work-interviews",
-    title: "Career & Interviews",
-    subtitle: "Sound sharp on calls",
-    tint: "indigo",
-    iconKind: "work",
-    sampleWords: ["Pragmatic", "Leverage"],
-    categories: ["Professional English"],
-  },
-  {
-    id: "feelings",
-    title: "Mindset & Stoic",
-    subtitle: "Calm under pressure",
-    tint: "rose",
-    iconKind: "feelings",
-    sampleWords: ["Resilient", "Equanimity"],
-    categories: ["Personality & Emotions"],
-  },
-  {
-    id: "daily-talk",
-    title: "Everyday Sharp",
-    subtitle: "Clean daily convos",
-    tint: "sky",
-    iconKind: "daily",
-    sampleWords: ["Candid", "Rapport"],
-    categories: ["Everyday English", "Communication & Speaking"],
-  },
-  {
-    id: "exams-study",
-    title: "Exams & IELTS",
-    subtitle: "College, essays & tests",
-    tint: "emerald",
-    iconKind: "study",
-    sampleWords: ["Nuance", "Pivotal"],
-    categories: ["IELTS Vocabulary", "Academic Vocabulary", "Competitive Exams"],
-  },
-  {
-    id: "level-up",
-    title: "Cold & Sharp",
-    subtitle: "Upgrade basic words",
-    tint: "violet",
-    iconKind: "levelup",
-    sampleWords: ["Lucid", "Succinct"],
-    categories: ["Advanced English", "Creative & Literary Words"],
-  },
-];
-
-type ExploreQuickDrop = {
-  id: string;
-  emoji: string;
-  title: string;
-  subtitle: string;
-  tint: "amber" | "indigo" | "sky" | "emerald" | "violet";
-  duration: string;
-  wordIds: readonly string[];
-};
-
-const EXPLORE_QUICK_DROPS: readonly ExploreQuickDrop[] = [
-  {
-    id: "stop-saying-very",
-    emoji: "⚡",
-    title: "Stop Saying “Very”",
-    subtitle: "Upgrade weak words fast",
-    tint: "amber",
-    duration: "2 min",
-    wordIds: ["meticulous", "vivid", "resolute", "elated", "pivotal", "concise", "ephemeral", "essential"],
-  },
-  {
-    id: "interview-weapons",
-    emoji: "💼",
-    title: "Interview Weapons",
-    subtitle: "Sound sharp on any call",
-    tint: "indigo",
-    duration: "2 min",
-    wordIds: ["pragmatic", "leverage", "articulate", "initiative", "coherent", "diligent", "versatile", "tactful"],
-  },
-  {
-    id: "smooth-texting",
-    emoji: "💬",
-    title: "Smooth Texting",
-    subtitle: "Zero dry replies",
-    tint: "sky",
-    duration: "2 min",
-    wordIds: ["candid", "genuine", "rapport", "effortless", "lowkey", "vibe", "sonder", "nonchalant"],
-  },
-  {
-    id: "debate-gd-claps",
-    emoji: "🎯",
-    title: "Debate & GD Claps",
-    subtitle: "Hold the room cleanly",
-    tint: "emerald",
-    duration: "2 min",
-    wordIds: ["nuance", "cogent", "persuasive", "eloquence", "forthright", "succinct", "diplomatic", "decisive"],
-  },
-  {
-    id: "stoic-mindset",
-    emoji: "🧠",
-    title: "Mindset & Stoic",
-    subtitle: "Stay locked in under heat",
-    tint: "violet",
-    duration: "2 min",
-    wordIds: ["resilient", "equanimity", "solitude", "prudent", "tenacious", "composed", "placid", "mindful"],
-  },
-];
-
-const EXPLORE_CONFUSED_PAIR_IDS = [
-  "confident-arrogant",
-  "frugal-stingy",
-  "empathy-sympathy",
-  "solitude-loneliness",
-] as const;
-
-function resolveExploreTopic(selected: string | null): ExploreTopic | null {
-  if (!selected) return null;
-  return EXPLORE_TOPICS.find((t) => t.id === selected)
-    ?? EXPLORE_TOPICS.find((t) => t.categories.includes(selected as VocabularyCategory))
-    ?? null;
-}
-
 function getWordSearchScore(word: VocabularyWord, query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return 0;
@@ -730,6 +592,7 @@ function Index() {
   const [deletePasswordDraft, setDeletePasswordDraft] = useState("");
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
+  const [exploreSavedOpen, setExploreSavedOpen] = useState(false);
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
   const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
   const [levelsReturnToProfile, setLevelsReturnToProfile] = useState(false);
@@ -747,7 +610,6 @@ function Index() {
   const [exploreSearchOpen, setExploreSearchOpen] = useState(false);
   const [spotlightMatchLimit, setSpotlightMatchLimit] = useState(10);
   const [exploreTopicView, setExploreTopicView] = useState<"swipe" | "list">("swipe");
-  const exploreSearchWrapRef = useRef<HTMLDivElement | null>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -772,10 +634,6 @@ function Index() {
   const [exploreQuery, setExploreQuery] = useState("");
   const [exploreVisibleLimit, setExploreVisibleLimit] = useState(50);
   const [exploreCategory, setExploreCategory] = useState<string | null>(null);
-  const [exploreDropId, setExploreDropId] = useState<string | null>(null);
-  const [exploreCompareOpen, setExploreCompareOpen] = useState(false);
-  const [exploreComparePair, setExploreComparePair] = useState<{ left: string; right: string } | null>(null);
-  const exploreSearchCloseGuardRef = useRef<number>(0);
   const [exploreDifficulty, setExploreDifficulty] = useState("All levels");
   const [recentOnly, setRecentOnly] = useState(false);
   const [savedQuery, setSavedQuery] = useState("");
@@ -1584,7 +1442,7 @@ function Index() {
 
   // Nested screens open at the top. Returning to a parent restores the exact
   // scroll position where the user opened the child screen.
-  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? exploreDropId ?? (exploreCompareOpen ? "compare" : exploreCustomOnly ? "my-words" : ""), activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
+  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? (exploreSavedOpen ? "saved" : exploreCustomOnly ? "my-words" : ""), activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
   useIsomorphicLayoutEffect(() => {
     const main = mainContentRef.current;
     if (!main) return;
@@ -1914,7 +1772,7 @@ function Index() {
   }, [ready, onboarded, learnerProfileId, todayKey, dailySourceRequestKey, dailyInterestCategories, wordCatalogue, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog, app.dailySourceKey, networkNotice]);
   useEffect(() => {
     if (tab !== "Explore" || !exploreCategory || !ready || !learnerProfileId || (typeof navigator !== "undefined" && !navigator.onLine)) return;
-    const topicObj = resolveExploreTopic(exploreCategory);
+    const topicObj = findExploreCard(exploreCategory);
     const fetchCats = topicObj ? [...topicObj.categories] : [exploreCategory];
     const requestKey = `${learnerProfileId}:${todayKey}:explore:${exploreCategory}`;
     if (categorySourceRequestRef.current === requestKey) return;
@@ -2361,7 +2219,7 @@ function Index() {
   const filteredExplore = useMemo(() => {
     const query = deferredExploreQuery.trim().toLowerCase();
     if (tab !== "Explore" && !query && !exploreCategory && !exploreCustomOnly) return [] as VocabularyWord[];
-    const activeTopic = resolveExploreTopic(exploreCategory);
+    const activeTopic = findExploreCard(exploreCategory);
     const activeCatSet = activeTopic ? new Set<string>(activeTopic.categories) : exploreCategory ? new Set<string>([exploreCategory]) : null;
 
     if (query && !exploreCustomOnly) {
@@ -2734,9 +2592,8 @@ function Index() {
       activeQuiz ||
       profileView !== "main" ||
       exploreCategory !== null ||
-      exploreDropId !== null ||
-      exploreCompareOpen ||
       exploreCustomOnly ||
+      exploreSavedOpen ||
       exploreSearchOpen ||
       modal ||
       modalWord ||
@@ -3585,14 +3442,10 @@ function Index() {
   }, [wordCatalogue, dismissActiveKeyboard]);
 
   const clearExploreState = useCallback(() => {
-    exploreSearchCloseGuardRef.current = Date.now();
-    exploreSearchInputRef.current?.blur();
     setExploreQuery("");
     setExploreCategory(null);
-    setExploreDropId(null);
-    setExploreCompareOpen(false);
-    setExploreComparePair(null);
     setExploreCustomOnly(false);
+    setExploreSavedOpen(false);
     setExploreDifficulty("All levels");
     setRecentOnly(false);
     setOnlineSearchResults([]);
@@ -3601,31 +3454,15 @@ function Index() {
   }, []);
 
   const openExploreSearch = useCallback(() => {
-    if (Date.now() - exploreSearchCloseGuardRef.current < 320) return;
     setExploreSearchOpen(true);
-    exploreSearchInputRef.current?.focus();
   }, []);
 
   const closeExploreSearch = useCallback((clearQuery = true) => {
-    exploreSearchCloseGuardRef.current = Date.now();
     exploreSearchInputRef.current?.blur();
     dismissActiveKeyboard();
     setExploreSearchOpen(false);
     if (clearQuery) setExploreQuery("");
   }, [dismissActiveKeyboard]);
-
-  // Tapping anywhere on empty space outside the search bar & results closes search cleanly.
-  useEffect(() => {
-    if (!exploreSearchOpen || tab !== "Explore") return;
-    const handleOutsidePointer = (event: PointerEvent) => {
-      const wrap = exploreSearchWrapRef.current;
-      const target = event.target as Node | null;
-      if (wrap && target && wrap.contains(target)) return;
-      closeExploreSearch(true);
-    };
-    document.addEventListener("pointerdown", handleOutsidePointer, true);
-    return () => document.removeEventListener("pointerdown", handleOutsidePointer, true);
-  }, [exploreSearchOpen, tab, closeExploreSearch]);
 
   const resetTabScrollMemory = useCallback((targetTab: MainTab) => {
     const prefix = `${targetTab}|`;
@@ -3684,16 +3521,12 @@ function Index() {
     setModal(null);
     if (nextTab !== "Explore") {
       setExploreCategory(null);
-      setExploreDropId(null);
-      setExploreCompareOpen(false);
-      setExploreComparePair(null);
+      setExploreSavedOpen(false);
     }
     if (reTappedExplore) {
       setExploreCategory(null);
-      setExploreDropId(null);
-      setExploreCompareOpen(false);
-      setExploreComparePair(null);
       setExploreCustomOnly(false);
+      setExploreSavedOpen(false);
       mainContentRef.current?.scrollTo({ top: 0, behavior: "auto" });
       openExploreSearch();
     }
@@ -3760,9 +3593,8 @@ function Index() {
       }
     }
     if (tab === "Explore") {
-      if (exploreCompareOpen) { giveHaptic("light"); setExploreCompareOpen(false); setExploreComparePair(null); return true; }
-      if (exploreDropId) { giveHaptic("light"); setExploreDropId(null); return true; }
       if (exploreCategory) { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); return true; }
+      if (exploreSavedOpen) { giveHaptic("light"); setExploreSavedOpen(false); return true; }
       if (exploreCustomOnly) { giveHaptic("light"); setExploreCustomOnly(false); return true; }
       if (exploreQuery.trim() || exploreDifficulty !== "All levels" || recentOnly) {
         giveHaptic("light"); clearExploreState(); return true;
@@ -3803,7 +3635,7 @@ function Index() {
     updateCheckDialog.open, updateCheckDialog.checking,
     unlockedMilestoneDialog, levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
     widgetWelcomeOpen, streakSheetOpen, confirmAction, avatarPickerOpen, levelsReturnToProfile, exploreSearchOpen, closeExploreSearch, modalWord, expandedReelWordId, modal,
-    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreDropId, exploreCompareOpen, exploreCustomOnly, exploreQuery,
+    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreCustomOnly, exploreSavedOpen, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
     vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
@@ -4477,119 +4309,49 @@ function Index() {
   }
 
   function renderExplore() {
-    // 0. Embedded Word Compare Studio opened from Explore ("Don't mix these up")
-    if (exploreCompareOpen) {
-      const compareFallback = <div className="worldly-section worldly-lazy-loading"><div className="worldly-three-dot-loader"><span /><span /><span /></div></div>;
-      return <Suspense fallback={compareFallback}><WordCompareStudio
-        key={`explore-compare:${practiceSeed}:${exploreComparePair?.left ?? ""}:${exploreComparePair?.right ?? ""}`}
-        catalogue={wordCatalogue}
-        dailySeed={practiceSeed}
-        initialPair={exploreComparePair}
-        showHindi={app.preferences.hindi}
-        onSpeakWordText={speakPlainWord}
-        onInspectWord={openRelatedWord}
-        onBack={() => { giveHaptic("light"); setExploreCompareOpen(false); setExploreComparePair(null); }}
-      /></Suspense>;
+    // 1. Saved Library View (tapped the rounded-square Save button on top-right of Explore)
+    if (exploreSavedOpen) {
+      return (
+        <ExploreSavedView
+          savedWords={savedWords}
+          customWords={app.customWords ?? []}
+          collections={app.collections ?? []}
+          catalogueById={wordCatalogueById}
+          onBack={() => { giveHaptic("light"); setExploreSavedOpen(false); }}
+          onOpenWord={(word) => openWordFromTap(word)}
+          onAddCustomWord={() => { giveHaptic("light"); openAddCustomWord(""); }}
+          onRemoveSaved={(word) => {
+            giveHaptic("light");
+            toggleSaved(word);
+          }}
+        />
+      );
     }
 
-    // 1. Quick Drop View (8-word curated Gen Z swipe pack)
-    if (exploreDropId) {
-      const drop = EXPLORE_QUICK_DROPS.find((item) => item.id === exploreDropId);
-      if (drop) {
-        const dropWords: VocabularyWord[] = [];
-        const seenDrop = new Set<string>();
-        for (const wid of drop.wordIds) {
-          const found = wordCatalogueById.get(wid) ?? wordCatalogue.find((w) => w.word.toLowerCase() === wid.toLowerCase());
-          if (found && !seenDrop.has(found.id)) {
-            seenDrop.add(found.id);
-            dropWords.push(found);
-          }
-        }
-        return <div className="worldly-section worldly-explore-page">
-          <button
-            type="button"
-            className="worldly-back-circle-row"
-            onClick={() => { giveHaptic("light"); setExploreDropId(null); }}
-          >
-            <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
-            <span>Explore</span>
-          </button>
-
-          <div className="worldly-explore-topic-head">
-            <span className={`worldly-explore-drop-head-ico is-${drop.tint}`} aria-hidden="true">{drop.emoji}</span>
-            <div className="worldly-explore-topic-head-copy">
-              <h1 className="worldly-page-heading">{drop.title}</h1>
-              <small>{drop.subtitle} · {dropWords.length} words</small>
-            </div>
-          </div>
-
-          <div className="worldly-seg-control is-cols-2 worldly-topic-view-toggle" role="tablist" aria-label="Drop browsing mode">
-            <span
-              className="worldly-seg-indicator"
-              aria-hidden="true"
-              style={{ transform: `translate3d(${exploreTopicView === "list" ? 100 : 0}%, 0, 0)` }}
-            />
-            <button
-              type="button"
-              role="tab"
-              aria-selected={exploreTopicView === "swipe"}
-              className={exploreTopicView === "swipe" ? "is-active" : ""}
-              onClick={() => { giveHaptic("light"); setExploreTopicView("swipe"); }}
-            >
-              Swipe
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={exploreTopicView === "list"}
-              className={exploreTopicView === "list" ? "is-active" : ""}
-              onClick={() => { giveHaptic("light"); setExploreTopicView("list"); }}
-            >
-              List
-            </button>
-          </div>
-
-          {exploreTopicView === "swipe" ? (
-            <TopicSwipeDeck
-              words={dropWords}
-              topicTitle={drop.title}
-              savedIds={app.saved}
-              onSpeak={(word) => speakWord(word, 1)}
-              onToggleSave={(word) => toggleSaved(word, true)}
-              onMarkKnown={(word) => {
-                giveHaptic("success");
-                recordLearned(word, false);
-              }}
-              onOpenDetails={(word) => showWord(word)}
-              onSwitchToList={() => { giveHaptic("light"); setExploreTopicView("list"); }}
-            />
-          ) : (
-            <div className="worldly-clean-word-list">
-              {dropWords.map((word) => renderWordRow(word))}
-            </div>
-          )}
-        </div>;
-      }
-    }
-
-    // 2. Topic Detail View (tapped one of the 6 Vibe Bento topics) — Swipeable 12-word flip deck + full List toggle
+    // 2. Category Poster Detail View (tapped any colourful card in any Explore shelf)
     if (exploreCategory) {
-      const words = filteredExplore;
-      const topic = resolveExploreTopic(exploreCategory);
-      const headingTitle = topic?.title ?? exploreCategory;
-      const headingSubtitle = topic?.subtitle ?? "Browse words";
+      const card = findExploreCard(exploreCategory);
+      const words = card
+        ? getExploreCardWords(card, wordCatalogue, wordCatalogueById, exploreDifficulty)
+        : filteredExplore;
+      const headingTitle = card?.title ?? exploreCategory;
+      const headingSubtitle = card?.subtitle ?? "Browse words";
       return <div className="worldly-section worldly-explore-page">
         <button
           type="button"
           className="worldly-back-circle-row"
           onClick={() => { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); }}
         >
-          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
+          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2.1} /></span>
           <span>Explore</span>
         </button>
 
         <div className="worldly-explore-topic-head">
-          <ExploreColoredIcon kind={topic?.iconKind ?? "daily"} size={30} />
+          {card && (
+            <span className="worldly-exp-detail-badge" style={{ backgroundImage: card.fallbackGradient }}>
+              <img src={card.iconSrc} alt="" aria-hidden="true" />
+            </span>
+          )}
           <div className="worldly-explore-topic-head-copy">
             <h1 className="worldly-page-heading">{headingTitle}</h1>
             <small>{headingSubtitle}</small>
@@ -4659,542 +4421,31 @@ function Index() {
       </div>;
     }
 
-    // 3. My Vault View (custom words)
-    if (exploreCustomOnly) {
-      const customList = app.customWords ?? [];
-      return <div className="worldly-section worldly-explore-page">
-        <button
-          type="button"
-          className="worldly-back-circle-row"
-          onClick={() => { giveHaptic("light"); setExploreCustomOnly(false); }}
-        >
-          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span>
-          <span>Explore</span>
-        </button>
-
-        <header className="worldly-explore-mywords-head">
-          <div>
-            <h1 className="worldly-page-heading">My Vault</h1>
-            <small>{customList.length} {customList.length === 1 ? "word saved" : "words saved"}</small>
-          </div>
-          <button type="button" className="worldly-mywords-add-pill" onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}>
-            <Plus size={16} strokeWidth={2.3} />
-            <span>Add</span>
-          </button>
-        </header>
-
-        {customList.length > 0 ? (
-          <div className="worldly-clean-word-list">
-            {customList.map((word) => renderWordRow(word))}
-          </div>
-        ) : (
-          <div className="worldly-explore-empty-card">
-            <strong>Your vault is empty</strong>
-            <p>Save sharp words you hear in podcasts, reels, or chats.</p>
-            <button type="button" className="worldly-ink-cta" onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}>
-              <Plus size={16} /> Add your first word
-            </button>
-          </div>
-        )}
-      </div>;
-    }
-
-    // 4. Main Explore Hub — Upgraded Search + Slim Daily Drop + Quick Drops + Don't Mix These Up + Bento Vibes + My Vault
-    const customCount = (app.customWords ?? []).length;
-    const trimmedQuery = exploreQuery.trim();
-    const discoveredSet = new Set([...(app.discovered ?? []), ...(app.learned ?? [])]);
-    const featuredPairs = EXPLORE_CONFUSED_PAIR_IDS
-      .map((pairId) => PRELOADED_COMPARISONS.find((pair) => pair.id === pairId))
-      .filter((pair): pair is NonNullable<typeof pair> => Boolean(pair));
-
-    return <div className="worldly-section worldly-explore-page worldly-explore-v2 worldly-explore-v3">
-      <header className="worldly-clean-page-head">
-        <h1 className="worldly-page-heading">Explore</h1>
-      </header>
-
-      {/* Upgraded Search Bar with Guaranteed Single-Tap Close (Cut) Button */}
-      <div ref={exploreSearchWrapRef} className="worldly-explore-search-zone">
-        <div
-          className={`worldly-simple-search-bar worldly-explore-search-v3 ${exploreSearchOpen ? "is-active" : ""}`}
-          onClick={(event) => {
-            if ((event.target as HTMLElement | null)?.closest("button")) return;
-            if (Date.now() - exploreSearchCloseGuardRef.current < 320) return;
-            if (!exploreSearchOpen) setExploreSearchOpen(true);
-            exploreSearchInputRef.current?.focus();
-          }}
-        >
-          <span className="worldly-simple-search-left" aria-hidden="true">
-            <Search size={18} strokeWidth={2.15} />
-          </span>
-          <input
-            ref={exploreSearchInputRef}
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label="Search any word"
-            placeholder="Search word, Hindi, or “very…”"
-            value={exploreQuery}
-            onFocus={() => {
-              if (Date.now() - exploreSearchCloseGuardRef.current < 320) {
-                exploreSearchInputRef.current?.blur();
-                return;
-              }
-              setExploreSearchOpen(true);
-            }}
-            onChange={(event) => {
-              setExploreQuery(event.target.value);
-              if (!exploreSearchOpen) setExploreSearchOpen(true);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                if (exploreQuery.trim()) saveSearchTerm(exploreQuery);
-                dismissActiveKeyboard();
-              } else if (event.key === "Escape") {
-                closeExploreSearch(true);
-              }
-            }}
-          />
-          {(exploreSearchOpen || trimmedQuery.length > 0) && (
-            <button
-              type="button"
-              className="worldly-simple-search-close worldly-search-cut-btn"
-              aria-label="Close search"
-              onPointerDown={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-              }}
-              onMouseDown={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-              }}
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                giveHaptic("light");
-                closeExploreSearch(true);
-              }}
-            >
-              <X size={17} strokeWidth={2.35} />
-            </button>
-          )}
-        </div>
-
-        {exploreSearchOpen && (
-          <div className="worldly-simple-search-panel worldly-search-panel-v3">
-            {!trimmedQuery ? (
-              <>
-                <div className="worldly-spotlight-block">
-                  <div className="worldly-spotlight-block-head">
-                    <span>Quick shortcuts</span>
-                  </div>
-                  <div className="worldly-spotlight-chips">
-                    <button
-                      type="button"
-                      className="worldly-spotlight-chip is-shortcut"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        giveHaptic("light");
-                        closeExploreSearch(true);
-                        setExploreTopicView("swipe");
-                        setExploreDropId("stop-saying-very");
-                      }}
-                    >
-                      <span>⚡ Replace “very…”</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="worldly-spotlight-chip is-shortcut"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        giveHaptic("light");
-                        closeExploreSearch(true);
-                        setExploreTopicView("swipe");
-                        setExploreDropId("interview-weapons");
-                      }}
-                    >
-                      <span>💼 Interview sharp</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="worldly-spotlight-chip is-shortcut"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        giveHaptic("light");
-                        closeExploreSearch(true);
-                        setExploreComparePair(null);
-                        setExploreCompareOpen(true);
-                      }}
-                    >
-                      <span>⚔️ A vs B pairs</span>
-                    </button>
-                  </div>
-                </div>
-
-                {searchHistory.length > 0 && (
-                  <div className="worldly-spotlight-block">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Recent</span>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSearchHistory([]);
-                          try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
-                        }}
-                      >
-                        Clear
-                      </button>
-                    </div>
-                    <div className="worldly-spotlight-chips">
-                      {searchHistory.slice(0, 6).map((term) => (
-                        <button
-                          type="button"
-                          key={term}
-                          className="worldly-spotlight-chip"
-                          onPointerDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            giveHaptic("light");
-                            setExploreQuery(term);
-                          }}
-                        >
-                          <Clock3 size={13} />
-                          <span>{term}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div className="worldly-spotlight-block">
-                  <div className="worldly-spotlight-block-head">
-                    <span>Suggestions</span>
-                  </div>
-                  <div className="worldly-spotlight-list">
-                    {dailyExploreWords.slice(0, 6).map((word) => (
-                      <button
-                        type="button"
-                        key={word.id}
-                        className="worldly-spotlight-row"
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          giveHaptic("light");
-                          saveSearchTerm(word.word);
-                          closeExploreSearch(true);
-                          showWord(word);
-                        }}
-                      >
-                        <span className="worldly-spotlight-row-copy">
-                          <strong>{word.word}</strong>
-                          <small>{getOneLineSimpleMeaning(word)}</small>
-                        </span>
-                        <ChevronRight size={17} className="worldly-row-chev" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {trimmedQuery.length >= 2 && onlineSearchBusy && (
-                  <p className="worldly-spotlight-status" role="status">Searching…</p>
-                )}
-
-                {filteredExplore.length > 0 ? (
-                  <div className="worldly-spotlight-block">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Matches</span>
-                    </div>
-                    <div className="worldly-spotlight-list">
-                      {filteredExplore.slice(0, spotlightMatchLimit).map((word) => (
-                        <button
-                          type="button"
-                          key={word.id}
-                          className="worldly-spotlight-row"
-                          onPointerDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            giveHaptic("light");
-                            saveSearchTerm(trimmedQuery);
-                            closeExploreSearch(true);
-                            showWord(word);
-                          }}
-                        >
-                          <span className="worldly-spotlight-row-copy">
-                            <strong>{word.word}</strong>
-                            <small>{getOneLineSimpleMeaning(word)}</small>
-                          </span>
-                          <ChevronRight size={17} className="worldly-row-chev" />
-                        </button>
-                      ))}
-                    </div>
-                    {filteredExplore.length > spotlightMatchLimit && (
-                      <button
-                        type="button"
-                        className="worldly-spotlight-more-btn"
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          giveHaptic("light");
-                          setSpotlightMatchLimit((n) => n + 15);
-                        }}
-                      >
-                        Show more matches
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="worldly-spotlight-empty">
-                    <strong>No match for “{trimmedQuery}”</strong>
-                    <p>Save this word to your vault?</p>
-                    <button
-                      type="button"
-                      className="worldly-ink-cta"
-                      onPointerDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        closeExploreSearch(true);
-                        openAddCustomWord(trimmedQuery);
-                      }}
-                    >
-                      <Plus size={16} /> Add “{trimmedQuery}”
-                    </button>
-                  </div>
-                )}
-
-                {(exploreRelatedWords.terms.length > 0 || exploreRelatedWords.words.length > 0) && (
-                  <div className="worldly-spotlight-block worldly-spotlight-related">
-                    <div className="worldly-spotlight-block-head">
-                      <span>Related words</span>
-                    </div>
-                    {exploreRelatedWords.terms.length > 0 && (
-                      <div className="worldly-spotlight-chips">
-                        {exploreRelatedWords.terms.map((term) => (
-                          <button
-                            type="button"
-                            key={term}
-                            className="worldly-spotlight-chip is-related"
-                            onPointerDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              giveHaptic("light");
-                              setExploreQuery(term);
-                            }}
-                          >
-                            <span>{term}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {exploreRelatedWords.words.length > 0 && (
-                      <div className="worldly-spotlight-list">
-                        {exploreRelatedWords.words.slice(0, 4).map((word) => (
-                          <button
-                            type="button"
-                            key={word.id}
-                            className="worldly-spotlight-row"
-                            onPointerDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              giveHaptic("light");
-                              saveSearchTerm(word.word);
-                              closeExploreSearch(true);
-                              showWord(word);
-                            }}
-                          >
-                            <span className="worldly-spotlight-row-copy">
-                              <strong>{word.word}</strong>
-                              <small>{getOneLineSimpleMeaning(word)}</small>
-                            </span>
-                            <ChevronRight size={17} className="worldly-row-chev" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {!exploreSearchOpen && (
-        <>
-          {/* Slim 1-Line Daily Drop Strip */}
-          <div
-            className="worldly-daily-drop-strip"
-            role="button"
-            tabIndex={0}
-            onClick={() => openWordFromTap(wordOfTheDay)}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showWord(wordOfTheDay); } }}
-          >
-            <div className="worldly-daily-drop-copy">
-              <span className="worldly-daily-drop-tag">Today's Drop</span>
-              <span className="worldly-daily-drop-sep" aria-hidden="true">·</span>
-              <strong className="worldly-daily-drop-word">{wordOfTheDay.word}</strong>
-              <span className="worldly-daily-drop-meaning">{getOneLineSimpleMeaning(wordOfTheDay)}</span>
-            </div>
-            <button
-              type="button"
-              className="worldly-daily-drop-play"
-              aria-label={`Listen to ${wordOfTheDay.word}`}
-              onClick={(e) => { e.stopPropagation(); speakWord(wordOfTheDay, 1); }}
-            >
-              <Volume2 size={15} strokeWidth={2.2} />
-            </button>
-          </div>
-
-          {/* BLOCK 1: Quick Drops — 8-Word Swipe Packs */}
-          <section className="worldly-explore-block" aria-label="Quick Drops">
-            <div className="worldly-explore-block-head">
-              <h2>Quick Drops</h2>
-              <span className="worldly-explore-block-hint">8-word swipe packs</span>
-            </div>
-            <div className="worldly-quick-drops-rail">
-              {EXPLORE_QUICK_DROPS.map((drop) => {
-                const doneCount = drop.wordIds.filter((wid) => discoveredSet.has(wid)).length;
-                const pct = Math.round((doneCount / drop.wordIds.length) * 100);
-                return (
-                  <button
-                    key={drop.id}
-                    type="button"
-                    className={`worldly-quick-drop-card is-${drop.tint}`}
-                    onClick={() => {
-                      giveHaptic("light");
-                      setExploreTopicView("swipe");
-                      setExploreDropId(drop.id);
-                    }}
-                  >
-                    <div className="worldly-quick-drop-top">
-                      <span className="worldly-quick-drop-emoji" aria-hidden="true">{drop.emoji}</span>
-                      <span className="worldly-quick-drop-time">{drop.duration}</span>
-                    </div>
-                    <div className="worldly-quick-drop-copy">
-                      <strong>{drop.title}</strong>
-                      <small>{drop.subtitle}</small>
-                    </div>
-                    <div className="worldly-quick-drop-foot">
-                      <span className="worldly-quick-drop-progress" aria-hidden="true">
-                        <span style={{ width: `${Math.max(pct, doneCount > 0 ? 14 : 0)}%` }} />
-                      </span>
-                      <span className="worldly-quick-drop-count">{doneCount}/{drop.wordIds.length}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* BLOCK 2: Don't Mix These Up — A vs B Confused Pairs */}
-          <section className="worldly-explore-block" aria-label="Don't mix these up">
-            <div className="worldly-explore-block-head">
-              <h2>Don't mix these up</h2>
-              <button
-                type="button"
-                className="worldly-explore-head-link"
-                onClick={() => {
-                  giveHaptic("light");
-                  setExploreComparePair(null);
-                  setExploreCompareOpen(true);
-                }}
-              >
-                <span>All</span>
-                <ArrowRight size={14} strokeWidth={2.3} />
-              </button>
-            </div>
-            <div className="worldly-explore-vs-rail">
-              {featuredPairs.map((pair) => (
-                <button
-                  key={pair.id}
-                  type="button"
-                  className="worldly-explore-vs-card"
-                  onClick={() => {
-                    giveHaptic("light");
-                    setExploreComparePair({ left: pair.left, right: pair.right });
-                    setExploreCompareOpen(true);
-                  }}
-                >
-                  <div className="worldly-explore-vs-match">
-                    <strong>{pair.left}</strong>
-                    <span className="worldly-explore-vs-badge">vs</span>
-                    <strong>{pair.right}</strong>
-                  </div>
-                  <p className="worldly-explore-vs-diff">{pair.keyDifference}</p>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* BLOCK 3: Browse by Vibe — Asymmetric Bento Grid */}
-          <section className="worldly-explore-block worldly-explore-topics-section" aria-label="Browse by vibe">
-            <div className="worldly-explore-block-head">
-              <h2>Browse by vibe</h2>
-            </div>
-            <div className="worldly-explore-bento-grid">
-              {EXPLORE_TOPICS.map((topic, tIndex) => {
-                const isFeatured = tIndex === 0;
-                return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    className={`worldly-explore-topic-card worldly-explore-bento-card is-${topic.tint} ${isFeatured ? "is-featured" : ""}`}
-                    onClick={() => {
-                      giveHaptic("light");
-                      setExploreQuery("");
-                      setExploreDifficulty("All levels");
-                      setExploreCustomOnly(false);
-                      setExploreTopicView("swipe");
-                      setExploreCategory(topic.id);
-                    }}
-                  >
-                    <div className="worldly-explore-bento-top">
-                      <ExploreColoredIcon kind={topic.iconKind} size={isFeatured ? 28 : 25} />
-                      {isFeatured && <span className="worldly-explore-featured-tag">Trending</span>}
-                    </div>
-                    <div className="worldly-explore-topic-card-copy">
-                      <strong>{topic.title}</strong>
-                      <small>{topic.subtitle}</small>
-                    </div>
-                    <div className="worldly-topic-preview-chips" aria-hidden="true">
-                      {topic.sampleWords.map((sample) => (
-                        <span key={sample}>{sample}</span>
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* BLOCK 4: My Vault — Custom Words Bar */}
-          <div className="worldly-explore-mywords-bar worldly-explore-mywords-v2 worldly-explore-vault-bar">
-            <button
-              type="button"
-              className="worldly-explore-mywords-main"
-              onClick={() => {
-                giveHaptic("light");
-                if (customCount > 0) {
-                  setExploreCategory(null);
-                  setExploreDropId(null);
-                  setExploreCustomOnly(true);
-                } else {
-                  openAddCustomWord("");
-                }
-              }}
-            >
-              <ExploreColoredIcon kind="mywords" size={24} />
-              <span className="worldly-explore-mywords-copy">
-                <strong>My Vault</strong>
-                <small>{customCount > 0 ? `${customCount} saved words` : "Save words you hear daily"}</small>
-              </span>
-            </button>
-            <button
-              type="button"
-              className="worldly-mywords-add-pill"
-              onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}
-            >
-              <Plus size={15} strokeWidth={2.4} />
-              <span>Add</span>
-            </button>
-          </div>
-        </>
-      )}
-    </div>;
+    // 3. Main Explore Hub: Big Elongated Search Bar + Separate Save Square + 4 Colourful Poster Shelves
+    const totalSavedUnique = new Set([...(app.saved ?? []), ...(app.customWords ?? []).map((w) => w.id)]).size;
+    return (
+      <ExploreHub
+        savedCount={totalSavedUnique}
+        onOpenSearch={() => {
+          giveHaptic("light");
+          openExploreSearch();
+        }}
+        onOpenSaved={() => {
+          giveHaptic("light");
+          setExploreCategory(null);
+          setExploreSavedOpen(true);
+        }}
+        onSelectCard={(card) => {
+          giveHaptic("light");
+          setExploreQuery("");
+          setExploreDifficulty("All levels");
+          setExploreSavedOpen(false);
+          setExploreCustomOnly(false);
+          setExploreTopicView("swipe");
+          setExploreCategory(card.id);
+        }}
+      />
+    );
   }
 
   function renderPractice() {
@@ -7297,18 +6548,54 @@ function Index() {
         <span>Refreshing</span>
       </div>
     )}
-    <nav className="worldly-nav" aria-label="Main navigation">
+    <nav className={`worldly-nav ${exploreSearchOpen ? "is-hidden-for-search" : ""}`} aria-label="Main navigation" aria-hidden={exploreSearchOpen}>
       <div className="worldly-nav-track" ref={navTrackRef}>
         <span className="worldly-nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
         {(["Home", "Explore", "Practice", "Profile"] as MainTab[]).map((item) => {
           const Icon = item === "Home" ? NavHomeIcon : item === "Explore" ? NavExploreIcon : item === "Practice" ? NavPracticeIcon : NavProfileIcon;
           const active = tab === item;
-          return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} onClick={() => selectTab(item)}>
-            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={25} filled={active} strokeWidth={1.85} /></span>
+          return <button type="button" key={item} data-nav-tab={item} className="worldly-nav-item" aria-label={item} aria-current={active ? "page" : undefined} tabIndex={exploreSearchOpen ? -1 : 0} onClick={() => selectTab(item)}>
+            <span className={`worldly-nav-icon ${active ? "is-active" : ""}`}><Icon size={27} filled={active} strokeWidth={2.2} /></span>
           </button>;
         })}
       </div>
     </nav>
+    <ExploreSearchPage
+      open={exploreSearchOpen}
+      query={exploreQuery}
+      onQueryChange={(val) => setExploreQuery(val)}
+      onClose={() => {
+        giveHaptic("light");
+        closeExploreSearch(true);
+      }}
+      onSubmitQuery={(term) => {
+        saveSearchTerm(term);
+      }}
+      searchHistory={searchHistory}
+      onClearHistory={() => {
+        setSearchHistory([]);
+        try { window.localStorage.removeItem(SEARCH_HISTORY_KEY); } catch { /* optional */ }
+      }}
+      suggestions={dailyExploreWords}
+      matches={filteredExplore}
+      matchLimit={spotlightMatchLimit}
+      onShowMoreMatches={() => {
+        giveHaptic("light");
+        setSpotlightMatchLimit((n) => n + 15);
+      }}
+      onlineBusy={onlineSearchBusy}
+      relatedTerms={exploreRelatedWords.terms}
+      relatedWords={exploreRelatedWords.words}
+      onSelectWord={(word) => {
+        giveHaptic("light");
+        closeExploreSearch(true);
+        showWord(word);
+      }}
+      onAddCustomWord={(term) => {
+        closeExploreSearch(true);
+        openAddCustomWord(term);
+      }}
+    />
     {tab !== "Home" && showScrollTop && <button className="worldly-scroll-top" type="button" aria-label="Scroll to top" title="Back to top" onClick={scrollToPageTop}><ArrowUp size={21} strokeWidth={2.1} /></button>}
     {renderStreakSheet()}
     {streakFlareActive && (

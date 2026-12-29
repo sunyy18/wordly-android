@@ -189,7 +189,7 @@ export function QuotesIcon({ strokeWidth = 1.75, ...props }: AppIconProps) {
 }
 
 /** Bottom nav Home icon (Phosphor-style regular / fill contrast). */
-export function NavHomeIcon({ filled = false, strokeWidth = 1.7, ...props }: AppIconProps) {
+export function NavHomeIcon({ filled = false, strokeWidth = 2.15, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>
@@ -213,7 +213,7 @@ export function NavHomeIcon({ filled = false, strokeWidth = 1.7, ...props }: App
 }
 
 /** Bottom nav Explore magnifying glass icon (regular / bold-fill contrast). */
-export function NavExploreIcon({ filled = false, strokeWidth = 1.85, ...props }: AppIconProps) {
+export function NavExploreIcon({ filled = false, strokeWidth = 2.25, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>
@@ -235,7 +235,7 @@ export function NavExploreIcon({ filled = false, strokeWidth = 1.85, ...props }:
 }
 
 /** Bottom nav Practice stacked flashcard deck icon (regular / fill contrast). */
-export function NavPracticeIcon({ filled = false, strokeWidth = 1.85, ...props }: AppIconProps) {
+export function NavPracticeIcon({ filled = false, strokeWidth = 2.15, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>
@@ -269,7 +269,7 @@ export function NavPracticeIcon({ filled = false, strokeWidth = 1.85, ...props }
 }
 
 /** Bottom nav Profile person icon (regular / fill contrast). */
-export function NavProfileIcon({ filled = false, strokeWidth = 1.7, ...props }: AppIconProps) {
+export function NavProfileIcon({ filled = false, strokeWidth = 2.15, ...props }: AppIconProps) {
   if (filled) {
     return (
       <SvgBase {...props}>

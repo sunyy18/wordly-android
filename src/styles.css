@@ -11487,499 +11487,623 @@ html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
 }
 
 /* ==========================================================================
-   WORDLY V7.2.29 — FULL GEN Z EXPLORE 4-BLOCK REDESIGN & FIXED SEARCH BAR
-   Slim Daily Drop Strip · Quick Drops Rail · Don't Mix These Up (A vs B) ·
-   Asymmetric Bento Vibes Grid · My Vault · Reliable Single-Tap Search Cut
+   WORDLY V7.2.30 — YOUTUBE-MUSIC-STYLE COLOURFUL EXPLORE HUB, FULL-SCREEN
+   DEDICATED SEARCH PAGE, FROSTED LIQUID-GLASS NAV BAR (291402.jpg), BOLD
+   LARGER NAV ICONS, & TIGHT BOTTOM EDGE FADE RIGHT ABOVE NAV BAR
    ========================================================================== */
 
-.worldly-explore-v3 {
-  gap: 16px;
+/* --------------------------------------------------------------------------
+   1) EXPLORE HUB TOP BAR: BIG ELONGATED SEARCH BAR + SEPARATE SAVE SQUARE
+   -------------------------------------------------------------------------- */
+.worldly-exp-hub {
+  gap: 22px;
+  padding-top: 2px;
 }
-
-/* 1) Upgraded Search Bar & Reliable Single-Tap Cut (×) Button */
-.worldly-explore-search-v3 {
-  height: 52px;
-  padding: 5px 6px 5px 16px;
-  gap: 10px;
-  border-radius: 999px;
-}
-.worldly-explore-search-v3::before,
-.worldly-explore-search-v3::after {
-  display: none !important;
-}
-.worldly-search-cut-btn {
-  width: 38px !important;
-  height: 38px !important;
-  flex: 0 0 38px !important;
-  border-radius: 999px;
-  background: rgb(17 17 20 / 7%);
-  color: var(--foreground);
-  display: grid;
-  place-items: center;
-  position: relative;
-  z-index: 4;
-  touch-action: manipulation;
-  transition: transform 0.14s ease, background-color 0.14s ease;
-}
-html.dark .worldly-search-cut-btn,
-html.dark.oled .worldly-search-cut-btn {
-  background: rgb(255 255 255 / 10%);
-}
-.worldly-search-cut-btn:active {
-  transform: scale(0.9);
-}
-.worldly-search-panel-v3 {
-  margin-top: 10px;
-  padding: 15px 15px 16px;
-  border-radius: 22px;
-  gap: 15px;
-}
-.worldly-spotlight-chip.is-shortcut {
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  font-weight: 640;
-}
-html.dark .worldly-spotlight-chip.is-shortcut,
-html.dark.oled .worldly-spotlight-chip.is-shortcut {
-  background: rgb(255 255 255 / 7%);
-  border-color: rgb(255 255 255 / 11%);
-}
-
-/* 2) Slim 1-Line Daily Drop Strip */
-.worldly-daily-drop-strip {
-  width: 100%;
-  min-height: 50px;
-  padding: 8px 8px 8px 14px;
-  border-radius: 18px;
-  background: var(--card);
-  border: 1px solid var(--wl-hairline);
+.worldly-exp-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 11px;
+  width: 100%;
+}
+.worldly-exp-search-trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 18px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
 }
-html.worldly-glass .worldly-daily-drop-strip {
-  background: var(--wl-glass-surface);
-  border: 1px solid var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
-}
-.worldly-daily-drop-strip:active {
-  transform: translateZ(0) scale(0.982);
-}
-.worldly-daily-drop-copy {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.worldly-daily-drop-tag {
-  flex: 0 0 auto;
-  font-size: 11px;
-  font-weight: 760;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--primary);
-}
-.worldly-daily-drop-sep {
-  flex: 0 0 auto;
-  color: var(--muted-foreground);
-  opacity: 0.6;
-}
-.worldly-daily-drop-word {
-  flex: 0 0 auto;
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--foreground);
-}
-.worldly-daily-drop-meaning {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 13.5px;
-  color: var(--muted-foreground);
-}
-.worldly-daily-drop-play {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border-radius: 999px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--secondary);
-  color: var(--foreground);
-  display: grid;
-  place-items: center;
-  transition: transform 0.14s ease;
-}
-html.dark .worldly-daily-drop-play,
-html.dark.oled .worldly-daily-drop-play {
-  background: rgb(255 255 255 / 8%);
+html.dark .worldly-exp-search-trigger {
+  background: #17171d;
   border-color: rgb(255 255 255 / 11%);
 }
-.worldly-daily-drop-play:active {
-  transform: scale(0.9);
+html.dark.oled .worldly-exp-search-trigger {
+  background: #111116;
+  border-color: rgb(255 255 255 / 12%);
 }
-
-/* Shared Section Headers for Explore Blocks */
-.worldly-explore-block {
-  display: grid;
-  gap: 10px;
-}
-.worldly-explore-block-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-inline: 2px;
-}
-.worldly-explore-block-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 740;
-  letter-spacing: -0.02em;
-  color: var(--foreground);
-}
-.worldly-explore-block-hint {
-  font-size: 12.5px;
-  font-weight: 560;
-  color: var(--muted-foreground);
-}
-.worldly-explore-head-link {
-  border: 0;
-  padding: 4px 8px;
-  margin-right: -6px;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted-foreground);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 660;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-}
-.worldly-explore-head-link:active {
-  opacity: 0.7;
-}
-
-/* 3) BLOCK 1: Quick Drops Horizontal Snap Carousel */
-.worldly-quick-drops-rail {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 11px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin-inline: -16px;
-  padding: 2px 16px 4px;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.worldly-quick-drops-rail::-webkit-scrollbar {
-  display: none;
-}
-.worldly-quick-drop-card {
-  flex: 0 0 184px;
-  scroll-snap-align: start;
-  padding: 14px 14px 13px;
-  border-radius: 22px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--card);
-  color: var(--foreground);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 11px;
-  text-align: left;
-  cursor: pointer;
-  touch-action: pan-x pan-y;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.worldly-glass .worldly-quick-drop-card {
+html.worldly-glass .worldly-exp-search-trigger {
   background: var(--wl-glass-surface);
   border-color: var(--wl-glass-border);
   box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
 }
-.worldly-quick-drop-card.is-amber {
-  background: linear-gradient(155deg, rgb(245 158 11 / 12%) 0%, var(--card) 72%);
-  border-color: rgb(245 158 11 / 22%);
+.worldly-exp-search-trigger:active {
+  transform: translateZ(0) scale(0.985);
 }
-.worldly-quick-drop-card.is-indigo {
-  background: linear-gradient(155deg, rgb(99 102 241 / 12%) 0%, var(--card) 72%);
-  border-color: rgb(99 102 241 / 22%);
+.worldly-exp-search-ico {
+  flex: 0 0 auto;
+  color: var(--foreground);
+  opacity: 0.78;
 }
-.worldly-quick-drop-card.is-sky {
-  background: linear-gradient(155deg, rgb(14 165 233 / 12%) 0%, var(--card) 72%);
-  border-color: rgb(14 165 233 / 22%);
-}
-.worldly-quick-drop-card.is-emerald {
-  background: linear-gradient(155deg, rgb(16 185 129 / 12%) 0%, var(--card) 72%);
-  border-color: rgb(16 185 129 / 22%);
-}
-.worldly-quick-drop-card.is-violet {
-  background: linear-gradient(155deg, rgb(139 92 246 / 12%) 0%, var(--card) 72%);
-  border-color: rgb(139 92 246 / 22%);
-}
-html.dark .worldly-quick-drop-card.is-amber,
-html.dark.oled .worldly-quick-drop-card.is-amber {
-  background: linear-gradient(155deg, rgb(245 158 11 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
-  border-color: rgb(251 191 36 / 18%);
-}
-html.dark .worldly-quick-drop-card.is-indigo,
-html.dark.oled .worldly-quick-drop-card.is-indigo {
-  background: linear-gradient(155deg, rgb(99 102 241 / 15%) 0%, rgb(20 20 26 / 92%) 78%);
-  border-color: rgb(129 140 248 / 18%);
-}
-html.dark .worldly-quick-drop-card.is-sky,
-html.dark.oled .worldly-quick-drop-card.is-sky {
-  background: linear-gradient(155deg, rgb(14 165 233 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
-  border-color: rgb(56 189 248 / 18%);
-}
-html.dark .worldly-quick-drop-card.is-emerald,
-html.dark.oled .worldly-quick-drop-card.is-emerald {
-  background: linear-gradient(155deg, rgb(16 185 129 / 14%) 0%, rgb(20 20 26 / 92%) 78%);
-  border-color: rgb(52 211 153 / 18%);
-}
-html.dark .worldly-quick-drop-card.is-violet,
-html.dark.oled .worldly-quick-drop-card.is-violet {
-  background: linear-gradient(155deg, rgb(139 92 246 / 15%) 0%, rgb(20 20 26 / 92%) 78%);
-  border-color: rgb(167 139 250 / 18%);
-}
-.worldly-quick-drop-card:active {
-  transform: translateZ(0) scale(0.965);
-}
-.worldly-quick-drop-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.worldly-quick-drop-emoji {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: rgb(255 255 255 / 55%);
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-  line-height: 1;
-}
-html.dark .worldly-quick-drop-emoji,
-html.dark.oled .worldly-quick-drop-emoji {
-  background: rgb(255 255 255 / 8%);
-}
-.worldly-quick-drop-time {
-  font-size: 11.5px;
-  font-weight: 660;
-  color: var(--muted-foreground);
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgb(17 17 20 / 5%);
-}
-html.dark .worldly-quick-drop-time,
-html.dark.oled .worldly-quick-drop-time {
-  background: rgb(255 255 255 / 7%);
-}
-.worldly-quick-drop-copy {
-  display: grid;
-  gap: 3px;
-}
-.worldly-quick-drop-copy strong {
+.worldly-exp-search-placeholder {
+  min-width: 0;
+  flex: 1 1 auto;
   font-family: var(--font-display);
   font-size: 15.5px;
-  font-weight: 740;
-  line-height: 1.22;
-  color: var(--foreground);
-}
-.worldly-quick-drop-copy small {
-  font-size: 13px;
-  line-height: 1.35;
+  font-weight: 560;
+  letter-spacing: -0.01em;
   color: var(--muted-foreground);
-}
-.worldly-quick-drop-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-.worldly-quick-drop-progress {
-  flex: 1 1 auto;
-  height: 4px;
-  border-radius: 999px;
-  background: rgb(17 17 20 / 10%);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
-html.dark .worldly-quick-drop-progress,
-html.dark.oled .worldly-quick-drop-progress {
-  background: rgb(255 255 255 / 11%);
+
+/* Separate Small Rounded-Corner Square Save Button (Clear Space, Never Touching Search Bar) */
+.worldly-exp-save-square {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 18px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
 }
-.worldly-quick-drop-progress > span {
-  display: block;
-  height: 100%;
+html.dark .worldly-exp-save-square {
+  background: #17171d;
+  border-color: rgb(255 255 255 / 11%);
+}
+html.dark.oled .worldly-exp-save-square {
+  background: #111116;
+  border-color: rgb(255 255 255 / 12%);
+}
+html.worldly-glass .worldly-exp-save-square {
+  background: var(--wl-glass-surface);
+  border-color: var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-exp-save-square:active {
+  transform: translateZ(0) scale(0.93);
+}
+.worldly-exp-save-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4.5px;
   border-radius: 999px;
   background: var(--foreground);
-}
-.worldly-quick-drop-count {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted-foreground);
+  color: var(--background);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-/* Quick Drop Detail Page Header Badge */
-.worldly-explore-drop-head-ico {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border-radius: 14px;
-  background: var(--secondary);
-  border: 1px solid var(--wl-hairline);
-  display: grid;
-  place-items: center;
-  font-size: 21px;
-  line-height: 1;
+/* --------------------------------------------------------------------------
+   2) FULL-SCREEN DEDICATED SEARCHING PAGE (PLAIN SOLID BG, ZERO NAV BAR)
+   -------------------------------------------------------------------------- */
+.worldly-nav.is-hidden-for-search {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 26px, 0) !important;
 }
 
-/* 4) BLOCK 2: Don't Mix These Up (A vs B Confused Pairs Strip) */
-.worldly-explore-vs-rail {
+.worldly-exp-search-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 360;
+  background: var(--background);
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 8px);
+  animation: wl-exp-search-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dark .worldly-exp-search-screen {
+  background: #0c0c0e;
+}
+html.dark.oled .worldly-exp-search-screen {
+  background: #000000;
+}
+@keyframes wl-exp-search-in {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.worldly-exp-search-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 16px 12px 10px;
+  border-bottom: 1px solid var(--wl-hairline);
+}
+
+/* Bare Back Arrow on Far Left Outside Search Bar — NO Box, NO Border, NO Circle */
+.worldly-exp-search-back {
+  width: 42px;
+  height: 44px;
+  flex: 0 0 42px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.worldly-exp-search-back:active {
+  transform: scale(0.88);
+  opacity: 0.7;
+}
+
+/* Elongated Search Bar Stretching Cleanly All the Way to Right Edge */
+.worldly-exp-search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px 0 14px;
+  border-radius: 16px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html.dark .worldly-exp-search-field {
+  background: #17171d;
+  border-color: rgb(255 255 255 / 12%);
+}
+html.dark.oled .worldly-exp-search-field {
+  background: #121217;
+  border-color: rgb(255 255 255 / 13%);
+}
+.worldly-exp-search-field-ico {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+}
+.worldly-exp-search-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 560;
+  outline: none;
+}
+.worldly-exp-search-field input::placeholder {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.worldly-exp-search-clear {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(17 17 20 / 8%);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+html.dark .worldly-exp-search-clear,
+html.dark.oled .worldly-exp-search-clear {
+  background: rgb(255 255 255 / 11%);
+}
+
+.worldly-exp-search-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(32px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  scrollbar-width: none;
+}
+.worldly-exp-search-body::-webkit-scrollbar {
+  display: none;
+}
+.worldly-exp-search-section {
+  display: grid;
+  gap: 10px;
+}
+.worldly-exp-search-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2px;
+}
+.worldly-exp-search-section-head span {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 720;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.worldly-exp-search-section-head button {
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  opacity: 0.72;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 2px 6px;
+}
+.worldly-exp-search-list {
+  display: grid;
+}
+.worldly-exp-search-row {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--wl-hairline);
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.worldly-exp-search-row:last-child {
+  border-bottom: 0;
+}
+.worldly-exp-search-row:active {
+  opacity: 0.72;
+}
+.worldly-exp-search-row-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 3px;
+}
+.worldly-exp-search-row-copy strong {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--foreground);
+}
+.worldly-exp-search-row-copy small {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------------------------------------------------------
+   3) YOUTUBE-MUSIC-STYLE COLOURFUL HORIZONTAL POSTER SHELVES (291402.jpg)
+   -------------------------------------------------------------------------- */
+.worldly-exp-shelves {
+  display: grid;
+  gap: 26px;
+}
+.worldly-exp-shelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.worldly-exp-shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2px;
+}
+.worldly-exp-shelf-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.worldly-exp-rail {
   display: flex;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: 13px;
   overflow-x: auto;
   overflow-y: hidden;
   margin-inline: -16px;
-  padding: 2px 16px 4px;
+  padding: 2px 16px 6px;
   scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  contain: layout style;
 }
-.worldly-explore-vs-rail::-webkit-scrollbar {
+.worldly-exp-rail::-webkit-scrollbar {
   display: none;
 }
-.worldly-explore-vs-card {
-  flex: 0 0 218px;
-  scroll-snap-align: start;
-  padding: 14px 14px 13px;
-  border-radius: 20px;
-  border: 1px solid var(--wl-hairline);
-  background: var(--card);
-  color: var(--foreground);
-  display: grid;
-  gap: 8px;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.worldly-glass .worldly-explore-vs-card {
-  background: var(--wl-glass-surface);
-  border-color: var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
-}
-.worldly-explore-vs-card:active {
-  transform: translateZ(0) scale(0.97);
-}
-.worldly-explore-vs-match {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.worldly-explore-vs-match strong {
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 17.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--foreground);
-}
-.worldly-explore-vs-badge {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 780;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgb(17 17 20 / 7%);
-  color: var(--muted-foreground);
-}
-html.dark .worldly-explore-vs-badge,
-html.dark.oled .worldly-explore-vs-badge {
-  background: rgb(255 255 255 / 10%);
-  color: #d4d4dc;
-}
-.worldly-explore-vs-diff {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.42;
-  color: var(--muted-foreground);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 
-/* 5) BLOCK 3: Browse by Vibe — Asymmetric Bento Grid */
-.worldly-explore-bento-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-}
-.worldly-explore-bento-card {
-  padding: 15px 14px 14px;
-  border-radius: 22px;
+/* Smooth Continuous-Curve Colourful Poster Cards */
+.worldly-exp-card {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 174px;
+  height: 214px;
+  scroll-snap-align: start;
+  border-radius: 24px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  padding: 15px 15px 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 132px;
+  justify-content: flex-end;
   text-align: left;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  touch-action: pan-x pan-y;
+  contain: layout paint style;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.worldly-explore-bento-card.is-featured {
-  grid-column: 1 / -1;
-  min-height: 114px;
-  padding: 16px 16px 15px;
+.worldly-exp-card.is-hero {
+  flex: 0 0 218px;
+  height: 256px;
+  border-radius: 26px;
+  padding: 17px 17px 18px;
 }
-.worldly-explore-bento-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.worldly-explore-featured-tag {
-  font-size: 11px;
-  font-weight: 740;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgb(245 158 11 / 16%);
-  color: #b45309;
-}
-html.dark .worldly-explore-featured-tag,
-html.dark.oled .worldly-explore-featured-tag {
-  background: rgb(251 191 36 / 16%);
-  color: #fcd34d;
-}
-.worldly-explore-bento-card .worldly-explore-topic-card-copy strong {
-  font-size: 16px;
-  font-weight: 740;
-}
-.worldly-explore-bento-card .worldly-explore-topic-card-copy small {
-  font-size: 13px;
-  line-height: 1.35;
+.worldly-exp-card:active {
+  transform: translateZ(0) scale3d(0.962, 0.962, 1);
 }
 
-/* 6) BLOCK 4: My Vault Bottom Frosted Bar */
-.worldly-explore-vault-bar {
+.worldly-exp-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+.worldly-exp-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(8 8 12 / 64%) 0%,
+    rgb(8 8 12 / 22%) 42%,
+    rgb(255 255 255 / 6%) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Crisp High-DPI PNG Icon Badge on Card Top-Right with Minimal GPU Float */
+.worldly-exp-card-icon {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  z-index: 2;
+  pointer-events: none;
+  animation: wl-exp-icon-float 4.2s ease-in-out var(--exp-float-delay, 0s) infinite alternate;
+}
+.worldly-exp-card.is-hero .worldly-exp-card-icon {
+  top: 15px;
+  right: 15px;
+  width: 50px;
+  height: 50px;
+}
+@keyframes wl-exp-icon-float {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -3.5px, 0); }
+}
+
+.worldly-exp-card-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.worldly-exp-card-kicker {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 660;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 86%);
+  line-height: 1.2;
+}
+.worldly-exp-card-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 820;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 24%);
+}
+.worldly-exp-card.is-hero .worldly-exp-card-title {
+  font-size: 22px;
+}
+.worldly-exp-card-sub {
   margin-top: 2px;
-  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 84%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Detail Screen Colourful Icon Badge */
+.worldly-exp-detail-badge {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
+  overflow: hidden;
+}
+.worldly-exp-detail-badge img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   4) YOUTUBE-MUSIC FROSTED LIQUID-GLASS NAV BAR (291402.jpg) + BOLD BIGGER ICONS
+   -------------------------------------------------------------------------- */
+.worldly-nav {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.worldly-nav-track {
+  height: 66px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 68%) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgb(255 255 255 / 72%) !important;
+  box-shadow:
+    0 12px 34px rgb(15 23 42 / 14%),
+    0 2px 10px rgb(15 23 42 / 6%),
+    inset 0 1px 0 rgb(255 255 255 / 92%),
+    inset 0 -1px 0 rgb(17 17 20 / 6%) !important;
+}
+html.dark .worldly-nav-track,
+html.dark.oled .worldly-nav-track {
+  background: rgb(30 30 36 / 58%) !important;
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
+  border: 1px solid rgb(255 255 255 / 20%) !important;
+  box-shadow:
+    0 14px 38px rgb(0 0 0 / 54%),
+    0 2px 10px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 26%),
+    inset 0 -1px 0 rgb(255 255 255 / 7%) !important;
+}
+
+/* Luminous Translucent Active Tab Oval Pill Matching 291402.jpg */
+.worldly-nav-indicator {
+  top: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  height: calc(100% - 12px);
+  border-radius: 999px;
+  background: rgb(17 17 20 / 9%) !important;
+  border: 1px solid rgb(255 255 255 / 60%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 80%),
+    0 2px 8px rgb(0 0 0 / 6%) !important;
+}
+html.dark .worldly-nav-indicator,
+html.dark.oled .worldly-nav-indicator {
+  background: rgb(255 255 255 / 17%) !important;
+  border: 1px solid rgb(255 255 255 / 18%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 2px 12px rgb(0 0 0 / 24%) !important;
+}
+
+/* Slightly Bolder & Bigger Nav Bar Icons */
+.worldly-nav-icon svg {
+  width: 27px;
+  height: 27px;
+  display: block;
+}
+.worldly-nav-item {
+  color: rgb(17 17 20 / 58%);
+}
+html.dark .worldly-nav-item,
+html.dark.oled .worldly-nav-item {
+  color: rgb(255 255 255 / 62%);
+}
+.worldly-nav-item[aria-current="page"] {
+  color: #111114;
+}
+html.dark .worldly-nav-item[aria-current="page"],
+html.dark.oled .worldly-nav-item[aria-current="page"] {
+  color: #ffffff;
+}
+html.dark.oled .worldly-nav-icon.is-active {
+  filter: none;
+}
+
+/* --------------------------------------------------------------------------
+   5) TIGHT BOTTOM FADE STARTING JUST ABOVE THE NAV BAR (DON'T SPREAD TOO MUCH)
+      Translucent vignette lets colourful cards subtly frost right through the
+      smoked glass nav bar — just like YouTube Music in 291402.jpg!
+   -------------------------------------------------------------------------- */
+.worldly-edge-fade-bottom {
+  bottom: 0;
+  z-index: 65;
+  height: calc(82px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--background) 82%, transparent) 0%,
+    color-mix(in srgb, var(--background) 54%, transparent) 48%,
+    color-mix(in srgb, var(--background) 18%, transparent) 78%,
+    transparent 100%
+  ) !important;
+}
+.worldly-edge-fade-bottom.is-reel {
+  height: calc(82px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--worldly-reel-bg) 82%, transparent) 0%,
+    color-mix(in srgb, var(--worldly-reel-bg) 52%, transparent) 48%,
+    color-mix(in srgb, var(--worldly-reel-bg) 16%, transparent) 78%,
+    transparent 100%
+  ) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-exp-card-icon {
+    animation: none !important;
+  }
 }

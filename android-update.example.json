@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.29",
-  "versionCode": 7002029,
+  "versionName": "7.2.30",
+  "versionCode": 7002030,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.29 is ready.",
+  "releaseNotes": "Version 7.2.30 is ready.",
   "changes": [
-    "Fixed Explore search bar cut (X) button so a single tap reliably closes search, clears query, and hides keyboard",
-    "Redesigned Explore into a 4-block Gen Z hub: Slim Daily Drop, 8-word Quick Drops rail, Don't Mix These Up (A vs B), Bento Vibes grid & My Vault",
-    "Added quick vibe-search shortcuts inside Search and direct embedded Compare Studio navigation from Explore"
+    "Rebuilt Explore with an elongated top search bar, separate rounded-square Save button, and 4 horizontally scrollable colourful poster shelves with high-DPI PNG art & icons",
+    "Added a dedicated full-screen Search Page with a bare left back arrow, full-width search bar, automatic keyboard focus, and hidden bottom nav bar",
+    "Upgraded bottom nav bar to smoked frosted liquid glass with slightly bigger, bolder icons and a tight bottom fade starting right above the nav bar"
   ]
 }
