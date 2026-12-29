@@ -11280,3 +11280,208 @@ html.worldly-glass .worldly-sheet-pinned-footer {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   WORDLY V7.2.28 — BUTTER-SMOOTH 120FPS REEL EXPAND / COLLAPSE ENGINE
+   Zero Font-Size Reflow, Zero Margin/Width Snapping, Zero Moving Blur Lag
+   ========================================================================== */
+
+/* 1) Stage Uplift: Fixed Margins + Pure GPU translate3d Glide */
+.worldly-word-stage.worldly-minimal-reel-stage {
+  margin-top: 0 !important;
+  transform: translate3d(0, -3.2vh, 0);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.worldly-word-stage.worldly-minimal-reel-stage.is-expanded {
+  margin-top: 0 !important;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* 2) Context Tag: Fixed Margin + Pure GPU Micro-Scale & Opacity */
+.worldly-minimal-reel-stage .worldly-word-context-line {
+  margin-bottom: 10px !important;
+  opacity: 0.84;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease !important;
+}
+.worldly-minimal-reel-stage.is-expanded .worldly-word-context-line {
+  margin-bottom: 10px !important;
+  opacity: 0.68;
+  transform: translate3d(0, 5px, 0) scale3d(0.92, 0.92, 1);
+}
+
+/* 3) Hero Main Word: Fixed Crisp Vector Size + Pure GPU Downscale (Zero Per-Frame Reflow!) */
+.worldly-minimal-reel-stage .worldly-word {
+  font-size: clamp(46px, 12.8vw, 66px) !important;
+  letter-spacing: -0.012em !important;
+  transform: scale3d(1, 1, 1) !important;
+  transform-origin: center bottom;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.worldly-minimal-reel-stage.is-expanded .worldly-word {
+  font-size: clamp(46px, 12.8vw, 66px) !important;
+  transform: scale3d(0.76, 0.76, 1) !important;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* 4) Editorial Crimson Divider: Fixed Margins + Pure GPU scaleX (Zero Width/Margin Reflow!) */
+.worldly-reel-editorial-rule {
+  width: 54px !important;
+  margin: 12px auto 12px !important;
+  transform: scaleX(1);
+  transform-origin: center;
+  opacity: 0.92;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease !important;
+}
+.worldly-reel-editorial-rule.is-compact {
+  width: 54px !important;
+  margin: 12px auto 12px !important;
+  transform: translate3d(0, -4px, 0) scaleX(0.62);
+  opacity: 0.72;
+}
+
+/* 5) Basic Meaning: Smooth Fold-Out on Expand, Silky Re-Entry on Basic View */
+.worldly-basic-meaning-wrap {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.worldly-basic-meaning-wrap.is-hidden {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.16s ease,
+    transform 0.24s ease !important;
+}
+
+/* 6) Expandable Reel Card: Zero Margin-Jump Grid Accordion + Snappy Asymmetric Collapse */
+.worldly-reel-expand-wrap {
+  margin-top: 0 !important;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.18s ease !important;
+}
+.worldly-reel-expand-wrap.is-open {
+  margin-top: 0 !important;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    grid-template-rows 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1) 0.03s !important;
+}
+.worldly-reel-expand-inner {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.worldly-reel-expand-card {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale3d(0.975, 0.975, 1);
+  transition:
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.16s ease !important;
+}
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.02s,
+    opacity 0.28s ease 0.02s !important;
+}
+
+/* Crisp Stagger on Open, Instant Clean Fade on Close (Zero Lingering Lag!) */
+.worldly-reel-expand-card > * {
+  opacity: 0;
+  transform: translate3d(0, 7px, 0);
+  transition:
+    opacity 0.14s ease,
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  transition-delay: 0s !important;
+}
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.36s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card > :nth-child(1) { transition-delay: 0.02s !important; }
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card > :nth-child(2) { transition-delay: 0.045s !important; }
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card > :nth-child(3) { transition-delay: 0.07s !important; }
+.worldly-reel-expand-wrap.is-open .worldly-reel-expand-card > :nth-child(4) { transition-delay: 0.095s !important; }
+
+/* 7) Dive Deeper / Basic View Button: Fixed Margin, Zero Moving Backdrop-Filter Stall,
+      & Smooth Label Crossfade + Arrow Spin */
+.worldly-dive-deeper-btn,
+.worldly-dive-deeper-btn.is-expanded {
+  margin-top: 18px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease !important;
+}
+html.worldly-glass .worldly-dive-deeper-btn,
+html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
+  background: var(--wl-glass-surface);
+  border: 1px solid var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-dive-deeper-btn:active {
+  transform: translateZ(0) scale3d(0.96, 0.96, 1);
+}
+
+.worldly-dive-label-stack {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 92px;
+  height: 20px;
+  overflow: hidden;
+}
+.worldly-dive-label-item {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  line-height: 20px;
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease;
+}
+.worldly-dive-label-item.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.worldly-dive-label-item.is-out {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  pointer-events: none;
+}
+.worldly-dive-deeper-btn:not(.is-expanded) .worldly-dive-label-item.is-out {
+  transform: translate3d(0, 10px, 0);
+}
+
+.worldly-dive-arrow {
+  transform: rotate(0deg);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: auto;
+}
+.worldly-dive-deeper-btn.is-expanded .worldly-dive-arrow {
+  transform: rotate(180deg);
+}

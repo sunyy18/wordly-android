@@ -77,6 +77,7 @@ import {
 import {
   Suspense,
   lazy,
+  memo,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -201,7 +202,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.27";
+const SETTINGS_VERSION = "7.2.28";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -636,6 +637,8 @@ function Index() {
   const streakHitTimerRef = useRef<number | null>(null);
   const [expandedReelWordId, setExpandedReelWordId] = useState<string | null>(null);
   const [reelEnrichedWords, setReelEnrichedWords] = useState<Record<string, VocabularyWord>>({});
+  const reelEnrichedRequestedRef = useRef<Set<string>>(new Set());
+  const reelExpandSideEffectTimerRef = useRef<number | null>(null);
   const [widgetWelcomeOpen, setWidgetWelcomeOpen] = useState(false);
   const [widgetPinBusy, setWidgetPinBusy] = useState(false);
   const [widgetAlreadyAdded, setWidgetAlreadyAdded] = useState(false);
@@ -1624,6 +1627,7 @@ function Index() {
     if (dialogCloseTimerRef.current !== null) window.clearTimeout(dialogCloseTimerRef.current);
     if (streakFlareTimerRef.current !== null) window.clearTimeout(streakFlareTimerRef.current);
     if (streakHitTimerRef.current !== null) window.clearTimeout(streakHitTimerRef.current);
+    if (reelExpandSideEffectTimerRef.current !== null) window.clearTimeout(reelExpandSideEffectTimerRef.current);
     if (pageScrollRafRef.current !== null) window.cancelAnimationFrame(pageScrollRafRef.current);
     if (toastHideTimerRef.current !== null) window.clearTimeout(toastHideTimerRef.current);
     if (toastExitTimerRef.current !== null) window.clearTimeout(toastExitTimerRef.current);
@@ -2539,6 +2543,18 @@ function Index() {
     const activeId = reelWords[safeIndex]?.id ?? null;
     setExpandedReelWordId((cur) => (cur && cur !== activeId ? null : cur));
   }, [safeIndex, reelWords]);
+
+  // Quietly pre-enrich the active visible reel word after scrolling settles so
+  // tapping Dive Deeper expands smoothly with zero mid-animation layout jumps.
+  useEffect(() => {
+    if (tab !== "Home" || !ready || !splashDone || !onboarded) return;
+    const activeWord = reelWords[safeIndex];
+    if (!activeWord) return;
+    const timer = window.setTimeout(() => {
+      enrichReelWord(reelEnrichedWords[activeWord.id] ?? activeWord);
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [tab, ready, splashDone, onboarded, safeIndex, reelWords]);
 
   // Show daily goal popup ONLY after the final word slide fully covers the screen and settles.
   useEffect(() => {
@@ -3901,11 +3917,17 @@ function Index() {
   }
 
   function enrichReelWord(word: VocabularyWord) {
+    if (!word?.id || reelEnrichedRequestedRef.current.has(word.id)) return;
     const safeSyns = Array.isArray(word.synonyms) ? word.synonyms : [];
     const safeAnts = Array.isArray(word.antonyms) ? word.antonyms : [];
     const needsDict = !word.hindi || !word.example || (word.english ?? "").includes("— tap to load");
     const needsRels = safeSyns.length === 0 || safeAnts.length === 0;
+    if (!needsDict && !needsRels) {
+      reelEnrichedRequestedRef.current.add(word.id);
+      return;
+    }
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    reelEnrichedRequestedRef.current.add(word.id);
 
     if (needsDict) {
       try {
@@ -3953,54 +3975,56 @@ function Index() {
     }
   }
 
-  function toggleReelWordExpand(word: VocabularyWord) {
+  // Keep tap frame 100% pure for buttery 120fps expand/collapse; defer bookkeeping until after glide settles.
+  const toggleReelWordExpandRef = useRef<(word: VocabularyWord) => void>(() => undefined);
+  toggleReelWordExpandRef.current = (word: VocabularyWord) => {
     const now = Date.now();
     const id = word?.id || word?.word || "";
-    if (lastWordOpenFiredRef.current.wordId === `reel:${id}` && now - lastWordOpenFiredRef.current.time < 240) {
+    if (lastWordOpenFiredRef.current.wordId === `reel:${id}` && now - lastWordOpenFiredRef.current.time < 220) {
       return;
     }
     lastWordOpenFiredRef.current = { wordId: `reel:${id}`, time: now };
     giveHaptic("light");
     const willExpand = expandedReelWordId !== word.id;
     setExpandedReelWordId(willExpand ? word.id : null);
-    if (willExpand) {
-      try {
-        recordReelWordView(word);
-      } catch { /* best-effort progress log */ }
-      enrichReelWord(reelEnrichedWords[word.id] ?? word);
-    }
-  }
 
-  function getReelToggleProps(word: VocabularyWord) {
-    return {
-      onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
-        event.stopPropagation();
-        wordOpenPointerRef.current = {
-          x: event.clientX,
-          y: event.clientY,
-          time: Date.now(),
-          wordId: `reel:${word.id}`,
-        };
-      },
-      onPointerUp: (event: React.PointerEvent<HTMLElement>) => {
-        const start = wordOpenPointerRef.current;
-        wordOpenPointerRef.current = null;
-        if (!start || start.wordId !== `reel:${word.id}`) return;
-        const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-        if (moved < 12 && Date.now() - start.time < 500) {
-          event.stopPropagation();
-          toggleReelWordExpand(word);
-        }
-      },
-      onPointerCancel: () => {
-        wordOpenPointerRef.current = null;
-      },
-      onClick: (event: React.MouseEvent<HTMLElement>) => {
-        event.stopPropagation();
-        toggleReelWordExpand(word);
-      },
-    };
-  }
+    if (reelExpandSideEffectTimerRef.current !== null) {
+      window.clearTimeout(reelExpandSideEffectTimerRef.current);
+      reelExpandSideEffectTimerRef.current = null;
+    }
+    if (willExpand) {
+      const targetWord = reelEnrichedWords[word.id] ?? word;
+      reelExpandSideEffectTimerRef.current = window.setTimeout(() => {
+        reelExpandSideEffectTimerRef.current = null;
+        try {
+          recordReelWordView(targetWord);
+        } catch { /* best-effort progress log */ }
+        enrichReelWord(targetWord);
+      }, 420);
+    }
+  };
+
+  const handleReelToggleStable = useCallback((word: VocabularyWord) => {
+    toggleReelWordExpandRef.current(word);
+  }, []);
+
+  const handleReelDoubleTapRef = useRef<(event: React.MouseEvent<HTMLElement>, word: VocabularyWord) => void>(() => undefined);
+  handleReelDoubleTapRef.current = (event, word) => handleSlideDoubleTap(event, word);
+  const handleReelDoubleTapStable = useCallback((event: React.MouseEvent<HTMLElement>, word: VocabularyWord) => {
+    handleReelDoubleTapRef.current(event, word);
+  }, []);
+
+  const handleReelSpeakRef = useRef<(word: VocabularyWord, rate: number) => void>(() => undefined);
+  handleReelSpeakRef.current = (word, rate) => speakWord(word, rate);
+  const handleReelSpeakStable = useCallback((word: VocabularyWord, rate: number) => {
+    handleReelSpeakRef.current(word, rate);
+  }, []);
+
+  const handleReelRelatedRef = useRef<(term: string) => void>(() => undefined);
+  handleReelRelatedRef.current = (term) => openRelatedWord(term);
+  const handleReelRelatedStable = useCallback((term: string) => {
+    handleReelRelatedRef.current(term);
+  }, []);
 
   function shuffleItems<T,>(items: T[]) {
     const shuffled = [...items];
@@ -4216,6 +4240,8 @@ function Index() {
   }
 
   function renderHome() {
+    const showHindi = app.preferences?.hindi !== false;
+    const showExamples = app.preferences?.examples !== false;
     return <div className="worldly-home-frame">
       <button
         type="button"
@@ -4237,155 +4263,34 @@ function Index() {
         </div>
       )}
       <div className="worldly-home-feed" ref={feedScroll} onScroll={handleFeedScroll} onKeyDown={handleFeedKeyDown} onTouchStart={handleFeedTouchStart} onTouchEnd={handleFeedTouchEnd} aria-label="Word discovery feed. Swipe up or down to move between today's words." tabIndex={0}>
-        {reelWords.length === 0 ? <div className="worldly-reel-skeleton" role="status"><div className="worldly-word-stage"><h2 className="worldly-page-heading">All caught up</h2><p className="worldly-definition">Add more topics in Settings or browse Explore.</p></div></div> : reelWords.map((baseWord, index) => {
-          const word = reelEnrichedWords[baseWord.id] ?? baseWord;
-          const showBurst = saveBurst?.wordId === word.id;
-          const contextTag = CATEGORY_TONE_LABEL[word.category] ?? word.category;
-          const isExpanded = expandedReelWordId === word.id;
-          const basicMeaning = getBasicViewMeaning(word);
-          const expandedMeaning = getExpandedSimpleMeaning(word);
-          const syns = Array.isArray(word.synonyms) ? word.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
-          const ants = Array.isArray(word.antonyms) ? word.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : [];
-          return <section className={`worldly-feed-slide ${isExpanded ? "is-word-expanded" : ""}`} key={word.id} data-word-index={index} onClick={(event) => handleSlideDoubleTap(event, word)} aria-label={`Word ${index + 1} of ${reelWords.length}`}>
-            {showBurst && saveBurst && (
-              <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-                <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
-                <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
-              </div>
-            )}
-            <div className={`worldly-word-stage worldly-editorial-stage worldly-minimal-reel-stage ${isExpanded ? "is-expanded" : ""}`}>
-              <div className="worldly-word-context-line">
-                <span>{contextTag}</span>
-              </div>
-              <div className="worldly-word-pair worldly-editorial-quote-pair">
-                <button
-                  type="button"
-                  className="worldly-word-open"
-                  {...getReelToggleProps(word)}
-                  aria-expanded={isExpanded}
-                  aria-label={isExpanded ? `Switch ${word.word} back to basic view` : `Dive deeper into ${word.word}`}
-                >
-                  <h2 className="worldly-word">{word.word}</h2>
-                </button>
-                <span className={`worldly-reel-editorial-rule ${isExpanded ? "is-compact" : ""}`} aria-hidden="true" />
-                <div className={`worldly-basic-meaning-wrap ${isExpanded ? "is-hidden" : ""}`} aria-hidden={isExpanded}>
-                  <div className="worldly-basic-meaning-inner">
-                    <button
-                      type="button"
-                      className="worldly-definition-open"
-                      {...getReelToggleProps(word)}
-                      tabIndex={isExpanded ? -1 : 0}
-                      aria-label={`Dive deeper into ${word.word}`}
-                    >
-                      <p className="worldly-definition">{basicMeaning}</p>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className={`worldly-reel-expand-wrap ${isExpanded ? "is-open" : ""}`} aria-hidden={!isExpanded}>
-                <div className="worldly-reel-expand-inner">
-                  <div className="worldly-reel-expand-card" onTouchStart={(event) => event.stopPropagation()}>
-                    <div className="worldly-reel-expand-audio">
-                      {word.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
-                      <button
-                        type="button"
-                        className={`worldly-inline-listen ${audioPlayingId === word.id ? "is-playing" : ""}`}
-                        title="Listen"
-                        aria-label={`Play pronunciation for ${word.word}`}
-                        tabIndex={isExpanded ? 0 : -1}
-                        onClick={(event) => { event.stopPropagation(); speakWord(word, 1); }}
-                      >
-                        {audioPlayingId === word.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={16} strokeWidth={2.1} />}
-                      </button>
-                      <button
-                        type="button"
-                        className="worldly-inline-slow"
-                        title="Slow pronunciation"
-                        aria-label={`Play slow pronunciation for ${word.word}`}
-                        tabIndex={isExpanded ? 0 : -1}
-                        onClick={(event) => { event.stopPropagation(); speakWord(word, 0.7); }}
-                      >
-                        0.7×
-                      </button>
-                    </div>
-
-                    <div className="worldly-reel-expand-meaning-box">
-                      <p className="worldly-reel-expand-english">{expandedMeaning}</p>
-                      {app.preferences?.hindi !== false && word.hindi && (
-                        <p className="worldly-reel-expand-hindi" lang="hi">{word.hindi}</p>
-                      )}
-                    </div>
-
-                    {app.preferences?.examples !== false && word.example && (
-                      <div className="worldly-reel-expand-example-box">
-                        <span className="worldly-reel-example-label">Example</span>
-                        <blockquote className="worldly-reel-expand-quote">“{word.example}”</blockquote>
-                      </div>
-                    )}
-
-                    {(syns.length > 0 || ants.length > 0) && (
-                      <div className={`worldly-reel-expand-relations ${syns.length > 0 && ants.length > 0 ? "is-two-col" : "is-one-col"}`}>
-                        {syns.length > 0 && (
-                          <div className="worldly-reel-rel-col">
-                            <span className="worldly-rel-label">Similar</span>
-                            <div className="worldly-rel-tokens">
-                              {syns.map((syn) => (
-                                <button
-                                  type="button"
-                                  key={syn}
-                                  className="worldly-rel-token"
-                                  tabIndex={isExpanded ? 0 : -1}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    openRelatedWord(syn);
-                                  }}
-                                >
-                                  {syn}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {ants.length > 0 && (
-                          <div className="worldly-reel-rel-col">
-                            <span className="worldly-rel-label">Opposite</span>
-                            <div className="worldly-rel-tokens">
-                              {ants.map((ant) => (
-                                <button
-                                  type="button"
-                                  key={ant}
-                                  className="worldly-rel-token"
-                                  tabIndex={isExpanded ? 0 : -1}
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    openRelatedWord(ant);
-                                  }}
-                                >
-                                  {ant}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className={`worldly-dive-deeper-btn ${isExpanded ? "is-expanded" : ""}`}
-                aria-expanded={isExpanded}
-                {...getReelToggleProps(word)}
-              >
-                <span>{isExpanded ? "Basic View" : "Dive Deeper"}</span>
-                <ChevronDown size={17} strokeWidth={2.35} className="worldly-dive-arrow" aria-hidden="true" />
-              </button>
+        {reelWords.length === 0 ? (
+          <div className="worldly-reel-skeleton" role="status">
+            <div className="worldly-word-stage">
+              <h2 className="worldly-page-heading">All caught up</h2>
+              <p className="worldly-definition">Add more topics in Settings or browse Explore.</p>
             </div>
-
-          </section>;
+          </div>
+        ) : reelWords.map((baseWord, index) => {
+          const word = reelEnrichedWords[baseWord.id] ?? baseWord;
+          const burst = saveBurst?.wordId === word.id ? saveBurst : null;
+          return (
+            <HomeReelSlide
+              key={word.id}
+              word={word}
+              index={index}
+              total={reelWords.length}
+              contextTag={CATEGORY_TONE_LABEL[word.category] ?? word.category}
+              isExpanded={expandedReelWordId === word.id}
+              isPlayingAudio={audioPlayingId === word.id}
+              showHindi={showHindi}
+              showExamples={showExamples}
+              saveBurst={burst}
+              onToggleExpand={handleReelToggleStable}
+              onDoubleTap={handleReelDoubleTapStable}
+              onSpeak={handleReelSpeakStable}
+              onOpenRelated={handleReelRelatedStable}
+            />
+          );
         })}
       </div>
     </div>;
@@ -7685,6 +7590,231 @@ function Index() {
     </button>}
   </div>;
 }
+
+
+const HomeReelSlide = memo(function HomeReelSlide({
+  word,
+  index,
+  total,
+  contextTag,
+  isExpanded,
+  isPlayingAudio,
+  showHindi,
+  showExamples,
+  saveBurst,
+  onToggleExpand,
+  onDoubleTap,
+  onSpeak,
+  onOpenRelated,
+}: {
+  word: VocabularyWord;
+  index: number;
+  total: number;
+  contextTag: string;
+  isExpanded: boolean;
+  isPlayingAudio: boolean;
+  showHindi: boolean;
+  showExamples: boolean;
+  saveBurst: { wordId: string; saved: boolean; key: number } | null;
+  onToggleExpand: (word: VocabularyWord) => void;
+  onDoubleTap: (event: React.MouseEvent<HTMLElement>, word: VocabularyWord) => void;
+  onSpeak: (word: VocabularyWord, rate: number) => void;
+  onOpenRelated: (term: string) => void;
+}) {
+  const pointerRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const basicMeaning = useMemo(() => getBasicViewMeaning(word), [word.id, word.word, word.english]);
+  const expandedMeaning = useMemo(() => getExpandedSimpleMeaning(word), [word.id, word.word, word.english]);
+  const syns = useMemo(
+    () => (Array.isArray(word.synonyms) ? word.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : []),
+    [word.synonyms],
+  );
+  const ants = useMemo(
+    () => (Array.isArray(word.antonyms) ? word.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0).slice(0, 2) : []),
+    [word.antonyms],
+  );
+
+  const handleTogglePointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    event.stopPropagation();
+    pointerRef.current = { x: event.clientX, y: event.clientY, time: Date.now() };
+  };
+  const handleTogglePointerUp = (event: React.PointerEvent<HTMLElement>) => {
+    const start = pointerRef.current;
+    pointerRef.current = null;
+    if (!start) return;
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    if (dx < 10 && dy < 10 && Date.now() - start.time < 460) {
+      event.stopPropagation();
+      onToggleExpand(word);
+    }
+  };
+  const handleTogglePointerCancel = () => {
+    pointerRef.current = null;
+  };
+  const handleToggleClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
+    onToggleExpand(word);
+  };
+
+  return (
+    <section
+      className={`worldly-feed-slide ${isExpanded ? "is-word-expanded" : ""}`}
+      data-word-index={index}
+      onClick={(event) => onDoubleTap(event, word)}
+      aria-label={`Word ${index + 1} of ${total}`}
+    >
+      {saveBurst && (
+        <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
+          <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
+          <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
+        </div>
+      )}
+      <div className={`worldly-word-stage worldly-editorial-stage worldly-minimal-reel-stage ${isExpanded ? "is-expanded" : ""}`}>
+        <div className="worldly-word-context-line">
+          <span>{contextTag}</span>
+        </div>
+        <div className="worldly-word-pair worldly-editorial-quote-pair">
+          <button
+            type="button"
+            className="worldly-word-open"
+            onPointerDown={handleTogglePointerDown}
+            onPointerUp={handleTogglePointerUp}
+            onPointerCancel={handleTogglePointerCancel}
+            onClick={handleToggleClick}
+            aria-expanded={isExpanded}
+            aria-label={isExpanded ? `Switch ${word.word} back to basic view` : `Dive deeper into ${word.word}`}
+          >
+            <h2 className="worldly-word">{word.word}</h2>
+          </button>
+          <span className={`worldly-reel-editorial-rule ${isExpanded ? "is-compact" : ""}`} aria-hidden="true" />
+          <div className={`worldly-basic-meaning-wrap ${isExpanded ? "is-hidden" : ""}`} aria-hidden={isExpanded}>
+            <div className="worldly-basic-meaning-inner">
+              <button
+                type="button"
+                className="worldly-definition-open"
+                onPointerDown={handleTogglePointerDown}
+                onPointerUp={handleTogglePointerUp}
+                onPointerCancel={handleTogglePointerCancel}
+                onClick={handleToggleClick}
+                tabIndex={isExpanded ? -1 : 0}
+                aria-label={`Dive deeper into ${word.word}`}
+              >
+                <p className="worldly-definition">{basicMeaning}</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className={`worldly-reel-expand-wrap ${isExpanded ? "is-open" : ""}`} aria-hidden={!isExpanded}>
+          <div className="worldly-reel-expand-inner">
+            <div className="worldly-reel-expand-card" onTouchStart={(event) => event.stopPropagation()}>
+              <div className="worldly-reel-expand-audio">
+                {word.pronunciation && <span className="worldly-pronounce">{word.pronunciation}</span>}
+                <button
+                  type="button"
+                  className={`worldly-inline-listen ${isPlayingAudio ? "is-playing" : ""}`}
+                  title="Listen"
+                  aria-label={`Play pronunciation for ${word.word}`}
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={(event) => { event.stopPropagation(); onSpeak(word, 1); }}
+                >
+                  {isPlayingAudio ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={16} strokeWidth={2.1} />}
+                </button>
+                <button
+                  type="button"
+                  className="worldly-inline-slow"
+                  title="Slow pronunciation"
+                  aria-label={`Play slow pronunciation for ${word.word}`}
+                  tabIndex={isExpanded ? 0 : -1}
+                  onClick={(event) => { event.stopPropagation(); onSpeak(word, 0.7); }}
+                >
+                  0.7×
+                </button>
+              </div>
+
+              <div className="worldly-reel-expand-meaning-box">
+                <p className="worldly-reel-expand-english">{expandedMeaning}</p>
+                {showHindi && word.hindi && (
+                  <p className="worldly-reel-expand-hindi" lang="hi">{word.hindi}</p>
+                )}
+              </div>
+
+              {showExamples && word.example && (
+                <div className="worldly-reel-expand-example-box">
+                  <span className="worldly-reel-example-label">Example</span>
+                  <blockquote className="worldly-reel-expand-quote">“{word.example}”</blockquote>
+                </div>
+              )}
+
+              {(syns.length > 0 || ants.length > 0) && (
+                <div className={`worldly-reel-expand-relations ${syns.length > 0 && ants.length > 0 ? "is-two-col" : "is-one-col"}`}>
+                  {syns.length > 0 && (
+                    <div className="worldly-reel-rel-col">
+                      <span className="worldly-rel-label">Similar</span>
+                      <div className="worldly-rel-tokens">
+                        {syns.map((syn) => (
+                          <button
+                            type="button"
+                            key={syn}
+                            className="worldly-rel-token"
+                            tabIndex={isExpanded ? 0 : -1}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onOpenRelated(syn);
+                            }}
+                          >
+                            {syn}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {ants.length > 0 && (
+                    <div className="worldly-reel-rel-col">
+                      <span className="worldly-rel-label">Opposite</span>
+                      <div className="worldly-rel-tokens">
+                        {ants.map((ant) => (
+                          <button
+                            type="button"
+                            key={ant}
+                            className="worldly-rel-token"
+                            tabIndex={isExpanded ? 0 : -1}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onOpenRelated(ant);
+                            }}
+                          >
+                            {ant}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className={`worldly-dive-deeper-btn ${isExpanded ? "is-expanded" : ""}`}
+          aria-expanded={isExpanded}
+          onPointerDown={handleTogglePointerDown}
+          onPointerUp={handleTogglePointerUp}
+          onPointerCancel={handleTogglePointerCancel}
+          onClick={handleToggleClick}
+        >
+          <span className="worldly-dive-label-stack">
+            <span className={`worldly-dive-label-item ${isExpanded ? "is-out" : "is-in"}`} aria-hidden={isExpanded}>Dive Deeper</span>
+            <span className={`worldly-dive-label-item ${isExpanded ? "is-in" : "is-out"}`} aria-hidden={!isExpanded}>Basic View</span>
+          </span>
+          <ChevronDown size={17} strokeWidth={2.35} className="worldly-dive-arrow" aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+  );
+});
 
 function Button({ children, onClick, variant = "default", className = "", ...rest }: { children: React.ReactNode; onClick?: () => void; variant?: "default" | "outline" | "ghost" | "destructive"; className?: string; [key: string]: unknown }) {
   return <button type="button" className={`worldly-ui-btn is-${variant} ${className}`} onClick={onClick} {...rest}>{children}</button>;
