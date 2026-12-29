@@ -1,13 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.30",
-  "versionCode": 7002030,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.30/wordly-release.apk",
-  "releaseNotes": "Version 7.2.30 is ready.",
+  "versionName": "7.2.31",
+  "versionCode": 7002031,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.31/wordly-release.apk",
+  "releaseNotes": "Version 7.2.31 is ready.",
   "changes": [
-    "Colourful horizontal Explore shelves with PNG art",
-    "Full-screen Search page",
-    "Frosted liquid-glass nav bar",
-    "Bolder icons"
+    "Edge-to-edge Explore fix",
+    "Working Search back arrow",
+    "58px search/save bar",
+    "Gentle minimal Wordly cards",
+    "Translucent nav bar"
   ]
 }
