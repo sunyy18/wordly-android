@@ -200,7 +200,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.24";
+const SETTINGS_VERSION = "7.2.25";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4463,34 +4463,26 @@ function Index() {
             <strong>{activeWeekCount} of 7</strong>
           </div>
           <div className="worldly-streak-v3-days">
-            {days.map(({ dayLabel, key, active, frozen, isToday }, idxDay) => {
-              const prevDay = idxDay > 0 ? days[idxDay - 1] : null;
-              const nextDay = idxDay < days.length - 1 ? days[idxDay + 1] : null;
-              const linkLeft = Boolean(prevDay && (prevDay.active || prevDay.frozen) && (active || frozen));
-              const linkRight = Boolean(nextDay && (nextDay.active || nextDay.frozen) && (active || frozen));
-              return (
-                <div className="worldly-streak-v3-day" key={key}>
-                  <div className="worldly-streak-v3-node-row">
-                    {idxDay > 0 && <span className={`worldly-streak-v3-track is-left ${linkLeft ? "is-lit" : ""}`} aria-hidden="true" />}
-                    <span
-                      className={`worldly-streak-v3-dot ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`}
-                      style={active ? ({ "--flame-delay": `${((idxDay * 0.19) % 0.95).toFixed(2)}s` } as React.CSSProperties) : undefined}
-                      aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}
-                    >
-                      {active ? (
-                        <span className="worldly-streak-v3-mini-flame" aria-hidden="true">
-                          <StreakHeroFlameIcon size={19} className="worldly-fire-svg worldly-mini-fire-svg" />
-                        </span>
-                      ) : frozen ? (
-                        <span className="worldly-streak-v3-dot-emoji" aria-hidden="true">❄️</span>
-                      ) : null}
-                    </span>
-                    {idxDay < days.length - 1 && <span className={`worldly-streak-v3-track is-right ${linkRight ? "is-lit" : ""}`} aria-hidden="true" />}
-                  </div>
-                  <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
+            {days.map(({ dayLabel, key, active, frozen, isToday }, idxDay) => (
+              <div className="worldly-streak-v3-day" key={key}>
+                <div className="worldly-streak-v3-node-row">
+                  <span
+                    className={`worldly-streak-v3-dot ${active ? "is-active" : frozen ? "is-frozen" : ""} ${isToday ? "is-today" : ""}`}
+                    style={active ? ({ "--flame-delay": `${((idxDay * 0.19) % 0.95).toFixed(2)}s` } as React.CSSProperties) : undefined}
+                    aria-label={active ? "Active day" : frozen ? "Protected by Streak Freeze" : "Inactive day"}
+                  >
+                    {active ? (
+                      <span className="worldly-streak-v3-mini-flame" aria-hidden="true">
+                        <StreakHeroFlameIcon size={24} className="worldly-fire-svg worldly-mini-fire-svg" />
+                      </span>
+                    ) : frozen ? (
+                      <span className="worldly-streak-v3-dot-emoji" aria-hidden="true">❄️</span>
+                    ) : null}
+                  </span>
                 </div>
-              );
-            })}
+                <small className={isToday ? "is-today-label" : ""}>{isToday ? "Today" : dayLabel}</small>
+              </div>
+            ))}
           </div>
         </div>
 

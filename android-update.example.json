@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.24",
-  "versionCode": 7002024,
+  "versionName": "7.2.25",
+  "versionCode": 7002025,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.24 is ready.",
+  "releaseNotes": "Version 7.2.25 is ready.",
   "changes": [
-    "Added a 3-tier Frosted Glassmorphism theme across cards, floating nav bar, top pills, search, and popups (with a toggle in Settings -> Appearance)",
-    "Updated the Streak popup 7-day active circles to use the same 3-layer living flame with staggered continuous animations"
+    "Fixed frosted glass blur on all popups, sheets, and cards so background content blurs smoothly with zero sharp overlap",
+    "Removed connecting lines between Streak 7-day circles and enlarged each circle and its animating flame icon"
   ]
 }

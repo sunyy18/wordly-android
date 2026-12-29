@@ -13502,3 +13502,227 @@ html.dark.oled.worldly-glass .worldly-goal-v8-secondary {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   WORDLY V7.2.25 — Finished Frosted Glassmorphism Blur (Zero Sharp Bleed-
+   Through on Any Popup, Sheet, or Card) + Larger Unconnected Streak Circles
+   & Larger Living Flames
+   ========================================================================== */
+
+/* 1) TRUE Frosted Blur on EVERY Popup, Modal & Bottom Sheet Backdrop
+      Fixes sharp background text (like reel words) bleeding through open cards! */
+html.worldly-glass .worldly-sheet-backdrop,
+html.worldly-glass .worldly-picker-backdrop,
+html.worldly-glass .worldly-streak-backdrop,
+html.worldly-glass .worldly-streak-v3-backdrop,
+html.worldly-glass .worldly-goal-complete-backdrop,
+html.worldly-glass .worldly-goal-v9-backdrop,
+html.worldly-glass .worldly-word-detail-backdrop,
+html.worldly-glass .worldly-widget-welcome-backdrop,
+html.worldly-glass .worldly-levelup-backdrop,
+html.worldly-glass .worldly-account-delete-backdrop,
+html.worldly-glass .worldly-confirm-backdrop,
+html.worldly-glass .worldly-update-backdrop,
+html.worldly-glass .worldly-update-backdrop-v3,
+html.worldly-glass .worldly-startguide-backdrop {
+  background: rgb(15 18 28 / 34%) !important;
+  backdrop-filter: blur(18px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+  animation: wl-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.dark.worldly-glass .worldly-sheet-backdrop,
+html.dark.worldly-glass .worldly-picker-backdrop,
+html.dark.worldly-glass .worldly-streak-backdrop,
+html.dark.worldly-glass .worldly-streak-v3-backdrop,
+html.dark.worldly-glass .worldly-goal-complete-backdrop,
+html.dark.worldly-glass .worldly-goal-v9-backdrop,
+html.dark.worldly-glass .worldly-word-detail-backdrop,
+html.dark.worldly-glass .worldly-widget-welcome-backdrop,
+html.dark.worldly-glass .worldly-levelup-backdrop,
+html.dark.worldly-glass .worldly-account-delete-backdrop,
+html.dark.worldly-glass .worldly-confirm-backdrop,
+html.dark.worldly-glass .worldly-update-backdrop,
+html.dark.worldly-glass .worldly-update-backdrop-v3,
+html.dark.worldly-glass .worldly-startguide-backdrop {
+  background: rgb(6 6 10 / 54%) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+html.dark.oled.worldly-glass .worldly-sheet-backdrop,
+html.dark.oled.worldly-glass .worldly-picker-backdrop,
+html.dark.oled.worldly-glass .worldly-streak-backdrop,
+html.dark.oled.worldly-glass .worldly-streak-v3-backdrop,
+html.dark.oled.worldly-glass .worldly-goal-complete-backdrop,
+html.dark.oled.worldly-glass .worldly-goal-v9-backdrop,
+html.dark.oled.worldly-glass .worldly-word-detail-backdrop,
+html.dark.oled.worldly-glass .worldly-widget-welcome-backdrop,
+html.dark.oled.worldly-glass .worldly-levelup-backdrop,
+html.dark.oled.worldly-glass .worldly-account-delete-backdrop,
+html.dark.oled.worldly-glass .worldly-confirm-backdrop,
+html.dark.oled.worldly-glass .worldly-update-backdrop,
+html.dark.oled.worldly-glass .worldly-update-backdrop-v3,
+html.dark.oled.worldly-glass .worldly-startguide-backdrop {
+  background: rgb(2 2 5 / 60%) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+}
+
+/* Keep smooth fade-out when closing */
+html.worldly-glass .worldly-streak-v3-backdrop.is-closing {
+  animation: wl-streak-backdrop-fade 0.36s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+html.worldly-glass .worldly-goal-v9-backdrop.is-closing,
+html.worldly-glass .worldly-sheet-backdrop.is-closing,
+html.worldly-glass .worldly-picker-backdrop.is-closing,
+html.worldly-glass .worldly-confirm-backdrop.is-closing,
+html.worldly-glass .worldly-update-backdrop-v3.is-closing {
+  animation: wl-fade-out 0.19s ease forwards;
+}
+
+/* 2) Finished, Cleanly Opaque-Enough Frosted Glass Surfaces Across Whole App
+      (Prevents muddy overlapping text while preserving authentic frosted depth) */
+html.worldly-glass {
+  --wl-glass-surface: rgb(255 255 255 / 76%);
+  --wl-glass-surface-strong: rgb(255 255 255 / 86%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 64%);
+  --wl-glass-border: rgb(255 255 255 / 82%);
+  --wl-glass-border-outer: rgb(17 17 20 / 9%);
+  --wl-glass-blur-card: blur(22px) saturate(165%);
+  --wl-glass-blur-float: blur(26px) saturate(180%);
+  --wl-glass-blur-modal: blur(28px) saturate(170%);
+}
+html.dark.worldly-glass {
+  --wl-glass-surface: rgb(28 28 35 / 74%);
+  --wl-glass-surface-strong: rgb(24 24 31 / 86%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 8%);
+  --wl-glass-border: rgb(255 255 255 / 15%);
+  --wl-glass-border-outer: rgb(255 255 255 / 12%);
+}
+html.dark.oled.worldly-glass {
+  --wl-glass-surface: rgb(20 20 26 / 78%);
+  --wl-glass-surface-strong: rgb(16 16 22 / 88%);
+  --wl-glass-surface-soft: rgb(255 255 255 / 7.5%);
+  --wl-glass-border: rgb(255 255 255 / 16%);
+  --wl-glass-border-outer: rgb(255 255 255 / 13%);
+}
+
+/* Remove permanent opacity fill-mode on .worldly-section so child cards' backdrop-filter never breaks */
+html.worldly-glass .worldly-section {
+  animation: wl-page-glide 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Finished Frosted Modals, Popups & Sheets (Crisp Frosted Glass Without Ghosting) */
+html.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.worldly-glass .worldly-word-detail-sheet,
+html.worldly-glass .worldly-bottom-sheet,
+html.worldly-glass .worldly-confirm-card,
+html.worldly-glass .worldly-picker-card,
+html.worldly-glass .worldly-update-dialog,
+html.worldly-glass .worldly-widget-welcome-card,
+html.worldly-glass .worldly-levelup-dialog,
+html.worldly-glass .worldly-account-delete-dialog,
+html.worldly-glass .worldly-startguide-card {
+  background: linear-gradient(
+    165deg,
+    rgb(255 255 255 / 90%) 0%,
+    rgb(248 249 252 / 84%) 100%
+  );
+  backdrop-filter: var(--wl-glass-blur-modal);
+  -webkit-backdrop-filter: var(--wl-glass-blur-modal);
+  border: 1px solid rgb(255 255 255 / 86%);
+  box-shadow:
+    0 24px 64px rgb(15 23 42 / 18%),
+    0 2px 10px rgb(15 23 42 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 95%);
+}
+html.dark.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.dark.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.dark.worldly-glass .worldly-word-detail-sheet,
+html.dark.worldly-glass .worldly-bottom-sheet,
+html.dark.worldly-glass .worldly-confirm-card,
+html.dark.worldly-glass .worldly-picker-card,
+html.dark.worldly-glass .worldly-update-dialog,
+html.dark.worldly-glass .worldly-widget-welcome-card,
+html.dark.worldly-glass .worldly-levelup-dialog,
+html.dark.worldly-glass .worldly-account-delete-dialog,
+html.dark.worldly-glass .worldly-startguide-card {
+  background: linear-gradient(
+    165deg,
+    rgb(32 32 40 / 88%) 0%,
+    rgb(20 20 26 / 84%) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow:
+    0 28px 72px rgb(0 0 0 / 64%),
+    0 2px 12px rgb(0 0 0 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+html.dark.oled.worldly-glass .worldly-streak-card-modern.worldly-streak-v3,
+html.dark.oled.worldly-glass .worldly-goal-complete-dialog.worldly-goal-v9,
+html.dark.oled.worldly-glass .worldly-word-detail-sheet,
+html.dark.oled.worldly-glass .worldly-bottom-sheet,
+html.dark.oled.worldly-glass .worldly-confirm-card,
+html.dark.oled.worldly-glass .worldly-picker-card,
+html.dark.oled.worldly-glass .worldly-update-dialog,
+html.dark.oled.worldly-glass .worldly-widget-welcome-card,
+html.dark.oled.worldly-glass .worldly-levelup-dialog,
+html.dark.oled.worldly-glass .worldly-account-delete-dialog,
+html.dark.oled.worldly-glass .worldly-startguide-card {
+  background: linear-gradient(
+    165deg,
+    rgb(24 24 31 / 90%) 0%,
+    rgb(13 13 18 / 86%) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow:
+    0 30px 78px rgb(0 0 0 / 82%),
+    0 2px 14px rgb(0 0 0 / 48%),
+    inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+/* Polished Frosted Nav Bar, Search Panel & Expanded Reel Card (Zero Overlapping Mess) */
+html.dark.worldly-glass .worldly-nav-track,
+html.dark.worldly-glass .worldly-simple-search-panel {
+  background: linear-gradient(180deg, rgb(32 32 40 / 84%) 0%, rgb(22 22 28 / 80%) 100%);
+  border-color: rgb(255 255 255 / 15%);
+}
+html.dark.oled.worldly-glass .worldly-nav-track,
+html.dark.oled.worldly-glass .worldly-simple-search-panel {
+  background: linear-gradient(180deg, rgb(24 24 31 / 86%) 0%, rgb(14 14 19 / 82%) 100%);
+  border-color: rgb(255 255 255 / 16%);
+}
+html.dark.worldly-glass .worldly-reel-expand-card {
+  background: linear-gradient(170deg, rgb(32 32 40 / 82%) 0%, rgb(22 22 28 / 76%) 100%);
+  border-color: rgb(255 255 255 / 14%);
+}
+html.dark.oled.worldly-glass .worldly-reel-expand-card {
+  background: linear-gradient(170deg, rgb(24 24 30 / 84%) 0%, rgb(14 14 19 / 78%) 100%);
+  border-color: rgb(255 255 255 / 15%);
+}
+
+/* 3) Streak Popup 7-Day Circles: No Connecting Lines + Larger Circles (38px) & Larger Living Flame (24px) */
+.worldly-streak-v3-days {
+  gap: 5px;
+}
+.worldly-streak-v3-node-row {
+  height: 38px;
+}
+.worldly-streak-v3-track {
+  display: none !important;
+}
+.worldly-streak-v3-dot {
+  width: 38px;
+  height: 38px;
+}
+.worldly-streak-v3-mini-flame {
+  width: 24px;
+  height: 24px;
+}
+.worldly-mini-fire-svg {
+  width: 24px;
+  height: 24px;
+}
+.worldly-streak-v3-dot-emoji {
+  font-size: 16px;
+}
