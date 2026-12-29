@@ -1,11 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.24",
-  "versionCode": 7002024,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.24/wordly-release.apk",
-  "releaseNotes": "Version 7.2.24 is ready.",
+  "versionName": "7.2.25",
+  "versionCode": 7002025,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.25/wordly-release.apk",
+  "releaseNotes": "Version 7.2.25 is ready.",
   "changes": [
-    "Whole-app frosted glassmorphism theme",
-    "Animated living flames in Streak 7-day circles"
+    "True frosted glass backdrop blur across all cards/popups",
+    "Larger unconnected Streak circles"
   ]
 }
