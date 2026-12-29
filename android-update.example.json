@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.22",
-  "versionCode": 7002022,
+  "versionName": "7.2.23",
+  "versionCode": 7002023,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.22 is ready.",
+  "releaseNotes": "Version 7.2.23 is ready.",
   "changes": [
-    "Redesigned the Streak popup card in a clean Matte Editorial layout with bare animated flame and stacked 54px numeral",
-    "Replaced nested week and stat boxes with a connected 7-day rhythm track and a hairline-divided Freeze (snowflake) & Today goal (target) row",
-    "Preserved the smooth fold-up and glowing flame particle trail closing animation back to the top-right streak box"
+    "Redesigned the Daily Goal Completed popup card in the same Matte Editorial design language as the Streak card",
+    "Swapped active 7-day circle checkmarks in the Streak popup card for small coloured flame icons"
   ]
 }
