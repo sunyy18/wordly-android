@@ -34,7 +34,7 @@ export const ExploreHub = memo(function ExploreHub({
 }) {
   return (
     <div className="worldly-section worldly-explore-page worldly-exp-hub">
-      {/* Top Bar: Big Elongated Search Bar + Separate Rounded-Square Save Button */}
+      {/* Top Bar: Tall ~1cm Elongated Search Bar + Separate Matching Square Save Button */}
       <div className="worldly-exp-topbar">
         <button
           type="button"
@@ -42,7 +42,7 @@ export const ExploreHub = memo(function ExploreHub({
           aria-label="Search words"
           onClick={onOpenSearch}
         >
-          <Search size={19} strokeWidth={2.2} className="worldly-exp-search-ico" aria-hidden="true" />
+          <Search size={21} strokeWidth={2.2} className="worldly-exp-search-ico" aria-hidden="true" />
           <span className="worldly-exp-search-placeholder">Search words, meanings, Hindi…</span>
         </button>
 
@@ -53,7 +53,7 @@ export const ExploreHub = memo(function ExploreHub({
           title="Saved"
           onClick={onOpenSaved}
         >
-          <Bookmark size={21} strokeWidth={2.15} fill={savedCount > 0 ? "currentColor" : "none"} />
+          <Bookmark size={23} strokeWidth={2.15} fill="none" />
           {savedCount > 0 && (
             <span className="worldly-exp-save-badge" aria-hidden="true">
               {savedCount > 99 ? "99+" : savedCount}
@@ -95,14 +95,15 @@ export const ExploreHub = memo(function ExploreHub({
                     decoding="async"
                   />
                   <span className="worldly-exp-card-scrim" aria-hidden="true" />
-                  <img
-                    className="worldly-exp-card-icon"
-                    src={card.iconSrc}
-                    alt=""
-                    aria-hidden="true"
-                    loading={shelfIndex === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
+                  <span className="worldly-exp-card-icon-wrap" aria-hidden="true">
+                    <img
+                      className="worldly-exp-card-icon"
+                      src={card.iconSrc}
+                      alt=""
+                      loading={shelfIndex === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                  </span>
                   <div className="worldly-exp-card-copy">
                     <span className="worldly-exp-card-kicker">{card.kicker}</span>
                     <strong className="worldly-exp-card-title">{card.title}</strong>
@@ -154,7 +155,21 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onAddCustomWord: (term: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const lastBackFiredRef = useRef(0);
   const trimmed = query.trim();
+
+  const triggerBackToExplore = () => {
+    const now = Date.now();
+    if (now - lastBackFiredRef.current < 350) return;
+    lastBackFiredRef.current = now;
+    inputRef.current?.blur();
+    if (typeof document !== "undefined") {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      document.documentElement.classList.remove("worldly-keyboard-open");
+    }
+    onClose();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -174,13 +189,18 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
           type="button"
           className="worldly-exp-search-back"
           aria-label="Back to Explore"
-          onPointerDown={(e) => e.preventDefault()}
-          onClick={() => {
-            inputRef.current?.blur();
-            onClose();
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            triggerBackToExplore();
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            triggerBackToExplore();
           }}
         >
-          <ArrowLeft size={23} strokeWidth={2.25} />
+          <ArrowLeft size={24} strokeWidth={2.3} />
         </button>
 
         <div className="worldly-exp-search-field">
@@ -211,8 +231,15 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
               type="button"
               className="worldly-exp-search-clear"
               aria-label="Clear search text"
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => {
+              onPointerDown={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onQueryChange("");
+                inputRef.current?.focus();
+              }}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
                 onQueryChange("");
                 inputRef.current?.focus();
               }}

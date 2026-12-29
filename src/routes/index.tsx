@@ -204,7 +204,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.30";
+const SETTINGS_VERSION = "7.2.31";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },

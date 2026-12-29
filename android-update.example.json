@@ -1,12 +1,15 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.30",
-  "versionCode": 7002030,
+  "versionName": "7.2.31",
+  "versionCode": 7002031,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.30 is ready.",
+  "releaseNotes": "Version 7.2.31 is ready.",
   "changes": [
-    "Rebuilt Explore with an elongated top search bar, separate rounded-square Save button, and 4 horizontally scrollable colourful poster shelves with high-DPI PNG art & icons",
-    "Added a dedicated full-screen Search Page with a bare left back arrow, full-width search bar, automatic keyboard focus, and hidden bottom nav bar",
-    "Upgraded bottom nav bar to smoked frosted liquid glass with slightly bigger, bolder icons and a tight bottom fade starting right above the nav bar"
+    "Fixed both-side horizontal clipping on Explore so shelves scroll cleanly edge-to-edge",
+    "Fixed Searching Page back arrow to immediately return to Explore on every tap even with the keyboard open",
+    "Enlarged Explore search bar and matching Save square to 58px (~1cm) with clean non-overlapping badge",
+    "Redesigned all 16 Explore cards into gentle, clean, minimal modern editorial Wordly cards",
+    "Fixed nav bar frosted blur by removing parent transform isolation so the nav bar is truly translucent (not transparent)",
+    "Added a soft, smooth breathing warm glow around the animated flame in the Streak popup card"
   ]
 }

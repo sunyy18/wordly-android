@@ -11487,36 +11487,37 @@ html.worldly-glass .worldly-dive-deeper-btn.is-expanded {
 }
 
 /* ==========================================================================
-   WORDLY V7.2.30 — YOUTUBE-MUSIC-STYLE COLOURFUL EXPLORE HUB, FULL-SCREEN
-   DEDICATED SEARCH PAGE, FROSTED LIQUID-GLASS NAV BAR (291402.jpg), BOLD
-   LARGER NAV ICONS, & TIGHT BOTTOM EDGE FADE RIGHT ABOVE NAV BAR
+   WORDLY V7.2.31 — EDGE-TO-EDGE EXPLORE FIX, WORKING SEARCH BACK BUTTON,
+   ~1CM TALL SEARCH BAR & SAVE SQUARE, GENTLE MINIMAL WORDLY CARDS, TRUE
+   TRANSLUCENT FROSTED NAV BAR (NO TRANSPARENCY), & SOFT STREAK FLAME GLOW
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1) EXPLORE HUB TOP BAR: BIG ELONGATED SEARCH BAR + SEPARATE SAVE SQUARE
+   1) FIX BOTH-SIDE CLIPPING ON EXPLORE + TALL ~1CM (58px) SEARCH BAR & SAVE SQUARE
    -------------------------------------------------------------------------- */
-.worldly-exp-hub {
-  gap: 22px;
+.worldly-section.worldly-exp-hub {
+  overflow-x: visible !important;
+  gap: 24px;
   padding-top: 2px;
 }
 .worldly-exp-topbar {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   width: 100%;
 }
 .worldly-exp-search-trigger {
   flex: 1 1 auto;
   min-width: 0;
-  height: 52px;
-  padding: 0 18px;
-  border-radius: 18px;
+  height: 58px;
+  padding: 0 20px;
+  border-radius: 20px;
   border: 1px solid var(--wl-hairline);
   background: var(--card);
   color: var(--muted-foreground);
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
@@ -11541,13 +11542,13 @@ html.worldly-glass .worldly-exp-search-trigger {
 .worldly-exp-search-ico {
   flex: 0 0 auto;
   color: var(--foreground);
-  opacity: 0.78;
+  opacity: 0.8;
 }
 .worldly-exp-search-placeholder {
   min-width: 0;
   flex: 1 1 auto;
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 560;
   letter-spacing: -0.01em;
   color: var(--muted-foreground);
@@ -11556,13 +11557,13 @@ html.worldly-glass .worldly-exp-search-trigger {
   text-overflow: ellipsis;
 }
 
-/* Separate Small Rounded-Corner Square Save Button (Clear Space, Never Touching Search Bar) */
+/* Matching 58x58 Rounded-Corner Square Save Button (Cleanly Separated by 12px Gap) */
 .worldly-exp-save-square {
   position: relative;
-  width: 52px;
-  height: 52px;
-  flex: 0 0 52px;
-  border-radius: 18px;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 20px;
   border: 1px solid var(--wl-hairline);
   background: var(--card);
   color: var(--foreground);
@@ -11592,22 +11593,29 @@ html.worldly-glass .worldly-exp-save-square {
   position: absolute;
   top: 6px;
   right: 6px;
-  min-width: 17px;
-  height: 17px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4.5px;
   border-radius: 999px;
   background: var(--foreground);
   color: var(--background);
+  box-shadow: 0 0 0 2px var(--card);
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 800;
-  line-height: 17px;
+  line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+html.dark .worldly-exp-save-badge {
+  box-shadow: 0 0 0 2px #17171d;
+}
+html.dark.oled .worldly-exp-save-badge {
+  box-shadow: 0 0 0 2px #111116;
+}
 
 /* --------------------------------------------------------------------------
-   2) FULL-SCREEN DEDICATED SEARCHING PAGE (PLAIN SOLID BG, ZERO NAV BAR)
+   2) FULL-SCREEN DEDICATED SEARCHING PAGE (WORKING INSTANT BACK ARROW)
    -------------------------------------------------------------------------- */
 .worldly-nav.is-hidden-for-search {
   opacity: 0 !important;
@@ -11618,13 +11626,13 @@ html.worldly-glass .worldly-exp-save-square {
 .worldly-exp-search-screen {
   position: fixed;
   inset: 0;
-  z-index: 360;
+  z-index: 720;
   background: var(--background);
   color: var(--foreground);
   display: flex;
   flex-direction: column;
-  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 28px) + 8px);
-  animation: wl-exp-search-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), 40px) + 12px);
+  animation: wl-exp-search-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 html.dark .worldly-exp-search-screen {
   background: #0c0c0e;
@@ -11633,7 +11641,7 @@ html.dark.oled .worldly-exp-search-screen {
   background: #000000;
 }
 @keyframes wl-exp-search-in {
-  0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+  0%   { opacity: 0; transform: translate3d(0, 6px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -11642,15 +11650,15 @@ html.dark.oled .worldly-exp-search-screen {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 2px 16px 12px 10px;
+  padding: 2px 16px 14px 8px;
   border-bottom: 1px solid var(--wl-hairline);
 }
 
-/* Bare Back Arrow on Far Left Outside Search Bar — NO Box, NO Border, NO Circle */
+/* Bare Back Arrow Outside Search Bar on Left — Large Reliable Hit Target, Zero Box */
 .worldly-exp-search-back {
-  width: 42px;
-  height: 44px;
-  flex: 0 0 42px;
+  width: 46px;
+  height: 54px;
+  flex: 0 0 46px;
   border: 0;
   background: transparent;
   color: var(--foreground);
@@ -11659,20 +11667,22 @@ html.dark.oled .worldly-exp-search-screen {
   padding: 0;
   cursor: pointer;
   touch-action: manipulation;
+  position: relative;
+  z-index: 5;
   transition: transform 0.12s ease, opacity 0.12s ease;
 }
 .worldly-exp-search-back:active {
   transform: scale(0.88);
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
-/* Elongated Search Bar Stretching Cleanly All the Way to Right Edge */
+/* Full-Width Elongated Search Field Extending Cleanly to Right Edge */
 .worldly-exp-search-field {
   flex: 1 1 auto;
   min-width: 0;
-  height: 48px;
-  padding: 0 10px 0 14px;
-  border-radius: 16px;
+  height: 54px;
+  padding: 0 12px 0 16px;
+  border-radius: 18px;
   border: 1px solid var(--wl-hairline);
   background: var(--secondary);
   display: flex;
@@ -11701,7 +11711,7 @@ html.dark.oled .worldly-exp-search-field {
   background: transparent;
   color: var(--foreground);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 560;
   outline: none;
 }
@@ -11710,9 +11720,9 @@ html.dark.oled .worldly-exp-search-field {
   font-weight: 500;
 }
 .worldly-exp-search-clear {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   border: 0;
   border-radius: 999px;
   background: rgb(17 17 20 / 8%);
@@ -11753,9 +11763,9 @@ html.dark.oled .worldly-exp-search-clear {
 }
 .worldly-exp-search-section-head span {
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 720;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
@@ -11800,14 +11810,17 @@ html.dark.oled .worldly-exp-search-clear {
 }
 .worldly-exp-search-row-copy strong {
   font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 18px;
+  font-size: 18.5px;
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.2;
   color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .worldly-exp-search-row-copy small {
   font-size: 13.5px;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
@@ -11815,16 +11828,19 @@ html.dark.oled .worldly-exp-search-clear {
 }
 
 /* --------------------------------------------------------------------------
-   3) YOUTUBE-MUSIC-STYLE COLOURFUL HORIZONTAL POSTER SHELVES (291402.jpg)
+   3) GENTLE, CLEAN, MINIMAL WORDLY EXPLORE SHELVES (EDGE-TO-EDGE, ZERO SIDE CUT!)
    -------------------------------------------------------------------------- */
 .worldly-exp-shelves {
   display: grid;
   gap: 26px;
+  min-width: 0;
+  overflow-x: visible;
 }
 .worldly-exp-shelf {
   display: grid;
   gap: 12px;
   min-width: 0;
+  overflow-x: visible;
 }
 .worldly-exp-shelf-head {
   display: flex;
@@ -11835,60 +11851,63 @@ html.dark.oled .worldly-exp-search-clear {
 .worldly-exp-shelf-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 760;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
   color: var(--foreground);
 }
 
+/* True Full-Bleed Horizontal Carousel (Bleeds Cleanly to Both Screen Edges!) */
 .worldly-exp-rail {
   display: flex;
   flex-wrap: nowrap;
-  gap: 13px;
+  gap: 12px;
+  width: calc(100% + 32px);
+  margin-left: -16px;
+  margin-right: -16px;
+  padding: 4px 16px 8px;
   overflow-x: auto;
   overflow-y: hidden;
-  margin-inline: -16px;
-  padding: 2px 16px 6px;
+  scroll-padding-inline: 16px;
   scroll-snap-type: x proximity;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  contain: layout style;
+  contain: none;
 }
 .worldly-exp-rail::-webkit-scrollbar {
   display: none;
 }
 
-/* Smooth Continuous-Curve Colourful Poster Cards */
+/* Gentle, Clean, Minimal Modern Vocabulary Cards (Refined Atmospheric Wash) */
 .worldly-exp-card {
   position: relative;
   overflow: hidden;
-  flex: 0 0 174px;
-  height: 214px;
+  flex: 0 0 166px;
+  height: 180px;
   scroll-snap-align: start;
-  border-radius: 24px;
-  border: 1px solid rgb(255 255 255 / 16%);
-  padding: 15px 15px 16px;
+  border-radius: 22px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  padding: 14px 14px 15px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   text-align: left;
-  color: #ffffff;
+  color: #f6f6f9;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 24%), inset 0 1px 0 rgb(255 255 255 / 14%);
   touch-action: pan-x pan-y;
-  contain: layout paint style;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .worldly-exp-card.is-hero {
-  flex: 0 0 218px;
-  height: 256px;
-  border-radius: 26px;
-  padding: 17px 17px 18px;
+  flex: 0 0 198px;
+  height: 208px;
+  border-radius: 24px;
+  padding: 16px 16px 17px;
 }
 .worldly-exp-card:active {
-  transform: translateZ(0) scale3d(0.962, 0.962, 1);
+  transform: translateZ(0) scale3d(0.965, 0.965, 1);
 }
 
 .worldly-exp-card-art {
@@ -11906,35 +11925,51 @@ html.dark.oled .worldly-exp-search-clear {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgb(8 8 12 / 64%) 0%,
-    rgb(8 8 12 / 22%) 42%,
-    rgb(255 255 255 / 6%) 100%
+    rgb(8 10 16 / 58%) 0%,
+    rgb(8 10 16 / 16%) 46%,
+    rgb(255 255 255 / 3%) 100%
   );
   pointer-events: none;
   z-index: 1;
 }
 
-/* Crisp High-DPI PNG Icon Badge on Card Top-Right with Minimal GPU Float */
-.worldly-exp-card-icon {
+/* Clean Minimal Floating PNG Icon Badge (Whisper-Soft Circle, NO Heavy Box!) */
+.worldly-exp-card-icon-wrap {
   position: absolute;
   top: 13px;
   right: 13px;
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  display: grid;
+  place-items: center;
   z-index: 2;
   pointer-events: none;
-  animation: wl-exp-icon-float 4.2s ease-in-out var(--exp-float-delay, 0s) infinite alternate;
+  animation: wl-exp-icon-float 4.4s ease-in-out var(--exp-float-delay, 0s) infinite alternate;
+}
+.worldly-exp-card.is-hero .worldly-exp-card-icon-wrap {
+  top: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+}
+.worldly-exp-card-icon {
+  position: static;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+  animation: none;
 }
 .worldly-exp-card.is-hero .worldly-exp-card-icon {
-  top: 15px;
-  right: 15px;
-  width: 50px;
-  height: 50px;
+  width: 24px;
+  height: 24px;
 }
 @keyframes wl-exp-icon-float {
   0%   { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(0, -3.5px, 0); }
+  100% { transform: translate3d(0, -3px, 0); }
 }
 
 .worldly-exp-card-copy {
@@ -11946,109 +11981,115 @@ html.dark.oled .worldly-exp-search-clear {
 }
 .worldly-exp-card-kicker {
   font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 660;
-  letter-spacing: 0.01em;
-  color: rgb(255 255 255 / 86%);
+  font-size: 11px;
+  font-weight: 640;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 68%);
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .worldly-exp-card-title {
-  font-family: var(--font-display);
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-size: 19px;
-  font-weight: 820;
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.015em;
   color: #ffffff;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 24%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .worldly-exp-card.is-hero .worldly-exp-card-title {
-  font-size: 22px;
+  font-size: 21.5px;
 }
 .worldly-exp-card-sub {
   margin-top: 2px;
   font-size: 12.5px;
-  font-weight: 560;
+  font-weight: 500;
   line-height: 1.3;
-  color: rgb(255 255 255 / 84%);
+  color: rgb(255 255 255 / 76%);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Detail Screen Colourful Icon Badge */
+/* Detail Screen Icon Badge */
 .worldly-exp-detail-badge {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 15px;
+  border: 1px solid rgb(255 255 255 / 14%);
   display: grid;
   place-items: center;
   box-shadow: 0 6px 16px rgb(0 0 0 / 24%);
   overflow: hidden;
 }
 .worldly-exp-detail-badge img {
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   display: block;
 }
 
 /* --------------------------------------------------------------------------
-   4) YOUTUBE-MUSIC FROSTED LIQUID-GLASS NAV BAR (291402.jpg) + BOLD BIGGER ICONS
+   4) TRULY TRANSLUCENT FROSTED NAV BAR (NOT TRANSPARENT!)
+      FIX: Remove `transform: translateZ(0)` on parent `.worldly-nav` which
+      was creating a Chromium Backdrop Root and disabling blur on `.worldly-nav-track`!
    -------------------------------------------------------------------------- */
 .worldly-nav {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  transform: none !important;
+  will-change: auto !important;
+  transition: opacity 0.18s ease !important;
 }
 .worldly-nav-track {
   height: 66px;
   padding: 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 68%) !important;
-  backdrop-filter: blur(22px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-  border: 1px solid rgb(255 255 255 / 72%) !important;
+  transform: none !important;
+  /* Translucent milky frosted glass — softly diffuses content, NEVER transparent! */
+  background: rgb(248 248 252 / 84%) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgb(17 17 20 / 10%) !important;
   box-shadow:
-    0 12px 34px rgb(15 23 42 / 14%),
-    0 2px 10px rgb(15 23 42 / 6%),
-    inset 0 1px 0 rgb(255 255 255 / 92%),
-    inset 0 -1px 0 rgb(17 17 20 / 6%) !important;
+    0 12px 32px rgb(15 23 42 / 12%),
+    0 2px 8px rgb(15 23 42 / 5%),
+    inset 0 1px 0 rgb(255 255 255 / 92%) !important;
 }
 html.dark .worldly-nav-track,
 html.dark.oled .worldly-nav-track {
-  background: rgb(30 30 36 / 58%) !important;
-  backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.06) !important;
-  border: 1px solid rgb(255 255 255 / 20%) !important;
+  background: rgb(24 24 30 / 82%) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  border: 1px solid rgb(255 255 255 / 15%) !important;
   box-shadow:
-    0 14px 38px rgb(0 0 0 / 54%),
+    0 14px 36px rgb(0 0 0 / 56%),
     0 2px 10px rgb(0 0 0 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 26%),
-    inset 0 -1px 0 rgb(255 255 255 / 7%) !important;
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    inset 0 -1px 0 rgb(255 255 255 / 5%) !important;
 }
 
-/* Luminous Translucent Active Tab Oval Pill Matching 291402.jpg */
 .worldly-nav-indicator {
   top: 6px;
   left: 6px;
   width: calc((100% - 12px) / 4);
   height: calc(100% - 12px);
   border-radius: 999px;
-  background: rgb(17 17 20 / 9%) !important;
-  border: 1px solid rgb(255 255 255 / 60%) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 80%),
-    0 2px 8px rgb(0 0 0 / 6%) !important;
+  background: rgb(17 17 20 / 8.5%) !important;
+  border: 1px solid rgb(255 255 255 / 58%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 78%) !important;
 }
 html.dark .worldly-nav-indicator,
 html.dark.oled .worldly-nav-indicator {
-  background: rgb(255 255 255 / 17%) !important;
-  border: 1px solid rgb(255 255 255 / 18%) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 28%),
-    0 2px 12px rgb(0 0 0 / 24%) !important;
+  background: rgb(255 255 255 / 14%) !important;
+  border: 1px solid rgb(255 255 255 / 14%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%) !important;
 }
 
-/* Slightly Bolder & Bigger Nav Bar Icons */
 .worldly-nav-icon svg {
   width: 27px;
   height: 27px;
@@ -12073,37 +12114,78 @@ html.dark.oled .worldly-nav-icon.is-active {
 }
 
 /* --------------------------------------------------------------------------
-   5) TIGHT BOTTOM FADE STARTING JUST ABOVE THE NAV BAR (DON'T SPREAD TOO MUCH)
-      Translucent vignette lets colourful cards subtly frost right through the
-      smoked glass nav bar — just like YouTube Music in 291402.jpg!
+   5) TIGHT BOTTOM EDGE FADE STARTING JUST ABOVE THE NAV BAR
    -------------------------------------------------------------------------- */
 .worldly-edge-fade-bottom {
   bottom: 0;
   z-index: 65;
-  height: calc(82px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  height: calc(78px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--background) 82%, transparent) 0%,
-    color-mix(in srgb, var(--background) 54%, transparent) 48%,
-    color-mix(in srgb, var(--background) 18%, transparent) 78%,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 84%, transparent) 42%,
+    color-mix(in srgb, var(--background) 34%, transparent) 74%,
     transparent 100%
   ) !important;
 }
 .worldly-edge-fade-bottom.is-reel {
-  height: calc(82px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+  height: calc(78px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--worldly-reel-bg) 82%, transparent) 0%,
-    color-mix(in srgb, var(--worldly-reel-bg) 52%, transparent) 48%,
-    color-mix(in srgb, var(--worldly-reel-bg) 16%, transparent) 78%,
+    var(--worldly-reel-bg) 0%,
+    color-mix(in srgb, var(--worldly-reel-bg) 84%, transparent) 42%,
+    color-mix(in srgb, var(--worldly-reel-bg) 34%, transparent) 74%,
     transparent 100%
   ) !important;
 }
 
+/* --------------------------------------------------------------------------
+   6) SOFT WARM GLOW AROUND FLAME ICON ANIMATION IN STREAK POPUP CARD
+      Pure pre-feathered radial gradient + GPU opacity/scale breath (ZERO lag!)
+   -------------------------------------------------------------------------- */
+.worldly-streak-v3-flame {
+  position: relative;
+  isolation: isolate;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+.worldly-streak-v3-flame::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 56%,
+    rgb(251 146 60 / 34%) 0%,
+    rgb(249 115 22 / 15%) 38%,
+    rgb(250 204 21 / 5%) 56%,
+    rgb(249 115 22 / 0%) 72%
+  );
+  pointer-events: none;
+  z-index: -1;
+  animation: wl-streak-flame-soft-glow 2.4s ease-in-out infinite alternate;
+}
+.worldly-streak-v3-flame.is-burning::before {
+  animation: wl-streak-flame-soft-glow 0.85s ease-in-out 5 alternate;
+}
+@keyframes wl-streak-flame-soft-glow {
+  0%   { opacity: 0.68; transform: scale3d(0.92, 0.92, 1); }
+  100% { opacity: 1; transform: scale3d(1.08, 1.08, 1); }
+}
+
+/* Matching subtle warm inner aura behind each active 7-day circle flame */
+.worldly-streak-v3-dot.is-active {
+  background: radial-gradient(circle at 50% 58%, rgb(251 146 60 / 26%) 0%, rgb(249 115 22 / 10%) 70%, transparent 100%);
+  border: 1px solid rgb(251 146 60 / 26%);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .worldly-exp-card-icon {
+  .worldly-exp-card-icon-wrap,
+  .worldly-streak-v3-flame::before {
     animation: none !important;
   }
 }
