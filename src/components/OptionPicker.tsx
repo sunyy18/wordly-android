@@ -63,6 +63,14 @@ export function OptionPicker({
   }, [options, search]);
 
   useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.toggle("worldly-picker-open", open && !closing);
+    return () => {
+      document.documentElement.classList.remove("worldly-picker-open");
+    };
+  }, [open, closing]);
+
+  useEffect(() => {
     if (!open || typeof window === "undefined") return;
     const closeFn = () => {
       closeAnimated();

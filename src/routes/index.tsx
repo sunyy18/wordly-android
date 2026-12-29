@@ -200,7 +200,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.25";
+const SETTINGS_VERSION = "7.2.26";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -7055,7 +7055,26 @@ function Index() {
     {appUpdateAvailable && <AppUpdatePrompt updating={appUpdateApplying} progress={updateDownloadProgress} nativeUpdate={isNativeWordly() ? nativeUpdateInfo : null} currentVersion={SETTINGS_VERSION} appIconSrc={activeAppIconSrc} onUpdate={applyAvailableAppUpdate} onLater={dismissAppUpdate} />}
   </div>;
 
-  return <div className="worldly-app" style={appStyle} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
+  const anyModalOverlayOpen = Boolean(
+    (streakSheetOpen && closingDialog !== "streak") ||
+    (dailyGoalCompleteOpen && closingDialog !== "goal") ||
+    (widgetWelcomeOpen && closingDialog !== "widget") ||
+    (levelUpRank && closingDialog !== "levelup") ||
+    (unlockedMilestoneDialog && closingDialog !== "milestone-win") ||
+    (deleteAccountDialogOpen && closingDialog !== "delete") ||
+    modalWord ||
+    modal ||
+    synonymLookup ||
+    milestoneSheet ||
+    practiceSheet ||
+    addWordOpen ||
+    confirmAction ||
+    avatarPickerOpen ||
+    appUpdateAvailable ||
+    updateCheckDialog.open
+  );
+
+  return <div className="worldly-app" style={appStyle} data-overlay-open={anyModalOverlayOpen ? "true" : "false"} data-accent={app.accentTheme ?? "pure-monochrome"} data-text-size={app.textSize ?? "medium"} data-reel-background={app.reelBackground ?? "pure-monochrome"}>
     <div className={`worldly-edge-fade-top ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
     <div className={`worldly-edge-fade-bottom ${tab === "Home" ? "is-reel" : ""}`} aria-hidden="true" />
     <div className="worldly-shell">

@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.25",
-  "versionCode": 7002025,
+  "versionName": "7.2.26",
+  "versionCode": 7002026,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.25 is ready.",
+  "releaseNotes": "Version 7.2.26 is ready.",
   "changes": [
-    "Fixed frosted glass blur on all popups, sheets, and cards so background content blurs smoothly with zero sharp overlap",
-    "Removed connecting lines between Streak 7-day circles and enlarged each circle and its animating flame icon"
+    "Fixed 3D Flashcards and Topic Swipe Deck card bleed-through by making flip faces opaque with frosted rim finishes and softly blurring the tucked under-card",
+    "Added real depth-of-field background blur and gentle dimming to the underlying page whenever any popup, modal, picker, or bottom sheet opens",
+    "Calibrated frosted glass surface opacity and blur intensity across modals, floating nav bar, search panel, and cards for crisp readability"
   ]
 }
