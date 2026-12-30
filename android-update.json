@@ -1,13 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.37",
-  "versionCode": 7002037,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.37/wordly-release.apk",
-  "releaseNotes": "Version 7.2.37 is ready.",
+  "versionName": "7.2.38",
+  "versionCode": 7002038,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.38/wordly-release.apk",
+  "releaseNotes": "Version 7.2.38 is ready.",
   "changes": [
-    "Doodle-eye Backpack replacing Save",
-    "Collections",
-    "Word drop-in/take-out animations",
-    "Merged Profile card"
+    "Clean airy Backpack icon with crisp blinking eyes",
+    "Larger Explore size"
   ]
 }
