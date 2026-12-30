@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.36",
-  "versionCode": 7002036,
+  "versionName": "7.2.37",
+  "versionCode": 7002037,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.36 is ready.",
+  "releaseNotes": "Version 7.2.37 is ready.",
   "changes": [
-    "Switched all 16 Explore cards to plain single-colour cards cycling through the 10 curated pastel tones with matching tonal text and icon colours",
-    "Fixed Android touch-snapping in the space between the search bar and Save icon, and between the Back arrow and search bar, so taps only trigger strictly inside each control",
-    "Removed 16 unused background poster PNGs (~1.7 MB smaller app bundle)"
+    "Replaced Save and Collections with a living doodle-eye Backpack that blinks and glances around across the app",
+    "Added animated word drop-in (happy eyes) and take-out (sad eyes) reactions with Added to backpack / Taken out of backpack feedback",
+    "Merged Saved words and Collections on Profile into one wide Open backpack card and grouped all packed words automatically by category"
   ]
 }

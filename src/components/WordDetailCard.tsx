@@ -1,12 +1,11 @@
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
-  Bookmark,
   Check,
-  FolderHeart,
   Share2,
   Volume2,
   X,
 } from "lucide-react";
+import { BackpackIcon, type BackpackMood } from "@/components/BackpackIcon";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { getWordUsageDetails } from "@/lib/word-learning-details";
 
@@ -24,7 +23,7 @@ export const WordDetailCard = memo(function WordDetailCard({
   onToggleSave,
   onToggleLearned,
   onShare,
-  onAddToCollection,
+  onOpenBackpack,
   onDeleteCustom,
   onOpenRelated,
 }: {
@@ -41,16 +40,24 @@ export const WordDetailCard = memo(function WordDetailCard({
   onToggleSave: (word: VocabularyWord) => void;
   onToggleLearned: (word: VocabularyWord) => void;
   onShare: (word: VocabularyWord) => void;
-  onAddToCollection: (word: VocabularyWord) => void;
+  onOpenBackpack: () => void;
   onDeleteCustom: (word: VocabularyWord) => void;
   onOpenRelated: (term: string) => void;
 }) {
   const openedAtRef = useRef<number>(0);
+  const [bpMood, setBpMood] = useState<BackpackMood>("idle");
+  const [bpPulseKey, setBpPulseKey] = useState<number>(0);
+  const moodTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!word) return;
     openedAtRef.current = Date.now();
+    setBpMood("idle");
   }, [word?.id]);
+
+  useEffect(() => () => {
+    if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+  }, []);
 
   if (!word) return null;
 
@@ -236,12 +243,25 @@ export const WordDetailCard = memo(function WordDetailCard({
           <div className="worldly-word-action-row">
             <button
               type="button"
-              className={`worldly-wdc-icon-btn is-primary ${isSaved ? "is-active" : ""}`}
-              aria-label={isSaved ? "Remove from saved words" : "Save word"}
-              title={isSaved ? "Remove from saved words" : "Save word"}
-              onClick={() => onToggleSave(word)}
+              className={`worldly-wdc-icon-btn worldly-wdc-bp-btn is-primary ${isSaved ? "is-active" : ""} ${bpMood !== "idle" ? `is-mood-${bpMood}` : ""}`}
+              aria-label={isSaved ? "Take out of backpack" : "Add to backpack"}
+              title={isSaved ? "Take out of backpack" : "Add to backpack"}
+              onClick={() => {
+                const nextMood: BackpackMood = isSaved ? "sad" : "happy";
+                setBpMood(nextMood);
+                setBpPulseKey((k) => k + 1);
+                if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+                moodTimerRef.current = window.setTimeout(() => {
+                  setBpMood("idle");
+                  moodTimerRef.current = null;
+                }, 1150);
+                onToggleSave(word);
+              }}
             >
-              <Bookmark size={20} fill={isSaved ? "currentColor" : "none"} />
+              {bpMood !== "idle" && (
+                <span key={bpPulseKey} className={`worldly-bp-mini-token is-${bpMood}`} aria-hidden="true" />
+              )}
+              <BackpackIcon size={24} mood={bpMood} packed={isSaved} variant="minimal" />
             </button>
             <button
               type="button"
@@ -284,10 +304,10 @@ export const WordDetailCard = memo(function WordDetailCard({
           <button
             type="button"
             className="worldly-wdc-collection-btn"
-            onClick={() => onAddToCollection(word)}
+            onClick={onOpenBackpack}
           >
-            <FolderHeart size={19} />
-            <span>Add to collection</span>
+            <BackpackIcon size={21} mood="idle" packed={true} variant="minimal" />
+            <span>Open backpack</span>
           </button>
 
           {isCustom && (

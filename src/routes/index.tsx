@@ -62,7 +62,6 @@ import {
   CalendarClock,
 } from "lucide-react";
 import {
-  BookmarkMarkIcon,
   BooksIcon,
   InfoCircleIcon,
   NavExploreIcon,
@@ -98,7 +97,9 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
 import { GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon } from "@/components/ColoredTopicIcons";
-import { ExploreHub, ExploreSavedView, ExploreSearchPage, type SearchHistoryEntry } from "@/components/ExploreHub";
+import { ExploreHub, ExploreSearchPage, type SearchHistoryEntry } from "@/components/ExploreHub";
+import { BackpackIcon } from "@/components/BackpackIcon";
+import { BackpackView } from "@/components/BackpackView";
 import { WordDetailCard } from "@/components/WordDetailCard";
 import { findExploreCard, getExploreCardWords } from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
@@ -205,7 +206,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.36";
+const SETTINGS_VERSION = "7.2.37";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -460,7 +461,13 @@ function readInitialState(storageKey = STATE_KEY): AppState {
         ...parsed,
         interests: asList<string>(parsed.interests),
         learningFocus: asList<string>(parsed.learningFocus),
-        saved: asList<string>(parsed.saved),
+        saved: (() => {
+          const baseSaved = Array.isArray(parsed.saved) ? parsed.saved.filter((item): item is string => typeof item === "string") : [];
+          const colIds = isRecord(parsed.collections)
+            ? Object.values(parsed.collections).flatMap((v) => (Array.isArray(v) ? v.filter((item): item is string => typeof item === "string") : []))
+            : [];
+          return Array.from(new Set([...baseSaved, ...colIds]));
+        })(),
         learned: asList<string>(parsed.learned),
         learningLog: asList<string>(parsed.learningLog),
         dailyFeedLog: asList<string>(parsed.dailyFeedLog),
@@ -2695,7 +2702,7 @@ function Index() {
     giveHaptic("light");
     const exists = app.saved.includes(word.id);
     updateApp({ saved: exists ? app.saved.filter((id) => id !== word.id) : [...app.saved, word.id] });
-    if (announce) showToast(exists ? `Removed ${word.word} from saved` : `Saved ${word.word}`, "success", "bottom");
+    if (announce) showToast(exists ? `Taken “${word.word}” out of backpack` : `Added “${word.word}” to backpack`, "success", "bottom");
   }
 
   function startSmartReview(mode: Exclude<ReviewMode, null> = "due") {
@@ -4181,7 +4188,7 @@ function Index() {
       saveBurstTimerRef.current = window.setTimeout(() => {
         setSaveBurst((cur) => (cur?.key === now ? null : cur));
         saveBurstTimerRef.current = null;
-      }, 780);
+      }, 1280);
     } else {
       lastSlideTapRef.current = { time: now, wordId: word.id };
     }
@@ -4336,20 +4343,23 @@ function Index() {
   }
 
   function renderExplore() {
-    // 1. Saved Library View (tapped the rounded-square Save button on top-right of Explore)
+    // 1. Categorized Backpack View (tapped the blinking Backpack icon on top-right of Explore)
     if (exploreSavedOpen) {
       return (
-        <ExploreSavedView
+        <BackpackView
+          backLabel="Explore"
           savedWords={savedWords}
           customWords={app.customWords ?? []}
-          collections={app.collections ?? []}
-          catalogueById={wordCatalogueById}
           onBack={() => { giveHaptic("light"); setExploreSavedOpen(false); }}
           onOpenWord={(word) => openWordFromTap(word)}
+          onTakeOutWord={(word) => toggleSaved(word, true)}
           onAddCustomWord={() => { giveHaptic("light"); openAddCustomWord(""); }}
-          onRemoveSaved={(word) => {
+          onStartFlashcards={() => {
             giveHaptic("light");
-            toggleSaved(word);
+            setFlashcardsPool("saved");
+            setExploreSavedOpen(false);
+            setTab("Practice");
+            setFlashcardsOpen(true);
           }}
         />
       );
@@ -4754,7 +4764,7 @@ function Index() {
   function renderProfile() {
     if (profileView === "settings") return renderSettings();
     if (profileView === "saved") return renderSavedWords();
-    if (profileView === "collection") return renderCollection();
+    if (profileView === "collection") return renderSavedWords();
     if (profileView === "history") return renderTrackRecord();
     const weeklyDates = Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setDate(date.getDate() - (6 - index)); return date; });
     const week = weeklyDates.map((date) => date.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2));
@@ -4825,18 +4835,36 @@ function Index() {
         </div>
       </section>
 
-      <section className="worldly-library-expose" aria-label="Library">
-        <button type="button" className="worldly-tonal-tile" onClick={() => setProfileView("saved")}>
-          <span className="worldly-mono-icon"><Bookmark size={20} strokeWidth={1.85} /></span>
-          <strong>Saved words</strong>
-          <small>{app.saved.length} {app.saved.length === 1 ? "word" : "words"}</small>
-        </button>
-        <button type="button" className="worldly-tonal-tile" onClick={() => { const first = Object.keys(app.collections)[0] ?? "Daily English"; setCollectionName(first); setProfileView("collection"); }}>
-          <span className="worldly-mono-icon"><FolderHeart size={20} strokeWidth={1.85} /></span>
-          <strong>Collections</strong>
-          <small>{Object.keys(app.collections).length} lists</small>
-        </button>
-      </section>
+      {(() => {
+        const packedSeen = new Set<string>();
+        const packedCats = new Set<string>();
+        for (const w of [...savedWords, ...(app.customWords ?? [])]) {
+          if (packedSeen.has(w.id)) continue;
+          packedSeen.add(w.id);
+          packedCats.add((app.customWords ?? []).some((c) => c.id === w.id) ? "My Words" : (w.category || "General"));
+        }
+        const packedTotal = packedSeen.size;
+        return (
+          <button
+            type="button"
+            className="worldly-profile-backpack-card"
+            onClick={() => { giveHaptic("light"); setProfileView("saved"); }}
+          >
+            <span className="worldly-profile-bp-mascot" aria-hidden="true">
+              <BackpackIcon size={40} mood="idle" packed={packedTotal > 0} variant="mascot" />
+            </span>
+            <span className="worldly-profile-bp-copy">
+              <strong>Open backpack</strong>
+              <small>
+                {packedTotal > 0
+                  ? `${packedTotal} ${packedTotal === 1 ? "word" : "words"} packed · ${packedCats.size} ${packedCats.size === 1 ? "category" : "categories"}`
+                  : "All your packed words organised by category"}
+              </small>
+            </span>
+            <ChevronRight size={20} className="worldly-row-chev" />
+          </button>
+        );
+      })()}
 
       <section className="worldly-rhythm-card">
         <div className="worldly-rhythm-head">
@@ -4888,11 +4916,11 @@ function Index() {
           </span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
-        <button type="button" className="worldly-grouped-row" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}>
+        <button type="button" className="worldly-grouped-row" onClick={() => { giveHaptic("light"); openAddCustomWord(""); }}>
           <span className="worldly-mono-icon"><Plus size={19} strokeWidth={1.85} /></span>
           <span className="worldly-grouped-row-copy">
-            <strong>New collection</strong>
-            <small>Group your favourite words</small>
+            <strong>Add a word to backpack</strong>
+            <small>Pack custom words you hear daily</small>
           </span>
           <ChevronRight size={18} className="worldly-row-chev" />
         </button>
@@ -5047,17 +5075,24 @@ function Index() {
   }
 
   function renderSavedWords() {
-    const categories = ["All categories", ...Array.from(new Set(savedWords.map((word) => word.category)))];
-    return <div className="worldly-section"><button type="button" className="worldly-back-circle-row" onClick={() => { giveHaptic("light"); setProfileView("main"); }}><span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2} /></span><span>Profile</span></button><div className="worldly-section-head"><div><h1 className="worldly-page-heading">Saved words</h1></div><span className="worldly-tag">{savedWords.length} saved</span></div>
-      <label className="worldly-search"><Search size={17} /><input aria-label="Search saved words" placeholder="Search your words…" value={savedQuery} onChange={(event) => setSavedQuery(event.target.value)} /></label>
-      <div className="worldly-pill-row">{categories.map((category) => <FilterPill label={category === "All categories" ? category : category.replace(" & Speaking", "")} value={category} current={savedFilter} onChange={setSavedFilter} key={category} />)}</div>
-      {filteredSaved.length ? <div className="worldly-clean-word-list">{filteredSaved.map((word) => renderWordRow(word, <span onClick={(event) => event.stopPropagation()} style={{ display: "flex", gap: 6 }}><button className={`worldly-action-label ${app.learned.includes(word.id) ? "is-active" : ""}`} aria-label={app.learned.includes(word.id) ? `Mark ${word.word} as needing practice` : `Mark ${word.word} as learned`} title="Mark learned" onClick={() => app.learned.includes(word.id) ? unmarkLearned(word) : recordLearned(word)}><CheckCheck size={18} strokeWidth={1.9} /></button><button className="worldly-action-label" aria-label={`Remove ${word.word}`} title="Remove saved word" onClick={() => setConfirmAction({ title: "Remove saved word?", message: `Remove “${word.word}” from your saved words?`, confirmLabel: "Remove", onConfirm: () => toggleSaved(word) })}><X size={17} strokeWidth={1.9} /></button></span>))}</div> : <div className="worldly-empty">{savedWords.length ? "No saved words match that search." : "No saved words yet."}</div>}
-      <div className="worldly-saved-footer-actions">
-        {savedWords.length > 0 && <Button className="rounded-full" onClick={() => { setFlashcardsPool("saved"); setTab("Practice"); setProfileView("main"); setFlashcardsOpen(true); }}><Layers size={17} className="mr-2" />Flashcard drill</Button>}
-        <Button variant="outline" className="rounded-full" onClick={() => openAddCustomWord()}><Plus size={18} className="mr-1" />Add custom word</Button>
-        <Button variant="outline" className="rounded-full" onClick={() => { setCollectionWordId(null); setCollectionName(""); setModal("collection"); }}><FolderHeart size={17} className="mr-2" />New collection</Button>
-      </div>
-    </div>;
+    return (
+      <BackpackView
+        backLabel="Profile"
+        savedWords={savedWords}
+        customWords={app.customWords ?? []}
+        onBack={() => { giveHaptic("light"); setProfileView("main"); }}
+        onOpenWord={(word) => openWordFromTap(word)}
+        onTakeOutWord={(word) => toggleSaved(word, true)}
+        onAddCustomWord={() => { giveHaptic("light"); openAddCustomWord(""); }}
+        onStartFlashcards={() => {
+          giveHaptic("light");
+          setFlashcardsPool("saved");
+          setTab("Practice");
+          setProfileView("main");
+          setFlashcardsOpen(true);
+        }}
+      />
+    );
   }
 
   function renderCollection() {
@@ -6056,7 +6091,7 @@ function Index() {
         {settingMatches("data safety", "microphone", "speech", "sharing", "local storage", "device") && <SettingRow title="Data safety" note="How your data stays safe" onClick={() => setSettingsDocument("data-safety")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("privacy policy", "privacy", "stored data") && <SettingRow title="Privacy policy" note="What is stored" onClick={() => setSettingsDocument("privacy-policy")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("terms", "conditions", "use") && <SettingRow title="Terms" note="Usage terms" onClick={() => setSettingsDocument("terms")} trailing={<ChevronRight size={17} />} />}
-        {settingMatches("clear saved words", "bookmarks", "saved") && <SettingRow title="Clear saved words" note="Remove bookmarks" onClick={() => setModal("clear-saved")} trailing={<ChevronRight size={17} />} />}
+        {settingMatches("empty backpack", "clear saved words", "backpack", "saved") && <SettingRow title="Empty backpack" note="Take all words out of your backpack" onClick={() => setModal("clear-saved")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("reset learning progress", "reset", "progress", "history") && <SettingRow title="Reset progress" note="Clear learning history" onClick={() => setModal("reset")} trailing={<ChevronRight size={17} />} />}
         {settingMatches("reset introduction", "onboarding", "tour") && <SettingRow title="Reset setup" note="Redo setup choices" onClick={() => setModal("reset-onboarding")} trailing={<ChevronRight size={17} />} />}
       </div></section>}
@@ -6174,8 +6209,8 @@ function Index() {
     </Modal>;
     if (modal === "collection") return <Modal key="modal-collection" title={collectionWordId ? "Add to collection" : "New collection"} onClose={() => { setModal(null); setCollectionWordId(null); }}>{collectionWordId && <div style={{ display: "grid", gap: 7, marginTop: 10 }}>{Object.entries(app.collections).map(([name, ids]) => <button type="button" key={name} className="worldly-collection-chip" onClick={() => addWordToCollection(name, collectionWordId)}><span><span className="worldly-card-title" style={{ display: "block" }}>{name}</span><span className="worldly-kicker">{ids.length} {ids.length === 1 ? "word" : "words"}</span></span><Plus size={20} /></button>)}</div>}<label style={{ display: "block", margin: "16px 0 7px", fontSize: 14, fontWeight: 550 }}>Collection name</label><input aria-label="New collection name" value={collectionName} onChange={(event) => setCollectionName(event.target.value)} className="worldly-modal-text-input" /><Button className="mt-4 w-full rounded-full" onClick={() => createCollection(collectionName, collectionWordId)}>{collectionWordId ? "Create & add" : "Create"}</Button></Modal>;
     if (modal === "about") return <Modal key="modal-about" title="About Wordly" onClose={() => setModal(null)}><div className="worldly-brand" style={{ fontSize: 24 }}>wordly</div><p className="worldly-modal-body" style={{ marginTop: 12 }}>Daily English vocabulary, one word at a time.</p><p className="worldly-modal-body" style={{ marginTop: 8 }}>Version {SETTINGS_VERSION}</p><Button className="mt-4 w-full" onClick={() => setModal(null)}>Close</Button></Modal>;
-    return <Modal title={modal === "clear-saved" ? "Clear saved words?" : modal === "reset-onboarding" ? "Reset setup?" : "Reset progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "Removes your saved bookmarks." : modal === "reset-onboarding" ? "Re-opens setup questions. Saved words stay safe." : "Clears saved words, history and settings on this device."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
-      if (modal === "clear-saved") { updateApp({ saved: [] }); showToast("Saved words cleared", "success"); }
+    return <Modal title={modal === "clear-saved" ? "Empty backpack?" : modal === "reset-onboarding" ? "Reset setup?" : "Reset progress?"} onClose={() => setModal(null)}><p className="worldly-modal-body">{modal === "clear-saved" ? "Removes your saved bookmarks." : modal === "reset-onboarding" ? "Re-opens setup questions. Saved words stay safe." : "Clears saved words, history and settings on this device."}</p><div style={{ display: "flex", gap: 9, marginTop: 20 }}><Button className="flex-1 rounded-full" variant="outline" onClick={() => setModal(null)}>Cancel</Button><Button className="flex-1 rounded-full" variant="destructive" onClick={() => {
+      if (modal === "clear-saved") { updateApp({ saved: [] }); showToast("Backpack emptied", "success"); }
       else if (modal === "reset-onboarding") { setOnboarded(false); setOnboardStep(0); setNameInput(app.name); setSelectedCategories(app.interests); setSelectedFocus(app.learningFocus ?? DEFAULT_STATE.learningFocus); setSelectedLearningStyle(app.learningStyle ?? []); setSelectedWordNeeds(app.wordNeeds ?? []); setSelectedWordLevel(app.level); setDailyGoal(app.dailyGoal); setOnboardPrefs(app.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } showToast("Setup reset", "success"); }
       else { updateApp({ ...DEFAULT_STATE, theme: app.theme }); setOnboarded(false); setOnboardStep(0); setNameInput(""); setSelectedCategories([]); setSelectedFocus([]); setSelectedLearningStyle([]); setSelectedWordNeeds([]); setSelectedWordLevel("Beginner"); setDailyGoal(DEFAULT_STATE.dailyGoal); setOnboardPrefs(DEFAULT_STATE.preferences); try { window.localStorage.removeItem(getOnboardingStorageKey(authUser?.uid ?? "guest")); window.localStorage.removeItem(getTutorialStorageKey(authUser?.uid ?? "guest")); } catch { /* no-op */ } showToast("Progress reset", "success"); }
       setModal(null);
@@ -6485,11 +6520,14 @@ function Index() {
         setModalWord(null);
         setModal("share");
       }}
-      onAddToCollection={(target) => {
-        setCollectionWordId(target.id);
-        setCollectionName("");
+      onOpenBackpack={() => {
+        giveHaptic("light");
         setModalWord(null);
-        setModal("collection");
+        setExploreSearchOpen(false);
+        setExploreCategory(null);
+        setExploreCustomOnly(false);
+        setTab("Explore");
+        setExploreSavedOpen(true);
       }}
       onDeleteCustom={(target) => {
         setConfirmAction({
@@ -7191,9 +7229,21 @@ const HomeReelSlide = memo(function HomeReelSlide({
       aria-label={`Word ${index + 1} of ${total}`}
     >
       {saveBurst && (
-        <div className={`worldly-doubletap-burst ${saveBurst.saved ? "is-saved" : "is-removed"}`} key={saveBurst.key} aria-hidden="true">
-          <BookmarkMarkIcon size={34} filled={saveBurst.saved} strokeWidth={1.9} />
-          <span>{saveBurst.saved ? "Saved" : "Removed"}</span>
+        <div className={`worldly-bp-burst ${saveBurst.saved ? "is-added" : "is-taken"}`} key={saveBurst.key} aria-hidden="true">
+          <div className="worldly-bp-burst-stage">
+            <span className={`worldly-bp-drop-pill ${saveBurst.saved ? "is-drop-in" : "is-pop-out"}`}>
+              {word.word}
+            </span>
+            <BackpackIcon
+              size={64}
+              mood={saveBurst.saved ? "happy" : "sad"}
+              packed={saveBurst.saved}
+              variant="mascot"
+            />
+          </div>
+          <span className="worldly-bp-burst-label">
+            {saveBurst.saved ? "Added to backpack" : "Taken out of backpack"}
+          </span>
         </div>
       )}
       <div className={`worldly-word-stage worldly-editorial-stage worldly-minimal-reel-stage ${isExpanded ? "is-expanded" : ""}`}>

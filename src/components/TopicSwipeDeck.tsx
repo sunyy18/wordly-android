@@ -1,7 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  Bookmark,
   CheckCircle2,
   Info,
   RotateCcw,
@@ -9,6 +8,7 @@ import {
 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
+import { BackpackIcon, type BackpackMood } from "@/components/BackpackIcon";
 
 const PACK_SIZE = 12;
 
@@ -37,6 +37,8 @@ export const TopicSwipeDeck = memo(function TopicSwipeDeck({
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
+  const [bpMood, setBpMood] = useState<BackpackMood>("idle");
+  const bpTimerRef = useRef<number | null>(null);
 
   const gestureRef = useRef<{
     startX: number;
@@ -75,6 +77,9 @@ export const TopicSwipeDeck = memo(function TopicSwipeDeck({
   const currentWord = !isDone ? packWords[cardIndex] : null;
   const nextWord = !isDone && cardIndex + 1 < packWords.length ? packWords[cardIndex + 1] : null;
   const isSaved = currentWord ? savedIds.includes(currentWord.id) : false;
+  useEffect(() => () => {
+    if (bpTimerRef.current !== null) window.clearTimeout(bpTimerRef.current);
+  }, []);
 
   const commitSwipe = (dir: "left" | "right") => {
     if (exitDir || !currentWord) return;
@@ -372,11 +377,17 @@ export const TopicSwipeDeck = memo(function TopicSwipeDeck({
                     aria-pressed={isSaved}
                     onClick={(event) => {
                       event.stopPropagation();
+                      setBpMood(isSaved ? "sad" : "happy");
+                      if (bpTimerRef.current !== null) window.clearTimeout(bpTimerRef.current);
+                      bpTimerRef.current = window.setTimeout(() => {
+                        setBpMood("idle");
+                        bpTimerRef.current = null;
+                      }, 1100);
                       onToggleSave(currentWord);
                     }}
                   >
-                    <Bookmark size={15} fill={isSaved ? "currentColor" : "none"} />
-                    <span>{isSaved ? "Saved" : "Save"}</span>
+                    <BackpackIcon size={18} mood={bpMood} packed={isSaved} variant="minimal" />
+                    <span>{isSaved ? "In backpack" : "Backpack"}</span>
                   </button>
                   <button
                     type="button"

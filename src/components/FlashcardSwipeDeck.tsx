@@ -165,7 +165,7 @@ export function FlashcardSwipeDeck({
           Today ({Math.min(20, todayWords.length)})
         </button>
         <button type="button" role="tab" aria-selected={poolKind === "saved"} className={poolKind === "saved" ? "is-active" : ""} onClick={() => switchPool("saved")}>
-          Saved ({Math.min(20, savedWords.length)})
+          Backpack ({Math.min(20, savedWords.length)})
         </button>
         <button type="button" role="tab" aria-selected={poolKind === "weak"} className={poolKind === "weak" ? "is-active" : ""} onClick={() => switchPool("weak")}>
           Weak ({Math.min(20, weakWords.length)})
@@ -176,7 +176,7 @@ export function FlashcardSwipeDeck({
         <div className="worldly-flashcards-empty">
           <span className="worldly-flashcards-empty-icon"><Layers size={26} /></span>
           <h2>No cards in this deck yet</h2>
-          <p>{poolKind === "saved" ? "Double-tap or bookmark words on Home to build your Saved deck." : poolKind === "weak" ? "Words you miss in quizzes will show up here for quick revision." : "Open Home to load today's words."}</p>
+          <p>{poolKind === "saved" ? "Double-tap words on Home to pack them into your Backpack." : poolKind === "weak" ? "Words you miss in quizzes will show up here for quick revision." : "Open Home to load today's words."}</p>
           {poolKind !== "today" && todayWords.length > 0 && (
             <button type="button" className="worldly-flashcards-primary" onClick={() => switchPool("today")}>
               Switch to Today's deck

@@ -12512,3 +12512,403 @@ html.dark.oled .worldly-exp-card.worldly-exp-card-plain {
   border: 1px solid rgb(0 0 0 / 8%) !important;
   box-shadow: 0 4px 12px rgb(0 0 0 / 12%) !important;
 }
+
+/* ==========================================================================
+   WORDLY V7.2.37 — LIVING DOODLE-EYE BACKPACK MASCOT, WORD DROP-IN / TAKE-OUT
+   ANIMATIONS, MERGED PROFILE BACKPACK CARD, & AUTO-CATEGORIZED BACKPACK SCREEN
+   ========================================================================== */
+
+/* 1) LIVING DOODLE-EYE BACKPACK SVG ANIMATIONS (PURE GPU TRANSFORM — 120FPS!) */
+.worldly-bp-svg {
+  display: block;
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.worldly-bp-body-group {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+}
+.worldly-bp-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+}
+
+/* Idle Always-Alive Doodle Eyes: Natural Blink + Gentle Glancing Left/Center/Right */
+.worldly-bp-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wl-bp-blink 4.4s ease-in-out infinite;
+}
+.worldly-bp-pupils {
+  animation: wl-bp-look 6.8s ease-in-out infinite;
+}
+@keyframes wl-bp-blink {
+  0%, 44%, 49%, 91%, 96%, 100% { transform: scaleY(1); }
+  46.5%, 93.5%                  { transform: scaleY(0.12); }
+}
+@keyframes wl-bp-look {
+  0%, 16%   { transform: translate3d(0, 0, 0); }
+  22%, 38%  { transform: translate3d(-1.45px, -0.3px, 0); }
+  44%, 56%  { transform: translate3d(0, 0, 0); }
+  62%, 78%  { transform: translate3d(1.45px, -0.3px, 0); }
+  84%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+/* Happy State (Added to Backpack): Flap Lifts Open + Catch Squash-and-Stretch Bounce */
+.worldly-bp-svg.is-happy .worldly-bp-body-group {
+  animation: wl-bp-catch 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.worldly-bp-svg.is-happy .worldly-bp-flap {
+  animation: wl-bp-flap-catch 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wl-bp-catch {
+  0%   { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+  28%  { transform: scale3d(1.13, 0.86, 1) translate3d(0, 3.5px, 0); }
+  58%  { transform: scale3d(0.95, 1.07, 1) translate3d(0, -2px, 0); }
+  80%  { transform: scale3d(1.03, 0.98, 1) translate3d(0, 0.5px, 0); }
+  100% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+}
+@keyframes wl-bp-flap-catch {
+  0%   { transform: translate3d(0, 0, 0) scaleY(1); }
+  28%  { transform: translate3d(0, -5px, 0) scaleY(0.84); }
+  58%  { transform: translate3d(0, 1.5px, 0) scaleY(1.04); }
+  100% { transform: translate3d(0, 0, 0) scaleY(1); }
+}
+
+/* Sad State (Taken Out of Backpack): Flap Opens + Gentle Sympathetic Slump */
+.worldly-bp-svg.is-sad .worldly-bp-body-group {
+  animation: wl-bp-slump 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-bp-svg.is-sad .worldly-bp-flap {
+  animation: wl-bp-flap-out 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes wl-bp-slump {
+  0%   { transform: scale3d(1, 1, 1) rotate(0deg); }
+  30%  { transform: scale3d(0.96, 1.04, 1) translate3d(0, -2px, 0) rotate(-3deg); }
+  66%  { transform: scale3d(1.03, 0.95, 1) translate3d(0, 2.5px, 0) rotate(2deg); }
+  100% { transform: scale3d(1, 1, 1) rotate(0deg); }
+}
+@keyframes wl-bp-flap-out {
+  0%   { transform: translate3d(0, 0, 0) scaleY(1); }
+  36%  { transform: translate3d(0, -4.5px, 0) scaleY(0.86); }
+  100% { transform: translate3d(0, 0, 0) scaleY(1); }
+}
+
+/* 2) HOME REEL DOUBLE-TAP WORD DROP-IN & TAKE-OUT OVERLAY (.worldly-bp-burst) */
+.worldly-bp-burst {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  z-index: 60;
+  pointer-events: none;
+  min-width: 196px;
+  padding: 20px 24px 18px;
+  border-radius: 28px;
+  background: linear-gradient(168deg, #ffffff 0%, #f5f6fa 100%);
+  color: #141418;
+  border: 1px solid rgb(17 17 20 / 10%);
+  box-shadow: 0 22px 52px rgb(15 23 42 / 22%), inset 0 1px 0 rgb(255 255 255 / 95%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translate3d(-50%, -50%, 0);
+  animation: wl-bp-burst-life 1.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+html.dark .worldly-bp-burst {
+  background: linear-gradient(168deg, #1f2029 0%, #14151b 100%);
+  color: #f6f6f9;
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 64%), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+html.dark.oled .worldly-bp-burst {
+  background: linear-gradient(168deg, #16171e 0%, #0d0d12 100%);
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 15%);
+  box-shadow: 0 26px 66px rgb(0 0 0 / 82%), inset 0 1px 0 rgb(255 255 255 / 13%);
+}
+@keyframes wl-bp-burst-life {
+  0%   { opacity: 0; transform: translate3d(-50%, -44%, 0) scale3d(0.86, 0.86, 1); }
+  14%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1); }
+  80%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale3d(1, 1, 1); }
+  100% { opacity: 0; transform: translate3d(-50%, -54%, 0) scale3d(0.95, 0.95, 1); }
+}
+
+.worldly-bp-burst-stage {
+  position: relative;
+  width: 112px;
+  height: 82px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.worldly-bp-drop-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 22%);
+  z-index: 2;
+}
+.worldly-bp-drop-pill.is-drop-in {
+  animation: wl-bp-word-drop 0.46s cubic-bezier(0.32, 0.08, 0.24, 1) 0.04s both;
+}
+.worldly-bp-drop-pill.is-pop-out {
+  animation: wl-bp-word-pop-out 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+@keyframes wl-bp-word-drop {
+  0%   { opacity: 0; transform: translate3d(-50%, -22px, 0) scale3d(1.04, 1.04, 1); }
+  22%  { opacity: 1; transform: translate3d(-50%, -14px, 0) scale3d(1, 1, 1); }
+  76%  { opacity: 1; transform: translate3d(-50%, 18px, 0) scale3d(0.72, 0.72, 1); }
+  100% { opacity: 0; transform: translate3d(-50%, 34px, 0) scale3d(0.32, 0.32, 1); }
+}
+@keyframes wl-bp-word-pop-out {
+  0%   { opacity: 0; transform: translate3d(-50%, 32px, 0) scale3d(0.36, 0.36, 1); }
+  34%  { opacity: 1; transform: translate3d(-50%, -6px, 0) scale3d(1.02, 1.02, 1); }
+  76%  { opacity: 0.92; transform: translate3d(-50%, -24px, 0) scale3d(0.95, 0.95, 1); }
+  100% { opacity: 0; transform: translate3d(-50%, -34px, 0) scale3d(0.84, 0.84, 1); }
+}
+
+.worldly-bp-burst-label {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.worldly-bp-burst.is-taken .worldly-bp-burst-label {
+  color: var(--muted-foreground);
+}
+
+/* 3) WORD DETAIL CARD MINI DROP/POP DOT ANIMATION ON BACKPACK BUTTON */
+.worldly-wdc-bp-btn {
+  position: relative;
+  overflow: visible !important;
+}
+.worldly-bp-mini-token {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+}
+.worldly-bp-mini-token.is-happy {
+  animation: wl-bp-mini-drop 0.42s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+.worldly-bp-mini-token.is-sad {
+  animation: wl-bp-mini-pop 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes wl-bp-mini-drop {
+  0%   { opacity: 0; transform: translate3d(-50%, -14px, 0) scale(1); }
+  25%  { opacity: 1; transform: translate3d(-50%, -8px, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, 10px, 0) scale(0.3); }
+}
+@keyframes wl-bp-mini-pop {
+  0%   { opacity: 0; transform: translate3d(-50%, 10px, 0) scale(0.4); }
+  35%  { opacity: 1; transform: translate3d(-50%, -6px, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-50%, -18px, 0) scale(0.6); }
+}
+
+/* 4) MERGED WIDE FULL-WIDTH PROFILE BACKPACK CARD */
+.worldly-profile-backpack-card {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+}
+html.worldly-glass .worldly-profile-backpack-card {
+  background: var(--wl-glass-surface);
+  border-color: var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-profile-backpack-card:active {
+  transform: translateZ(0) scale(0.98);
+}
+.worldly-profile-bp-mascot {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 16px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+}
+html.dark .worldly-profile-bp-mascot,
+html.dark.oled .worldly-profile-bp-mascot {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-profile-bp-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.worldly-profile-bp-copy strong {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 740;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.worldly-profile-bp-copy small {
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5) AUTO-CATEGORIZED BACKPACK SCREEN (.worldly-bp-*) */
+.worldly-bp-screen {
+  gap: 16px;
+}
+.worldly-bp-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.worldly-bp-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.worldly-bp-hero-mascot {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 18px;
+  background: var(--secondary);
+  border: 1px solid var(--wl-hairline);
+  color: var(--foreground);
+  display: grid;
+  place-items: center;
+}
+html.dark .worldly-bp-hero-mascot,
+html.dark.oled .worldly-bp-hero-mascot {
+  background: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 11%);
+}
+.worldly-bp-hero-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.worldly-bp-hero-copy small {
+  font-size: 13.5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.worldly-bp-pockets {
+  display: grid;
+  gap: 18px;
+}
+.worldly-bp-pocket-group {
+  display: grid;
+  gap: 9px;
+}
+.worldly-bp-pocket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4px;
+}
+.worldly-bp-pocket-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.worldly-bp-pocket-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: 0 0 10px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+}
+.worldly-bp-pocket-title strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 740;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+.worldly-bp-pocket-count {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+html.dark .worldly-bp-pocket-count,
+html.dark.oled .worldly-bp-pocket-count {
+  background: rgb(255 255 255 / 7%);
+}
+
+.worldly-bp-empty {
+  padding: 28px 20px;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+.worldly-bp-empty-icon {
+  color: var(--foreground);
+  opacity: 0.88;
+  margin-bottom: 4px;
+}
+.worldly-bp-footer-actions {
+  display: grid;
+  padding-top: 4px;
+}
+
+.worldly-exp-backpack-bare {
+  width: 38px !important;
+  height: 44px !important;
+  flex: 0 0 38px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-bp-eye-blink,
+  .worldly-bp-pupils,
+  .worldly-bp-body-group,
+  .worldly-bp-flap,
+  .worldly-bp-drop-pill,
+  .worldly-bp-mini-token {
+    animation: none !important;
+  }
+}

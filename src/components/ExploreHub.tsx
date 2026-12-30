@@ -1,10 +1,7 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  Bookmark,
-  ChevronLeft,
   ChevronRight,
-  FolderHeart,
   Plus,
   Search,
   Trash2,
@@ -13,12 +10,7 @@ import {
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { EXPLORE_SHELVES, type ExploreCardDef } from "@/lib/explore-catalog";
-
-export interface ExploreCollectionSummary {
-  id: string;
-  name: string;
-  wordIds: string[];
-}
+import { BackpackIcon } from "@/components/BackpackIcon";
 
 export interface SearchHistoryEntry {
   term: string;
@@ -129,16 +121,16 @@ export const ExploreHub = memo(function ExploreHub({
 
         <button
           type="button"
-          className="worldly-exp-save-bare"
-          aria-label={`Open saved items (${savedCount} saved)`}
-          title="Saved"
+          className="worldly-exp-save-bare worldly-exp-backpack-bare"
+          aria-label={`Open backpack (${savedCount} words packed)`}
+          title="Open backpack"
           onClick={(event) => {
             event.stopPropagation();
             if (!isPointStrictlyInside(event)) return;
             onOpenSaved();
           }}
         >
-          <Bookmark size={25} strokeWidth={2.15} fill="none" />
+          <BackpackIcon size={28} mood="idle" packed={savedCount > 0} variant="minimal" />
         </button>
       </div>
 
@@ -515,201 +507,6 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
           </>
         )}
       </div>
-    </div>
-  );
-});
-
-export const ExploreSavedView = memo(function ExploreSavedView({
-  savedWords,
-  customWords,
-  collections,
-  catalogueById,
-  onBack,
-  onOpenWord,
-  onAddCustomWord,
-  onRemoveSaved,
-}: {
-  savedWords: readonly VocabularyWord[];
-  customWords: readonly VocabularyWord[];
-  collections: readonly ExploreCollectionSummary[];
-  catalogueById: ReadonlyMap<string, VocabularyWord>;
-  onBack: () => void;
-  onOpenWord: (word: VocabularyWord) => void;
-  onAddCustomWord: () => void;
-  onRemoveSaved: (word: VocabularyWord) => void;
-}) {
-  const [filterTab, setFilterTab] = useState<"all" | "saved" | "custom" | "collections">("all");
-  const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
-  const [localQuery, setLocalQuery] = useState("");
-
-  const allCombined = useMemo(() => {
-    const seen = new Set<string>();
-    const merged: VocabularyWord[] = [];
-    for (const w of [...savedWords, ...customWords]) {
-      if (seen.has(w.id)) continue;
-      seen.add(w.id);
-      merged.push(w);
-    }
-    return merged;
-  }, [savedWords, customWords]);
-
-  const activeCollection = useMemo(
-    () => (activeCollectionId ? collections.find((c) => c.id === activeCollectionId) ?? null : null),
-    [collections, activeCollectionId],
-  );
-
-  const visibleWords = useMemo(() => {
-    let list: readonly VocabularyWord[] = allCombined;
-    if (activeCollection) {
-      list = activeCollection.wordIds
-        .map((id) => catalogueById.get(id))
-        .filter((w): w is VocabularyWord => Boolean(w));
-    } else if (filterTab === "saved") {
-      list = savedWords;
-    } else if (filterTab === "custom") {
-      list = customWords;
-    }
-    const q = localQuery.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (w) =>
-        w.word.toLowerCase().includes(q) ||
-        w.english.toLowerCase().includes(q) ||
-        (w.hindi && w.hindi.toLowerCase().includes(q)),
-    );
-  }, [allCombined, activeCollection, filterTab, savedWords, customWords, catalogueById, localQuery]);
-
-  const savedIdSet = useMemo(() => new Set(savedWords.map((w) => w.id)), [savedWords]);
-
-  return (
-    <div className="worldly-section worldly-explore-page">
-      <button
-        type="button"
-        className="worldly-back-circle-row"
-        onClick={() => {
-          if (activeCollection) {
-            setActiveCollectionId(null);
-            return;
-          }
-          onBack();
-        }}
-      >
-        <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2.1} /></span>
-        <span>{activeCollection ? "Saved" : "Explore"}</span>
-      </button>
-
-      <header className="worldly-explore-mywords-head">
-        <div>
-          <h1 className="worldly-page-heading">{activeCollection ? activeCollection.name : "Saved"}</h1>
-          <small>
-            {activeCollection
-              ? `${visibleWords.length} ${visibleWords.length === 1 ? "word" : "words"}`
-              : `${allCombined.length} saved · ${collections.length} ${collections.length === 1 ? "collection" : "collections"}`}
-          </small>
-        </div>
-        <button type="button" className="worldly-mywords-add-pill" onClick={onAddCustomWord}>
-          <Plus size={16} strokeWidth={2.3} />
-          <span>Add</span>
-        </button>
-      </header>
-
-      {!activeCollection && (
-        <div className="worldly-pill-row worldly-explore-filters">
-          {(
-            [
-              ["all", `All (${allCombined.length})`],
-              ["saved", `Words (${savedWords.length})`],
-              ["custom", `My Words (${customWords.length})`],
-              ["collections", `Lists (${collections.length})`],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={`worldly-filter-pill ${filterTab === id ? "is-active" : ""}`}
-              aria-pressed={filterTab === id}
-              onClick={() => setFilterTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {(filterTab !== "collections" || activeCollection) && allCombined.length > 0 && (
-        <label className="worldly-search">
-          <Search size={17} />
-          <input
-            aria-label="Filter saved words"
-            placeholder="Filter saved words…"
-            value={localQuery}
-            onChange={(e) => setLocalQuery(e.target.value)}
-          />
-          {localQuery && (
-            <button type="button" className="worldly-search-clear-btn" aria-label="Clear filter" onClick={() => setLocalQuery("")}>
-              <X size={15} />
-            </button>
-          )}
-        </label>
-      )}
-
-      {filterTab === "collections" && !activeCollection ? (
-        collections.length > 0 ? (
-          <div className="worldly-tonal-group">
-            {collections.map((col) => (
-              <button
-                key={col.id}
-                type="button"
-                className="worldly-grouped-row"
-                onClick={() => setActiveCollectionId(col.id)}
-              >
-                <span className="worldly-mono-icon"><FolderHeart size={18} strokeWidth={1.9} /></span>
-                <span className="worldly-grouped-row-copy">
-                  <strong>{col.name}</strong>
-                  <small>{col.wordIds.length} {col.wordIds.length === 1 ? "word" : "words"}</small>
-                </span>
-                <ChevronRight size={17} className="worldly-row-chev" />
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="worldly-explore-empty-card">
-            <strong>No collections yet</strong>
-            <p>Organize your favourite words into custom lists anytime.</p>
-          </div>
-        )
-      ) : visibleWords.length > 0 ? (
-        <div className="worldly-clean-word-list">
-          {visibleWords.map((word) => (
-            <div key={word.id} className="worldly-word-row">
-              <button type="button" className="worldly-word-row-main" onClick={() => onOpenWord(word)}>
-                <span className="worldly-word-row-copy">
-                  <strong className="worldly-word-row-name">{word.word}</strong>
-                  <small className="worldly-word-row-meaning">{getOneLineSimpleMeaning(word)}</small>
-                </span>
-              </button>
-              {savedIdSet.has(word.id) && (
-                <button
-                  type="button"
-                  className="worldly-action-label"
-                  aria-label={`Remove ${word.word} from saved`}
-                  onClick={() => onRemoveSaved(word)}
-                >
-                  <X size={17} strokeWidth={2} />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="worldly-explore-empty-card">
-          <strong>{localQuery.trim() ? "No matching saved words" : "Nothing saved yet"}</strong>
-          <p>Double-tap any word on Home or tap + Add to build your personal saved library.</p>
-          <button type="button" className="worldly-ink-cta" onClick={onAddCustomWord}>
-            <Plus size={16} /> Add a word
-          </button>
-        </div>
-      )}
     </div>
   );
 });
