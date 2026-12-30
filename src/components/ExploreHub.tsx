@@ -195,28 +195,10 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onAddCustomWord: (term: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const backBtnRef = useRef<HTMLButtonElement | null>(null);
-  const backLockRef = useRef(0);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const backFiredAtRef = useRef<number>(0);
   const trimmed = query.trim();
   const rotatingWord = useRotatingSearchWord(open && query.length === 0);
   const [nowMs, setNowMs] = useState(() => Date.now());
-
-  const handleBackPress = () => {
-    const now = Date.now();
-    if (now - backLockRef.current < 450) return;
-    backLockRef.current = now;
-    inputRef.current?.blur();
-    if (typeof document !== "undefined") {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) active.blur();
-      document.documentElement.classList.remove("worldly-keyboard-open");
-    }
-    onCloseRef.current();
-  };
-  const handleBackPressRef = useRef(handleBackPress);
-  handleBackPressRef.current = handleBackPress;
 
   useEffect(() => {
     if (!open) return;
@@ -231,44 +213,38 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
     };
   }, [open]);
 
-  // Direct non-passive touchstart on the Back arrow beats Android WebView's
-  // keyboard blur -> viewport resize -> pointercancel race 100% of the time,
-  // while openExploreSearch's 650ms guard blocks any ghost click underneath.
-  useEffect(() => {
-    if (!open) return;
-    const btn = backBtnRef.current;
-    if (!btn) return;
-    const onNativeTouchStart = (event: TouchEvent) => {
-      event.preventDefault();
-      event.stopPropagation();
-      handleBackPressRef.current();
-    };
-    btn.addEventListener("touchstart", onNativeTouchStart, { passive: false });
-    return () => {
-      btn.removeEventListener("touchstart", onNativeTouchStart);
-    };
-  }, [open]);
-
   if (!open) return null;
+
+  const exitSearchToExplore = () => {
+    const now = Date.now();
+    if (now - backFiredAtRef.current < 400) return;
+    backFiredAtRef.current = now;
+    try {
+      inputRef.current?.blur();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      document.documentElement.classList.remove("worldly-keyboard-open");
+    } catch { /* best-effort blur */ }
+    onClose();
+  };
 
   return (
     <div className="worldly-exp-search-screen" role="dialog" aria-modal="true" aria-label="Search">
       {/* Header: Bare Left Back Arrow (NO Box) + Full-Width Pill Search Bar to Right Edge */}
       <header className="worldly-exp-search-header">
         <button
-          ref={backBtnRef}
           type="button"
           className="worldly-exp-search-back"
           aria-label="Back to Explore"
           onPointerDown={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            handleBackPress();
+            exitSearchToExplore();
           }}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            handleBackPress();
+            exitSearchToExplore();
           }}
         >
           <ArrowLeft size={24} strokeWidth={2.3} />
@@ -303,7 +279,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                   if (trimmed) onSubmitQuery(trimmed);
                   inputRef.current?.blur();
                 } else if (event.key === "Escape") {
-                  handleBackPress();
+                  exitSearchToExplore();
                 }
               }}
             />

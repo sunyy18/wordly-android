@@ -99,6 +99,7 @@ import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
 import { GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon } from "@/components/ColoredTopicIcons";
 import { ExploreHub, ExploreSavedView, ExploreSearchPage, type SearchHistoryEntry } from "@/components/ExploreHub";
+import { WordDetailCard } from "@/components/WordDetailCard";
 import { findExploreCard, getExploreCardWords } from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
@@ -204,7 +205,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.34";
+const SETTINGS_VERSION = "7.2.35";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -577,7 +578,6 @@ function Index() {
   const [profileView, setProfileView] = useState<ProfileView>("main");
   const [saveBurst, setSaveBurst] = useState<{ wordId: string; saved: boolean; key: number } | null>(null);
   const lastSlideTapRef = useRef<{ time: number; wordId: string }>({ time: 0, wordId: "" });
-  const wordDetailOpenedAtRef = useRef<number>(0);
   const wordOpenPointerRef = useRef<{ x: number; y: number; time: number; wordId: string } | null>(null);
   const lastWordOpenFiredRef = useRef<{ wordId: string; time: number }>({ wordId: "", time: 0 });
   const saveBurstTimerRef = useRef<number | null>(null);
@@ -705,7 +705,6 @@ function Index() {
   const [networkNotice, setNetworkNotice] = useState<"connected" | "disconnected" | null>(null);
   const [reconnectTick, setReconnectTick] = useState(0);
   const [networkLeaving, setNetworkLeaving] = useState(false);
-  const exploreSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateApplying, setAppUpdateApplying] = useState(false);
   const [nativeUpdateInfo, setNativeUpdateInfo] = useState<NativeUpdateInfo | null>(null);
@@ -3411,9 +3410,8 @@ function Index() {
   }, []);
 
   const dismissActiveKeyboard = useCallback(() => {
-    setExploreSearchFocused(false);
-    exploreSearchInputRef.current?.blur();
-    if (typeof document !== "undefined") {
+    if (typeof document === "undefined") return;
+    try {
       const active = document.activeElement;
       if (active instanceof HTMLElement && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) {
         active.blur();
@@ -3425,8 +3423,8 @@ function Index() {
           laterActive.blur();
         }
         document.documentElement.classList.remove("worldly-keyboard-open");
-      }, 20);
-    }
+      }, 24);
+    } catch { /* best-effort keyboard dismiss */ }
   }, []);
 
   const openRelatedWord = useCallback((rawTerm: string) => {
@@ -3490,10 +3488,9 @@ function Index() {
 
   const closeExploreSearch = useCallback((clearQuery = true) => {
     exploreSearchClosedAtRef.current = Date.now();
-    exploreSearchInputRef.current?.blur();
-    dismissActiveKeyboard();
     setExploreSearchOpen(false);
     if (clearQuery) setExploreQuery("");
+    dismissActiveKeyboard();
   }, [dismissActiveKeyboard]);
 
   const resetTabScrollMemory = useCallback((targetTab: MainTab) => {
@@ -3767,7 +3764,6 @@ function Index() {
         difficulty: word.difficulty ?? "Intermediate",
       };
       // Open the card FIRST so no downstream state/keyboard/network issue can ever block it.
-      wordDetailOpenedAtRef.current = Date.now();
       setModalWord(safeWord);
       try {
         dismissActiveKeyboard();
@@ -4202,7 +4198,7 @@ function Index() {
         onClick={() => { giveHaptic("light"); setStreakSheetOpen(true); }}
       >
         <span className="worldly-home-streak-flame-wrap" aria-hidden="true">
-          <ReelStreakFlameIcon size={23} active={true} />
+          <ReelStreakFlameIcon size={27} active={true} />
         </span>
       </button>
       <div className={`worldly-goal-counter ${goalCounterVisible ? "is-visible" : ""}`} role="status" aria-live="polite" aria-label={`${todayGoalCount} of ${app.dailyGoal} words discovered today`}>
@@ -6079,173 +6075,6 @@ function Index() {
     </div>;
   }
 
-  function renderWordDetailDialog() {
-    if (!modalWord) return null;
-    const closeDetails = () => {
-      giveHaptic("light");
-      setModalWord(null);
-    };
-    const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
-      if (event.target !== event.currentTarget) return;
-      if (Date.now() - wordDetailOpenedAtRef.current < 320) return;
-      closeDetails();
-    };
-    const backdropStyle: React.CSSProperties = {
-      position: "fixed",
-      top: 0,
-      right: 0,
-      bottom: 0,
-      left: 0,
-      width: "100%",
-      height: "100%",
-      zIndex: 9990,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "rgba(8, 8, 12, 0.68)",
-      opacity: 1,
-      visibility: "visible",
-      pointerEvents: "auto",
-    };
-    const sheetStyle: React.CSSProperties = {
-      position: "relative",
-      zIndex: 1,
-      width: "min(calc(100% - 28px), 480px)",
-      maxHeight: "84vh",
-      display: "flex",
-      flexDirection: "column",
-      overflow: "hidden",
-      opacity: 1,
-      visibility: "visible",
-    };
-    try {
-      let usageDetails: ReturnType<typeof getWordUsageDetails> = null;
-      try {
-        usageDetails = getWordUsageDetails(modalWord.id);
-      } catch {
-        usageDetails = null;
-      }
-      let modalMastery = "New";
-      try {
-        modalMastery = getMasteryLevel(app.recallStats?.[modalWord.id]);
-      } catch {
-        modalMastery = "New";
-      }
-      const modalSyns = Array.isArray(modalWord.synonyms) ? modalWord.synonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
-      const modalAnts = Array.isArray(modalWord.antonyms) ? modalWord.antonyms.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
-      const savedList = Array.isArray(app.saved) ? app.saved : [];
-      const learnedList = Array.isArray(app.learned) ? app.learned : [];
-      const customList = Array.isArray(app.customWords) ? app.customWords : [];
-      const showHindi = app.preferences?.hindi !== false;
-      const showExamples = app.preferences?.examples !== false;
-      const collocations = usageDetails && Array.isArray(usageDetails.collocations) ? usageDetails.collocations : [];
-      const wordForms = usageDetails && Array.isArray(usageDetails.forms) ? usageDetails.forms : [];
-
-      return (
-        <div
-          key={`word-detail-overlay-${modalWord.id}`}
-          className="worldly-word-detail-backdrop"
-          style={backdropStyle}
-          role="presentation"
-          onClick={handleBackdropClick}
-        >
-          <section
-            className="worldly-word-detail-sheet"
-            style={sheetStyle}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="worldly-word-detail-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="worldly-word-detail-header">
-              <h2 id="worldly-word-detail-title" className="worldly-modal-title">{modalWord.word}</h2>
-              <button type="button" className="worldly-icon-button" aria-label="Close" onClick={closeDetails}>
-                <X size={18} strokeWidth={2} />
-              </button>
-            </div>
-            <div className="worldly-word-detail-body">
-              <div className="worldly-tag-row">
-                {modalWord.difficulty && <span className="worldly-tag">{modalWord.difficulty}</span>}
-                {modalWord.category && <span className="worldly-tag">{modalWord.category}</span>}
-                <span className="worldly-tag">Mastery · {modalMastery}</span>
-              </div>
-              <div className="worldly-modal-pron-row">
-                {modalWord.pronunciation && <span className="worldly-pronounce">{modalWord.pronunciation}</span>}
-                <button type="button" className={`worldly-inline-listen ${audioPlayingId === modalWord.id ? "is-playing" : ""}`} title="Listen" aria-label={`Play pronunciation for ${modalWord.word}`} onClick={() => speakWord(modalWord, 1)}>
-                  {audioPlayingId === modalWord.id ? <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span> : <Volume2 size={17} strokeWidth={2.1} />}
-                </button>
-                <button type="button" className="worldly-inline-slow" title="Slow pronunciation" aria-label={`Play slow pronunciation for ${modalWord.word}`} onClick={() => speakWord(modalWord, 0.7)}>0.7×</button>
-              </div>
-              <div className="worldly-dive-meaning-card">
-                <p className="worldly-modal-meaning">{modalWord.english || "Meaning loading…"}</p>
-                {showHindi && <p className="worldly-modal-hindi" lang="hi">{modalWord.hindi || "हिंदी अर्थ अभी उपलब्ध नहीं है।"}</p>}
-              </div>
-              {showExamples && (modalWord.example ? <blockquote className="worldly-example">“{modalWord.example}”</blockquote> : <p className="worldly-modal-body">No example is available yet.</p>)}
-              {(modalSyns.length > 0 || modalAnts.length > 0) && <div className="worldly-modal-relations">
-                {modalSyns.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label">Similar words</p><div className="worldly-tag-row">{modalSyns.map((syn) => <button type="button" key={syn} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(syn); }}>{syn}</button>)}</div></div>}
-                {modalAnts.length > 0 && <div className="worldly-modal-rel-group"><p className="worldly-subtle-label">Opposite words</p><div className="worldly-tag-row">{modalAnts.map((ant) => <button type="button" key={ant} className="worldly-rel-token" onClick={() => { setModalWord(null); openRelatedWord(ant); }}>{ant}</button>)}</div></div>}
-              </div>}
-              {usageDetails && <section className="worldly-usage-details">
-                <h3>Real-life usage</h3>
-                {usageDetails.memoryHook && (
-                  <div className="worldly-memory-hook-box">
-                    <strong>Memory hook & root</strong>
-                    <p>{usageDetails.memoryHook}</p>
-                  </div>
-                )}
-                {collocations.length > 0 && <div><strong>Common combinations</strong><div className="worldly-tag-row">{collocations.map((item) => <span className="worldly-tag" key={item}>{item}</span>)}</div></div>}
-                {wordForms.length > 0 && <div><strong>Word forms</strong><p>{wordForms.join(" · ")}</p></div>}
-                {usageDetails.register && <div><strong>Where it fits</strong><p>{usageDetails.register}</p></div>}
-                {usageDetails.commonMistake && <div className="worldly-usage-mistake"><strong>Common mistake</strong><p>{usageDetails.commonMistake}</p></div>}
-              </section>}
-              <div className="worldly-word-action-row">
-                <Button className={`worldly-word-action-icon ${savedList.includes(modalWord.id) ? "is-active" : ""}`} aria-label={savedList.includes(modalWord.id) ? "Remove from saved words" : "Save word"} title={savedList.includes(modalWord.id) ? "Remove from saved words" : "Save word"} onClick={() => toggleSaved(modalWord)}><Bookmark size={21} fill={savedList.includes(modalWord.id) ? "currentColor" : "none"} /></Button>
-                <Button variant="outline" aria-label="Hear pronunciation" title="Hear pronunciation" className="worldly-word-action-icon" onClick={() => speakWord(modalWord, 1)}><Volume2 size={21} /></Button>
-                <Button variant="outline" aria-label="Slow pronunciation" title="0.7x slow pronunciation" className="worldly-word-action-icon worldly-word-slow-icon" onClick={() => speakWord(modalWord, 0.7)}>0.7×</Button>
-                <Button variant="outline" aria-label={learnedList.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} title={learnedList.includes(modalWord.id) ? "Move to revision" : "Mark as learned"} className={`worldly-word-action-icon ${learnedList.includes(modalWord.id) ? "is-active" : ""}`} onClick={() => learnedList.includes(modalWord.id) ? unmarkLearned(modalWord) : recordLearned(modalWord)}><Check size={21} /></Button>
-                <Button variant="outline" aria-label="Share this word" title="Share this word" className="worldly-word-action-icon" onClick={() => { setShareWord(modalWord); setModalWord(null); setModal("share"); }}><Share2 size={21} /></Button>
-              </div>
-              <Button variant="outline" className="worldly-word-collection-button" onClick={() => { setCollectionWordId(modalWord.id); setCollectionName(""); setModalWord(null); setModal("collection"); }}><FolderHeart size={19} />Add to collection</Button>
-              {customList.some((w) => w && w.id === modalWord.id) && <Button variant="ghost" className="mt-2 w-full rounded-full worldly-danger-text" onClick={() => setConfirmAction({ title: "Delete custom word?", message: `Permanently delete “${modalWord.word}” from your custom words?`, confirmLabel: "Delete", onConfirm: () => deleteCustomWord(modalWord.id) })}>Remove custom word</Button>}
-            </div>
-          </section>
-        </div>
-      );
-    } catch (error) {
-      console.error("Word detail render fallback:", error);
-      return (
-        <div
-          key={`word-detail-fallback-${modalWord.id}`}
-          className="worldly-word-detail-backdrop"
-          style={backdropStyle}
-          role="presentation"
-          onClick={handleBackdropClick}
-        >
-          <section
-            className="worldly-word-detail-sheet worldly-word-detail-card-fallback"
-            style={sheetStyle}
-            role="dialog"
-            aria-modal="true"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="worldly-word-detail-header">
-              <h2 className="worldly-modal-title">{modalWord.word || "Word details"}</h2>
-              <button type="button" className="worldly-icon-button" aria-label="Close" onClick={closeDetails}>
-                <X size={18} strokeWidth={2} />
-              </button>
-            </div>
-            <div className="worldly-word-detail-body">
-              <div className="worldly-dive-meaning-card">
-                <p className="worldly-modal-meaning">{modalWord.english || "Meaning unavailable right now."}</p>
-                {modalWord.hindi && <p className="worldly-modal-hindi" lang="hi">{modalWord.hindi}</p>}
-              </div>
-              <Button className="w-full rounded-full" onClick={closeDetails}>Close</Button>
-            </div>
-          </section>
-        </div>
-      );
-    }
-  }
 
   function renderModals() {
     if (!modal) return null;
@@ -6635,7 +6464,46 @@ function Index() {
         onDone={handleStreakFlareDone}
       />
     )}
-    {renderWordDetailDialog()}
+    <WordDetailCard
+      word={modalWord}
+      masteryLabel={modalWord ? getMasteryLevel(app.recallStats?.[modalWord.id]) : "New"}
+      isSaved={Boolean(modalWord && app.saved.includes(modalWord.id))}
+      isLearned={Boolean(modalWord && app.learned.includes(modalWord.id))}
+      isCustom={Boolean(modalWord && (app.customWords ?? []).some((w) => w && w.id === modalWord.id))}
+      isPlayingAudio={Boolean(modalWord && audioPlayingId === modalWord.id)}
+      showHindi={app.preferences?.hindi !== false}
+      showExamples={app.preferences?.examples !== false}
+      onClose={() => {
+        giveHaptic("light");
+        setModalWord(null);
+      }}
+      onSpeak={(target, rate) => speakWord(target, rate)}
+      onToggleSave={(target) => toggleSaved(target)}
+      onToggleLearned={(target) => (app.learned.includes(target.id) ? unmarkLearned(target) : recordLearned(target))}
+      onShare={(target) => {
+        setShareWord(target);
+        setModalWord(null);
+        setModal("share");
+      }}
+      onAddToCollection={(target) => {
+        setCollectionWordId(target.id);
+        setCollectionName("");
+        setModalWord(null);
+        setModal("collection");
+      }}
+      onDeleteCustom={(target) => {
+        setConfirmAction({
+          title: "Delete custom word?",
+          message: `Permanently delete “${target.word}” from your custom words?`,
+          confirmLabel: "Delete",
+          onConfirm: () => deleteCustomWord(target.id),
+        });
+      }}
+      onOpenRelated={(term) => {
+        setModalWord(null);
+        openRelatedWord(term);
+      }}
+    />
     {widgetWelcomeOpen && <div className={`worldly-widget-welcome-backdrop ${closingDialog === "widget" ? "is-closing" : ""}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialogAnimated("widget", () => setWidgetWelcomeOpen(false)); }}>
       <section className={`worldly-widget-welcome-card ${closingDialog === "widget" ? "is-closing" : ""}`} role="dialog" aria-modal="true" aria-labelledby="worldly-widget-welcome-title">
         <div className="worldly-widget-welcome-mark"><Smartphone size={23} /></div>

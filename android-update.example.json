@@ -1,12 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.34",
-  "versionCode": 7002034,
+  "versionName": "7.2.35",
+  "versionCode": 7002035,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.34 is ready.",
+  "releaseNotes": "Version 7.2.35 is ready.",
   "changes": [
-    "Fixed Searching Page Back button on Android WebView with a non-passive touchstart handler and 650ms re-open guard so tapping Back always returns to Explore immediately even while the keyboard is open",
-    "Fixed first-tap responsiveness on Clear history, clear X, history cards, and search results while the keyboard is open",
-    "Fixed OLED nav bar CSS specificity so OLED mode gets the v7.2.28 frosted nav bar"
+    "Fixed the crash in dismissActiveKeyboard (removed dead setExploreSearchFocused call) that was blocking the Searching Page back button and preventing tapped words from opening",
+    "Replaced the old word meaning modal with a clean, dedicated WordDetailCard component so meanings open reliably everywhere",
+    "Increased the top-right streak box flame icon size from 23px to 27px for better balance",
+    "Updated all 16 Explore cards and icons with curated cool satin dark-UI colour combos that look modern without harsh glare"
   ]
 }
