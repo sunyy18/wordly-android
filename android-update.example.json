@@ -1,13 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.35",
-  "versionCode": 7002035,
+  "versionName": "7.2.36",
+  "versionCode": 7002036,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.35 is ready.",
+  "releaseNotes": "Version 7.2.36 is ready.",
   "changes": [
-    "Fixed the crash in dismissActiveKeyboard (removed dead setExploreSearchFocused call) that was blocking the Searching Page back button and preventing tapped words from opening",
-    "Replaced the old word meaning modal with a clean, dedicated WordDetailCard component so meanings open reliably everywhere",
-    "Increased the top-right streak box flame icon size from 23px to 27px for better balance",
-    "Updated all 16 Explore cards and icons with curated cool satin dark-UI colour combos that look modern without harsh glare"
+    "Switched all 16 Explore cards to plain single-colour cards cycling through the 10 curated pastel tones with matching tonal text and icon colours",
+    "Fixed Android touch-snapping in the space between the search bar and Save icon, and between the Back arrow and search bar, so taps only trigger strictly inside each control",
+    "Removed 16 unused background poster PNGs (~1.7 MB smaller app bundle)"
   ]
 }

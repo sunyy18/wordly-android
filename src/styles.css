@@ -12427,3 +12427,88 @@ html.dark.oled .worldly-wdc-collection-btn {
   border: 1px solid rgb(255 255 255 / 92%);
   box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
 }
+
+/* ==========================================================================
+   WORDLY V7.2.36 — PLAIN SINGLE-COLOUR PASTEL SWATCH CARDS (291412 + 291413)
+   + STRICT SEARCH BAR / SAVE / BACK BUTTON HITBOX ISOLATION
+   ========================================================================== */
+
+/* 1) Strict Gap Isolation Between Search Bar & Save Icon / Back Arrow */
+.worldly-exp-topbar {
+  gap: 0 !important;
+}
+.worldly-exp-gap-guard {
+  display: block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 54px;
+  background: transparent;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.worldly-exp-save-bare {
+  width: 34px !important;
+  height: 44px !important;
+  flex: 0 0 34px !important;
+}
+
+.worldly-exp-search-header {
+  gap: 0 !important;
+  padding: 2px 16px 14px 12px !important;
+}
+.worldly-exp-gap-guard.is-search-header {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 52px;
+}
+.worldly-exp-search-back {
+  width: 36px !important;
+  height: 44px !important;
+  flex: 0 0 36px !important;
+}
+
+/* 2) Plain Single-Colour Editorial Explore Cards (Zero Gradients, Matching Tonal Ink) */
+.worldly-exp-card.worldly-exp-card-plain {
+  background-image: none !important;
+  border: 1px solid rgb(0 0 0 / 6%) !important;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 10%) !important;
+}
+html.dark .worldly-exp-card.worldly-exp-card-plain,
+html.dark.oled .worldly-exp-card.worldly-exp-card-plain {
+  border-color: rgb(255 255 255 / 10%) !important;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 32%) !important;
+}
+
+.worldly-exp-card-plain .worldly-exp-card-icon-wrap {
+  background: var(--exp-card-badge, rgba(0, 0, 0, 0.09)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 42px;
+  height: 42px;
+}
+.worldly-exp-card-plain .worldly-exp-card-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.worldly-exp-card-plain .worldly-exp-card-kicker {
+  color: var(--exp-card-muted) !important;
+  opacity: 0.88;
+}
+.worldly-exp-card-plain .worldly-exp-card-title {
+  color: var(--exp-card-ink) !important;
+  text-shadow: none !important;
+}
+.worldly-exp-card-plain .worldly-exp-card-sub {
+  color: var(--exp-card-muted) !important;
+  opacity: 0.92;
+}
+
+/* Matching Plain Colour Badge on Category Detail Screen */
+.worldly-exp-detail-badge {
+  background-image: none !important;
+  border: 1px solid rgb(0 0 0 / 8%) !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%) !important;
+}

@@ -61,6 +61,22 @@ function formatSearchAgo(searchedAt: number, nowMs: number): string {
   return `${Math.max(1, diffMonth)}mo ago`;
 }
 
+function isPointStrictlyInside(
+  event: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement>,
+): boolean {
+  // Preserve keyboard activation (Enter/Space synthesizes clientX=0, clientY=0, detail=0)
+  if (event.clientX === 0 && event.clientY === 0 && ("detail" in event ? event.detail === 0 : true)) {
+    return true;
+  }
+  const rect = event.currentTarget.getBoundingClientRect();
+  return (
+    event.clientX >= rect.left &&
+    event.clientX <= rect.right &&
+    event.clientY >= rect.top &&
+    event.clientY <= rect.bottom
+  );
+}
+
 export const ExploreHub = memo(function ExploreHub({
   savedCount,
   onOpenSearch,
@@ -76,13 +92,17 @@ export const ExploreHub = memo(function ExploreHub({
 
   return (
     <div className="worldly-section worldly-explore-page worldly-exp-hub">
-      {/* Top Bar matching 291407.jpg: Big Pill Search Bar + Bare Save Icon (NO Box!) */}
+      {/* Top Bar: Big Pill Search Bar + Inert Dead-Zone Gap + Bare Save Icon */}
       <div className="worldly-exp-topbar">
         <button
           type="button"
           className="worldly-exp-search-pill"
           aria-label="Search words, phrases, idioms"
-          onClick={onOpenSearch}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!isPointStrictlyInside(event)) return;
+            onOpenSearch();
+          }}
         >
           <Search size={21} strokeWidth={2.2} className="worldly-exp-search-ico" aria-hidden="true" />
           <span className="worldly-exp-placeholder-line" aria-hidden="true">
@@ -93,18 +113,36 @@ export const ExploreHub = memo(function ExploreHub({
           </span>
         </button>
 
+        {/* Inert dead-zone spacer prevents Android touch-snapping between Search Bar & Save */}
+        <span
+          className="worldly-exp-gap-guard"
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        />
+
         <button
           type="button"
           className="worldly-exp-save-bare"
           aria-label={`Open saved items (${savedCount} saved)`}
           title="Saved"
-          onClick={onOpenSaved}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!isPointStrictlyInside(event)) return;
+            onOpenSaved();
+          }}
         >
           <Bookmark size={25} strokeWidth={2.15} fill="none" />
         </button>
       </div>
 
-      {/* 4 Symmetrical Bright Colourful Horizontal Shelves (All Cards Identical Size!) */}
+      {/* 4 Plain Single-Colour Editorial Horizontal Shelves (Matching Text & Icon Ink) */}
       <div className="worldly-exp-shelves">
         {EXPLORE_SHELVES.map((shelf, shelfIndex) => (
           <section
@@ -121,22 +159,17 @@ export const ExploreHub = memo(function ExploreHub({
                 <button
                   key={card.id}
                   type="button"
-                  className="worldly-exp-card"
+                  className="worldly-exp-card worldly-exp-card-plain"
                   style={{
-                    backgroundImage: card.fallbackGradient,
+                    backgroundColor: card.bgColor,
+                    color: card.textColor,
+                    ["--exp-card-ink" as string]: card.textColor,
+                    ["--exp-card-muted" as string]: card.mutedColor,
+                    ["--exp-card-badge" as string]: card.badgeBg,
                     ["--exp-float-delay" as string]: `${((shelfIndex * 0.6 + cardIndex * 0.45) % 2.6).toFixed(2)}s`,
                   }}
                   onClick={() => onSelectCard(card)}
                 >
-                  <img
-                    className="worldly-exp-card-art"
-                    src={card.artSrc}
-                    alt=""
-                    aria-hidden="true"
-                    loading={shelfIndex === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                  <span className="worldly-exp-card-scrim" aria-hidden="true" />
                   <span className="worldly-exp-card-icon-wrap" aria-hidden="true">
                     <img
                       className="worldly-exp-card-icon"
@@ -230,7 +263,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
 
   return (
     <div className="worldly-exp-search-screen" role="dialog" aria-modal="true" aria-label="Search">
-      {/* Header: Bare Left Back Arrow (NO Box) + Full-Width Pill Search Bar to Right Edge */}
+      {/* Header: Bare Left Back Arrow + Inert Dead-Zone Gap + Full-Width Pill Search Bar */}
       <header className="worldly-exp-search-header">
         <button
           type="button"
@@ -239,20 +272,40 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
           onPointerDown={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            if (!isPointStrictlyInside(event)) return;
             exitSearchToExplore();
           }}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
+            if (!isPointStrictlyInside(event)) return;
             exitSearchToExplore();
           }}
         >
           <ArrowLeft size={24} strokeWidth={2.3} />
         </button>
 
+        {/* Inert dead-zone spacer prevents touch-snapping between Back Arrow & Search Bar */}
+        <span
+          className="worldly-exp-gap-guard is-search-header"
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        />
+
         <div
           className="worldly-exp-search-field"
-          onClick={() => inputRef.current?.focus()}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!isPointStrictlyInside(event)) return;
+            inputRef.current?.focus();
+          }}
         >
           <Search size={19} strokeWidth={2.2} className="worldly-exp-search-field-ico" aria-hidden="true" />
           <div className="worldly-exp-input-stack">

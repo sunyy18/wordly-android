@@ -205,7 +205,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.35";
+const SETTINGS_VERSION = "7.2.36";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4375,7 +4375,7 @@ function Index() {
 
         <div className="worldly-explore-topic-head">
           {card && (
-            <span className="worldly-exp-detail-badge" style={{ backgroundImage: card.fallbackGradient }}>
+            <span className="worldly-exp-detail-badge" style={{ backgroundColor: card.bgColor }}>
               <img src={card.iconSrc} alt="" aria-hidden="true" />
             </span>
           )}
