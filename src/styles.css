@@ -13115,328 +13115,458 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 /* ==========================================================================
-   WORDLY V7.2.41 — APPLE WALLET DECK STACK ON EXPLORE (BELOW TOP BAR)
-   Tactile 6-Pass Stack · Pull-Out Spotlight · 3 Interactive Words per Pass ·
-   120FPS Pure GPU Transform Choreography · 5-Word Surprise Sprint Pill
+   WORDLY V7.2.42 — THE VOCABULARY TONE DIAL + BOX-FREE EDITORIAL HAIRLINE
+   INDEX ON EXPLORE (ZERO GENERIC CARDS · 100% WORDLY DNA · 120FPS SMOOTH)
    ========================================================================== */
 
-.worldly-wallet-wrap {
-  display: grid;
-  gap: 14px;
-  padding-top: 2px;
-  padding-bottom: 10px;
-}
-
-/* Fixed-Height Stage: Resting Stack (5*50 + 264 = 514px) & Active Spotlight + Tucked Fan Fit Cleanly */
-.worldly-wallet-stage {
-  position: relative;
-  width: 100%;
-  height: 518px;
-  overflow: hidden;
-  border-radius: 26px;
-}
-.worldly-wallet-stage.has-active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 36px;
-  background: linear-gradient(to top, var(--background) 10%, transparent 100%);
-  pointer-events: none;
-  z-index: 20;
-}
-
-/* Physical Apple Wallet Pass Card — Pure GPU Transform Glide (Zero Height Reflow!) */
-.worldly-wallet-pass {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 264px;
-  border-radius: 26px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  padding: 15px 18px 16px;
-  overflow: hidden;
+/* --------------------------------------------------------------------------
+   1) VOCABULARY TONE DIAL — Tactile Instrument Straight on the Canvas
+   -------------------------------------------------------------------------- */
+.worldly-tone-dial {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  cursor: pointer;
-  transform-origin: center top;
-  box-shadow:
-    0 -8px 22px rgb(0 0 0 / 32%),
-    0 12px 28px rgb(0 0 0 / 26%),
-    inset 0 1px 0 rgb(255 255 255 / 32%);
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s ease;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-html:not(.dark) .worldly-wallet-pass {
-  box-shadow:
-    0 -5px 16px rgb(15 23 42 / 14%),
-    0 10px 24px rgb(15 23 42 / 12%),
-    inset 0 1px 0 rgb(255 255 255 / 42%);
-}
-.worldly-wallet-pass.is-pulled {
-  box-shadow:
-    0 18px 42px rgb(0 0 0 / 44%),
-    0 4px 12px rgb(0 0 0 / 22%),
-    inset 0 1px 0 rgb(255 255 255 / 36%);
-}
-.worldly-wallet-pass:not(.is-pulled):not(.is-front-rest):active {
-  filter: brightness(1.04);
+  gap: 14px;
+  padding: 6px 2px 18px;
 }
 
-/* Softly Cropped Editorial Serif Watermark */
-.worldly-wallet-watermark {
-  position: absolute;
-  top: 24px;
-  right: -8px;
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 132px;
-  line-height: 0.84;
-  letter-spacing: -0.04em;
-  color: var(--wl-pass-mark);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Always-Visible Top Pass Header Row (Peeks Cleanly in Every Tucked Slot!) */
-.worldly-wallet-pass-head {
-  position: relative;
-  z-index: 2;
+.worldly-tone-dial-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 26px;
 }
-.worldly-wallet-pass-id {
+.worldly-tone-dial-base {
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
   display: inline-flex;
   align-items: baseline;
-  gap: 9px;
-  min-width: 0;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
 }
-.worldly-wallet-num {
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 760;
-  letter-spacing: 0.08em;
-  color: var(--wl-pass-muted);
-  font-variant-numeric: tabular-nums;
-  flex: 0 0 auto;
-}
-.worldly-wallet-title {
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.012em;
-  color: var(--wl-pass-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.worldly-wallet-head-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-}
-.worldly-wallet-count {
+.worldly-tone-dial-base span {
   font-family: var(--font-display);
   font-size: 11.5px;
-  font-weight: 680;
-  color: var(--wl-pass-muted);
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  opacity: 0.84;
 }
-.worldly-wallet-count.is-started {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--wl-pass-tint);
-  color: var(--wl-pass-ink);
-  font-weight: 740;
-}
-.worldly-wallet-tuck-btn {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--wl-pass-tint);
-  color: var(--wl-pass-ink);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 0.14s ease;
-}
-.worldly-wallet-tuck-btn:active {
-  transform: scale(0.88);
-}
-
-/* Interior Pass Body (Crisp Reveal on Front Resting Pass & Pulled-Out Active Pass) */
-.worldly-wallet-pass-body {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  margin-top: 11px;
-  padding-top: 11px;
-  border-top: 1px solid var(--wl-pass-rule);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.24s ease;
-}
-.worldly-wallet-pass-body.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 0.28s ease 0.08s;
-}
-
-/* 3 Tappable Editorial Spotlight Word Rows Inside the Pass */
-.worldly-wallet-spotlights {
-  display: grid;
-  gap: 6px;
-}
-.worldly-wallet-word-row {
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 11px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--wl-pass-tint);
-  color: var(--wl-pass-ink);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.14s ease, opacity 0.14s ease;
-}
-.worldly-wallet-word-row:active {
-  transform: scale(0.985);
-  opacity: 0.82;
-}
-.worldly-wallet-word-name {
+.worldly-tone-dial-base strong {
   font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-style: italic;
   font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--wl-pass-ink);
-  flex: 0 0 auto;
+  font-weight: 650;
+  color: var(--foreground);
 }
-.worldly-wallet-word-hint {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 520;
-  color: var(--wl-pass-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
+.worldly-tone-dial-base:active {
+  opacity: 0.68;
 }
 
-/* Bottom Pass Action Bar */
-.worldly-wallet-pass-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-}
-.worldly-wallet-sub {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 540;
-  color: var(--wl-pass-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.worldly-wallet-swipe-cta {
-  flex: 0 0 auto;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
+.worldly-tone-dial-next {
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: var(--wl-pass-cta-bg);
-  color: var(--wl-pass-cta-fg);
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 740;
-  letter-spacing: -0.01em;
+  border: 1px solid var(--wl-hairline);
+  background: transparent;
+  color: var(--muted-foreground);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
-  transition: transform 0.14s ease;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, color 0.14s ease;
 }
-.worldly-wallet-swipe-cta:active {
-  transform: scale(0.95);
+.worldly-tone-dial-next:active {
+  transform: scale(0.93);
+  color: var(--foreground);
+}
+.worldly-tone-dial-counter {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Compact "Surprise me · 5-word quick sprint" Pill Below Stack */
-.worldly-wallet-sprint-pill {
+/* Kinetic Unboxed Editorial Serif Word Showcase */
+.worldly-tone-stage {
+  min-height: 152px;
+  display: grid;
+  place-items: center;
+  padding: 4px 4px 2px;
+}
+.worldly-tone-word-btn {
   width: 100%;
-  min-height: 52px;
-  padding: 10px 16px;
-  border-radius: 18px;
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: wl-dial-word-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.worldly-tone-word-btn:active {
+  opacity: 0.78;
+}
+@keyframes wl-dial-word-in {
+  0%   { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.worldly-tone-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 740;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b84b49;
+  margin-bottom: 4px;
+}
+html:not(.dark) .worldly-tone-badge {
+  color: #9e3f3d;
+}
+
+.worldly-tone-word {
+  margin: 0;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: clamp(38px, 10.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+html.dark .worldly-tone-word,
+html.dark.oled .worldly-tone-word {
+  color: #ffffff;
+}
+
+/* Signature Wordly Crimson Hairline Rule (Echoes Home Reel DNA) */
+.worldly-tone-rule {
+  display: block;
+  width: 34px;
+  height: 2px;
+  margin: 10px auto 9px;
+  border-radius: 999px;
+  background: #9e3f3d;
+  opacity: 0.92;
+}
+html.dark .worldly-tone-rule,
+html.dark.oled .worldly-tone-rule {
+  background: #b04b48;
+}
+
+.worldly-tone-phonetic {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  opacity: 0.82;
+  margin-bottom: 4px;
+}
+.worldly-tone-meaning {
+  margin: 0;
+  max-width: 32ch;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.38;
+  color: color-mix(in oklab, var(--foreground) 84%, var(--muted-foreground));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Precision Tactile Horizontal Aperture Ruler Dial */
+.worldly-dial-control {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+.worldly-dial-ruler {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.worldly-dial-ticks {
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.worldly-dial-tick {
+  width: 1.5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition: height 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+}
+.worldly-dial-tick.is-minor {
+  height: 9px;
+  opacity: 0.52;
+}
+.worldly-dial-tick.is-major {
+  width: 2px;
+  height: 18px;
+  background: color-mix(in oklab, var(--foreground) 44%, transparent);
+}
+.worldly-dial-tick.is-major.is-active {
+  height: 22px;
+  background: var(--foreground);
+}
+
+/* Gliding Crimson Center Needle */
+.worldly-dial-needle-track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.worldly-dial-needle {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 34px;
+  border-radius: 999px;
+  background: #b84b49;
+  box-shadow: 0 0 12px rgb(184 75 73 / 36%);
+  transform: translate3d(-50%, -50%, 0);
+  transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-dial-ruler.is-dragging .worldly-dial-needle {
+  transition: none;
+  height: 38px;
+}
+
+.worldly-dial-labels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  padding: 0 2px;
+}
+.worldly-dial-label-btn {
+  min-height: 32px;
+  border: 0;
+  padding: 4px 2px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+  opacity: 0.68;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
+}
+.worldly-dial-label-btn.is-active {
+  color: var(--foreground);
+  font-weight: 760;
+  opacity: 1;
+}
+.worldly-dial-label-btn:active {
+  transform: scale(0.94);
+}
+
+/* Unboxed Clean Inline Action Strip */
+.worldly-tone-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+.worldly-tone-act-btn {
+  position: relative;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 999px;
   border: 1px solid var(--wl-hairline);
-  background: var(--card);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+html.dark .worldly-tone-act-btn,
+html.dark.oled .worldly-tone-act-btn {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 3%);
+}
+.worldly-tone-act-btn.is-packed,
+.worldly-tone-act-btn.is-active {
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  border-color: transparent;
+}
+.worldly-tone-act-btn:active {
+  transform: scale(0.95);
+}
+.worldly-tone-pack-btn {
+  overflow: visible;
+}
+
+/* --------------------------------------------------------------------------
+   2) BOX-FREE EDITORIAL HAIRLINE INDEX (PRINT MAGAZINE DNA)
+   -------------------------------------------------------------------------- */
+.worldly-editorial-index {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wl-hairline);
+}
+.worldly-editorial-index-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 8px;
+}
+.worldly-editorial-index-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 740;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.worldly-index-sprint-link {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--wl-hairline);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 660;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.worldly-index-sprint-link:active {
+  transform: scale(0.94);
+  opacity: 0.72;
+}
+
+.worldly-index-rows {
+  display: grid;
+}
+.worldly-index-row {
+  width: 100%;
+  min-height: 66px;
+  padding: 13px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--wl-hairline);
+  background: transparent;
   color: var(--foreground);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
-html.worldly-glass .worldly-wallet-sprint-pill {
-  background: var(--wl-glass-surface);
-  border-color: var(--wl-glass-border);
-  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+.worldly-index-row:last-child {
+  border-bottom: 0;
 }
-.worldly-wallet-sprint-pill:active {
-  transform: translateZ(0) scale(0.98);
+.worldly-index-row:active {
+  opacity: 0.68;
+  transform: translate3d(3px, 0, 0);
 }
-.worldly-wallet-sprint-copy {
+
+.worldly-index-num {
+  flex: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.worldly-index-copy {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+  display: grid;
+  gap: 2px;
 }
-.worldly-wallet-sprint-copy strong {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 740;
+.worldly-index-title {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 19.5px;
+  font-weight: 660;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
   color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.worldly-wallet-sprint-copy small {
-  font-size: 13px;
+.worldly-index-sub {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.3;
   color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.worldly-wallet-sprint-arrow {
+
+.worldly-index-right {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 6px;
+}
+.worldly-index-preview {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  font-weight: 560;
   color: var(--muted-foreground);
+  opacity: 0.88;
+}
+.worldly-index-arrow {
+  color: var(--muted-foreground);
+  opacity: 0.72;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .worldly-wallet-pass,
-  .worldly-wallet-pass-body {
+  .worldly-tone-word-btn,
+  .worldly-dial-needle {
+    animation: none !important;
     transition: none !important;
   }
 }

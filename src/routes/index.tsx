@@ -206,7 +206,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.41";
+const SETTINGS_VERSION = "7.2.42";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4489,7 +4489,10 @@ function Index() {
     return (
       <ExploreHub
         savedCount={totalSavedUnique}
+        savedIds={app.saved}
         progressIds={exploreProgressIds}
+        catalogueById={wordCatalogueById}
+        audioPlayingId={audioPlayingId}
         onOpenSearch={() => {
           giveHaptic("light");
           openExploreSearch();
@@ -4508,10 +4511,10 @@ function Index() {
           setExploreTopicView("swipe");
           setExploreCategory(card.id);
         }}
-        onInspectWordId={(wordId) => {
-          const found = wordCatalogueById.get(wordId);
-          if (found) openWordFromTap(found);
-        }}
+        onInspectWord={(word) => openWordFromTap(word)}
+        onSpeakWord={(word) => speakWord(word, 1)}
+        onToggleBackpack={(word) => toggleSaved(word, true)}
+        onTickHaptic={() => giveHaptic("light")}
         onSurpriseSprint={() => {
           giveHaptic("light");
           setExploreQuery("");

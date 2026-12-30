@@ -1,18 +1,20 @@
 import { memo, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
+  ArrowUpRight,
   ChevronRight,
   Plus,
+  RefreshCw,
   Search,
-  Shuffle,
+  Sparkles,
   Trash2,
+  Volume2,
   X,
 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
-import { EXPLORE_WALLET_DECKS, type ExploreCardDef } from "@/lib/explore-catalog";
-import { BackpackIcon } from "@/components/BackpackIcon";
+import { EXPLORE_WALLET_DECKS, TONE_DIAL_LABELS, TONE_DIAL_LADDERS, type ExploreCardDef } from "@/lib/explore-catalog";
+import { BackpackIcon, type BackpackMood } from "@/components/BackpackIcon";
 
 export interface SearchHistoryEntry {
   term: string;
@@ -73,24 +75,117 @@ function isPointStrictlyInside(
 
 export const ExploreHub = memo(function ExploreHub({
   savedCount,
+  savedIds,
   progressIds,
+  catalogueById,
+  audioPlayingId,
   onOpenSearch,
   onOpenSaved,
   onSelectCard,
-  onInspectWordId,
+  onInspectWord,
+  onSpeakWord,
+  onToggleBackpack,
+  onTickHaptic,
   onSurpriseSprint,
 }: {
   savedCount: number;
+  savedIds: readonly string[];
   progressIds: ReadonlySet<string>;
+  catalogueById: ReadonlyMap<string, VocabularyWord>;
+  audioPlayingId: string | null;
   onOpenSearch: () => void;
   onOpenSaved: () => void;
   onSelectCard: (card: ExploreCardDef) => void;
-  onInspectWordId: (wordId: string) => void;
+  onInspectWord: (word: VocabularyWord) => void;
+  onSpeakWord: (word: VocabularyWord) => void;
+  onToggleBackpack: (word: VocabularyWord) => void;
+  onTickHaptic: () => void;
   onSurpriseSprint: () => void;
 }) {
   const rotatingWord = useRotatingSearchWord(true);
-  // null = resting Apple Wallet stack (Pass 06 frontmost); card.id = pulled-out active pass at top!
-  const [activePassId, setActivePassId] = useState<string | null>(null);
+  const [ladderIndex, setLadderIndex] = useState(0);
+  const [toneIndex, setToneIndex] = useState(1); // Start on "Sharp" (e.g. Candid)
+  const [dialDragging, setDialDragging] = useState(false);
+  const [dragNorm, setDragNorm] = useState<number | null>(null); // continuous 0..1 while finger drags
+  const [packMood, setPackMood] = useState<BackpackMood>("idle");
+  const [packPulseKey, setPackPulseKey] = useState(0);
+  const rulerRef = useRef<HTMLDivElement | null>(null);
+  const lastNotchRef = useRef<number>(1);
+  const moodTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+  }, []);
+
+  const activeLadder = TONE_DIAL_LADDERS[ladderIndex % TONE_DIAL_LADDERS.length]!;
+  const activeWordId = activeLadder.wordIds[toneIndex] ?? activeLadder.wordIds[0];
+  const activeWord = catalogueById.get(activeWordId) ?? null;
+  const activeToneLabel = TONE_DIAL_LABELS[toneIndex] ?? "Sharp";
+  const isPacked = Boolean(activeWord && savedIds.includes(activeWord.id));
+  const isPlaying = Boolean(activeWord && audioPlayingId === activeWord.id);
+
+  const selectToneNotch = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(4, nextIdx));
+    if (clamped !== lastNotchRef.current) {
+      lastNotchRef.current = clamped;
+      onTickHaptic();
+    }
+    setToneIndex(clamped);
+  };
+
+  const updateFromPointer = (clientX: number) => {
+    const el = rulerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pad = 16;
+    const usable = Math.max(1, rect.width - pad * 2);
+    const norm = Math.max(0, Math.min(1, (clientX - (rect.left + pad)) / usable));
+    setDragNorm(norm);
+    const nearest = Math.round(norm * 4);
+    selectToneNotch(nearest);
+  };
+
+  const handleRulerPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDialDragging(true);
+    updateFromPointer(event.clientX);
+  };
+
+  const handleRulerPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dialDragging) return;
+    updateFromPointer(event.clientX);
+  };
+
+  const finishRulerDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!dialDragging) return;
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch { /* optional */ }
+    setDialDragging(false);
+    setDragNorm(null);
+  };
+
+  const handleNextConcept = () => {
+    onTickHaptic();
+    setPackMood("idle");
+    setLadderIndex((prev) => (prev + 1) % TONE_DIAL_LADDERS.length);
+  };
+
+  const handlePackToggle = () => {
+    if (!activeWord) return;
+    const nextMood: BackpackMood = isPacked ? "sad" : "happy";
+    setPackMood(nextMood);
+    setPackPulseKey((k) => k + 1);
+    if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+    moodTimerRef.current = window.setTimeout(() => {
+      setPackMood("idle");
+      moodTimerRef.current = null;
+    }, 1150);
+    onToggleBackpack(activeWord);
+  };
+
+  const needlePercent = dragNorm !== null ? dragNorm * 100 : (toneIndex / 4) * 100;
 
   return (
     <div className="worldly-section worldly-explore-page worldly-exp-hub">
@@ -144,163 +239,205 @@ export const ExploreHub = memo(function ExploreHub({
         </button>
       </div>
 
-      {/* Apple Wallet Deck Stack — 6 Tactile Passes + 5-Word Surprise Sprint */}
-      <div className="worldly-wallet-wrap">
-        <div
-          className={`worldly-wallet-stage ${activePassId ? "has-active" : ""}`}
-          role="region"
-          aria-label="Word deck wallet stack"
-        >
-          {(() => {
-            const total = EXPLORE_WALLET_DECKS.length;
-            let inactiveSlot = 0;
+      {/* 1. VOCABULARY TONE DIAL — Tactile Box-Free Word-Upgrading Instrument */}
+      <section className="worldly-tone-dial" aria-label="Vocabulary Tone Dial">
+        <div className="worldly-tone-dial-head">
+          <button
+            type="button"
+            className="worldly-tone-dial-base"
+            onClick={handleNextConcept}
+            aria-label={`Currently upgrading ${activeLadder.baseWord}. Tap for next everyday word.`}
+          >
+            <span>Instead of</span>
+            <strong>“{activeLadder.baseWord}”</strong>
+          </button>
 
-            return EXPLORE_WALLET_DECKS.map((card, index) => {
-              const isSelected = activePassId === card.id;
-              const isFrontResting = !activePassId && index === total - 1;
-              const isExpandedView = isSelected || isFrontResting;
-
-              let yPx = index * 50;
-              let scaleX = 0.945 + index * 0.011;
-              let zIdx = index + 1;
-
-              if (activePassId) {
-                if (isSelected) {
-                  yPx = 0;
-                  scaleX = 1;
-                  zIdx = 26;
-                } else {
-                  const slot = inactiveSlot;
-                  inactiveSlot += 1;
-                  yPx = 290 + slot * 39;
-                  scaleX = 0.94 + slot * 0.012;
-                  zIdx = 2 + slot;
-                }
-              }
-
-              const doneCount = card.featuredWordIds.reduce(
-                (acc, wid) => acc + (progressIds.has(wid) ? 1 : 0),
-                0,
-              );
-              const metaRight =
-                doneCount > 0 ? `${doneCount}/${card.featuredWordIds.length}` : "12 words";
-
-              return (
-                <article
-                  key={card.id}
-                  className={`worldly-wallet-pass ${isSelected ? "is-pulled" : ""} ${isFrontResting ? "is-front-rest" : ""} ${activePassId && !isSelected ? "is-tucked-bottom" : ""}`}
-                  style={{
-                    background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
-                    color: card.textColor,
-                    transform: `translate3d(0, ${yPx}px, 0) scale3d(${scaleX.toFixed(3)}, 1, 1)`,
-                    zIndex: zIdx,
-                    ["--wl-pass-ink" as string]: card.textColor,
-                    ["--wl-pass-muted" as string]: card.mutedColor,
-                    ["--wl-pass-rule" as string]: card.hairlineColor,
-                    ["--wl-pass-tint" as string]: card.surfaceTint,
-                    ["--wl-pass-cta-bg" as string]: card.ctaBg,
-                    ["--wl-pass-cta-fg" as string]: card.ctaFg,
-                    ["--wl-pass-mark" as string]: card.watermarkColor,
-                  }}
-                  onClick={() => {
-                    if (isSelected) {
-                      setActivePassId(null);
-                    } else if (!isFrontResting) {
-                      setActivePassId(card.id);
-                    }
-                  }}
-                >
-                  {/* Subtle oversized typographic watermark */}
-                  <span className="worldly-wallet-watermark" aria-hidden="true">
-                    {card.watermark}
-                  </span>
-
-                  {/* Always-Visible Top Pass Header Bar */}
-                  <div className="worldly-wallet-pass-head">
-                    <div className="worldly-wallet-pass-id">
-                      <span className="worldly-wallet-num">{card.deckNumber}</span>
-                      <strong className="worldly-wallet-title">{card.title}</strong>
-                    </div>
-
-                    <div className="worldly-wallet-head-right">
-                      <span className={`worldly-wallet-count ${doneCount > 0 ? "is-started" : ""}`}>
-                        {metaRight}
-                      </span>
-                      {isSelected && (
-                        <button
-                          type="button"
-                          className="worldly-wallet-tuck-btn"
-                          aria-label={`Tuck ${card.title} back into stack`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            setActivePassId(null);
-                          }}
-                        >
-                          <X size={15} strokeWidth={2.4} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Pass Interior: 3 Interactive Spotlight Words + Swipe Deck CTA */}
-                  <div
-                    className={`worldly-wallet-pass-body ${isExpandedView ? "is-visible" : ""}`}
-                    aria-hidden={!isExpandedView}
-                  >
-                    <div className="worldly-wallet-spotlights">
-                      {card.spotlights.map((spot) => (
-                        <button
-                          key={spot.wordId}
-                          type="button"
-                          className="worldly-wallet-word-row"
-                          tabIndex={isExpandedView ? 0 : -1}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onInspectWordId(spot.wordId);
-                          }}
-                        >
-                          <strong className="worldly-wallet-word-name">{spot.word}</strong>
-                          <span className="worldly-wallet-word-hint">{spot.hint}</span>
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="worldly-wallet-pass-foot">
-                      <small className="worldly-wallet-sub">{card.subtitle}</small>
-                      <button
-                        type="button"
-                        className="worldly-wallet-swipe-cta"
-                        tabIndex={isExpandedView ? 0 : -1}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onSelectCard(card);
-                        }}
-                      >
-                        <span>Swipe deck</span>
-                        <ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            });
-          })()}
+          <button
+            type="button"
+            className="worldly-tone-dial-next"
+            onClick={handleNextConcept}
+            aria-label="Next everyday word"
+          >
+            <span className="worldly-tone-dial-counter">
+              {ladderIndex + 1}/{TONE_DIAL_LADDERS.length}
+            </span>
+            <RefreshCw size={14} strokeWidth={2.25} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Compact Surprise Me 5-Word Sprint Pill */}
-        <button
-          type="button"
-          className="worldly-wallet-sprint-pill"
-          onClick={onSurpriseSprint}
-        >
-          <Shuffle size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span className="worldly-wallet-sprint-copy">
-            <strong>Surprise me</strong>
-            <small>5-word quick sprint</small>
-          </span>
-          <ArrowRight size={16} strokeWidth={2.2} className="worldly-wallet-sprint-arrow" aria-hidden="true" />
-        </button>
-      </div>
+        {/* Kinetic Editorial Word Display (Tap to open full WordDetailCard) */}
+        {activeWord && (
+          <div className="worldly-tone-stage">
+            <button
+              type="button"
+              key={`${activeLadder.id}:${activeWord.id}`}
+              className="worldly-tone-word-btn"
+              onClick={() => onInspectWord(activeWord)}
+              aria-label={`Open full details for ${activeWord.word}`}
+            >
+              <span className="worldly-tone-badge">{activeToneLabel}</span>
+              <h2 className="worldly-tone-word">{activeWord.word}</h2>
+              <span className="worldly-tone-rule" aria-hidden="true" />
+              {activeWord.pronunciation && (
+                <span className="worldly-tone-phonetic">{activeWord.pronunciation}</span>
+              )}
+              <p className="worldly-tone-meaning">{getOneLineSimpleMeaning(activeWord)}</p>
+            </button>
+          </div>
+        )}
+
+        {/* Precision Tactile Aperture Ruler Dial (Drag or Tap Any Notch) */}
+        <div className="worldly-dial-control">
+          <div
+            ref={rulerRef}
+            className={`worldly-dial-ruler ${dialDragging ? "is-dragging" : ""}`}
+            role="slider"
+            tabIndex={0}
+            aria-label="Word tone intensity"
+            aria-valuemin={1}
+            aria-valuemax={5}
+            aria-valuenow={toneIndex + 1}
+            aria-valuetext={activeToneLabel}
+            onPointerDown={handleRulerPointerDown}
+            onPointerMove={handleRulerPointerMove}
+            onPointerUp={finishRulerDrag}
+            onPointerCancel={finishRulerDrag}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                selectToneNotch(toneIndex + 1);
+              } else if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                selectToneNotch(toneIndex - 1);
+              }
+            }}
+          >
+            <div className="worldly-dial-ticks" aria-hidden="true">
+              {Array.from({ length: 29 }, (_, i) => {
+                const isMajor = i % 7 === 0;
+                const majorIdx = Math.round(i / 7);
+                const isActiveMajor = isMajor && majorIdx === toneIndex;
+                return (
+                  <span
+                    key={i}
+                    className={`worldly-dial-tick ${isMajor ? "is-major" : "is-minor"} ${isActiveMajor ? "is-active" : ""}`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Crisp Signature Crimson Needle Indicator */}
+            <div className="worldly-dial-needle-track" aria-hidden="true">
+              <span
+                className="worldly-dial-needle"
+                style={{ left: `${needlePercent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="worldly-dial-labels" role="tablist" aria-label="Tone levels">
+            {TONE_DIAL_LABELS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={toneIndex === i}
+                className={`worldly-dial-label-btn ${toneIndex === i ? "is-active" : ""}`}
+                onClick={() => selectToneNotch(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Clean Unboxed Inline Action Bar: Listen · Pack to Backpack · Details */}
+        {activeWord && (
+          <div className="worldly-tone-actions">
+            <button
+              type="button"
+              className={`worldly-tone-act-btn ${isPlaying ? "is-active" : ""}`}
+              onClick={() => onSpeakWord(activeWord)}
+              aria-label={`Listen to ${activeWord.word}`}
+            >
+              {isPlaying ? (
+                <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span>
+              ) : (
+                <Volume2 size={16} strokeWidth={2.15} aria-hidden="true" />
+              )}
+              <span>Listen</span>
+            </button>
+
+            <button
+              type="button"
+              className={`worldly-tone-act-btn worldly-tone-pack-btn ${isPacked ? "is-packed" : ""}`}
+              onClick={handlePackToggle}
+              aria-label={isPacked ? `Take ${activeWord.word} out of backpack` : `Add ${activeWord.word} to backpack`}
+            >
+              {packMood !== "idle" && (
+                <span key={packPulseKey} className={`worldly-bp-mini-token is-${packMood}`} aria-hidden="true" />
+              )}
+              <BackpackIcon size={20} mood={packMood} packed={isPacked} variant="minimal" />
+              <span>{isPacked ? "In backpack" : "Pack"}</span>
+            </button>
+
+            <button
+              type="button"
+              className="worldly-tone-act-btn"
+              onClick={() => onInspectWord(activeWord)}
+            >
+              <span>Details</span>
+              <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 2. BOX-FREE EDITORIAL HAIRLINE INDEX — Pure Print Magazine Navigation */}
+      <section className="worldly-editorial-index" aria-label="Word decks">
+        <div className="worldly-editorial-index-head">
+          <h2>Word Decks</h2>
+          <button
+            type="button"
+            className="worldly-index-sprint-link"
+            onClick={onSurpriseSprint}
+          >
+            <Sparkles size={13} strokeWidth={2.3} aria-hidden="true" />
+            <span>Surprise 5</span>
+          </button>
+        </div>
+
+        <div className="worldly-index-rows">
+          {EXPLORE_WALLET_DECKS.map((deck) => {
+            const doneCount = deck.featuredWordIds.reduce(
+              (acc, wid) => acc + (progressIds.has(wid) ? 1 : 0),
+              0,
+            );
+            const spotlightWord = deck.spotlights[0]?.word ?? "";
+            return (
+              <button
+                key={deck.id}
+                type="button"
+                className="worldly-index-row"
+                onClick={() => onSelectCard(deck)}
+              >
+                <span className="worldly-index-num">{deck.deckNumber}</span>
+                <span className="worldly-index-copy">
+                  <strong className="worldly-index-title">{deck.title}</strong>
+                  <small className="worldly-index-sub">
+                    {deck.subtitle}
+                    {doneCount > 0 ? ` · ${doneCount}/${deck.featuredWordIds.length}` : ""}
+                  </small>
+                </span>
+                <span className="worldly-index-right">
+                  <em className="worldly-index-preview">{spotlightWord}</em>
+                  <ArrowUpRight size={16} strokeWidth={2.1} className="worldly-index-arrow" aria-hidden="true" />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 });

@@ -221,3 +221,26 @@ export function getExploreCardWords(
 
   return [...prioritized, ...rest];
 }
+
+export const TONE_DIAL_LABELS = ["Casual", "Sharp", "Formal", "Cold", "Rare"] as const;
+export type ToneDialLabel = (typeof TONE_DIAL_LABELS)[number];
+
+export interface ToneDialLadder {
+  id: string;
+  baseWord: string;
+  /** Exactly 5 real CORE_VOCABULARY word IDs aligned to Casual, Sharp, Formal, Cold, Rare */
+  wordIds: readonly [string, string, string, string, string];
+}
+
+export const TONE_DIAL_LADDERS: readonly ToneDialLadder[] = [
+  { id: "honest",    baseWord: "Honest",    wordIds: ["genuine", "candid", "transparent", "forthright", "diplomatic"] },
+  { id: "clear",     baseWord: "Clear",     wordIds: ["clarify", "vivid", "coherent", "lucid", "cogent"] },
+  { id: "calm",      baseWord: "Calm",      wordIds: ["placid", "composed", "poised", "stoic", "equanimity"] },
+  { id: "smart",     baseWord: "Smart",     wordIds: ["practical", "pragmatic", "perceptive", "prudent", "perspicacious"] },
+  { id: "strong",    baseWord: "Strong",    wordIds: ["reliable", "assertive", "resilient", "resolute", "tenacious"] },
+  { id: "short",     baseWord: "Short",     wordIds: ["crisp", "concise", "succinct", "laconic", "ephemeral"] },
+  { id: "smooth",    baseWord: "Smooth",    wordIds: ["vibe", "effortless", "polished", "charismatic", "mellifluous"] },
+  { id: "careful",   baseWord: "Careful",   wordIds: ["mindful", "attentive", "diligent", "meticulous", "fastidious"] },
+  { id: "important", baseWord: "Important", wordIds: ["essential", "substantial", "pivotal", "paramount", "inevitable"] },
+  { id: "happy",     baseWord: "Happy",     wordIds: ["upbeat", "radiant", "elated", "jubilant", "serendipity"] },
+];
