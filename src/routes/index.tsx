@@ -206,7 +206,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.39";
+const SETTINGS_VERSION = "7.2.40";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4385,8 +4385,15 @@ function Index() {
 
         <div className="worldly-explore-topic-head">
           {card && (
-            <span className="worldly-exp-detail-badge" style={{ backgroundColor: card.bgColor }}>
-              <img src={card.iconSrc} alt="" aria-hidden="true" />
+            <span
+              className="worldly-deck-detail-badge"
+              style={{
+                background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
+                color: card.textColor,
+              }}
+              aria-hidden="true"
+            >
+              <span>{card.watermark}</span>
             </span>
           )}
           <div className="worldly-explore-topic-head-copy">
@@ -4458,11 +4465,13 @@ function Index() {
       </div>;
     }
 
-    // 3. Main Explore Hub: Big Elongated Search Bar + Separate Save Square + 4 Colourful Poster Shelves
+    // 3. Main Explore Hub: Big Pill Search + Blinking Backpack + 4 Editorial Pocket-Book Deck Shelves
     const totalSavedUnique = new Set([...(app.saved ?? []), ...(app.customWords ?? []).map((w) => w.id)]).size;
+    const exploreProgressIds = new Set([...(app.saved ?? []), ...(app.learned ?? []), ...(app.discovered ?? [])]);
     return (
       <ExploreHub
         savedCount={totalSavedUnique}
+        progressIds={exploreProgressIds}
         onOpenSearch={() => {
           giveHaptic("light");
           openExploreSearch();

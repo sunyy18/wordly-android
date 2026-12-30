@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   ChevronRight,
   Plus,
   Search,
@@ -71,11 +72,13 @@ function isPointStrictlyInside(
 
 export const ExploreHub = memo(function ExploreHub({
   savedCount,
+  progressIds,
   onOpenSearch,
   onOpenSaved,
   onSelectCard,
 }: {
   savedCount: number;
+  progressIds: ReadonlySet<string>;
   onOpenSearch: () => void;
   onOpenSaved: () => void;
   onSelectCard: (card: ExploreCardDef) => void;
@@ -134,9 +137,9 @@ export const ExploreHub = memo(function ExploreHub({
         </button>
       </div>
 
-      {/* 4 Plain Single-Colour Editorial Horizontal Shelves (Matching Text & Icon Ink) */}
+      {/* 4 Symmetrical Editorial Pocket-Book Deck Shelves (Unmistakably Wordly) */}
       <div className="worldly-exp-shelves">
-        {EXPLORE_SHELVES.map((shelf, shelfIndex) => (
+        {EXPLORE_SHELVES.map((shelf) => (
           <section
             key={shelf.id}
             className="worldly-exp-shelf"
@@ -147,37 +150,69 @@ export const ExploreHub = memo(function ExploreHub({
             </div>
 
             <div className="worldly-exp-rail">
-              {shelf.cards.map((card, cardIndex) => (
-                <button
-                  key={card.id}
-                  type="button"
-                  className="worldly-exp-card worldly-exp-card-plain"
-                  style={{
-                    backgroundColor: card.bgColor,
-                    color: card.textColor,
-                    ["--exp-card-ink" as string]: card.textColor,
-                    ["--exp-card-muted" as string]: card.mutedColor,
-                    ["--exp-card-badge" as string]: card.badgeBg,
-                    ["--exp-float-delay" as string]: `${((shelfIndex * 0.6 + cardIndex * 0.45) % 2.6).toFixed(2)}s`,
-                  }}
-                  onClick={() => onSelectCard(card)}
-                >
-                  <span className="worldly-exp-card-icon-wrap" aria-hidden="true">
-                    <img
-                      className="worldly-exp-card-icon"
-                      src={card.iconSrc}
-                      alt=""
-                      loading={shelfIndex === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
-                  </span>
-                  <div className="worldly-exp-card-copy">
-                    <span className="worldly-exp-card-kicker">{card.kicker}</span>
-                    <strong className="worldly-exp-card-title">{card.title}</strong>
-                    <small className="worldly-exp-card-sub">{card.subtitle}</small>
+              {shelf.cards.map((card) => {
+                const featured = card.featuredWordIds ?? [];
+                const doneCount = featured.reduce((acc, wid) => acc + (progressIds.has(wid) ? 1 : 0), 0);
+                const metaRight = doneCount > 0 ? `${doneCount}/${Math.max(featured.length, 8)}` : "12 words";
+                return (
+                  <div
+                    key={card.id}
+                    className="worldly-deck-slot"
+                    style={{ ["--deck-lip" as string]: card.lipColor }}
+                  >
+                    <button
+                      type="button"
+                      className="worldly-deck-card"
+                      style={{
+                        background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
+                        color: card.textColor,
+                        ["--deck-ink" as string]: card.textColor,
+                        ["--deck-muted" as string]: card.mutedColor,
+                        ["--deck-rule" as string]: card.hairlineColor,
+                        ["--deck-mark" as string]: card.watermarkColor,
+                      }}
+                      onClick={() => onSelectCard(card)}
+                    >
+                      {/* Giant softly cropped editorial typographic watermark */}
+                      <span className="worldly-deck-watermark" aria-hidden="true">
+                        {card.watermark}
+                      </span>
+
+                      {/* Top Pocket-Book Header Bar + Crisp 1px Hairline */}
+                      <div className="worldly-deck-top">
+                        <span className="worldly-deck-num">{card.deckNumber}</span>
+                        <span className={`worldly-deck-count ${doneCount > 0 ? "is-started" : ""}`}>
+                          {metaRight}
+                        </span>
+                      </div>
+
+                      {/* Focal Curiosity Hook: Spotlight Word+Phonetic OR "X → Y" Upgrade Swap */}
+                      <div className={`worldly-deck-hook is-${card.hookKind}`}>
+                        {card.hookKind === "swap" ? (
+                          <>
+                            <span className="worldly-deck-swap-from">{card.hookSub}</span>
+                            <strong className="worldly-deck-hook-word">{card.hookMain}</strong>
+                          </>
+                        ) : (
+                          <>
+                            <strong className="worldly-deck-hook-word">“{card.hookMain}”</strong>
+                            <span className="worldly-deck-phonetic">{card.hookSub}</span>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Bottom Deck Title + Complete Micro-Line + Arrow */}
+                      <div className="worldly-deck-foot">
+                        <strong className="worldly-deck-title">{card.title}</strong>
+                        <div className="worldly-deck-sub-row">
+                          <small className="worldly-deck-sub">{card.subtitle}</small>
+                          <ArrowRight size={14} strokeWidth={2.4} className="worldly-deck-arrow" aria-hidden="true" />
+                        </div>
+                      </div>
+                    </button>
                   </div>
-                </button>
-              ))}
+                );
+              })}
             </div>
           </section>
         ))}

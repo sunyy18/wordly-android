@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.39",
-  "versionCode": 7002039,
+  "versionName": "7.2.40",
+  "versionCode": 7002040,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.39 is ready.",
+  "releaseNotes": "Version 7.2.40 is ready.",
   "changes": [
-    "Redesigned Backpack icon into a clean, modern open silhouette with zero extra internal lines",
-    "Upgraded eye blinking and glancing animation with explicit SVG transform-origin for smooth, lag-free motion",
-    "Increased the Explore page Backpack icon size to 40px for instant visibility"
+    "Redesigned all 16 Explore cards into Editorial Pocket-Book Word Decks with rich book-cloth colours, typographic watermarks, real word/swap curiosity hooks, deck numbering, and live progress",
+    "Removed stock clip-art circle icons and music-app labels for a distinct, Wordly-native Explore experience"
   ]
 }

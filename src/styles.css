@@ -12888,3 +12888,228 @@ html.dark.oled .worldly-bp-pocket-count {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   WORDLY V7.2.40 — EDITORIAL POCKET-BOOK DECK CARDS ON EXPLORE
+   Zero Stock Icons · Typographic Watermarks · Real Word & Swap Hooks ·
+   Rich Book-Cloth Colours · Subtle Tucked Deck Lip · Locked 120fps
+   ========================================================================== */
+
+.worldly-exp-shelves {
+  gap: 28px;
+}
+.worldly-exp-shelf {
+  gap: 13px;
+}
+.worldly-exp-shelf-head h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+}
+
+/* Wrapper adds the subtle tucked card-lip underneath so each item feels like a physical deck */
+.worldly-deck-slot {
+  position: relative;
+  flex: 0 0 186px;
+  width: 186px;
+  padding-bottom: 6px;
+}
+.worldly-deck-slot::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 0;
+  height: 12px;
+  border-radius: 0 0 18px 18px;
+  background: var(--deck-lip, rgb(255 255 255 / 16%));
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Identical Symmetrical Pocket-Book Deck Card Across All 4 Shelves */
+.worldly-deck-card {
+  position: relative;
+  z-index: 1;
+  width: 186px;
+  height: 214px;
+  overflow: hidden;
+  border-radius: 23px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  padding: 13px 15px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgb(0 0 0 / 22%),
+    0 2px 6px rgb(0 0 0 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 26%);
+  transform: translateZ(0);
+  touch-action: pan-x pan-y;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-deck-card:active {
+  transform: translateZ(0) scale3d(0.962, 0.962, 1);
+}
+
+/* Giant Softly Cropped Typographic Watermark (Makes Type the Artwork!) */
+.worldly-deck-watermark {
+  position: absolute;
+  top: 22px;
+  right: -12px;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 108px;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--deck-mark);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 0;
+}
+
+/* Top Pocket-Book Header Bar + Crisp 1px Hairline Rule */
+.worldly-deck-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--deck-rule);
+}
+.worldly-deck-num {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  color: var(--deck-muted);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-deck-count {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.01em;
+  color: var(--deck-muted);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-deck-count.is-started {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--deck-rule);
+  color: var(--deck-ink);
+  font-weight: 740;
+}
+
+/* Focal Curiosity Hook (Middle Showcase) */
+.worldly-deck-hook {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding-block: 4px;
+  min-width: 0;
+}
+.worldly-deck-hook-word {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--deck-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-deck-phonetic {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.01em;
+  color: var(--deck-muted);
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-deck-swap-from {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  color: var(--deck-muted);
+  opacity: 0.86;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bottom Deck Footer: Bold Title + Complete Micro-Line + Crisp Arrow */
+.worldly-deck-foot {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.worldly-deck-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 760;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  color: var(--deck-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-deck-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.worldly-deck-sub {
+  font-family: var(--font-sans);
+  font-size: 11.8px;
+  font-weight: 520;
+  line-height: 1.3;
+  color: var(--deck-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-deck-arrow {
+  flex: 0 0 auto;
+  color: var(--deck-ink);
+  opacity: 0.84;
+}
+
+/* Typographic Editorial Deck Badge on Category Detail Screen */
+.worldly-deck-detail-badge {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 16px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 20%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  display: grid;
+  place-items: center;
+}
+.worldly-deck-detail-badge span {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+}
