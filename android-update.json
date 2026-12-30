@@ -1,10 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.33",
-  "versionCode": 7002033,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.33/wordly-release.apk",
-  "releaseNotes": "Version 7.2.33 is ready.",
+  "versionName": "7.2.34",
+  "versionCode": 7002034,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.34/wordly-release.apk",
+  "releaseNotes": "Version 7.2.34 is ready.",
   "changes": [
-    "Remove glow halo from Streak popup card"
+    "Fix Searching Page back button with non-passive touchstart",
+    "First-tap search controls",
+    "OLED frosted nav specificity"
   ]
 }
