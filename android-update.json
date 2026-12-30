@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.38",
-  "versionCode": 7002038,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.38/wordly-release.apk",
-  "releaseNotes": "Version 7.2.38 is ready.",
+  "versionName": "7.2.39",
+  "versionCode": 7002039,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.39/wordly-release.apk",
+  "releaseNotes": "Version 7.2.39 is ready.",
   "changes": [
-    "Clean airy Backpack icon with crisp blinking eyes",
-    "Larger Explore size"
+    "Clean line-free Backpack icon",
+    "Lag-free blinking animation",
+    "Bigger 40px Explore icon"
   ]
 }
