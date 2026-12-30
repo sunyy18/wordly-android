@@ -1,11 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.36",
-  "versionCode": 7002036,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.36/wordly-release.apk",
-  "releaseNotes": "Version 7.2.36 is ready.",
+  "versionName": "7.2.37",
+  "versionCode": 7002037,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.37/wordly-release.apk",
+  "releaseNotes": "Version 7.2.37 is ready.",
   "changes": [
-    "Plain single-colour 10-swatch Explore cards with matching ink",
-    "Strict search/save/back tap boundaries"
+    "Doodle-eye Backpack replacing Save",
+    "Collections",
+    "Word drop-in/take-out animations",
+    "Merged Profile card"
   ]
 }
