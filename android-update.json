@@ -1,12 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.39",
-  "versionCode": 7002039,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.39/wordly-release.apk",
-  "releaseNotes": "Version 7.2.39 is ready.",
+  "versionName": "7.2.40",
+  "versionCode": 7002040,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.40/wordly-release.apk",
+  "releaseNotes": "Version 7.2.40 is ready.",
   "changes": [
-    "Clean line-free Backpack icon",
-    "Lag-free blinking animation",
-    "Bigger 40px Explore icon"
+    "Editorial Pocket-Book Word Decks on Explore with rich book-cloth colours",
+    "Real word hooks"
   ]
 }
