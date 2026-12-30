@@ -130,7 +130,7 @@ export const ExploreHub = memo(function ExploreHub({
             onOpenSaved();
           }}
         >
-          <BackpackIcon size={34} mood="idle" packed={savedCount > 0} variant="minimal" />
+          <BackpackIcon size={40} mood="idle" packed={savedCount > 0} variant="minimal" />
         </button>
       </div>
 

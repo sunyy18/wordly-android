@@ -12518,80 +12518,57 @@ html.dark.oled .worldly-exp-card.worldly-exp-card-plain {
    ANIMATIONS, MERGED PROFILE BACKPACK CARD, & AUTO-CATEGORIZED BACKPACK SCREEN
    ========================================================================== */
 
-/* 1) LIVING DOODLE-EYE BACKPACK SVG ANIMATIONS (PURE GPU TRANSFORM — 120FPS!) */
+/* 1) ZERO-LAG LIVING DOODLE-EYE BACKPACK SVG ANIMATIONS (EXPLICIT SVG ORIGIN — 120FPS!) */
 .worldly-bp-svg {
   display: block;
   overflow: visible;
   flex: 0 0 auto;
 }
 .worldly-bp-body-group {
-  transform-box: fill-box;
-  transform-origin: 50% 85%;
-}
-.worldly-bp-flap {
-  transform-box: fill-box;
-  transform-origin: 50% 10%;
+  transform-origin: 24px 38px;
 }
 
-/* Idle Always-Alive Doodle Eyes: Natural Blink + Gentle Glancing Left/Center/Right */
+/* Crystal-Clear Organic Eye Blink + Smooth Curious Glancing (Zero fill-box lag!) */
 .worldly-bp-eye-blink {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wl-bp-blink 4.4s ease-in-out infinite;
+  transform-origin: 24px 26.8px;
+  animation: wl-bp-blink 3.6s ease-in-out infinite;
 }
 .worldly-bp-pupils {
-  animation: wl-bp-look 6.8s ease-in-out infinite;
+  animation: wl-bp-look 6.4s ease-in-out infinite;
 }
 @keyframes wl-bp-blink {
-  0%, 44%, 49%, 91%, 96%, 100% { transform: scaleY(1); }
-  46.5%, 93.5%                  { transform: scaleY(0.12); }
+  0%, 42%, 48%, 88%, 94%, 100% { transform: scaleY(1); }
+  45%, 91%                     { transform: scaleY(0.06); }
 }
 @keyframes wl-bp-look {
   0%, 16%   { transform: translate3d(0, 0, 0); }
-  22%, 38%  { transform: translate3d(-1.7px, -0.25px, 0); }
-  44%, 56%  { transform: translate3d(0, 0, 0); }
-  62%, 78%  { transform: translate3d(1.7px, -0.25px, 0); }
-  84%, 100% { transform: translate3d(0, 0, 0); }
+  23%, 39%  { transform: translate3d(-2.1px, 0, 0); }
+  46%, 56%  { transform: translate3d(0, 0, 0); }
+  63%, 79%  { transform: translate3d(2.1px, 0, 0); }
+  86%, 100% { transform: translate3d(0, 0, 0); }
 }
 
-/* Happy State (Added to Backpack): Flap Lifts Open + Catch Squash-and-Stretch Bounce */
+/* Happy State (Added to Backpack): Clean Elastic Squash-and-Stretch Catch */
 .worldly-bp-svg.is-happy .worldly-bp-body-group {
-  animation: wl-bp-catch 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-}
-.worldly-bp-svg.is-happy .worldly-bp-flap {
-  animation: wl-bp-flap-catch 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: wl-bp-catch 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 @keyframes wl-bp-catch {
   0%   { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
-  28%  { transform: scale3d(1.13, 0.86, 1) translate3d(0, 3.5px, 0); }
-  58%  { transform: scale3d(0.95, 1.07, 1) translate3d(0, -2px, 0); }
-  80%  { transform: scale3d(1.03, 0.98, 1) translate3d(0, 0.5px, 0); }
+  28%  { transform: scale3d(1.12, 0.87, 1) translate3d(0, 2.8px, 0); }
+  58%  { transform: scale3d(0.95, 1.06, 1) translate3d(0, -1.6px, 0); }
+  80%  { transform: scale3d(1.02, 0.99, 1) translate3d(0, 0.4px, 0); }
   100% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
 }
-@keyframes wl-bp-flap-catch {
-  0%   { transform: translate3d(0, 0, 0) scaleY(1); }
-  28%  { transform: translate3d(0, -5px, 0) scaleY(0.84); }
-  58%  { transform: translate3d(0, 1.5px, 0) scaleY(1.04); }
-  100% { transform: translate3d(0, 0, 0) scaleY(1); }
-}
 
-/* Sad State (Taken Out of Backpack): Flap Opens + Gentle Sympathetic Slump */
+/* Sad State (Taken Out of Backpack): Soft Sympathetic Tilt */
 .worldly-bp-svg.is-sad .worldly-bp-body-group {
-  animation: wl-bp-slump 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.worldly-bp-svg.is-sad .worldly-bp-flap {
-  animation: wl-bp-flap-out 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: wl-bp-slump 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes wl-bp-slump {
   0%   { transform: scale3d(1, 1, 1) rotate(0deg); }
-  30%  { transform: scale3d(0.96, 1.04, 1) translate3d(0, -2px, 0) rotate(-3deg); }
-  66%  { transform: scale3d(1.03, 0.95, 1) translate3d(0, 2.5px, 0) rotate(2deg); }
+  32%  { transform: scale3d(0.96, 1.04, 1) translate3d(0, -1.4px, 0) rotate(-3deg); }
+  68%  { transform: scale3d(1.03, 0.96, 1) translate3d(0, 2px, 0) rotate(2deg); }
   100% { transform: scale3d(1, 1, 1) rotate(0deg); }
-}
-@keyframes wl-bp-flap-out {
-  0%   { transform: translate3d(0, 0, 0) scaleY(1); }
-  36%  { transform: translate3d(0, -4.5px, 0) scaleY(0.86); }
-  100% { transform: translate3d(0, 0, 0) scaleY(1); }
 }
 
 /* 2) HOME REEL DOUBLE-TAP WORD DROP-IN & TAKE-OUT OVERLAY (.worldly-bp-burst) */
@@ -12897,16 +12874,15 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 .worldly-exp-backpack-bare {
-  width: 42px !important;
-  height: 48px !important;
-  flex: 0 0 42px !important;
+  width: 44px !important;
+  height: 52px !important;
+  flex: 0 0 44px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .worldly-bp-eye-blink,
   .worldly-bp-pupils,
   .worldly-bp-body-group,
-  .worldly-bp-flap,
   .worldly-bp-drop-pill,
   .worldly-bp-mini-token {
     animation: none !important;

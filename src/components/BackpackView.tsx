@@ -122,7 +122,7 @@ export const BackpackView = memo(function BackpackView({
       <header className="worldly-bp-hero-head">
         <div className="worldly-bp-hero-left">
           <span className={`worldly-bp-hero-mascot is-${mascotMood}`}>
-            <BackpackIcon size={50} mood={mascotMood} packed={allPacked.length > 0} variant="mascot" />
+            <BackpackIcon size={52} mood={mascotMood} packed={allPacked.length > 0} variant="mascot" />
           </span>
           <div className="worldly-bp-hero-copy">
             <h1 className="worldly-page-heading">Backpack</h1>
@@ -235,7 +235,7 @@ export const BackpackView = memo(function BackpackView({
       ) : (
         <div className="worldly-explore-empty-card worldly-bp-empty">
           <div className="worldly-bp-empty-icon">
-            <BackpackIcon size={64} mood={allPacked.length === 0 ? "idle" : "sad"} variant="mascot" />
+            <BackpackIcon size={68} mood={allPacked.length === 0 ? "idle" : "sad"} variant="mascot" />
           </div>
           <strong>{localQuery.trim() ? "No matching words in backpack" : "Your backpack is empty"}</strong>
           <p>Double-tap any word on Home or tap the backpack icon to carry words by category.</p>

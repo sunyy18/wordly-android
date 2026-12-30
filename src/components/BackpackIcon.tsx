@@ -3,7 +3,7 @@ import { memo } from "react";
 export type BackpackMood = "idle" | "happy" | "sad";
 
 export const BackpackIcon = memo(function BackpackIcon({
-  size = 28,
+  size = 30,
   mood = "idle",
   packed = false,
   variant = "minimal",
@@ -16,7 +16,7 @@ export const BackpackIcon = memo(function BackpackIcon({
   className?: string;
 }) {
   const isMascot = variant === "mascot";
-  const sw = isMascot ? 2.4 : 2.55;
+  const sw = isMascot ? 2.6 : 2.8;
 
   return (
     <svg
@@ -28,85 +28,74 @@ export const BackpackIcon = memo(function BackpackIcon({
       aria-hidden="true"
     >
       <g className="worldly-bp-body-group">
-        {/* Clean top carry loop */}
+        {/* Clean top carry handle arch */}
         <path
-          d="M19 11V8.5C19 6.01 21.01 4 23.5 4H24.5C26.99 4 29 6.01 29 8.5V11"
+          d="M18.2 11V8.4C18.2 5.64 20.6 3.6 24 3.6C27.4 3.6 29.8 5.64 29.8 8.4V11"
           stroke="currentColor"
           strokeWidth={sw}
           strokeLinecap="round"
         />
 
-        {/* Classic airy dome-top backpack silhouette (unmistakable & light) */}
+        {/* Minimal outer side-pocket silhouettes (outside body only — keeps interior 100% clean) */}
         <path
-          d="M9.5 23.5C9.5 15.8 15.4 10.5 24 10.5C32.6 10.5 38.5 15.8 38.5 23.5V37.2C38.5 40.4 35.9 43 32.7 43H15.3C12.1 43 9.5 40.4 9.5 37.2V23.5Z"
+          d="M9.6 26.5C7 27.3 5.6 29.6 5.6 32.6V35.8C5.6 38 7.1 39.6 9.6 40"
+          stroke="currentColor"
+          strokeWidth={sw * 0.92}
+          strokeLinecap="round"
+          strokeOpacity="0.82"
+        />
+        <path
+          d="M38.4 26.5C41 27.3 42.4 29.6 42.4 32.6V35.8C42.4 38 40.9 39.6 38.4 40"
+          stroke="currentColor"
+          strokeWidth={sw * 0.92}
+          strokeLinecap="round"
+          strokeOpacity="0.82"
+        />
+
+        {/* Spotless modern rounded-dome backpack shell — ZERO extra internal lines */}
+        <path
+          d="M9.8 22.8C9.8 14.9 15.6 10.6 24 10.6C32.4 10.6 38.2 14.9 38.2 22.8V36.6C38.2 40.1 35.3 43 31.8 43H16.2C12.7 43 9.8 40.1 9.8 36.6V22.8Z"
           fill="currentColor"
-          fillOpacity={isMascot ? 0.08 : packed ? 0.1 : 0.03}
+          fillOpacity={isMascot ? 0.1 : packed ? 0.11 : 0.04}
           stroke="currentColor"
           strokeWidth={sw}
           strokeLinejoin="round"
         />
 
-        {/* Graceful animated top flap seam + minimal center tab (lifts on add/remove) */}
-        <g className="worldly-bp-flap">
-          <path
-            d="M10.2 21.2C14.2 23.4 18.9 24.4 24 24.4C29.1 24.4 33.8 23.4 37.8 21.2"
-            stroke="currentColor"
-            strokeWidth={sw * 0.9}
-            strokeLinecap="round"
-          />
-          <path
-            d="M24 22.8V26.2"
-            stroke="currentColor"
-            strokeWidth={sw}
-            strokeLinecap="round"
-          />
-        </g>
-
-        {/* Subtle bottom pocket stitch line */}
-        <path
-          d="M14.5 39.2H33.5"
-          stroke="currentColor"
-          strokeWidth={sw * 0.7}
-          strokeLinecap="round"
-          strokeOpacity="0.28"
-        />
-
-        {/* Crystal-Clear Expressive Doodle Eyes (Spacious & Effortlessly Readable) */}
+        {/* Crystal-Clear Expressive Blinking Doodle Eyes */}
         {mood === "idle" && (
-          <g className="worldly-bp-eyes-idle">
-            <g className="worldly-bp-pupils">
-              <g className="worldly-bp-eye-blink">
-                <ellipse cx="19" cy="32.2" rx="2.15" ry="2.65" fill="currentColor" />
-                {isMascot && <circle cx="18.3" cy="31.2" r="0.65" fill="var(--background, #0d0d11)" />}
-              </g>
-              <g className="worldly-bp-eye-blink">
-                <ellipse cx="29" cy="32.2" rx="2.15" ry="2.65" fill="currentColor" />
-                {isMascot && <circle cx="28.3" cy="31.2" r="0.65" fill="var(--background, #0d0d11)" />}
-              </g>
+          <g className="worldly-bp-pupils">
+            <g className="worldly-bp-eye-blink">
+              <ellipse cx="18.6" cy="26.8" rx="2.75" ry="3.7" fill="currentColor" />
+              <ellipse cx="29.4" cy="26.8" rx="2.75" ry="3.7" fill="currentColor" />
+              {isMascot && (
+                <>
+                  <circle cx="17.7" cy="25.4" r="0.9" fill="var(--background, #0d0d11)" />
+                  <circle cx="28.5" cy="25.4" r="0.9" fill="var(--background, #0d0d11)" />
+                </>
+              )}
             </g>
           </g>
         )}
 
         {mood === "happy" && (
           <g className="worldly-bp-eyes-happy">
-            {/* Joyful upturned ^ ^ doodle eyes */}
             <path
-              d="M16.2 32.8C17.2 30.1 20.8 30.1 21.8 32.8"
+              d="M15 27.6C16.3 23.9 20.9 23.9 22.2 27.6"
               stroke="currentColor"
               strokeWidth={sw}
               strokeLinecap="round"
             />
             <path
-              d="M26.2 32.8C27.2 30.1 30.8 30.1 31.8 32.8"
+              d="M25.8 27.6C27.1 23.9 31.7 23.9 33 27.6"
               stroke="currentColor"
               strokeWidth={sw}
               strokeLinecap="round"
             />
-            {/* Happy little smile */}
             <path
-              d="M21.8 35.8C23 37.3 25 37.3 26.2 35.8"
+              d="M21 32.4C22.6 34.4 25.4 34.4 27 32.4"
               stroke="currentColor"
-              strokeWidth={sw * 0.82}
+              strokeWidth={sw * 0.85}
               strokeLinecap="round"
             />
           </g>
@@ -114,25 +103,24 @@ export const BackpackIcon = memo(function BackpackIcon({
 
         {mood === "sad" && (
           <g className="worldly-bp-eyes-sad">
-            {/* Soft sad eyes + tiny downturned mouth */}
             <path
-              d="M16.5 30.3L21 29.2"
+              d="M15.6 24L20.8 22.6"
               stroke="currentColor"
-              strokeWidth={sw * 0.8}
+              strokeWidth={sw * 0.84}
               strokeLinecap="round"
             />
             <path
-              d="M31.5 30.3L27 29.2"
+              d="M32.4 24L27.2 22.6"
               stroke="currentColor"
-              strokeWidth={sw * 0.8}
+              strokeWidth={sw * 0.84}
               strokeLinecap="round"
             />
-            <circle cx="19" cy="32.9" r="1.9" fill="currentColor" />
-            <circle cx="29" cy="32.9" r="1.9" fill="currentColor" />
+            <circle cx="18.6" cy="27.8" r="2.35" fill="currentColor" />
+            <circle cx="29.4" cy="27.8" r="2.35" fill="currentColor" />
             <path
-              d="M21.8 37.4C23 35.9 25 35.9 26.2 37.4"
+              d="M21 34.2C22.6 32.2 25.4 32.2 27 34.2"
               stroke="currentColor"
-              strokeWidth={sw * 0.82}
+              strokeWidth={sw * 0.85}
               strokeLinecap="round"
             />
           </g>

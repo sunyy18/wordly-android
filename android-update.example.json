@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.38",
-  "versionCode": 7002038,
+  "versionName": "7.2.39",
+  "versionCode": 7002039,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.38 is ready.",
+  "releaseNotes": "Version 7.2.39 is ready.",
   "changes": [
-    "Redesigned the Backpack icon with clean, airy linework and crystal-clear blinking doodle eyes",
-    "Increased Backpack icon sizes across the app for easy visibility, with an extra-clear 34px icon on Explore"
+    "Redesigned Backpack icon into a clean, modern open silhouette with zero extra internal lines",
+    "Upgraded eye blinking and glancing animation with explicit SVG transform-origin for smooth, lag-free motion",
+    "Increased the Explore page Backpack icon size to 40px for instant visibility"
   ]
 }

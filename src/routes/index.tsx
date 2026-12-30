@@ -206,7 +206,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.38";
+const SETTINGS_VERSION = "7.2.39";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4851,7 +4851,7 @@ function Index() {
             onClick={() => { giveHaptic("light"); setProfileView("saved"); }}
           >
             <span className="worldly-profile-bp-mascot" aria-hidden="true">
-              <BackpackIcon size={42} mood="idle" packed={packedTotal > 0} variant="mascot" />
+              <BackpackIcon size={44} mood="idle" packed={packedTotal > 0} variant="mascot" />
             </span>
             <span className="worldly-profile-bp-copy">
               <strong>Open backpack</strong>
@@ -7235,7 +7235,7 @@ const HomeReelSlide = memo(function HomeReelSlide({
               {word.word}
             </span>
             <BackpackIcon
-              size={70}
+              size={72}
               mood={saveBurst.saved ? "happy" : "sad"}
               packed={saveBurst.saved}
               variant="mascot"

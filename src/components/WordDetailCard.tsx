@@ -261,7 +261,7 @@ export const WordDetailCard = memo(function WordDetailCard({
               {bpMood !== "idle" && (
                 <span key={bpPulseKey} className={`worldly-bp-mini-token is-${bpMood}`} aria-hidden="true" />
               )}
-              <BackpackIcon size={27} mood={bpMood} packed={isSaved} variant="minimal" />
+              <BackpackIcon size={28} mood={bpMood} packed={isSaved} variant="minimal" />
             </button>
             <button
               type="button"
@@ -306,7 +306,7 @@ export const WordDetailCard = memo(function WordDetailCard({
             className="worldly-wdc-collection-btn"
             onClick={onOpenBackpack}
           >
-            <BackpackIcon size={24} mood="idle" packed={true} variant="minimal" />
+            <BackpackIcon size={25} mood="idle" packed={true} variant="minimal" />
             <span>Open backpack</span>
           </button>
 
