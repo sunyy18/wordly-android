@@ -1,12 +1,14 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.34",
-  "versionCode": 7002034,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.34/wordly-release.apk",
-  "releaseNotes": "Version 7.2.34 is ready.",
+  "versionName": "7.2.35",
+  "versionCode": 7002035,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.35/wordly-release.apk",
+  "releaseNotes": "Version 7.2.35 is ready.",
   "changes": [
-    "Fix Searching Page back button with non-passive touchstart",
-    "First-tap search controls",
-    "OLED frosted nav specificity"
+    "Fix dismissActiveKeyboard crash",
+    "Rebuild Searching Page back",
+    "WordDetailCard",
+    "Larger streak flame",
+    "Cool satin Explore palettes"
   ]
 }
