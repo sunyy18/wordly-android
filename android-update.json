@@ -1,11 +1,10 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.40",
-  "versionCode": 7002040,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.40/wordly-release.apk",
-  "releaseNotes": "Version 7.2.40 is ready.",
+  "versionName": "7.2.41",
+  "versionCode": 7002041,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.41/wordly-release.apk",
+  "releaseNotes": "Version 7.2.41 is ready.",
   "changes": [
-    "Editorial Pocket-Book Word Decks on Explore with rich book-cloth colours",
-    "Real word hooks"
+    "Apple Wallet Deck Stack on Explore + 5-word Surprise Sprint (top bar untouched)"
   ]
 }
