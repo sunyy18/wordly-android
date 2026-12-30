@@ -12152,7 +12152,9 @@ html.dark.oled .worldly-exp-history-card {
   border-radius: 999px;
   transform: translateZ(0);
 }
-html.worldly-glass .worldly-nav-track {
+html.worldly-glass .worldly-nav-track,
+html.dark.worldly-glass .worldly-nav-track,
+html.dark.oled.worldly-glass .worldly-nav-track {
   background: var(--wl-glass-surface-float);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

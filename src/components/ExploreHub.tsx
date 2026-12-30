@@ -195,10 +195,28 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
   onAddCustomWord: (term: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const backBtnRef = useRef<HTMLButtonElement | null>(null);
   const backLockRef = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const trimmed = query.trim();
   const rotatingWord = useRotatingSearchWord(open && query.length === 0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const handleBackPress = () => {
+    const now = Date.now();
+    if (now - backLockRef.current < 450) return;
+    backLockRef.current = now;
+    inputRef.current?.blur();
+    if (typeof document !== "undefined") {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+      document.documentElement.classList.remove("worldly-keyboard-open");
+    }
+    onCloseRef.current();
+  };
+  const handleBackPressRef = useRef(handleBackPress);
+  handleBackPressRef.current = handleBackPress;
 
   useEffect(() => {
     if (!open) return;
@@ -213,36 +231,42 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
     };
   }, [open]);
 
-  if (!open) return null;
+  // Direct non-passive touchstart on the Back arrow beats Android WebView's
+  // keyboard blur -> viewport resize -> pointercancel race 100% of the time,
+  // while openExploreSearch's 650ms guard blocks any ghost click underneath.
+  useEffect(() => {
+    if (!open) return;
+    const btn = backBtnRef.current;
+    if (!btn) return;
+    const onNativeTouchStart = (event: TouchEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      handleBackPressRef.current();
+    };
+    btn.addEventListener("touchstart", onNativeTouchStart, { passive: false });
+    return () => {
+      btn.removeEventListener("touchstart", onNativeTouchStart);
+    };
+  }, [open]);
 
-  // Fires cleanly AFTER finger lifts (onPointerUp) or onClick — NEVER on pointerdown
-  // so no ghost click can ever fall through onto the Explore search bar underneath!
-  const handleBackPress = () => {
-    const now = Date.now();
-    if (now - backLockRef.current < 400) return;
-    backLockRef.current = now;
-    inputRef.current?.blur();
-    if (typeof document !== "undefined") {
-      const active = document.activeElement;
-      if (active instanceof HTMLElement) active.blur();
-      document.documentElement.classList.remove("worldly-keyboard-open");
-    }
-    onClose();
-  };
+  if (!open) return null;
 
   return (
     <div className="worldly-exp-search-screen" role="dialog" aria-modal="true" aria-label="Search">
       {/* Header: Bare Left Back Arrow (NO Box) + Full-Width Pill Search Bar to Right Edge */}
       <header className="worldly-exp-search-header">
         <button
+          ref={backBtnRef}
           type="button"
           className="worldly-exp-search-back"
           aria-label="Back to Explore"
-          onPointerUp={(event) => {
+          onPointerDown={(event) => {
+            event.preventDefault();
             event.stopPropagation();
             handleBackPress();
           }}
           onClick={(event) => {
+            event.preventDefault();
             event.stopPropagation();
             handleBackPress();
           }}
@@ -289,12 +313,14 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
               type="button"
               className="worldly-exp-search-clear"
               aria-label="Clear search text"
-              onPointerUp={(event) => {
+              onPointerDown={(event) => {
+                event.preventDefault();
                 event.stopPropagation();
                 onQueryChange("");
                 inputRef.current?.focus();
               }}
               onClick={(event) => {
+                event.preventDefault();
                 event.stopPropagation();
                 onQueryChange("");
                 inputRef.current?.focus();
@@ -317,6 +343,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                 type="button"
                 className="worldly-exp-clear-history-btn"
                 disabled={searchHistory.length === 0}
+                onPointerDown={(e) => e.preventDefault()}
                 onClick={onClearHistory}
               >
                 <Trash2 size={14} strokeWidth={2.1} />
@@ -331,6 +358,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                     type="button"
                     key={`${item.term}:${item.searchedAt}`}
                     className="worldly-exp-history-card"
+                    onPointerDown={(e) => e.preventDefault()}
                     onClick={() => {
                       onQueryChange(item.term);
                       onSubmitQuery(item.term);
@@ -370,6 +398,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                       type="button"
                       key={word.id}
                       className="worldly-exp-search-row"
+                      onPointerDown={(e) => e.preventDefault()}
                       onClick={() => {
                         onSubmitQuery(trimmed);
                         onSelectWord(word);
@@ -422,6 +451,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                         type="button"
                         key={term}
                         className="worldly-spotlight-chip is-related"
+                        onPointerDown={(e) => e.preventDefault()}
                         onClick={() => onQueryChange(term)}
                       >
                         <span>{term}</span>
@@ -436,6 +466,7 @@ export const ExploreSearchPage = memo(function ExploreSearchPage({
                         type="button"
                         key={word.id}
                         className="worldly-exp-search-row"
+                        onPointerDown={(e) => e.preventDefault()}
                         onClick={() => {
                           onSubmitQuery(word.word);
                           onSelectWord(word);

@@ -1,10 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.33",
-  "versionCode": 7002033,
+  "versionName": "7.2.34",
+  "versionCode": 7002034,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.33 is ready.",
+  "releaseNotes": "Version 7.2.34 is ready.",
   "changes": [
-    "Removed the warm glow halo from the Streak popup card flame and active 7-day circles for a cleaner matte look"
+    "Fixed Searching Page Back button on Android WebView with a non-passive touchstart handler and 650ms re-open guard so tapping Back always returns to Explore immediately even while the keyboard is open",
+    "Fixed first-tap responsiveness on Clear history, clear X, history cards, and search results while the keyboard is open",
+    "Fixed OLED nav bar CSS specificity so OLED mode gets the v7.2.28 frosted nav bar"
   ]
 }
