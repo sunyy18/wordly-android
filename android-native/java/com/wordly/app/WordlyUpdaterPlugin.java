@@ -94,7 +94,7 @@ public class WordlyUpdaterPlugin extends Plugin {
                 connection.setConnectTimeout(15_000);
                 connection.setReadTimeout(45_000);
                 connection.setInstanceFollowRedirects(true);
-                connection.setRequestProperty("User-Agent", "Wordly-Android-Updater/7.2.40");
+                connection.setRequestProperty("User-Agent", "Wordly-Android-Updater/7.2.41");
                 connection.setRequestProperty("Accept", "application/vnd.android.package-archive, application/octet-stream");
                 connection.connect();
 

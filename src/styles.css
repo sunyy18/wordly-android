@@ -13113,3 +13113,330 @@ html.dark.oled .worldly-bp-pocket-count {
   font-size: 24px;
   line-height: 1;
 }
+
+/* ==========================================================================
+   WORDLY V7.2.41 — APPLE WALLET DECK STACK ON EXPLORE (BELOW TOP BAR)
+   Tactile 6-Pass Stack · Pull-Out Spotlight · 3 Interactive Words per Pass ·
+   120FPS Pure GPU Transform Choreography · 5-Word Surprise Sprint Pill
+   ========================================================================== */
+
+.worldly-wallet-wrap {
+  display: grid;
+  gap: 14px;
+  padding-top: 2px;
+  padding-bottom: 10px;
+}
+
+/* Fixed-Height Stage: Resting Stack (5*50 + 264 = 514px) & Active Spotlight + Tucked Fan Fit Cleanly */
+.worldly-wallet-stage {
+  position: relative;
+  width: 100%;
+  height: 518px;
+  overflow: hidden;
+  border-radius: 26px;
+}
+.worldly-wallet-stage.has-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(to top, var(--background) 10%, transparent 100%);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Physical Apple Wallet Pass Card — Pure GPU Transform Glide (Zero Height Reflow!) */
+.worldly-wallet-pass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 264px;
+  border-radius: 26px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  padding: 15px 18px 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transform-origin: center top;
+  box-shadow:
+    0 -8px 22px rgb(0 0 0 / 32%),
+    0 12px 28px rgb(0 0 0 / 26%),
+    inset 0 1px 0 rgb(255 255 255 / 32%);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html:not(.dark) .worldly-wallet-pass {
+  box-shadow:
+    0 -5px 16px rgb(15 23 42 / 14%),
+    0 10px 24px rgb(15 23 42 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 42%);
+}
+.worldly-wallet-pass.is-pulled {
+  box-shadow:
+    0 18px 42px rgb(0 0 0 / 44%),
+    0 4px 12px rgb(0 0 0 / 22%),
+    inset 0 1px 0 rgb(255 255 255 / 36%);
+}
+.worldly-wallet-pass:not(.is-pulled):not(.is-front-rest):active {
+  filter: brightness(1.04);
+}
+
+/* Softly Cropped Editorial Serif Watermark */
+.worldly-wallet-watermark {
+  position: absolute;
+  top: 24px;
+  right: -8px;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 132px;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  color: var(--wl-pass-mark);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Always-Visible Top Pass Header Row (Peeks Cleanly in Every Tucked Slot!) */
+.worldly-wallet-pass-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+.worldly-wallet-pass-id {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+.worldly-wallet-num {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  color: var(--wl-pass-muted);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+.worldly-wallet-title {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  color: var(--wl-pass-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-wallet-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+.worldly-wallet-count {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 680;
+  color: var(--wl-pass-muted);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-wallet-count.is-started {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--wl-pass-tint);
+  color: var(--wl-pass-ink);
+  font-weight: 740;
+}
+.worldly-wallet-tuck-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wl-pass-tint);
+  color: var(--wl-pass-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.worldly-wallet-tuck-btn:active {
+  transform: scale(0.88);
+}
+
+/* Interior Pass Body (Crisp Reveal on Front Resting Pass & Pulled-Out Active Pass) */
+.worldly-wallet-pass-body {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid var(--wl-pass-rule);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+.worldly-wallet-pass-body.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.28s ease 0.08s;
+}
+
+/* 3 Tappable Editorial Spotlight Word Rows Inside the Pass */
+.worldly-wallet-spotlights {
+  display: grid;
+  gap: 6px;
+}
+.worldly-wallet-word-row {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wl-pass-tint);
+  color: var(--wl-pass-ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.worldly-wallet-word-row:active {
+  transform: scale(0.985);
+  opacity: 0.82;
+}
+.worldly-wallet-word-name {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--wl-pass-ink);
+  flex: 0 0 auto;
+}
+.worldly-wallet-word-hint {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--wl-pass-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+/* Bottom Pass Action Bar */
+.worldly-wallet-pass-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.worldly-wallet-sub {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 540;
+  color: var(--wl-pass-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-wallet-swipe-cta {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wl-pass-cta-bg);
+  color: var(--wl-pass-cta-fg);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 740;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 16%);
+  transition: transform 0.14s ease;
+}
+.worldly-wallet-swipe-cta:active {
+  transform: scale(0.95);
+}
+
+/* Compact "Surprise me · 5-word quick sprint" Pill Below Stack */
+.worldly-wallet-sprint-pill {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--wl-hairline);
+  background: var(--card);
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s ease;
+}
+html.worldly-glass .worldly-wallet-sprint-pill {
+  background: var(--wl-glass-surface);
+  border-color: var(--wl-glass-border);
+  box-shadow: var(--wl-glass-shadow), var(--wl-glass-highlight);
+}
+.worldly-wallet-sprint-pill:active {
+  transform: translateZ(0) scale(0.98);
+}
+.worldly-wallet-sprint-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.worldly-wallet-sprint-copy strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 740;
+  color: var(--foreground);
+}
+.worldly-wallet-sprint-copy small {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-wallet-sprint-arrow {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldly-wallet-pass,
+  .worldly-wallet-pass-body {
+    transition: none !important;
+  }
+}

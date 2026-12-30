@@ -5,12 +5,13 @@ import {
   ChevronRight,
   Plus,
   Search,
+  Shuffle,
   Trash2,
   X,
 } from "lucide-react";
 import type { VocabularyWord } from "@/lib/worldly-data";
 import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
-import { EXPLORE_SHELVES, type ExploreCardDef } from "@/lib/explore-catalog";
+import { EXPLORE_WALLET_DECKS, type ExploreCardDef } from "@/lib/explore-catalog";
 import { BackpackIcon } from "@/components/BackpackIcon";
 
 export interface SearchHistoryEntry {
@@ -76,14 +77,20 @@ export const ExploreHub = memo(function ExploreHub({
   onOpenSearch,
   onOpenSaved,
   onSelectCard,
+  onInspectWordId,
+  onSurpriseSprint,
 }: {
   savedCount: number;
   progressIds: ReadonlySet<string>;
   onOpenSearch: () => void;
   onOpenSaved: () => void;
   onSelectCard: (card: ExploreCardDef) => void;
+  onInspectWordId: (wordId: string) => void;
+  onSurpriseSprint: () => void;
 }) {
   const rotatingWord = useRotatingSearchWord(true);
+  // null = resting Apple Wallet stack (Pass 06 frontmost); card.id = pulled-out active pass at top!
+  const [activePassId, setActivePassId] = useState<string | null>(null);
 
   return (
     <div className="worldly-section worldly-explore-page worldly-exp-hub">
@@ -137,85 +144,162 @@ export const ExploreHub = memo(function ExploreHub({
         </button>
       </div>
 
-      {/* 4 Symmetrical Editorial Pocket-Book Deck Shelves (Unmistakably Wordly) */}
-      <div className="worldly-exp-shelves">
-        {EXPLORE_SHELVES.map((shelf) => (
-          <section
-            key={shelf.id}
-            className="worldly-exp-shelf"
-            aria-label={shelf.title}
-          >
-            <div className="worldly-exp-shelf-head">
-              <h2>{shelf.title}</h2>
-            </div>
+      {/* Apple Wallet Deck Stack — 6 Tactile Passes + 5-Word Surprise Sprint */}
+      <div className="worldly-wallet-wrap">
+        <div
+          className={`worldly-wallet-stage ${activePassId ? "has-active" : ""}`}
+          role="region"
+          aria-label="Word deck wallet stack"
+        >
+          {(() => {
+            const total = EXPLORE_WALLET_DECKS.length;
+            let inactiveSlot = 0;
 
-            <div className="worldly-exp-rail">
-              {shelf.cards.map((card) => {
-                const featured = card.featuredWordIds ?? [];
-                const doneCount = featured.reduce((acc, wid) => acc + (progressIds.has(wid) ? 1 : 0), 0);
-                const metaRight = doneCount > 0 ? `${doneCount}/${Math.max(featured.length, 8)}` : "12 words";
-                return (
-                  <div
-                    key={card.id}
-                    className="worldly-deck-slot"
-                    style={{ ["--deck-lip" as string]: card.lipColor }}
-                  >
-                    <button
-                      type="button"
-                      className="worldly-deck-card"
-                      style={{
-                        background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
-                        color: card.textColor,
-                        ["--deck-ink" as string]: card.textColor,
-                        ["--deck-muted" as string]: card.mutedColor,
-                        ["--deck-rule" as string]: card.hairlineColor,
-                        ["--deck-mark" as string]: card.watermarkColor,
-                      }}
-                      onClick={() => onSelectCard(card)}
-                    >
-                      {/* Giant softly cropped editorial typographic watermark */}
-                      <span className="worldly-deck-watermark" aria-hidden="true">
-                        {card.watermark}
+            return EXPLORE_WALLET_DECKS.map((card, index) => {
+              const isSelected = activePassId === card.id;
+              const isFrontResting = !activePassId && index === total - 1;
+              const isExpandedView = isSelected || isFrontResting;
+
+              let yPx = index * 50;
+              let scaleX = 0.945 + index * 0.011;
+              let zIdx = index + 1;
+
+              if (activePassId) {
+                if (isSelected) {
+                  yPx = 0;
+                  scaleX = 1;
+                  zIdx = 26;
+                } else {
+                  const slot = inactiveSlot;
+                  inactiveSlot += 1;
+                  yPx = 290 + slot * 39;
+                  scaleX = 0.94 + slot * 0.012;
+                  zIdx = 2 + slot;
+                }
+              }
+
+              const doneCount = card.featuredWordIds.reduce(
+                (acc, wid) => acc + (progressIds.has(wid) ? 1 : 0),
+                0,
+              );
+              const metaRight =
+                doneCount > 0 ? `${doneCount}/${card.featuredWordIds.length}` : "12 words";
+
+              return (
+                <article
+                  key={card.id}
+                  className={`worldly-wallet-pass ${isSelected ? "is-pulled" : ""} ${isFrontResting ? "is-front-rest" : ""} ${activePassId && !isSelected ? "is-tucked-bottom" : ""}`}
+                  style={{
+                    background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
+                    color: card.textColor,
+                    transform: `translate3d(0, ${yPx}px, 0) scale3d(${scaleX.toFixed(3)}, 1, 1)`,
+                    zIndex: zIdx,
+                    ["--wl-pass-ink" as string]: card.textColor,
+                    ["--wl-pass-muted" as string]: card.mutedColor,
+                    ["--wl-pass-rule" as string]: card.hairlineColor,
+                    ["--wl-pass-tint" as string]: card.surfaceTint,
+                    ["--wl-pass-cta-bg" as string]: card.ctaBg,
+                    ["--wl-pass-cta-fg" as string]: card.ctaFg,
+                    ["--wl-pass-mark" as string]: card.watermarkColor,
+                  }}
+                  onClick={() => {
+                    if (isSelected) {
+                      setActivePassId(null);
+                    } else if (!isFrontResting) {
+                      setActivePassId(card.id);
+                    }
+                  }}
+                >
+                  {/* Subtle oversized typographic watermark */}
+                  <span className="worldly-wallet-watermark" aria-hidden="true">
+                    {card.watermark}
+                  </span>
+
+                  {/* Always-Visible Top Pass Header Bar */}
+                  <div className="worldly-wallet-pass-head">
+                    <div className="worldly-wallet-pass-id">
+                      <span className="worldly-wallet-num">{card.deckNumber}</span>
+                      <strong className="worldly-wallet-title">{card.title}</strong>
+                    </div>
+
+                    <div className="worldly-wallet-head-right">
+                      <span className={`worldly-wallet-count ${doneCount > 0 ? "is-started" : ""}`}>
+                        {metaRight}
                       </span>
-
-                      {/* Top Pocket-Book Header Bar + Crisp 1px Hairline */}
-                      <div className="worldly-deck-top">
-                        <span className="worldly-deck-num">{card.deckNumber}</span>
-                        <span className={`worldly-deck-count ${doneCount > 0 ? "is-started" : ""}`}>
-                          {metaRight}
-                        </span>
-                      </div>
-
-                      {/* Focal Curiosity Hook: Spotlight Word+Phonetic OR "X → Y" Upgrade Swap */}
-                      <div className={`worldly-deck-hook is-${card.hookKind}`}>
-                        {card.hookKind === "swap" ? (
-                          <>
-                            <span className="worldly-deck-swap-from">{card.hookSub}</span>
-                            <strong className="worldly-deck-hook-word">{card.hookMain}</strong>
-                          </>
-                        ) : (
-                          <>
-                            <strong className="worldly-deck-hook-word">“{card.hookMain}”</strong>
-                            <span className="worldly-deck-phonetic">{card.hookSub}</span>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Bottom Deck Title + Complete Micro-Line + Arrow */}
-                      <div className="worldly-deck-foot">
-                        <strong className="worldly-deck-title">{card.title}</strong>
-                        <div className="worldly-deck-sub-row">
-                          <small className="worldly-deck-sub">{card.subtitle}</small>
-                          <ArrowRight size={14} strokeWidth={2.4} className="worldly-deck-arrow" aria-hidden="true" />
-                        </div>
-                      </div>
-                    </button>
+                      {isSelected && (
+                        <button
+                          type="button"
+                          className="worldly-wallet-tuck-btn"
+                          aria-label={`Tuck ${card.title} back into stack`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setActivePassId(null);
+                          }}
+                        >
+                          <X size={15} strokeWidth={2.4} />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+
+                  {/* Pass Interior: 3 Interactive Spotlight Words + Swipe Deck CTA */}
+                  <div
+                    className={`worldly-wallet-pass-body ${isExpandedView ? "is-visible" : ""}`}
+                    aria-hidden={!isExpandedView}
+                  >
+                    <div className="worldly-wallet-spotlights">
+                      {card.spotlights.map((spot) => (
+                        <button
+                          key={spot.wordId}
+                          type="button"
+                          className="worldly-wallet-word-row"
+                          tabIndex={isExpandedView ? 0 : -1}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onInspectWordId(spot.wordId);
+                          }}
+                        >
+                          <strong className="worldly-wallet-word-name">{spot.word}</strong>
+                          <span className="worldly-wallet-word-hint">{spot.hint}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="worldly-wallet-pass-foot">
+                      <small className="worldly-wallet-sub">{card.subtitle}</small>
+                      <button
+                        type="button"
+                        className="worldly-wallet-swipe-cta"
+                        tabIndex={isExpandedView ? 0 : -1}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onSelectCard(card);
+                        }}
+                      >
+                        <span>Swipe deck</span>
+                        <ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            });
+          })()}
+        </div>
+
+        {/* Compact Surprise Me 5-Word Sprint Pill */}
+        <button
+          type="button"
+          className="worldly-wallet-sprint-pill"
+          onClick={onSurpriseSprint}
+        >
+          <Shuffle size={16} strokeWidth={2.2} aria-hidden="true" />
+          <span className="worldly-wallet-sprint-copy">
+            <strong>Surprise me</strong>
+            <small>5-word quick sprint</small>
+          </span>
+          <ArrowRight size={16} strokeWidth={2.2} className="worldly-wallet-sprint-arrow" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

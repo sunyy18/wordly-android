@@ -1,370 +1,193 @@
 import type { VocabularyCategory, VocabularyWord } from "@/lib/worldly-data";
 
+export interface WalletSpotlightItem {
+  wordId: string;
+  word: string;
+  hint: string;
+}
+
 export interface ExploreCardDef {
   id: string;
   deckNumber: string;
   title: string;
   subtitle: string;
   watermark: string;
-  /** Either "word" (spotlight word + phonetic) or "swap" ("very tired →" + "Drained.") */
-  hookKind: "word" | "swap";
-  hookMain: string;
-  hookSub: string;
+  spotlights: readonly WalletSpotlightItem[];
   bgTop: string;
   bgBottom: string;
   textColor: string;
   mutedColor: string;
   hairlineColor: string;
+  surfaceTint: string;
+  ctaBg: string;
+  ctaFg: string;
   watermarkColor: string;
-  lipColor: string;
   categories: readonly VocabularyCategory[];
-  featuredWordIds?: readonly string[];
+  featuredWordIds: readonly string[];
 }
 
-export interface ExploreShelfDef {
-  id: string;
-  title: string;
-  cards: readonly ExploreCardDef[];
-}
-
-export const EXPLORE_SHELVES: readonly ExploreShelfDef[] = [
+export const EXPLORE_WALLET_DECKS: readonly ExploreCardDef[] = [
   {
-    id: "todays-decks",
-    title: "Today's Decks",
-    cards: [
-      {
-        id: "daily-talk",
-        deckNumber: "01",
-        title: "Daily Talk",
-        subtitle: "Honest, never blunt",
-        watermark: "Aa",
-        hookKind: "word",
-        hookMain: "Candid",
-        hookSub: "/ˈkæn.dɪd/",
-        bgTop: "#BC452E",
-        bgBottom: "#98321F",
-        textColor: "#FFF9F2",
-        mutedColor: "#FDE3D1",
-        hairlineColor: "rgba(255, 249, 242, 0.22)",
-        watermarkColor: "rgba(255, 249, 242, 0.11)",
-        lipColor: "rgba(188, 69, 46, 0.45)",
-        categories: ["Everyday English", "Communication & Speaking"],
-        featuredWordIds: ["candid", "genuine", "rapport", "effortless", "reliable", "practical", "convey", "clarify"],
-      },
-      {
-        id: "slang-vibes",
-        deckNumber: "02",
-        title: "Slang & Vibes",
-        subtitle: "What people actually say",
-        watermark: "“",
-        hookKind: "word",
-        hookMain: "Sonder",
-        hookSub: "/ˈsɒn.dər/",
-        bgTop: "#F2BE4F",
-        bgBottom: "#DFAA38",
-        textColor: "#1E160D",
-        mutedColor: "#4A3618",
-        hairlineColor: "rgba(30, 22, 13, 0.16)",
-        watermarkColor: "rgba(30, 22, 13, 0.09)",
-        lipColor: "rgba(223, 170, 56, 0.48)",
-        categories: ["Modern Slang & Expressions"],
-        featuredWordIds: ["sonder", "lowkey", "vibe", "ghosting", "legit", "nonchalant"],
-      },
-      {
-        id: "career-interviews",
-        deckNumber: "03",
-        title: "Career & Calls",
-        subtitle: "Sound sharp in any room",
-        watermark: "§",
-        hookKind: "word",
-        hookMain: "Pragmatic",
-        hookSub: "/præɡˈmæt.ɪk/",
-        bgTop: "#2650D4",
-        bgBottom: "#1B3AA8",
-        textColor: "#F5F8FF",
-        mutedColor: "#D5E2FF",
-        hairlineColor: "rgba(245, 248, 255, 0.22)",
-        watermarkColor: "rgba(245, 248, 255, 0.11)",
-        lipColor: "rgba(38, 80, 212, 0.46)",
-        categories: ["Professional English"],
-        featuredWordIds: ["pragmatic", "leverage", "concise", "articulate", "initiative", "versatile", "tactful", "diligent"],
-      },
-      {
-        id: "cold-sharp",
-        deckNumber: "04",
-        title: "Cold & Sharp",
-        subtitle: "Clean, effortless precision",
-        watermark: "✦",
-        hookKind: "word",
-        hookMain: "Lucid",
-        hookSub: "/ˈluː.sɪd/",
-        bgTop: "#176B53",
-        bgBottom: "#0F513E",
-        textColor: "#F2FBF7",
-        mutedColor: "#CBECE0",
-        hairlineColor: "rgba(242, 251, 247, 0.22)",
-        watermarkColor: "rgba(242, 251, 247, 0.11)",
-        lipColor: "rgba(23, 107, 83, 0.45)",
-        categories: ["Advanced English", "Creative & Literary Words"],
-        featuredWordIds: ["lucid", "ephemeral", "subtle", "succinct", "perspicacious", "ubiquitous", "eloquence", "luminous"],
-      },
+    id: "daily-talk",
+    deckNumber: "01",
+    title: "Daily Talk",
+    subtitle: "Honest, never blunt",
+    watermark: "Aa",
+    spotlights: [
+      { wordId: "candid", word: "Candid", hint: "Honest & direct" },
+      { wordId: "genuine", word: "Genuine", hint: "Sincere & real" },
+      { wordId: "rapport", word: "Rapport", hint: "Warm natural trust" },
     ],
+    bgTop: "#BC452E",
+    bgBottom: "#94301D",
+    textColor: "#FFF9F2",
+    mutedColor: "#FDE3D1",
+    hairlineColor: "rgba(255, 249, 242, 0.22)",
+    surfaceTint: "rgba(255, 249, 242, 0.12)",
+    ctaBg: "#FFF9F2",
+    ctaFg: "#8D2A18",
+    watermarkColor: "rgba(255, 249, 242, 0.10)",
+    categories: ["Everyday English", "Communication & Speaking"],
+    featuredWordIds: ["candid", "genuine", "rapport", "effortless", "reliable", "practical", "convey", "clarify"],
   },
   {
-    id: "sound-sharp",
-    title: "Sound Sharp",
-    cards: [
-      {
-        id: "exams-ielts",
-        deckNumber: "05",
-        title: "Exams & IELTS",
-        subtitle: "High-band essay winners",
-        watermark: "¶",
-        hookKind: "word",
-        hookMain: "Nuance",
-        hookSub: "/ˈnjuː.ɑːns/",
-        bgTop: "#156F7D",
-        bgBottom: "#0E5561",
-        textColor: "#F2FAFC",
-        mutedColor: "#CBEBF0",
-        hairlineColor: "rgba(242, 250, 252, 0.22)",
-        watermarkColor: "rgba(242, 250, 252, 0.11)",
-        lipColor: "rgba(21, 111, 125, 0.45)",
-        categories: ["IELTS Vocabulary", "Academic Vocabulary", "Competitive Exams"],
-        featuredWordIds: ["nuance", "pivotal", "coherent", "substantial", "mitigate", "exacerbate", "inevitable", "prevalent"],
-      },
-      {
-        id: "debate-logic",
-        deckNumber: "06",
-        title: "Debate & Logic",
-        subtitle: "Win any argument cleanly",
-        watermark: "∴",
-        hookKind: "word",
-        hookMain: "Cogent",
-        hookSub: "/ˈkoʊ.dʒənt/",
-        bgTop: "#7E2D54",
-        bgBottom: "#5F1E3E",
-        textColor: "#FDF4F8",
-        mutedColor: "#F2D2E1",
-        hairlineColor: "rgba(253, 244, 248, 0.22)",
-        watermarkColor: "rgba(253, 244, 248, 0.11)",
-        lipColor: "rgba(126, 45, 84, 0.46)",
-        categories: ["Communication & Speaking", "Academic Vocabulary"],
-        featuredWordIds: ["cogent", "persuasive", "eloquence", "forthright", "diplomatic", "impartial", "evaluate", "infer"],
-      },
-      {
-        id: "tech-strategy",
-        deckNumber: "07",
-        title: "Work & Strategy",
-        subtitle: "Think like a builder",
-        watermark: "#",
-        hookKind: "word",
-        hookMain: "Leverage",
-        hookSub: "/ˈlev.ər.ɪdʒ/",
-        bgTop: "#2A4A7C",
-        bgBottom: "#1C355D",
-        textColor: "#F3F7FD",
-        mutedColor: "#D1E0F7",
-        hairlineColor: "rgba(243, 247, 253, 0.22)",
-        watermarkColor: "rgba(243, 247, 253, 0.11)",
-        lipColor: "rgba(42, 74, 124, 0.46)",
-        categories: ["Professional English", "Competitive Exams"],
-        featuredWordIds: ["leverage", "feasible", "allocate", "efficient", "accountable", "priority", "collaborate", "obsolete"],
-      },
-      {
-        id: "word-origins",
-        deckNumber: "08",
-        title: "Rare & Vivid",
-        subtitle: "Unforgettable rare gems",
-        watermark: "æ",
-        hookKind: "word",
-        hookMain: "Mellifluous",
-        hookSub: "/məˈlɪf.lu.əs/",
-        bgTop: "#EADCC6",
-        bgBottom: "#DCC8AA",
-        textColor: "#261D14",
-        mutedColor: "#574431",
-        hairlineColor: "rgba(38, 29, 20, 0.16)",
-        watermarkColor: "rgba(38, 29, 20, 0.09)",
-        lipColor: "rgba(220, 200, 170, 0.48)",
-        categories: ["Creative & Literary Words", "Advanced English"],
-        featuredWordIds: ["mellifluous", "serendipity", "wanderlust", "resonance", "idyllic", "evocative", "fastidious", "taciturn"],
-      },
+    id: "slang-vibes",
+    deckNumber: "02",
+    title: "Slang & Vibes",
+    subtitle: "What people actually say",
+    watermark: "“",
+    spotlights: [
+      { wordId: "sonder", word: "Sonder", hint: "Everyone has a vivid life" },
+      { wordId: "lowkey", word: "Lowkey", hint: "Quietly & subtly" },
+      { wordId: "vibe", word: "Vibe", hint: "Mood of a room" },
     ],
+    bgTop: "#F2BE4F",
+    bgBottom: "#DDA632",
+    textColor: "#1E160D",
+    mutedColor: "#4A3618",
+    hairlineColor: "rgba(30, 22, 13, 0.16)",
+    surfaceTint: "rgba(30, 22, 13, 0.08)",
+    ctaBg: "#1E160D",
+    ctaFg: "#FFF8EB",
+    watermarkColor: "rgba(30, 22, 13, 0.08)",
+    categories: ["Modern Slang & Expressions"],
+    featuredWordIds: ["sonder", "lowkey", "vibe", "ghosting", "legit", "nonchalant"],
   },
   {
-    id: "headspace",
-    title: "Headspace",
-    cards: [
-      {
-        id: "mindset-stoic",
-        deckNumber: "09",
-        title: "Stoic Mindset",
-        subtitle: "Calm under heavy pressure",
-        watermark: "Ω",
-        hookKind: "word",
-        hookMain: "Equanimity",
-        hookSub: "/ˌek.wəˈnɪm.ə.ti/",
-        bgTop: "#26594A",
-        bgBottom: "#1A4035",
-        textColor: "#F2F9F6",
-        mutedColor: "#CBE6DC",
-        hairlineColor: "rgba(242, 249, 246, 0.22)",
-        watermarkColor: "rgba(242, 249, 246, 0.11)",
-        lipColor: "rgba(38, 89, 74, 0.45)",
-        categories: ["Personality & Emotions"],
-        featuredWordIds: ["equanimity", "solitude", "placid", "composed", "prudent", "mindful", "resilient", "tenacious"],
-      },
-      {
-        id: "confidence-edge",
-        deckNumber: "10",
-        title: "Bold Presence",
-        subtitle: "Own your voice & stance",
-        watermark: "!",
-        hookKind: "word",
-        hookMain: "Resolute",
-        hookSub: "/ˈrez.ə.luːt/",
-        bgTop: "#B3323E",
-        bgBottom: "#8D222D",
-        textColor: "#FFF5F6",
-        mutedColor: "#FBD4D8",
-        hairlineColor: "rgba(255, 245, 246, 0.22)",
-        watermarkColor: "rgba(255, 245, 246, 0.11)",
-        lipColor: "rgba(179, 50, 62, 0.46)",
-        categories: ["Personality & Emotions", "Communication & Speaking"],
-        featuredWordIds: ["resolute", "decisive", "tenacious", "zealous", "forthright", "articulate", "candid", "perceptive"],
-      },
-      {
-        id: "real-feelings",
-        deckNumber: "11",
-        title: "Real Feelings",
-        subtitle: "Name what you feel",
-        watermark: "~",
-        hookKind: "word",
-        hookMain: "Ambivalent",
-        hookSub: "/æmˈbɪv.ə.lənt/",
-        bgTop: "#F2C5CE",
-        bgBottom: "#E5B0BB",
-        textColor: "#3B101C",
-        mutedColor: "#662435",
-        hairlineColor: "rgba(59, 16, 28, 0.16)",
-        watermarkColor: "rgba(59, 16, 28, 0.09)",
-        lipColor: "rgba(229, 176, 187, 0.48)",
-        categories: ["Personality & Emotions"],
-        featuredWordIds: ["ambivalent", "empathy", "vulnerable", "overwhelmed", "hesitant", "considerate", "benevolent", "elated"],
-      },
-      {
-        id: "deep-focus",
-        deckNumber: "12",
-        title: "Deep Focus",
-        subtitle: "Zero noise, locked in",
-        watermark: "◎",
-        hookKind: "word",
-        hookMain: "Meticulous",
-        hookSub: "/məˈtɪk.jə.ləs/",
-        bgTop: "#353B8B",
-        bgBottom: "#252A6B",
-        textColor: "#F4F5FF",
-        mutedColor: "#D5D9FA",
-        hairlineColor: "rgba(244, 245, 255, 0.22)",
-        watermarkColor: "rgba(244, 245, 255, 0.11)",
-        lipColor: "rgba(53, 59, 139, 0.46)",
-        categories: ["Academic Vocabulary", "Professional English"],
-        featuredWordIds: ["meticulous", "diligent", "prudent", "composed", "coherent", "efficient", "priority", "accountable"],
-      },
+    id: "career-interviews",
+    deckNumber: "03",
+    title: "Career & Calls",
+    subtitle: "Sound sharp in any room",
+    watermark: "§",
+    spotlights: [
+      { wordId: "pragmatic", word: "Pragmatic", hint: "Focused on what works" },
+      { wordId: "leverage", word: "Leverage", hint: "Smart advantage" },
+      { wordId: "concise", word: "Concise", hint: "Clear in few words" },
     ],
+    bgTop: "#2650D4",
+    bgBottom: "#19379E",
+    textColor: "#F5F8FF",
+    mutedColor: "#D5E2FF",
+    hairlineColor: "rgba(245, 248, 255, 0.22)",
+    surfaceTint: "rgba(245, 248, 255, 0.12)",
+    ctaBg: "#F5F8FF",
+    ctaFg: "#173396",
+    watermarkColor: "rgba(245, 248, 255, 0.10)",
+    categories: ["Professional English"],
+    featuredWordIds: ["pragmatic", "leverage", "concise", "articulate", "initiative", "versatile", "tactful", "diligent"],
   },
   {
-    id: "say-this-instead",
-    title: "Say This Instead",
-    cards: [
-      {
-        id: "stop-saying-very",
-        deckNumber: "13",
-        title: "No More “Very”",
-        subtitle: "1-word power swaps",
-        watermark: "→",
-        hookKind: "swap",
-        hookSub: "very happy →",
-        hookMain: "Elated.",
-        bgTop: "#B84D1B",
-        bgBottom: "#953A11",
-        textColor: "#FFF8F2",
-        mutedColor: "#FDE0CE",
-        hairlineColor: "rgba(255, 248, 242, 0.22)",
-        watermarkColor: "rgba(255, 248, 242, 0.11)",
-        lipColor: "rgba(184, 77, 27, 0.46)",
-        categories: ["Everyday English", "Advanced English"],
-        featuredWordIds: ["elated", "meticulous", "vivid", "resolute", "pivotal", "concise", "ephemeral", "essential"],
-      },
-      {
-        id: "smooth-texting",
-        deckNumber: "14",
-        title: "Smooth Texting",
-        subtitle: "Zero dry replies",
-        watermark: "”",
-        hookKind: "swap",
-        hookSub: "so smooth →",
-        hookMain: "Effortless.",
-        bgTop: "#1C73AD",
-        bgBottom: "#14598A",
-        textColor: "#F3FAFF",
-        mutedColor: "#CDE8FA",
-        hairlineColor: "rgba(243, 250, 255, 0.22)",
-        watermarkColor: "rgba(243, 250, 255, 0.11)",
-        lipColor: "rgba(28, 115, 173, 0.45)",
-        categories: ["Modern Slang & Expressions", "Everyday English"],
-        featuredWordIds: ["effortless", "nonchalant", "legit", "lowkey", "vibe", "candid", "genuine", "rapport"],
-      },
-      {
-        id: "storytelling",
-        deckNumber: "15",
-        title: "Storytelling",
-        subtitle: "Paint pictures with words",
-        watermark: "❦",
-        hookKind: "swap",
-        hookSub: "very vivid →",
-        hookMain: "Evocative.",
-        bgTop: "#643B8D",
-        bgBottom: "#4A296C",
-        textColor: "#FAF5FF",
-        mutedColor: "#E5D4FA",
-        hairlineColor: "rgba(250, 245, 255, 0.22)",
-        watermarkColor: "rgba(250, 245, 255, 0.11)",
-        lipColor: "rgba(100, 59, 141, 0.46)",
-        categories: ["Creative & Literary Words"],
-        featuredWordIds: ["evocative", "radiant", "idyllic", "luminous", "mellifluous", "wanderlust", "resonance", "serendipity"],
-      },
-      {
-        id: "quick-essentials",
-        deckNumber: "16",
-        title: "Quick Essentials",
-        subtitle: "Everyday clarity wins",
-        watermark: "✓",
-        hookKind: "swap",
-        hookSub: "explain well →",
-        hookMain: "Clarify.",
-        bgTop: "#C9E3CA",
-        bgBottom: "#B4D5B6",
-        textColor: "#133322",
-        mutedColor: "#2C5941",
-        hairlineColor: "rgba(19, 51, 34, 0.16)",
-        watermarkColor: "rgba(19, 51, 34, 0.09)",
-        lipColor: "rgba(180, 213, 182, 0.48)",
-        categories: ["Everyday English"],
-        featuredWordIds: ["clarify", "reliable", "practical", "dependable", "courteous", "curious", "essential", "paraphrase"],
-      },
+    id: "mindset-stoic",
+    deckNumber: "04",
+    title: "Stoic Mindset",
+    subtitle: "Calm under heavy pressure",
+    watermark: "Ω",
+    spotlights: [
+      { wordId: "equanimity", word: "Equanimity", hint: "Mental balance in stress" },
+      { wordId: "resilient", word: "Resilient", hint: "Quick bounce back" },
+      { wordId: "solitude", word: "Solitude", hint: "Peaceful alone time" },
     ],
+    bgTop: "#25594A",
+    bgBottom: "#183D32",
+    textColor: "#F2F9F6",
+    mutedColor: "#CBE6DC",
+    hairlineColor: "rgba(242, 249, 246, 0.22)",
+    surfaceTint: "rgba(242, 249, 246, 0.11)",
+    ctaBg: "#F2F9F6",
+    ctaFg: "#163B30",
+    watermarkColor: "rgba(242, 249, 246, 0.10)",
+    categories: ["Personality & Emotions"],
+    featuredWordIds: ["equanimity", "resilient", "solitude", "composed", "placid", "prudent", "mindful", "tenacious"],
+  },
+  {
+    id: "exams-ielts",
+    deckNumber: "05",
+    title: "Exams & IELTS",
+    subtitle: "High-band essay winners",
+    watermark: "¶",
+    spotlights: [
+      { wordId: "nuance", word: "Nuance", hint: "Subtle shade of meaning" },
+      { wordId: "pivotal", word: "Pivotal", hint: "Crucial turning point" },
+      { wordId: "cogent", word: "Cogent", hint: "Logically convincing" },
+    ],
+    bgTop: "#7E2D54",
+    bgBottom: "#5A1B39",
+    textColor: "#FDF4F8",
+    mutedColor: "#F2D2E1",
+    hairlineColor: "rgba(253, 244, 248, 0.22)",
+    surfaceTint: "rgba(253, 244, 248, 0.12)",
+    ctaBg: "#FDF4F8",
+    ctaFg: "#581937",
+    watermarkColor: "rgba(253, 244, 248, 0.10)",
+    categories: ["IELTS Vocabulary", "Academic Vocabulary", "Competitive Exams"],
+    featuredWordIds: ["nuance", "pivotal", "coherent", "cogent", "mitigate", "substantial", "inevitable", "prevalent"],
+  },
+  {
+    id: "stop-saying-very",
+    deckNumber: "06",
+    title: "No More “Very”",
+    subtitle: "1-word power swaps",
+    watermark: "→",
+    spotlights: [
+      { wordId: "elated", word: "Elated", hint: "instead of very happy" },
+      { wordId: "lucid", word: "Lucid", hint: "instead of very clear" },
+      { wordId: "ephemeral", word: "Ephemeral", hint: "instead of very brief" },
+    ],
+    bgTop: "#EADCC6",
+    bgBottom: "#D9C4A4",
+    textColor: "#241B12",
+    mutedColor: "#574431",
+    hairlineColor: "rgba(36, 27, 18, 0.16)",
+    surfaceTint: "rgba(36, 27, 18, 0.075)",
+    ctaBg: "#241B12",
+    ctaFg: "#FAF4EA",
+    watermarkColor: "rgba(36, 27, 18, 0.08)",
+    categories: ["Advanced English", "Creative & Literary Words"],
+    featuredWordIds: ["elated", "lucid", "ephemeral", "meticulous", "vivid", "resolute", "succinct", "mellifluous"],
   },
 ];
 
-export const ALL_EXPLORE_CARDS: readonly ExploreCardDef[] = EXPLORE_SHELVES.flatMap((shelf) => shelf.cards);
+export const ALL_EXPLORE_CARDS: readonly ExploreCardDef[] = EXPLORE_WALLET_DECKS;
+
+const LEGACY_DECK_ALIAS: Record<string, string> = {
+  "cold-sharp": "stop-saying-very",
+  "debate-logic": "exams-ielts",
+  "tech-strategy": "career-interviews",
+  "word-origins": "stop-saying-very",
+  "confidence-edge": "mindset-stoic",
+  "real-feelings": "mindset-stoic",
+  "deep-focus": "exams-ielts",
+  "smooth-texting": "slang-vibes",
+  "storytelling": "stop-saying-very",
+  "quick-essentials": "daily-talk",
+};
 
 export function findExploreCard(selected: string | null): ExploreCardDef | null {
   if (!selected) return null;
+  const resolvedId = LEGACY_DECK_ALIAS[selected] ?? selected;
   return (
-    ALL_EXPLORE_CARDS.find((card) => card.id === selected) ??
-    ALL_EXPLORE_CARDS.find((card) => card.categories.includes(selected as VocabularyCategory)) ??
+    EXPLORE_WALLET_DECKS.find((card) => card.id === resolvedId) ??
+    EXPLORE_WALLET_DECKS.find((card) => card.categories.includes(selected as VocabularyCategory)) ??
     null
   );
 }
@@ -378,14 +201,12 @@ export function getExploreCardWords(
   const seen = new Set<string>();
   const prioritized: VocabularyWord[] = [];
 
-  if (card.featuredWordIds?.length) {
-    for (const wid of card.featuredWordIds) {
-      const found = catalogueById.get(wid);
-      if (!found || seen.has(found.id)) continue;
-      if (difficulty !== "All levels" && found.difficulty !== difficulty) continue;
-      seen.add(found.id);
-      prioritized.push(found);
-    }
+  for (const wid of card.featuredWordIds) {
+    const found = catalogueById.get(wid);
+    if (!found || seen.has(found.id)) continue;
+    if (difficulty !== "All levels" && found.difficulty !== difficulty) continue;
+    seen.add(found.id);
+    prioritized.push(found);
   }
 
   const catSet = new Set<string>(card.categories);

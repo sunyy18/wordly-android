@@ -206,7 +206,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.40";
+const SETTINGS_VERSION = "7.2.41";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -600,6 +600,7 @@ function Index() {
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
   const [exploreSavedOpen, setExploreSavedOpen] = useState(false);
+  const [exploreSprintSeed, setExploreSprintSeed] = useState(0);
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
   const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
   const [levelsReturnToProfile, setLevelsReturnToProfile] = useState(false);
@@ -4365,14 +4366,22 @@ function Index() {
       );
     }
 
-    // 2. Category Poster Detail View (tapped any colourful card in any Explore shelf)
+    // 2. Category / Surprise Sprint Detail View (tapped a Wallet pass or Surprise me)
     if (exploreCategory) {
-      const card = findExploreCard(exploreCategory);
-      const words = card
-        ? getExploreCardWords(card, wordCatalogue, wordCatalogueById, exploreDifficulty)
-        : filteredExplore;
-      const headingTitle = card?.title ?? exploreCategory;
-      const headingSubtitle = card?.subtitle ?? "Browse words";
+      const isSprint = exploreCategory === "surprise-sprint";
+      const card = isSprint ? null : findExploreCard(exploreCategory);
+      const words = isSprint
+        ? seededShuffle(
+            wordCatalogue.filter((w) => w.hindi && w.example).length >= 5
+              ? wordCatalogue.filter((w) => w.hindi && w.example)
+              : wordCatalogue,
+            `${learnerProfileId}:sprint:${todayKey}:${exploreSprintSeed}`,
+          ).slice(0, 5)
+        : card
+          ? getExploreCardWords(card, wordCatalogue, wordCatalogueById, exploreDifficulty)
+          : filteredExplore;
+      const headingTitle = isSprint ? "5-Word Sprint" : (card?.title ?? exploreCategory);
+      const headingSubtitle = isSprint ? "Fresh random mix · tap to flip" : (card?.subtitle ?? "Browse words");
       return <div className="worldly-section worldly-explore-page">
         <button
           type="button"
@@ -4384,16 +4393,23 @@ function Index() {
         </button>
 
         <div className="worldly-explore-topic-head">
-          {card && (
+          {(card || isSprint) && (
             <span
               className="worldly-deck-detail-badge"
-              style={{
-                background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
-                color: card.textColor,
-              }}
+              style={
+                card
+                  ? {
+                      background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
+                      color: card.textColor,
+                    }
+                  : {
+                      background: "linear-gradient(155deg, #272730 0%, #16161C 100%)",
+                      color: "#F6F6FA",
+                    }
+              }
               aria-hidden="true"
             >
-              <span>{card.watermark}</span>
+              <span>{card ? card.watermark : "✦"}</span>
             </span>
           )}
           <div className="worldly-explore-topic-head-copy">
@@ -4428,12 +4444,14 @@ function Index() {
           </button>
         </div>
 
-        <div className="worldly-pill-row worldly-explore-filters">
-          <FilterPill label="All" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />
-          {DIFFICULTIES.map((item) => (
-            <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />
-          ))}
-        </div>
+        {!isSprint && (
+          <div className="worldly-pill-row worldly-explore-filters">
+            <FilterPill label="All" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />
+            {DIFFICULTIES.map((item) => (
+              <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />
+            ))}
+          </div>
+        )}
 
         {exploreTopicView === "swipe" ? (
           <TopicSwipeDeck
@@ -4489,6 +4507,20 @@ function Index() {
           setExploreCustomOnly(false);
           setExploreTopicView("swipe");
           setExploreCategory(card.id);
+        }}
+        onInspectWordId={(wordId) => {
+          const found = wordCatalogueById.get(wordId);
+          if (found) openWordFromTap(found);
+        }}
+        onSurpriseSprint={() => {
+          giveHaptic("light");
+          setExploreQuery("");
+          setExploreDifficulty("All levels");
+          setExploreSavedOpen(false);
+          setExploreCustomOnly(false);
+          setExploreTopicView("swipe");
+          setExploreSprintSeed((n) => n + 1);
+          setExploreCategory("surprise-sprint");
         }}
       />
     );

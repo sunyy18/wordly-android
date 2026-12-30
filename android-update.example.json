@@ -1,11 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.40",
-  "versionCode": 7002040,
+  "versionName": "7.2.41",
+  "versionCode": 7002041,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.40 is ready.",
+  "releaseNotes": "Version 7.2.41 is ready.",
   "changes": [
-    "Redesigned all 16 Explore cards into Editorial Pocket-Book Word Decks with rich book-cloth colours, typographic watermarks, real word/swap curiosity hooks, deck numbering, and live progress",
-    "Removed stock clip-art circle icons and music-app labels for a distinct, Wordly-native Explore experience"
+    "Replaced Explore card shelves with an interactive Apple Wallet Deck Stack of 6 tactile passes covering all 10 vocabulary categories",
+    "Tap any tucked pass to smoothly pull it out and inspect 3 interactive spotlight words or launch its 12-word swipe deck",
+    "Added a 1-tap Surprise me 5-word quick sprint pill right beneath the Wallet stack while keeping the top search bar and Backpack untouched"
   ]
 }
