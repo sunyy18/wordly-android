@@ -1,10 +1,10 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.41",
-  "versionCode": 7002041,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.41/wordly-release.apk",
-  "releaseNotes": "Version 7.2.41 is ready.",
+  "versionName": "7.2.42",
+  "versionCode": 7002042,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.42/wordly-release.apk",
+  "releaseNotes": "Version 7.2.42 is ready.",
   "changes": [
-    "Apple Wallet Deck Stack on Explore + 5-word Surprise Sprint (top bar untouched)"
+    "Interactive Vocabulary Tone Dial + box-free Editorial Hairline Index on Explore"
   ]
 }
