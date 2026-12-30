@@ -12548,9 +12548,9 @@ html.dark.oled .worldly-exp-card.worldly-exp-card-plain {
 }
 @keyframes wl-bp-look {
   0%, 16%   { transform: translate3d(0, 0, 0); }
-  22%, 38%  { transform: translate3d(-1.45px, -0.3px, 0); }
+  22%, 38%  { transform: translate3d(-1.7px, -0.25px, 0); }
   44%, 56%  { transform: translate3d(0, 0, 0); }
-  62%, 78%  { transform: translate3d(1.45px, -0.3px, 0); }
+  62%, 78%  { transform: translate3d(1.7px, -0.25px, 0); }
   84%, 100% { transform: translate3d(0, 0, 0); }
 }
 
@@ -12636,8 +12636,8 @@ html.dark.oled .worldly-bp-burst {
 
 .worldly-bp-burst-stage {
   position: relative;
-  width: 112px;
-  height: 82px;
+  width: 118px;
+  height: 88px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -12897,9 +12897,9 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 .worldly-exp-backpack-bare {
-  width: 38px !important;
-  height: 44px !important;
-  flex: 0 0 38px !important;
+  width: 42px !important;
+  height: 48px !important;
+  flex: 0 0 42px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

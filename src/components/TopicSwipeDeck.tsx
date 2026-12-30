@@ -386,7 +386,7 @@ export const TopicSwipeDeck = memo(function TopicSwipeDeck({
                       onToggleSave(currentWord);
                     }}
                   >
-                    <BackpackIcon size={18} mood={bpMood} packed={isSaved} variant="minimal" />
+                    <BackpackIcon size={21} mood={bpMood} packed={isSaved} variant="minimal" />
                     <span>{isSaved ? "In backpack" : "Backpack"}</span>
                   </button>
                   <button
