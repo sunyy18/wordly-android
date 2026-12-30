@@ -1,14 +1,11 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.35",
-  "versionCode": 7002035,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.35/wordly-release.apk",
-  "releaseNotes": "Version 7.2.35 is ready.",
+  "versionName": "7.2.36",
+  "versionCode": 7002036,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.36/wordly-release.apk",
+  "releaseNotes": "Version 7.2.36 is ready.",
   "changes": [
-    "Fix dismissActiveKeyboard crash",
-    "Rebuild Searching Page back",
-    "WordDetailCard",
-    "Larger streak flame",
-    "Cool satin Explore palettes"
+    "Plain single-colour 10-swatch Explore cards with matching ink",
+    "Strict search/save/back tap boundaries"
   ]
 }
