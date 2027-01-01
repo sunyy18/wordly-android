@@ -1,10 +1,10 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.42",
-  "versionCode": 7002042,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.42/wordly-release.apk",
-  "releaseNotes": "Version 7.2.42 is ready.",
+  "versionName": "7.2.43",
+  "versionCode": 7002043,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.43/wordly-release.apk",
+  "releaseNotes": "Version 7.2.43 is ready.",
   "changes": [
-    "Interactive Vocabulary Tone Dial + box-free Editorial Hairline Index on Explore"
+    "Minimalist editorial Explore redesign (Interests -> Topics -> Words -> Practice) with GSAP transitions"
   ]
 }
