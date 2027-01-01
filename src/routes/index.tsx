@@ -97,11 +97,27 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CelebrationOverlay } from "@/components/CelebrationOverlay";
 import { StreakFlareOverlay } from "@/components/StreakFlareOverlay";
 import { GoalAchievedTickIcon, ReelStreakFlameIcon, StreakHeroFlameIcon } from "@/components/ColoredTopicIcons";
-import { ExploreHub, ExploreSearchPage, type SearchHistoryEntry } from "@/components/ExploreHub";
+import {
+  ExploreAllInterestsView,
+  ExploreAllMomentsView,
+  ExploreHub,
+  ExploreInterestView,
+  ExploreSearchPage,
+  ExploreWordSetView,
+  type SearchHistoryEntry,
+} from "@/components/ExploreHub";
 import { BackpackIcon } from "@/components/BackpackIcon";
 import { BackpackView } from "@/components/BackpackView";
 import { WordDetailCard } from "@/components/WordDetailCard";
-import { findExploreCard, getExploreCardWords } from "@/lib/explore-catalog";
+import {
+  findExploreInterest,
+  findExploreMoment,
+  findExploreSubtopic,
+  getInterestWords,
+  getMomentWords,
+  getPopularRightNowWords,
+  getSubtopicWords,
+} from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import { AVATAR_CATEGORIES, PROFILE_AVATARS, type AvatarCategory } from "@/lib/avatars";
@@ -206,7 +222,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.42";
+const SETTINGS_VERSION = "7.2.43";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -600,7 +616,15 @@ function Index() {
   const [showDeletePassword, setShowDeletePassword] = useState(false);
   const [exploreCustomOnly, setExploreCustomOnly] = useState(false);
   const [exploreSavedOpen, setExploreSavedOpen] = useState(false);
-  const [exploreSprintSeed, setExploreSprintSeed] = useState(0);
+  const [exploreRoute, setExploreRoute] = useState<
+    | { kind: "hub" }
+    | { kind: "all-interests" }
+    | { kind: "interest"; interestId: string; fromAll?: boolean }
+    | { kind: "interest-practise"; interestId: string; fromAll?: boolean }
+    | { kind: "subtopic"; interestId: string; subtopicId: string; fromAll?: boolean }
+    | { kind: "all-moments" }
+    | { kind: "moment"; momentId: string; fromAll?: boolean }
+  >({ kind: "hub" });
   const [practiceSheet, setPracticeSheet] = useState<"quiz" | "apply" | null>(null);
   const [milestoneSheet, setMilestoneSheet] = useState<string | null>(null);
   const [levelsReturnToProfile, setLevelsReturnToProfile] = useState(false);
@@ -1470,7 +1494,7 @@ function Index() {
 
   // Nested screens open at the top. Returning to a parent restores the exact
   // scroll position where the user opened the child screen.
-  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreCategory ?? (exploreSavedOpen ? "saved" : exploreCustomOnly ? "my-words" : ""), activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
+  const nestedViewKey = [tab, profileView, settingsCategory ?? "", settingsDocument ?? "", exploreSavedOpen ? "saved" : exploreRoute.kind === "interest" ? `int:${exploreRoute.interestId}` : exploreRoute.kind === "interest-practise" ? `intp:${exploreRoute.interestId}` : exploreRoute.kind === "subtopic" ? `sub:${exploreRoute.interestId}:${exploreRoute.subtopicId}` : exploreRoute.kind === "moment" ? `mom:${exploreRoute.momentId}` : exploreRoute.kind !== "hub" ? exploreRoute.kind : "", activeQuiz ?? "", reviewMode ?? "", pronunciationWord ? "pronunciation" : "", profileView === "collection" ? collectionName : "", conversationPracticeOpen ? "conversation" : "", sentenceBuilderOpen ? "sentence" : "", vocabularyJournalOpen ? "journal" : "", flashcardsOpen ? "flashcards" : "", wordCompareOpen ? "compare" : "", microStoryOpen ? "story" : ""].join("|");
   useIsomorphicLayoutEffect(() => {
     const main = mainContentRef.current;
     if (!main) return;
@@ -1799,10 +1823,14 @@ function Index() {
     return () => { cancelled = true; };
   }, [ready, onboarded, learnerProfileId, todayKey, dailySourceRequestKey, dailyInterestCategories, wordCatalogue, app.discovered, allPreviouslyDiscoveredTerms, app.dailyFeedLog, app.dailySourceKey, networkNotice]);
   useEffect(() => {
-    if (tab !== "Explore" || !exploreCategory || !ready || !learnerProfileId || (typeof navigator !== "undefined" && !navigator.onLine)) return;
-    const topicObj = findExploreCard(exploreCategory);
-    const fetchCats = topicObj ? [...topicObj.categories] : [exploreCategory];
-    const requestKey = `${learnerProfileId}:${todayKey}:explore:${exploreCategory}`;
+    const activeIntId = exploreRoute.kind === "interest" || exploreRoute.kind === "subtopic" || exploreRoute.kind === "interest-practise"
+      ? exploreRoute.interestId
+      : null;
+    if (tab !== "Explore" || !activeIntId || !ready || !learnerProfileId || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+    const interestObj = findExploreInterest(activeIntId);
+    if (!interestObj) return;
+    const fetchCats = [...interestObj.categories];
+    const requestKey = `${learnerProfileId}:${todayKey}:explore:${activeIntId}`;
     if (categorySourceRequestRef.current === requestKey) return;
     categorySourceRequestRef.current = requestKey;
     let cancelled = false;
@@ -1823,7 +1851,7 @@ function Index() {
         /* the offline category catalogue remains available */
       });
     return () => { cancelled = true; };
-  }, [tab, exploreCategory, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
+  }, [tab, exploreRoute, ready, learnerProfileId, todayKey, wordCatalogue, networkNotice]);
 
   // Universal, trending Word of the Day pool — identical for every user worldwide regardless of chosen category.
   const universalWotdPool = useMemo(() => {
@@ -2247,8 +2275,7 @@ function Index() {
   const filteredExplore = useMemo(() => {
     const query = deferredExploreQuery.trim().toLowerCase();
     if (tab !== "Explore" && !query && !exploreCategory && !exploreCustomOnly) return [] as VocabularyWord[];
-    const activeTopic = findExploreCard(exploreCategory);
-    const activeCatSet = activeTopic ? new Set<string>(activeTopic.categories) : exploreCategory ? new Set<string>([exploreCategory]) : null;
+    const activeCatSet = exploreCategory ? new Set<string>([exploreCategory]) : null;
 
     if (query && !exploreCustomOnly) {
       const scored: Array<{ word: VocabularyWord; score: number }> = [];
@@ -2620,6 +2647,7 @@ function Index() {
       activeQuiz ||
       profileView !== "main" ||
       exploreCategory !== null ||
+      exploreRoute.kind !== "hub" ||
       exploreCustomOnly ||
       exploreSavedOpen ||
       exploreSearchOpen ||
@@ -3480,6 +3508,7 @@ function Index() {
   const clearExploreState = useCallback(() => {
     setExploreQuery("");
     setExploreCategory(null);
+    setExploreRoute({ kind: "hub" });
     setExploreCustomOnly(false);
     setExploreSavedOpen(false);
     setExploreDifficulty("All levels");
@@ -3558,10 +3587,12 @@ function Index() {
     setModal(null);
     if (nextTab !== "Explore") {
       setExploreCategory(null);
+      setExploreRoute({ kind: "hub" });
       setExploreSavedOpen(false);
     }
     if (reTappedExplore) {
       setExploreCategory(null);
+      setExploreRoute({ kind: "hub" });
       setExploreCustomOnly(false);
       setExploreSavedOpen(false);
       mainContentRef.current?.scrollTo({ top: 0, behavior: "auto" });
@@ -3629,8 +3660,37 @@ function Index() {
       }
     }
     if (tab === "Explore") {
-      if (exploreCategory) { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); return true; }
       if (exploreSavedOpen) { giveHaptic("light"); setExploreSavedOpen(false); return true; }
+      if (exploreRoute.kind === "subtopic") {
+        giveHaptic("light");
+        setExploreRoute(
+          exploreRoute.fromAll
+            ? { kind: "all-interests" }
+            : { kind: "interest", interestId: exploreRoute.interestId },
+        );
+        return true;
+      }
+      if (exploreRoute.kind === "interest-practise") {
+        giveHaptic("light");
+        setExploreRoute({ kind: "interest", interestId: exploreRoute.interestId, fromAll: exploreRoute.fromAll });
+        return true;
+      }
+      if (exploreRoute.kind === "interest") {
+        giveHaptic("light");
+        setExploreRoute(exploreRoute.fromAll ? { kind: "all-interests" } : { kind: "hub" });
+        return true;
+      }
+      if (exploreRoute.kind === "moment") {
+        giveHaptic("light");
+        setExploreRoute(exploreRoute.fromAll ? { kind: "all-moments" } : { kind: "hub" });
+        return true;
+      }
+      if (exploreRoute.kind === "all-interests" || exploreRoute.kind === "all-moments") {
+        giveHaptic("light");
+        setExploreRoute({ kind: "hub" });
+        return true;
+      }
+      if (exploreCategory) { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); return true; }
       if (exploreCustomOnly) { giveHaptic("light"); setExploreCustomOnly(false); return true; }
       if (exploreQuery.trim() || exploreDifficulty !== "All levels" || recentOnly) {
         giveHaptic("light"); clearExploreState(); return true;
@@ -3671,7 +3731,7 @@ function Index() {
     updateCheckDialog.open, updateCheckDialog.checking,
     unlockedMilestoneDialog, levelUpRank, deleteAccountDialogOpen, accountActionBusy, dailyGoalCompleteOpen,
     widgetWelcomeOpen, streakSheetOpen, confirmAction, avatarPickerOpen, levelsReturnToProfile, exploreSearchOpen, closeExploreSearch, modalWord, expandedReelWordId, modal,
-    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreCustomOnly, exploreSavedOpen, exploreQuery,
+    tab, profileView, settingsDocument, settingsCategory, exploreCategory, exploreRoute, exploreCustomOnly, exploreSavedOpen, exploreQuery,
     exploreDifficulty, recentOnly, conversationPracticeOpen, sentenceBuilderOpen,
     vocabularyJournalOpen, flashcardsOpen, wordCompareOpen, microStoryOpen, addWordOpen, synonymLookup, practiceSheet, milestoneSheet, pronunciationWord, reviewMode, activeQuiz,
     giveHaptic, clearExploreState,
@@ -4366,165 +4426,205 @@ function Index() {
       );
     }
 
-    // 2. Category / Surprise Sprint Detail View (tapped a Wallet pass or Surprise me)
-    if (exploreCategory) {
-      const isSprint = exploreCategory === "surprise-sprint";
-      const card = isSprint ? null : findExploreCard(exploreCategory);
-      const words = isSprint
-        ? seededShuffle(
-            wordCatalogue.filter((w) => w.hindi && w.example).length >= 5
-              ? wordCatalogue.filter((w) => w.hindi && w.example)
-              : wordCatalogue,
-            `${learnerProfileId}:sprint:${todayKey}:${exploreSprintSeed}`,
-          ).slice(0, 5)
-        : card
-          ? getExploreCardWords(card, wordCatalogue, wordCatalogueById, exploreDifficulty)
-          : filteredExplore;
-      const headingTitle = isSprint ? "5-Word Sprint" : (card?.title ?? exploreCategory);
-      const headingSubtitle = isSprint ? "Fresh random mix · tap to flip" : (card?.subtitle ?? "Browse words");
-      return <div className="worldly-section worldly-explore-page">
-        <button
-          type="button"
-          className="worldly-back-circle-row"
-          onClick={() => { giveHaptic("light"); setExploreCategory(null); setExploreDifficulty("All levels"); }}
-        >
-          <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2.1} /></span>
-          <span>Explore</span>
-        </button>
+    // 2. All Interests Directory (SEE ALL)
+    if (exploreRoute.kind === "all-interests") {
+      return (
+        <ExploreAllInterestsView
+          onBack={() => { giveHaptic("light"); setExploreRoute({ kind: "hub" }); }}
+          onOpenInterest={(interest) => {
+            giveHaptic("light");
+            setExploreRoute({ kind: "interest", interestId: interest.id, fromAll: true });
+          }}
+          onOpenSubtopic={(interest, subtopic) => {
+            giveHaptic("light");
+            setExploreRoute({ kind: "subtopic", interestId: interest.id, subtopicId: subtopic.id, fromAll: true });
+          }}
+        />
+      );
+    }
 
-        <div className="worldly-explore-topic-head">
-          {(card || isSprint) && (
-            <span
-              className="worldly-deck-detail-badge"
-              style={
-                card
-                  ? {
-                      background: `linear-gradient(155deg, ${card.bgTop} 0%, ${card.bgBottom} 100%)`,
-                      color: card.textColor,
-                    }
-                  : {
-                      background: "linear-gradient(155deg, #272730 0%, #16161C 100%)",
-                      color: "#F6F6FA",
-                    }
-              }
-              aria-hidden="true"
-            >
-              <span>{card ? card.watermark : "✦"}</span>
-            </span>
-          )}
-          <div className="worldly-explore-topic-head-copy">
-            <h1 className="worldly-page-heading">{headingTitle}</h1>
-            <small>{headingSubtitle}</small>
-          </div>
-        </div>
-
-        <div className="worldly-seg-control is-cols-2 worldly-topic-view-toggle" role="tablist" aria-label="Topic browsing mode">
-          <span
-            className="worldly-seg-indicator"
-            aria-hidden="true"
-            style={{ transform: `translate3d(${exploreTopicView === "list" ? 100 : 0}%, 0, 0)` }}
+    // 3. Dedicated Interest Page (Organised into Subtopics)
+    if (exploreRoute.kind === "interest") {
+      const interest = findExploreInterest(exploreRoute.interestId);
+      if (interest) {
+        const interestWords = getInterestWords(interest, wordCatalogueById, wordCatalogue);
+        return (
+          <ExploreInterestView
+            interest={interest}
+            totalWords={interestWords.length}
+            backLabel={exploreRoute.fromAll ? "All Interests" : "Explore"}
+            onBack={() => {
+              giveHaptic("light");
+              setExploreRoute(exploreRoute.fromAll ? { kind: "all-interests" } : { kind: "hub" });
+            }}
+            onSelectSubtopic={(subtopic) => {
+              giveHaptic("light");
+              setExploreRoute({
+                kind: "subtopic",
+                interestId: interest.id,
+                subtopicId: subtopic.id,
+                fromAll: false,
+              });
+            }}
+            onPractiseInterest={() => {
+              giveHaptic("light");
+              setExploreRoute({
+                kind: "interest-practise",
+                interestId: interest.id,
+                fromAll: exploreRoute.fromAll,
+              });
+            }}
           />
-          <button
-            type="button"
-            role="tab"
-            aria-selected={exploreTopicView === "swipe"}
-            className={exploreTopicView === "swipe" ? "is-active" : ""}
-            onClick={() => { giveHaptic("light"); setExploreTopicView("swipe"); }}
-          >
-            Swipe
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={exploreTopicView === "list"}
-            className={exploreTopicView === "list" ? "is-active" : ""}
-            onClick={() => { giveHaptic("light"); setExploreTopicView("list"); }}
-          >
-            List
-          </button>
-        </div>
+        );
+      }
+    }
 
-        {!isSprint && (
-          <div className="worldly-pill-row worldly-explore-filters">
-            <FilterPill label="All" value="All levels" current={exploreDifficulty} onChange={setExploreDifficulty} />
-            {DIFFICULTIES.map((item) => (
-              <FilterPill key={item} label={item} value={item} current={exploreDifficulty} onChange={setExploreDifficulty} />
-            ))}
-          </div>
-        )}
-
-        {exploreTopicView === "swipe" ? (
-          <TopicSwipeDeck
+    // 4. Interest Practice View (Swipe & Browse all words in this Interest)
+    if (exploreRoute.kind === "interest-practise") {
+      const interest = findExploreInterest(exploreRoute.interestId);
+      if (interest) {
+        const words = getInterestWords(interest, wordCatalogueById, wordCatalogue);
+        return (
+          <ExploreWordSetView
+            viewKey={`intp:${interest.id}`}
+            eyebrow="PRACTISE INTEREST"
+            title={interest.title}
+            subtitle={interest.subtitle}
+            backLabel={interest.title}
             words={words}
-            topicTitle={headingTitle}
             savedIds={app.saved}
+            audioPlayingId={audioPlayingId}
+            initialMode="practise"
+            onBack={() => {
+              giveHaptic("light");
+              setExploreRoute({ kind: "interest", interestId: interest.id, fromAll: exploreRoute.fromAll });
+            }}
+            onOpenWord={(word) => openWordFromTap(word)}
             onSpeak={(word) => speakWord(word, 1)}
             onToggleSave={(word) => toggleSaved(word, true)}
             onMarkKnown={(word) => {
               giveHaptic("success");
               recordLearned(word, false);
             }}
-            onOpenDetails={(word) => showWord(word)}
-            onSwitchToList={() => { giveHaptic("light"); setExploreTopicView("list"); }}
           />
-        ) : (
-          <>
-            <div className="worldly-clean-word-list">
-              {words.slice(0, exploreVisibleLimit).map((word) => renderWordRow(word))}
-            </div>
-            {words.length > exploreVisibleLimit && (
-              <button type="button" className="worldly-tonal-btn worldly-load-more-btn" onClick={() => setExploreVisibleLimit((v) => v + 50)}>
-                Show more ({Math.min(exploreVisibleLimit, words.length)} of {words.length.toLocaleString()})
-              </button>
-            )}
-            {!words.length && <div className="worldly-empty">No words in this level yet.</div>}
-          </>
-        )}
-      </div>;
+        );
+      }
     }
 
-    // 3. Main Explore Hub: Big Pill Search + Blinking Backpack + 4 Editorial Pocket-Book Deck Shelves
+    // 5. Dedicated Subtopic Words & Practice Page
+    if (exploreRoute.kind === "subtopic") {
+      const resolved = findExploreSubtopic(exploreRoute.interestId, exploreRoute.subtopicId);
+      if (resolved) {
+        const { interest, subtopic } = resolved;
+        const words = getSubtopicWords(subtopic, wordCatalogueById, wordCatalogue);
+        return (
+          <ExploreWordSetView
+            viewKey={`sub:${interest.id}:${subtopic.id}`}
+            eyebrow={interest.title.toUpperCase()}
+            title={subtopic.title}
+            subtitle={subtopic.note}
+            backLabel={exploreRoute.fromAll ? "All Interests" : interest.title}
+            words={words}
+            savedIds={app.saved}
+            audioPlayingId={audioPlayingId}
+            initialMode="browse"
+            onBack={() => {
+              giveHaptic("light");
+              setExploreRoute(
+                exploreRoute.fromAll
+                  ? { kind: "all-interests" }
+                  : { kind: "interest", interestId: interest.id },
+              );
+            }}
+            onOpenWord={(word) => openWordFromTap(word)}
+            onSpeak={(word) => speakWord(word, 1)}
+            onToggleSave={(word) => toggleSaved(word, true)}
+            onMarkKnown={(word) => {
+              giveHaptic("success");
+              recordLearned(word, false);
+            }}
+          />
+        );
+      }
+    }
+
+    // 6. All Made for Moments Collections (SEE ALL)
+    if (exploreRoute.kind === "all-moments") {
+      return (
+        <ExploreAllMomentsView
+          onBack={() => { giveHaptic("light"); setExploreRoute({ kind: "hub" }); }}
+          onOpenMoment={(moment) => {
+            giveHaptic("light");
+            setExploreRoute({ kind: "moment", momentId: moment.id, fromAll: true });
+          }}
+        />
+      );
+    }
+
+    // 7. Dedicated Made for Moments Collection Page
+    if (exploreRoute.kind === "moment") {
+      const moment = findExploreMoment(exploreRoute.momentId);
+      if (moment) {
+        const words = getMomentWords(moment, wordCatalogueById, wordCatalogue);
+        return (
+          <ExploreWordSetView
+            viewKey={`mom:${moment.id}`}
+            eyebrow="MADE FOR MOMENTS"
+            title={moment.title}
+            subtitle={moment.description}
+            backLabel={exploreRoute.fromAll ? "Collections" : "Explore"}
+            words={words}
+            savedIds={app.saved}
+            audioPlayingId={audioPlayingId}
+            initialMode="browse"
+            onBack={() => {
+              giveHaptic("light");
+              setExploreRoute(exploreRoute.fromAll ? { kind: "all-moments" } : { kind: "hub" });
+            }}
+            onOpenWord={(word) => openWordFromTap(word)}
+            onSpeak={(word) => speakWord(word, 1)}
+            onToggleSave={(word) => toggleSaved(word, true)}
+            onMarkKnown={(word) => {
+              giveHaptic("success");
+              recordLearned(word, false);
+            }}
+          />
+        );
+      }
+    }
+
+    // 8. Main Explore Screen: Search + Backpack (unchanged) -> Intro -> Browse by Interest -> Made for Moments -> Popular Right Now
     const totalSavedUnique = new Set([...(app.saved ?? []), ...(app.customWords ?? []).map((w) => w.id)]).size;
-    const exploreProgressIds = new Set([...(app.saved ?? []), ...(app.learned ?? []), ...(app.discovered ?? [])]);
+    const popularWords = getPopularRightNowWords(wordCatalogueById, wordCatalogue);
     return (
       <ExploreHub
         savedCount={totalSavedUnique}
-        savedIds={app.saved}
-        progressIds={exploreProgressIds}
-        catalogueById={wordCatalogueById}
-        audioPlayingId={audioPlayingId}
+        popularWords={popularWords}
         onOpenSearch={() => {
           giveHaptic("light");
           openExploreSearch();
         }}
         onOpenSaved={() => {
           giveHaptic("light");
-          setExploreCategory(null);
           setExploreSavedOpen(true);
         }}
-        onSelectCard={(card) => {
+        onOpenInterest={(interest) => {
           giveHaptic("light");
-          setExploreQuery("");
-          setExploreDifficulty("All levels");
-          setExploreSavedOpen(false);
-          setExploreCustomOnly(false);
-          setExploreTopicView("swipe");
-          setExploreCategory(card.id);
+          setExploreRoute({ kind: "interest", interestId: interest.id });
+        }}
+        onOpenAllInterests={() => {
+          giveHaptic("light");
+          setExploreRoute({ kind: "all-interests" });
+        }}
+        onOpenMoment={(moment) => {
+          giveHaptic("light");
+          setExploreRoute({ kind: "moment", momentId: moment.id });
+        }}
+        onOpenAllMoments={() => {
+          giveHaptic("light");
+          setExploreRoute({ kind: "all-moments" });
         }}
         onInspectWord={(word) => openWordFromTap(word)}
-        onSpeakWord={(word) => speakWord(word, 1)}
-        onToggleBackpack={(word) => toggleSaved(word, true)}
-        onTickHaptic={() => giveHaptic("light")}
-        onSurpriseSprint={() => {
-          giveHaptic("light");
-          setExploreQuery("");
-          setExploreDifficulty("All levels");
-          setExploreSavedOpen(false);
-          setExploreCustomOnly(false);
-          setExploreTopicView("swipe");
-          setExploreSprintSeed((n) => n + 1);
-          setExploreCategory("surprise-sprint");
-        }}
       />
     );
   }
@@ -6569,6 +6669,7 @@ function Index() {
         setModalWord(null);
         setExploreSearchOpen(false);
         setExploreCategory(null);
+        setExploreRoute({ kind: "hub" });
         setExploreCustomOnly(false);
         setTab("Explore");
         setExploreSavedOpen(true);

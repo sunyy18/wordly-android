@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.42",
-  "versionCode": 7002042,
+  "versionName": "7.2.43",
+  "versionCode": 7002043,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.42 is ready.",
+  "releaseNotes": "Version 7.2.43 is ready.",
   "changes": [
-    "Replaced Explore cards with the interactive Vocabulary Tone Dial: drag or tap across Casual, Sharp, Formal, Cold, and Rare to upgrade 10 everyday words in real time with audio and 1-tap Backpack packing",
-    "Added a box-free Editorial Hairline Index below the Tone Dial matching Wordly's Newsreader serif identity, plus 1-tap Surprise 5 sprint",
-    "Kept the top search bar, dead-zone gap guard, 40px blinking Backpack icon, and full-screen Searching Page untouched"
+    "Redesigned Explore below the search bar into an interest-driven editorial discovery experience: Explore intro, Browse by Interest (9 interests with subtopics), Made for Moments collections, and Popular Right Now",
+    "Added full Interests -> Topics -> Words -> Practice navigation with in-collection search, inline audio, animated Backpack packing, and built-in swipe practice",
+    "Added subtle GSAP entrance and transition animations with scroll-position preservation while keeping the search bar, Backpack icon, and bottom navigation completely unchanged"
   ]
 }
