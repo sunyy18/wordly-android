@@ -1,10 +1,13 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.43",
-  "versionCode": 7002043,
-  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.43/wordly-release.apk",
-  "releaseNotes": "Version 7.2.43 is ready.",
+  "versionName": "7.2.44",
+  "versionCode": 7002044,
+  "apkUrl": "https://github.com/sunyy18/wordly-android/releases/download/v7.2.44/wordly-release.apk",
+  "releaseNotes": "Version 7.2.44 is ready.",
   "changes": [
-    "Minimalist editorial Explore redesign (Interests -> Topics -> Words -> Practice) with GSAP transitions"
+    "Mixed visual discovery Explore redesign (Interests",
+    "Made for Moments",
+    "Unexpected Finds",
+    "Popular Right Now)"
   ]
 }
