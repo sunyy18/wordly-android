@@ -3,20 +3,12 @@ import gsap from "gsap";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Briefcase,
   ChevronLeft,
   ChevronRight,
-  Compass,
-  Feather,
-  Flame,
-  Heart,
-  MessageCircle,
   Plus,
+  RefreshCw,
   Search,
-  Sparkles,
-  Sun,
   Trash2,
-  Users,
   Volume2,
   X,
 } from "lucide-react";
@@ -25,10 +17,11 @@ import { getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
 import {
   EXPLORE_INTERESTS,
   EXPLORE_MOMENT_COLLECTIONS,
+  getInterestWordCount,
   type ExploreInterest,
   type ExploreMomentCollection,
   type ExploreSubtopic,
-  type InterestGlyphKey,
+  type InterestArtKind,
 } from "@/lib/explore-catalog";
 import { BackpackIcon, type BackpackMood } from "@/components/BackpackIcon";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
@@ -89,7 +82,7 @@ function isPointStrictlyInside(
   );
 }
 
-/** Subtle, lightweight GSAP entrance choreography — respects reduced motion & clears props cleanly. */
+/** Subtle, smooth GSAP entrance animations (lightweight GPU transform/opacity only). */
 function useGsapReveal(containerRef: RefObject<HTMLDivElement | null>, triggerKey: string) {
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -102,12 +95,12 @@ function useGsapReveal(containerRef: RefObject<HTMLDivElement | null>, triggerKe
     const ctx = gsap.context(() => {
       gsap.fromTo(
         targets,
-        { opacity: 0, y: 8 },
+        { opacity: 0, y: 9 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.32,
-          stagger: 0.028,
+          duration: 0.34,
+          stagger: 0.03,
           ease: "power2.out",
           clearProps: "transform,opacity",
         },
@@ -118,33 +111,60 @@ function useGsapReveal(containerRef: RefObject<HTMLDivElement | null>, triggerKe
   }, [containerRef, triggerKey]);
 }
 
-function InterestGlyph({ kind }: { kind: InterestGlyphKey }) {
-  const props = { size: 15, strokeWidth: 1.75, className: "worldly-int-glyph", "aria-hidden": true as const };
-  switch (kind) {
-    case "everyday":
-      return <Sun {...props} />;
-    case "feelings":
-      return <Heart {...props} />;
-    case "conversations":
-      return <MessageCircle {...props} />;
-    case "confidence":
-      return <Sparkles {...props} />;
-    case "social":
-      return <Users {...props} />;
-    case "work":
-      return <Briefcase {...props} />;
-    case "slang":
-      return <Flame {...props} />;
-    case "writing":
-      return <Feather {...props} />;
-    case "culture":
-      return <Compass {...props} />;
+/** Bespoke minimal editorial artwork for non-photo cards (never generic clip-art). */
+function InterestArtwork({ kind }: { kind: InterestArtKind }) {
+  if (kind === "botanical") {
+    return (
+      <svg className="worldly-int-art is-botanical" viewBox="0 0 140 120" fill="none" aria-hidden="true">
+        <path d="M108 112C102 82 92 56 68 24" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeOpacity="0.46" />
+        <path d="M90 66C74 62 63 51 58 36C74 37 86 46 90 66Z" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.42" fill="currentColor" fillOpacity="0.08" />
+        <path d="M99 84C114 76 125 63 130 48C114 51 103 63 99 84Z" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.38" fill="currentColor" fillOpacity="0.07" />
+        <circle cx="66" cy="21" r="6" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.45" />
+        <circle cx="66" cy="21" r="2" fill="currentColor" fillOpacity="0.42" />
+        <path d="M18 32C30 26 44 26 56 32" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeOpacity="0.22" />
+      </svg>
+    );
   }
+  if (kind === "manuscript") {
+    return (
+      <svg className="worldly-int-art is-manuscript" viewBox="0 0 140 120" fill="none" aria-hidden="true">
+        <line x1="22" y1="26" x2="122" y2="26" stroke="currentColor" strokeWidth="1" strokeOpacity="0.16" />
+        <line x1="22" y1="42" x2="122" y2="42" stroke="currentColor" strokeWidth="1" strokeOpacity="0.16" />
+        <line x1="22" y1="58" x2="104" y2="58" stroke="currentColor" strokeWidth="1" strokeOpacity="0.16" />
+        <path d="M116 14L88 42L82 58L98 52L126 24L116 14Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" strokeOpacity="0.46" fill="currentColor" fillOpacity="0.08" />
+        <path d="M82 58C68 65 56 64 46 58C38 53 30 55 24 62" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.34" />
+      </svg>
+    );
+  }
+  if (kind === "urban") {
+    return (
+      <svg className="worldly-int-art is-urban" viewBox="0 0 140 120" fill="none" aria-hidden="true">
+        <circle cx="106" cy="28" r="34" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.22" />
+        <circle cx="106" cy="28" r="19" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.3" strokeDasharray="3 4" />
+        <path d="M62 12L128 78" stroke="currentColor" strokeWidth="1" strokeOpacity="0.16" />
+        <circle cx="106" cy="28" r="3" fill="currentColor" fillOpacity="0.44" />
+      </svg>
+    );
+  }
+  if (kind === "desk") {
+    return (
+      <svg className="worldly-int-art is-desk" viewBox="0 0 140 120" fill="none" aria-hidden="true">
+        <rect x="64" y="14" width="60" height="44" rx="5" stroke="currentColor" strokeWidth="1.15" strokeOpacity="0.24" />
+        <line x1="74" y1="26" x2="112" y2="26" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.26" />
+        <line x1="74" y1="36" x2="104" y2="36" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.2" />
+        <line x1="74" y1="46" x2="94" y2="46" stroke="currentColor" strokeWidth="1.1" strokeOpacity="0.16" />
+      </svg>
+    );
+  }
+  return null;
 }
 
 export const ExploreHub = memo(function ExploreHub({
   savedCount,
+  savedIds,
+  unexpectedWords,
   popularWords,
+  audioPlayingId,
   onOpenSearch,
   onOpenSaved,
   onOpenInterest,
@@ -152,9 +172,15 @@ export const ExploreHub = memo(function ExploreHub({
   onOpenMoment,
   onOpenAllMoments,
   onInspectWord,
+  onSpeakWord,
+  onToggleBackpack,
+  onTickHaptic,
 }: {
   savedCount: number;
+  savedIds: readonly string[];
+  unexpectedWords: readonly VocabularyWord[];
   popularWords: readonly VocabularyWord[];
+  audioPlayingId: string | null;
   onOpenSearch: () => void;
   onOpenSaved: () => void;
   onOpenInterest: (interest: ExploreInterest) => void;
@@ -162,15 +188,59 @@ export const ExploreHub = memo(function ExploreHub({
   onOpenMoment: (moment: ExploreMomentCollection) => void;
   onOpenAllMoments: () => void;
   onInspectWord: (word: VocabularyWord) => void;
+  onSpeakWord: (word: VocabularyWord) => void;
+  onToggleBackpack: (word: VocabularyWord) => void;
+  onTickHaptic: () => void;
 }) {
   const rotatingWord = useRotatingSearchWord(true);
   const hubRef = useRef<HTMLDivElement | null>(null);
+  const findWordRef = useRef<HTMLDivElement | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [findIndex, setFindIndex] = useState(0);
+  const [findBpMood, setFindBpMood] = useState<BackpackMood>("idle");
+  const [findPulseKey, setFindPulseKey] = useState(0);
+  const moodTimerRef = useRef<number | null>(null);
+
   useGsapReveal(hubRef, "explore-hub");
 
-  const featuredMoments = useMemo(
-    () => EXPLORE_MOMENT_COLLECTIONS.filter((item) => item.featured),
-    [],
-  );
+  useEffect(() => () => {
+    if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+  }, []);
+
+  const unexpectedWord = unexpectedWords.length > 0 ? unexpectedWords[findIndex % unexpectedWords.length]! : null;
+  const isUnexpectedPacked = Boolean(unexpectedWord && savedIds.includes(unexpectedWord.id));
+  const isUnexpectedPlaying = Boolean(unexpectedWord && audioPlayingId === unexpectedWord.id);
+
+  const handleDiscoverAnother = () => {
+    if (unexpectedWords.length <= 1) return;
+    onTickHaptic();
+    setFindBpMood("idle");
+    setFindIndex((prev) => (prev + 1) % unexpectedWords.length);
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches &&
+      findWordRef.current
+    ) {
+      gsap.fromTo(
+        findWordRef.current,
+        { opacity: 0, y: 6 },
+        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out", clearProps: "transform,opacity" },
+      );
+    }
+  };
+
+  const handlePackUnexpected = () => {
+    if (!unexpectedWord) return;
+    const nextMood: BackpackMood = isUnexpectedPacked ? "sad" : "happy";
+    setFindBpMood(nextMood);
+    setFindPulseKey((k) => k + 1);
+    if (moodTimerRef.current !== null) window.clearTimeout(moodTimerRef.current);
+    moodTimerRef.current = window.setTimeout(() => {
+      setFindBpMood("idle");
+      moodTimerRef.current = null;
+    }, 1100);
+    onToggleBackpack(unexpectedWord);
+  };
 
   return (
     <div ref={hubRef} className="worldly-section worldly-explore-page worldly-exp-hub">
@@ -225,77 +295,198 @@ export const ExploreHub = memo(function ExploreHub({
       </div>
 
 
+
       {/* 1. Explore Introduction */}
       <header className="worldly-exp-intro" data-exp-reveal>
         <span className="worldly-exp-eyebrow">EXPLORE</span>
-        <p className="worldly-exp-subtitle">Words for every side of you.</p>
+        <p className="worldly-exp-subtitle">Discover words that match your world.</p>
       </header>
 
-      {/* 2. Browse by Interest — Primary Section (Clean 2-Col Minimal Grid) */}
-      <section className="worldly-exp-section" aria-label="Browse by interest">
-        <div className="worldly-exp-sec-head" data-exp-reveal>
-          <h2>BROWSE BY INTEREST</h2>
-          <button
-            type="button"
-            className="worldly-exp-see-all"
-            onClick={onOpenAllInterests}
-          >
-            SEE ALL
-          </button>
+      {/* 2. Main Section — Browse Your Interests (Mixed Visual 2-Col Grid) */}
+      <section className="worldly-exp-section" aria-label="Browse your interests">
+        <div className="worldly-exp-sec-head-stack" data-exp-reveal>
+          <div className="worldly-exp-sec-head">
+            <h2>BROWSE YOUR INTERESTS</h2>
+            <button
+              type="button"
+              className="worldly-exp-see-all"
+              onClick={onOpenAllInterests}
+            >
+              SEE ALL
+            </button>
+          </div>
+          <p className="worldly-exp-sec-sub">Find words that match what you love.</p>
         </div>
 
-        <div className="worldly-interest-grid">
-          {EXPLORE_INTERESTS.map((interest, idx) => (
-            <button
-              key={interest.id}
-              type="button"
-              data-exp-reveal
-              className={`worldly-interest-tile ${idx === EXPLORE_INTERESTS.length - 1 ? "is-wide-last" : ""}`}
-              onClick={() => onOpenInterest(interest)}
-            >
-              <span className="worldly-interest-tile-top">
-                <InterestGlyph kind={interest.glyph} />
-                <ArrowUpRight size={14} strokeWidth={1.8} className="worldly-interest-chev" aria-hidden="true" />
-              </span>
-              <strong className="worldly-interest-title">{interest.title}</strong>
-            </button>
-          ))}
+        <div className="worldly-mixed-interest-grid">
+          {EXPLORE_INTERESTS.map((interest) => {
+            const wordCount = getInterestWordCount(interest);
+            const showPhoto = Boolean(interest.visualKind === "photo" && interest.imageSrc && !failedImages[interest.id]);
+            return (
+              <button
+                key={interest.id}
+                type="button"
+                data-exp-reveal
+                className={`worldly-mixed-card is-${interest.visualKind} ${showPhoto ? "has-photo" : "no-photo"}`}
+                style={{
+                  ["--card-surface" as string]: interest.surfaceColor,
+                  ["--card-surface-light" as string]: interest.surfaceLight,
+                  ["--card-accent" as string]: interest.accentColor,
+                  ["--card-accent-soft" as string]: interest.accentSoft,
+                }}
+                onClick={() => onOpenInterest(interest)}
+              >
+                {showPhoto && interest.imageSrc && (
+                  <>
+                    <img
+                      className="worldly-mixed-photo"
+                      src={interest.imageSrc}
+                      alt=""
+                      aria-hidden="true"
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setFailedImages((prev) => ({ ...prev, [interest.id]: true }))}
+                    />
+                    <span className="worldly-mixed-scrim" aria-hidden="true" />
+                  </>
+                )}
+
+                {interest.artKind !== "none" && <InterestArtwork kind={interest.artKind} />}
+
+                <div className="worldly-mixed-top">
+                  <span className="worldly-mixed-count">{wordCount} words</span>
+                  <span className="worldly-mixed-arrow-wrap" aria-hidden="true">
+                    <ArrowUpRight size={14} strokeWidth={2} />
+                  </span>
+                </div>
+
+                <div className="worldly-mixed-copy">
+                  <strong className="worldly-mixed-title">{interest.title}</strong>
+                  <small className="worldly-mixed-desc">{interest.shortDesc}</small>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* 3. Made for Moments — Clean Editorial Rows Separated by Hairline Dividers */}
+      {/* 3. Made for Moments — Horizontal Curated Editorial Cards */}
       <section className="worldly-exp-section" aria-label="Made for moments">
-        <div className="worldly-exp-sec-head" data-exp-reveal>
-          <h2>MADE FOR MOMENTS</h2>
-          <button
-            type="button"
-            className="worldly-exp-see-all"
-            onClick={onOpenAllMoments}
-          >
-            SEE ALL
-          </button>
+        <div className="worldly-exp-sec-head-stack" data-exp-reveal>
+          <div className="worldly-exp-sec-head">
+            <h2>MADE FOR MOMENTS</h2>
+            <button
+              type="button"
+              className="worldly-exp-see-all"
+              onClick={onOpenAllMoments}
+            >
+              SEE ALL
+            </button>
+          </div>
+          <p className="worldly-exp-sec-sub">Words for the way you want to express yourself.</p>
         </div>
 
-        <div className="worldly-moments-list">
-          {featuredMoments.map((moment) => (
+        <div className="worldly-moments-rail" data-exp-reveal>
+          {EXPLORE_MOMENT_COLLECTIONS.map((moment, idx) => (
             <button
               key={moment.id}
               type="button"
-              data-exp-reveal
-              className="worldly-moment-row"
+              className={`worldly-moment-card is-${moment.motif}`}
+              style={{
+                ["--mom-surface" as string]: moment.surfaceColor,
+                ["--mom-surface-light" as string]: moment.surfaceLight,
+                ["--mom-accent" as string]: moment.accentColor,
+                ["--mom-accent-soft" as string]: moment.accentSoft,
+              }}
               onClick={() => onOpenMoment(moment)}
             >
-              <span className="worldly-moment-copy">
-                <strong className="worldly-moment-title">{moment.title}</strong>
-                <small className="worldly-moment-desc">{moment.description}</small>
-              </span>
-              <ArrowUpRight size={16} strokeWidth={1.8} className="worldly-moment-arrow" aria-hidden="true" />
+              <span className="worldly-moment-card-bar" aria-hidden="true" />
+              <div className="worldly-moment-card-top">
+                <span className="worldly-moment-card-idx">{String(idx + 1).padStart(2, "0")}</span>
+                <span className="worldly-moment-card-count">{moment.wordIds.length} words</span>
+              </div>
+              <div className="worldly-moment-card-body">
+                <strong className="worldly-moment-card-title">{moment.title}</strong>
+                <small className="worldly-moment-card-desc">{moment.description}</small>
+              </div>
+              <div className="worldly-moment-card-foot">
+                <span>Explore set</span>
+                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* 4. Popular Right Now — Compact Horizontal Editorial Word Strip */}
+      {/* 4. Unexpected Finds — Compact Distinctive Discovery Box */}
+      {unexpectedWord && (
+        <section className="worldly-exp-section" aria-label="Unexpected finds">
+          <div className="worldly-exp-sec-head-stack" data-exp-reveal>
+            <div className="worldly-exp-sec-head">
+              <h2>UNEXPECTED FINDS</h2>
+            </div>
+            <p className="worldly-exp-sec-sub">Interesting words you didn't know you needed.</p>
+          </div>
+
+          <div className="worldly-find-card" data-exp-reveal>
+            <div ref={findWordRef} className="worldly-find-main">
+              <button
+                type="button"
+                className="worldly-find-word-btn"
+                onClick={() => onInspectWord(unexpectedWord)}
+              >
+                <span className="worldly-find-word-row">
+                  <strong className="worldly-find-word">{unexpectedWord.word}</strong>
+                  {unexpectedWord.pronunciation && (
+                    <span className="worldly-find-pron">{unexpectedWord.pronunciation}</span>
+                  )}
+                </span>
+                <p className="worldly-find-meaning">{getOneLineSimpleMeaning(unexpectedWord)}</p>
+              </button>
+            </div>
+
+            <div className="worldly-find-actions">
+              <button
+                type="button"
+                className={`worldly-find-act-btn ${isUnexpectedPlaying ? "is-active" : ""}`}
+                aria-label={`Listen to ${unexpectedWord.word}`}
+                onClick={() => onSpeakWord(unexpectedWord)}
+              >
+                {isUnexpectedPlaying ? (
+                  <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span>
+                ) : (
+                  <Volume2 size={15} strokeWidth={2} aria-hidden="true" />
+                )}
+                <span>Listen</span>
+              </button>
+
+              <button
+                type="button"
+                className={`worldly-find-act-btn worldly-find-bp-btn ${isUnexpectedPacked ? "is-packed" : ""}`}
+                aria-label={isUnexpectedPacked ? `Take ${unexpectedWord.word} out of backpack` : `Add ${unexpectedWord.word} to backpack`}
+                onClick={handlePackUnexpected}
+              >
+                {findBpMood !== "idle" && (
+                  <span key={findPulseKey} className={`worldly-bp-mini-token is-${findBpMood}`} aria-hidden="true" />
+                )}
+                <BackpackIcon size={19} mood={findBpMood} packed={isUnexpectedPacked} variant="minimal" />
+                <span>{isUnexpectedPacked ? "Packed" : "Backpack"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="worldly-find-act-btn is-discover"
+                onClick={handleDiscoverAnother}
+              >
+                <RefreshCw size={14} strokeWidth={2.1} aria-hidden="true" />
+                <span>Another</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. Popular Right Now — Compact Horizontal Editorial Word Strip */}
       {popularWords.length > 0 && (
         <section className="worldly-exp-section worldly-popular-section" aria-label="Popular right now">
           <div className="worldly-exp-sec-head" data-exp-reveal>
@@ -343,25 +534,30 @@ export const ExploreAllInterestsView = memo(function ExploreAllInterestsView({
       </button>
 
       <header className="worldly-exp-subhead" data-exp-reveal>
-        <span className="worldly-exp-eyebrow">BROWSE BY INTEREST</span>
+        <span className="worldly-exp-eyebrow">BROWSE YOUR INTERESTS</span>
         <h1 className="worldly-exp-serif-h1">All Interests</h1>
-        <p className="worldly-exp-subnote">Choose an interest or jump directly into any topic.</p>
+        <p className="worldly-exp-subnote">Choose a category or jump straight into any subtopic.</p>
       </header>
 
       <div className="worldly-all-interests-list">
         {EXPLORE_INTERESTS.map((interest) => (
-          <section key={interest.id} className="worldly-all-int-group" data-exp-reveal>
+          <section
+            key={interest.id}
+            className="worldly-all-int-group"
+            style={{ ["--exp-accent" as string]: interest.accentColor }}
+            data-exp-reveal
+          >
             <button
               type="button"
               className="worldly-all-int-head"
               onClick={() => onOpenInterest(interest)}
             >
               <span className="worldly-all-int-title-wrap">
-                <InterestGlyph kind={interest.glyph} />
+                <span className="worldly-all-int-dot" style={{ backgroundColor: interest.accentColor }} aria-hidden="true" />
                 <strong>{interest.title}</strong>
               </span>
               <span className="worldly-all-int-meta">
-                <span>{interest.subtopics.length} topics</span>
+                <span>{getInterestWordCount(interest)} words</span>
                 <ChevronRight size={16} strokeWidth={1.9} />
               </span>
             </button>
@@ -387,52 +583,143 @@ export const ExploreAllInterestsView = memo(function ExploreAllInterestsView({
 
 export const ExploreInterestView = memo(function ExploreInterestView({
   interest,
-  totalWords,
+  words,
+  savedIds,
+  audioPlayingId,
   backLabel,
   onBack,
   onSelectSubtopic,
   onPractiseInterest,
+  onOpenWord,
+  onSpeak,
+  onToggleSave,
 }: {
   interest: ExploreInterest;
-  totalWords: number;
+  words: readonly VocabularyWord[];
+  savedIds: readonly string[];
+  audioPlayingId: string | null;
   backLabel: string;
   onBack: () => void;
   onSelectSubtopic: (subtopic: ExploreSubtopic) => void;
   onPractiseInterest: () => void;
+  onOpenWord: (word: VocabularyWord) => void;
+  onSpeak: (word: VocabularyWord) => void;
+  onToggleSave: (word: VocabularyWord) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [localQuery, setLocalQuery] = useState("");
+  const [sortMode, setSortMode] = useState<"featured" | "az" | "packed">("featured");
+  const [imgFailed, setImgFailed] = useState(false);
+  const [moodMap, setMoodMap] = useState<Record<string, BackpackMood>>({});
+  const timersRef = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    setLocalQuery("");
+    setSortMode("featured");
+    setImgFailed(false);
+  }, [interest.id]);
+
+  useEffect(() => () => {
+    Object.values(timersRef.current).forEach((t) => window.clearTimeout(t));
+  }, []);
+
   useGsapReveal(wrapRef, `interest:${interest.id}`);
 
+  const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
+
+  const filteredWords = useMemo(() => {
+    const q = localQuery.trim().toLowerCase();
+    let list = words;
+    if (sortMode === "packed") {
+      list = list.filter((w) => savedSet.has(w.id));
+    }
+    if (q) {
+      list = list.filter(
+        (w) =>
+          w.word.toLowerCase().includes(q) ||
+          w.english.toLowerCase().includes(q) ||
+          (w.hindi && w.hindi.toLowerCase().includes(q)) ||
+          (Array.isArray(w.synonyms) && w.synonyms.some((s) => s.toLowerCase().includes(q))),
+      );
+    }
+    if (sortMode === "az") {
+      return [...list].sort((a, b) => a.word.localeCompare(b.word));
+    }
+    return list;
+  }, [words, localQuery, sortMode, savedSet]);
+
+  const handlePackTap = (word: VocabularyWord) => {
+    const nextMood: BackpackMood = savedSet.has(word.id) ? "sad" : "happy";
+    setMoodMap((prev) => ({ ...prev, [word.id]: nextMood }));
+    if (timersRef.current[word.id]) window.clearTimeout(timersRef.current[word.id]);
+    timersRef.current[word.id] = window.setTimeout(() => {
+      setMoodMap((prev) => {
+        const copy = { ...prev };
+        delete copy[word.id];
+        return copy;
+      });
+      delete timersRef.current[word.id];
+    }, 1100);
+    onToggleSave(word);
+  };
+
+  const showBannerPhoto = Boolean(interest.visualKind === "photo" && interest.imageSrc && !imgFailed);
+
   return (
-    <div ref={wrapRef} className="worldly-section worldly-explore-page worldly-exp-subpage">
+    <div
+      ref={wrapRef}
+      className="worldly-section worldly-explore-page worldly-exp-subpage worldly-exp-accented"
+      style={{
+        ["--exp-accent" as string]: interest.accentColor,
+        ["--exp-accent-soft" as string]: interest.accentSoft,
+        ["--exp-surface" as string]: interest.surfaceColor,
+      }}
+    >
       <button type="button" className="worldly-back-circle-row" onClick={onBack}>
         <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2.1} /></span>
         <span>{backLabel}</span>
       </button>
 
-      <header className="worldly-exp-subhead" data-exp-reveal>
-        <span className="worldly-exp-eyebrow">{interest.title.toUpperCase()}</span>
-        <h1 className="worldly-exp-serif-h1">{interest.title}</h1>
-        <p className="worldly-exp-subnote">{interest.subtitle}</p>
+      {/* Compact Category Identity Header with Subtle Category Colour Accent */}
+      <header className="worldly-int-hero-banner" data-exp-reveal>
+        {showBannerPhoto && interest.imageSrc && (
+          <>
+            <img
+              className="worldly-int-hero-photo"
+              src={interest.imageSrc}
+              alt=""
+              aria-hidden="true"
+              onError={() => setImgFailed(true)}
+            />
+            <span className="worldly-int-hero-scrim" aria-hidden="true" />
+          </>
+        )}
+        {interest.artKind !== "none" && <InterestArtwork kind={interest.artKind} />}
+        <div className="worldly-int-hero-content">
+          <span className="worldly-exp-eyebrow is-accented">{interest.title.toUpperCase()}</span>
+          <h1 className="worldly-exp-serif-h1">{interest.title}</h1>
+          <p className="worldly-exp-subnote">{interest.subtitle}</p>
 
-        <div className="worldly-exp-subhead-actions">
-          <span className="worldly-exp-count-meta">
-            {interest.subtopics.length} topics · {totalWords} words
-          </span>
-          <button
-            type="button"
-            className="worldly-exp-practise-pill"
-            onClick={onPractiseInterest}
-          >
-            <span>Practise all</span>
-            <ArrowUpRight size={14} strokeWidth={2.1} aria-hidden="true" />
-          </button>
+          <div className="worldly-exp-subhead-actions">
+            <span className="worldly-exp-count-meta">
+              {interest.subtopics.length} subtopics · {words.length} words
+            </span>
+            <button
+              type="button"
+              className="worldly-exp-practise-pill"
+              onClick={onPractiseInterest}
+            >
+              <span>Practise</span>
+              <ArrowUpRight size={14} strokeWidth={2.1} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 
-      <section className="worldly-exp-section" aria-label="Topics">
+      {/* Subtopics Section */}
+      <section className="worldly-exp-section" aria-label="Subtopics">
         <div className="worldly-exp-sec-head" data-exp-reveal>
-          <h2>TOPICS</h2>
+          <h2>SUBTOPICS</h2>
         </div>
 
         <div className="worldly-subtopic-list">
@@ -456,6 +743,108 @@ export const ExploreInterestView = memo(function ExploreInterestView({
             </button>
           ))}
         </div>
+      </section>
+
+      {/* Available Vocabulary Directly Inside Category Page (Search + Sort/Filter) */}
+      <section className="worldly-exp-section" aria-label="Vocabulary in this category">
+        <div className="worldly-exp-sec-head" data-exp-reveal>
+          <h2>VOCABULARY ({filteredWords.length})</h2>
+        </div>
+
+        <label className="worldly-exp-inner-search" data-exp-reveal>
+          <Search size={16} strokeWidth={2} aria-hidden="true" />
+          <input
+            aria-label={`Search within ${interest.title}`}
+            placeholder={`Search in ${interest.title}…`}
+            value={localQuery}
+            onChange={(e) => setLocalQuery(e.target.value)}
+          />
+          {localQuery && (
+            <button
+              type="button"
+              className="worldly-search-clear-btn"
+              aria-label="Clear filter"
+              onClick={() => setLocalQuery("")}
+            >
+              <X size={14} />
+            </button>
+          )}
+        </label>
+
+        <div className="worldly-exp-sort-row" role="tablist" aria-label="Sort vocabulary" data-exp-reveal>
+          {(
+            [
+              ["featured", "Featured"],
+              ["az", "A – Z"],
+              ["packed", "In Backpack"],
+            ] as const
+          ).map(([val, lbl]) => (
+            <button
+              key={val}
+              type="button"
+              role="tab"
+              aria-selected={sortMode === val}
+              className={`worldly-exp-sort-pill ${sortMode === val ? "is-active" : ""}`}
+              onClick={() => setSortMode(val)}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
+        {filteredWords.length > 0 ? (
+          <div className="worldly-col-word-list">
+            {filteredWords.map((word) => {
+              const packed = savedSet.has(word.id);
+              const playing = audioPlayingId === word.id;
+              const mood = moodMap[word.id] ?? "idle";
+              return (
+                <div key={word.id} className="worldly-col-word-row">
+                  <button
+                    type="button"
+                    className="worldly-col-word-main"
+                    onClick={() => onOpenWord(word)}
+                  >
+                    <span className="worldly-col-word-top">
+                      <strong className="worldly-col-word-name">{word.word}</strong>
+                      {word.pronunciation && (
+                        <span className="worldly-col-word-pron">{word.pronunciation}</span>
+                      )}
+                    </span>
+                    <small className="worldly-col-word-def">{getOneLineSimpleMeaning(word)}</small>
+                  </button>
+
+                  <div className="worldly-col-word-actions">
+                    <button
+                      type="button"
+                      className={`worldly-col-act-icon ${playing ? "is-active" : ""}`}
+                      aria-label={`Listen to ${word.word}`}
+                      onClick={() => onSpeak(word)}
+                    >
+                      {playing ? (
+                        <span className="worldly-eq-bars" aria-hidden="true"><i /><i /><i /></span>
+                      ) : (
+                        <Volume2 size={16} strokeWidth={1.9} />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className={`worldly-col-act-icon ${packed ? "is-packed" : ""}`}
+                      aria-label={packed ? `Take ${word.word} out of backpack` : `Add ${word.word} to backpack`}
+                      onClick={() => handlePackTap(word)}
+                    >
+                      <BackpackIcon size={21} mood={mood} packed={packed} variant="minimal" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="worldly-empty">
+            {sortMode === "packed" ? "No words from this category in your Backpack yet." : "No matching words in this category."}
+          </div>
+        )}
       </section>
     </div>
   );
@@ -481,7 +870,7 @@ export const ExploreAllMomentsView = memo(function ExploreAllMomentsView({
       <header className="worldly-exp-subhead" data-exp-reveal>
         <span className="worldly-exp-eyebrow">MADE FOR MOMENTS</span>
         <h1 className="worldly-exp-serif-h1">Curated Collections</h1>
-        <p className="worldly-exp-subnote">Focused sets crafted for how you actually speak and write.</p>
+        <p className="worldly-exp-subnote">Words for the way you want to express yourself.</p>
       </header>
 
       <div className="worldly-moments-list">
@@ -493,6 +882,7 @@ export const ExploreAllMomentsView = memo(function ExploreAllMomentsView({
             className="worldly-moment-row"
             onClick={() => onOpenMoment(moment)}
           >
+            <span className="worldly-moment-dot" style={{ backgroundColor: moment.accentColor }} aria-hidden="true" />
             <span className="worldly-moment-copy">
               <strong className="worldly-moment-title">{moment.title}</strong>
               <small className="worldly-moment-desc">{moment.description}</small>
@@ -514,6 +904,8 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
   title,
   subtitle,
   backLabel,
+  accentColor,
+  accentSoft,
   words,
   savedIds,
   audioPlayingId,
@@ -529,6 +921,8 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
   title: string;
   subtitle: string;
   backLabel: string;
+  accentColor?: string;
+  accentSoft?: string;
   words: readonly VocabularyWord[];
   savedIds: readonly string[];
   audioPlayingId: string | null;
@@ -542,12 +936,14 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<"browse" | "practise">(initialMode);
   const [localQuery, setLocalQuery] = useState("");
+  const [sortMode, setSortMode] = useState<"featured" | "az" | "packed">("featured");
   const [moodMap, setMoodMap] = useState<Record<string, BackpackMood>>({});
   const timersRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
     setMode(initialMode);
     setLocalQuery("");
+    setSortMode("featured");
   }, [viewKey, initialMode]);
 
   useEffect(() => () => {
@@ -560,19 +956,27 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
 
   const filteredWords = useMemo(() => {
     const q = localQuery.trim().toLowerCase();
-    if (!q) return words;
-    return words.filter(
-      (w) =>
-        w.word.toLowerCase().includes(q) ||
-        w.english.toLowerCase().includes(q) ||
-        (w.hindi && w.hindi.toLowerCase().includes(q)) ||
-        (Array.isArray(w.synonyms) && w.synonyms.some((s) => s.toLowerCase().includes(q))),
-    );
-  }, [words, localQuery]);
+    let list = words;
+    if (sortMode === "packed") {
+      list = list.filter((w) => savedSet.has(w.id));
+    }
+    if (q) {
+      list = list.filter(
+        (w) =>
+          w.word.toLowerCase().includes(q) ||
+          w.english.toLowerCase().includes(q) ||
+          (w.hindi && w.hindi.toLowerCase().includes(q)) ||
+          (Array.isArray(w.synonyms) && w.synonyms.some((s) => s.toLowerCase().includes(q))),
+      );
+    }
+    if (sortMode === "az") {
+      return [...list].sort((a, b) => a.word.localeCompare(b.word));
+    }
+    return list;
+  }, [words, localQuery, sortMode, savedSet]);
 
   const handlePackTap = (word: VocabularyWord) => {
-    const willPack = !savedSet.has(word.id);
-    const nextMood: BackpackMood = willPack ? "happy" : "sad";
+    const nextMood: BackpackMood = savedSet.has(word.id) ? "sad" : "happy";
     setMoodMap((prev) => ({ ...prev, [word.id]: nextMood }));
     if (timersRef.current[word.id]) window.clearTimeout(timersRef.current[word.id]);
     timersRef.current[word.id] = window.setTimeout(() => {
@@ -587,14 +991,21 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
   };
 
   return (
-    <div ref={wrapRef} className="worldly-section worldly-explore-page worldly-exp-subpage">
+    <div
+      ref={wrapRef}
+      className="worldly-section worldly-explore-page worldly-exp-subpage worldly-exp-accented"
+      style={{
+        ["--exp-accent" as string]: accentColor ?? "var(--foreground)",
+        ["--exp-accent-soft" as string]: accentSoft ?? "rgb(255 255 255 / 10%)",
+      }}
+    >
       <button type="button" className="worldly-back-circle-row" onClick={onBack}>
         <span className="worldly-back-circle"><ChevronLeft size={20} strokeWidth={2.1} /></span>
         <span>{backLabel}</span>
       </button>
 
       <header className="worldly-exp-subhead" data-exp-reveal>
-        <span className="worldly-exp-eyebrow">{eyebrow}</span>
+        <span className="worldly-exp-eyebrow is-accented">{eyebrow}</span>
         <h1 className="worldly-exp-serif-h1">{title}</h1>
         <p className="worldly-exp-subnote">{subtitle}</p>
       </header>
@@ -641,7 +1052,6 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
         </div>
       ) : (
         <>
-          {/* Search within collection */}
           <label className="worldly-exp-inner-search" data-exp-reveal>
             <Search size={16} strokeWidth={2} aria-hidden="true" />
             <input
@@ -662,6 +1072,27 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
             )}
           </label>
 
+          <div className="worldly-exp-sort-row" role="tablist" aria-label="Sort words" data-exp-reveal>
+            {(
+              [
+                ["featured", "Featured"],
+                ["az", "A – Z"],
+                ["packed", "In Backpack"],
+              ] as const
+            ).map(([val, lbl]) => (
+              <button
+                key={val}
+                type="button"
+                role="tab"
+                aria-selected={sortMode === val}
+                className={`worldly-exp-sort-pill ${sortMode === val ? "is-active" : ""}`}
+                onClick={() => setSortMode(val)}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
           {filteredWords.length > 0 ? (
             <div className="worldly-col-word-list">
               {filteredWords.map((word) => {
@@ -669,7 +1100,7 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
                 const playing = audioPlayingId === word.id;
                 const mood = moodMap[word.id] ?? "idle";
                 return (
-                  <div key={word.id} className="worldly-col-word-row" data-exp-reveal>
+                  <div key={word.id} className="worldly-col-word-row">
                     <button
                       type="button"
                       className="worldly-col-word-main"
@@ -711,7 +1142,9 @@ export const ExploreWordSetView = memo(function ExploreWordSetView({
               })}
             </div>
           ) : (
-            <div className="worldly-empty">No matching words in this collection.</div>
+            <div className="worldly-empty">
+              {sortMode === "packed" ? "No words from this set in your Backpack yet." : "No matching words in this collection."}
+            </div>
           )}
         </>
       )}

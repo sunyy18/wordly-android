@@ -117,6 +117,7 @@ import {
   getMomentWords,
   getPopularRightNowWords,
   getSubtopicWords,
+  getUnexpectedFindsWords,
 } from "@/lib/explore-catalog";
 import { TopicSwipeDeck } from "@/components/TopicSwipeDeck";
 import { getBasicViewMeaning, getExpandedSimpleMeaning, getOneLineSimpleMeaning } from "@/lib/meaning-simplifier";
@@ -222,7 +223,7 @@ const DEFAULT_STATE: AppState = {
   wotdDateKey: "", wotdWordId: "",
   frostedGlass: true,
 };
-const SETTINGS_VERSION = "7.2.43";
+const SETTINGS_VERSION = "7.2.44";
 type UiIcon = LucideIcon | ((props: AppIconProps) => ReactElement);
 const SETTINGS_CATEGORIES: { id: SettingsCategory; group: "Learning" | "Appearance" | "Account & App"; title: string; note: string; icon: LucideIcon; keywords: string }[] = [
   { id: "learning", group: "Learning", title: "Learning & Display", note: "Daily goal, Hindi, examples & topics", icon: BookOpenCheck, keywords: "learning daily goal words hindi pronunciation examples synonyms antonyms haptics interests" },
@@ -4443,7 +4444,7 @@ function Index() {
       );
     }
 
-    // 3. Dedicated Interest Page (Organised into Subtopics)
+    // 3. Dedicated Interest Page (Visual Identity + Subtopics + Searchable/Filterable Words)
     if (exploreRoute.kind === "interest") {
       const interest = findExploreInterest(exploreRoute.interestId);
       if (interest) {
@@ -4451,7 +4452,9 @@ function Index() {
         return (
           <ExploreInterestView
             interest={interest}
-            totalWords={interestWords.length}
+            words={interestWords}
+            savedIds={app.saved}
+            audioPlayingId={audioPlayingId}
             backLabel={exploreRoute.fromAll ? "All Interests" : "Explore"}
             onBack={() => {
               giveHaptic("light");
@@ -4474,6 +4477,9 @@ function Index() {
                 fromAll: exploreRoute.fromAll,
               });
             }}
+            onOpenWord={(word) => openWordFromTap(word)}
+            onSpeak={(word) => speakWord(word, 1)}
+            onToggleSave={(word) => toggleSaved(word, true)}
           />
         );
       }
@@ -4491,6 +4497,8 @@ function Index() {
             title={interest.title}
             subtitle={interest.subtitle}
             backLabel={interest.title}
+            accentColor={interest.accentColor}
+            accentSoft={interest.accentSoft}
             words={words}
             savedIds={app.saved}
             audioPlayingId={audioPlayingId}
@@ -4524,6 +4532,8 @@ function Index() {
             title={subtopic.title}
             subtitle={subtopic.note}
             backLabel={exploreRoute.fromAll ? "All Interests" : interest.title}
+            accentColor={interest.accentColor}
+            accentSoft={interest.accentSoft}
             words={words}
             savedIds={app.saved}
             audioPlayingId={audioPlayingId}
@@ -4573,6 +4583,8 @@ function Index() {
             title={moment.title}
             subtitle={moment.description}
             backLabel={exploreRoute.fromAll ? "Collections" : "Explore"}
+            accentColor={moment.accentColor}
+            accentSoft={moment.accentSoft}
             words={words}
             savedIds={app.saved}
             audioPlayingId={audioPlayingId}
@@ -4593,13 +4605,17 @@ function Index() {
       }
     }
 
-    // 8. Main Explore Screen: Search + Backpack (unchanged) -> Intro -> Browse by Interest -> Made for Moments -> Popular Right Now
+    // 8. Main Explore Screen: Search + Backpack (unchanged) -> Intro -> Browse Your Interests -> Made for Moments -> Unexpected Finds -> Popular Right Now
     const totalSavedUnique = new Set([...(app.saved ?? []), ...(app.customWords ?? []).map((w) => w.id)]).size;
+    const unexpectedWords = getUnexpectedFindsWords(wordCatalogueById, wordCatalogue);
     const popularWords = getPopularRightNowWords(wordCatalogueById, wordCatalogue);
     return (
       <ExploreHub
         savedCount={totalSavedUnique}
+        savedIds={app.saved}
+        unexpectedWords={unexpectedWords}
         popularWords={popularWords}
+        audioPlayingId={audioPlayingId}
         onOpenSearch={() => {
           giveHaptic("light");
           openExploreSearch();
@@ -4625,6 +4641,9 @@ function Index() {
           setExploreRoute({ kind: "all-moments" });
         }}
         onInspectWord={(word) => openWordFromTap(word)}
+        onSpeakWord={(word) => speakWord(word, 1)}
+        onToggleBackpack={(word) => toggleSaved(word, true)}
+        onTickHaptic={() => giveHaptic("light")}
       />
     );
   }

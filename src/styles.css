@@ -12890,10 +12890,10 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 /* ==========================================================================
-   WORDLY V7.2.43 — MINIMALIST EDITORIAL EXPLORE REDESIGN
-   Pure Black Background · Subtle Dark Surfaces · Thin Hairline Borders ·
-   Newsreader Serif Titles · Interests -> Topics -> Words -> Practice
-   (Search Bar, Backpack Icon, Searching Page & Bottom Nav Untouched)
+   WORDLY V7.2.44 — MIXED VISUAL DISCOVERY EXPLORE REDESIGN
+   Photographic Cards · Muted-Colour + Artistic Linework · Solid Editorial Cards ·
+   Made for Moments Horizontal Rail · Unexpected Finds · Popular Right Now ·
+   Subtle Category Accent Pages (Pure Black Base, Search & Backpack Untouched)
    ========================================================================== */
 
 .worldly-section.worldly-exp-hub {
@@ -12901,7 +12901,7 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 /* --------------------------------------------------------------------------
-   1) EXPLORE INTRODUCTION (Subtle Eyebrow + Editorial Serif Subtitle)
+   1) EXPLORE INTRODUCTION & SHARED SECTION HEADERS
    -------------------------------------------------------------------------- */
 .worldly-exp-intro {
   display: grid;
@@ -12917,6 +12917,10 @@ html.dark.oled .worldly-bp-pocket-count {
   color: var(--muted-foreground);
   opacity: 0.78;
 }
+.worldly-exp-eyebrow.is-accented {
+  color: var(--exp-accent, var(--muted-foreground));
+  opacity: 0.96;
+}
 .worldly-exp-subtitle {
   margin: 0;
   font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
@@ -12927,11 +12931,14 @@ html.dark.oled .worldly-bp-pocket-count {
   color: var(--foreground);
 }
 
-/* Shared Section Layout & Minimal Uppercase Headings */
 .worldly-exp-section {
   display: grid;
   gap: 13px;
   min-width: 0;
+}
+.worldly-exp-sec-head-stack {
+  display: grid;
+  gap: 4px;
 }
 .worldly-exp-sec-head {
   display: flex;
@@ -12948,7 +12955,16 @@ html.dark.oled .worldly-bp-pocket-count {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-foreground);
-  opacity: 0.84;
+  opacity: 0.86;
+}
+.worldly-exp-sec-sub {
+  margin: 0;
+  padding-inline: 2px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--muted-foreground);
+  opacity: 0.78;
 }
 .worldly-exp-see-all {
   border: 0;
@@ -12971,183 +12987,415 @@ html.dark.oled .worldly-bp-pocket-count {
 }
 
 /* --------------------------------------------------------------------------
-   2) BROWSE BY INTEREST — Compact Minimal Two-Column Grid (3-Col on Tablets)
+   2) BROWSE YOUR INTERESTS — MIXED VISUAL 2-COL GRID (8 DISTINCT PERSONALITIES)
    -------------------------------------------------------------------------- */
-.worldly-interest-grid {
+.worldly-mixed-interest-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 11px;
 }
-.worldly-interest-tile {
-  min-height: 80px;
-  padding: 13px 14px 13px;
-  border-radius: 13px;
-  border: 1px solid rgb(17 17 20 / 9%);
-  background: #ffffff;
-  color: var(--foreground);
+
+.worldly-mixed-card {
+  position: relative;
+  overflow: hidden;
+  height: 164px;
+  padding: 13px 14px 14px;
+  border-radius: 16px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: var(--card-surface);
+  color: #f6f4f0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
+  transform: translateZ(0);
   transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.16s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.16s ease;
 }
-html.dark .worldly-interest-tile {
-  background: #121215;
-  border-color: rgb(255 255 255 / 8%);
-}
-html.dark.oled .worldly-interest-tile {
-  background: #0c0c0f;
-  border-color: rgb(255 255 255 / 8.5%);
-}
-.worldly-interest-tile:active {
-  transform: translateZ(0) scale(0.978);
-  border-color: rgb(17 17 20 / 18%);
-}
-html.dark .worldly-interest-tile:active,
-html.dark.oled .worldly-interest-tile:active {
-  background: #15151a;
-  border-color: rgb(255 255 255 / 16%);
+.worldly-mixed-card:active {
+  transform: translateZ(0) scale3d(0.972, 0.972, 1);
 }
 
-/* Balance the 9th tile cleanly across full width on 2-col phones; standard cell on 3-col tablets */
-.worldly-interest-tile.is-wide-last {
-  grid-column: 1 / -1;
-  min-height: 62px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+/* Light-mode graceful surface adaptation for non-photo cards */
+html:not(.dark) .worldly-mixed-card.no-photo {
+  background: var(--card-surface-light);
+  color: #1a1816;
+  border-color: rgb(17 17 20 / 10%);
 }
-.worldly-interest-tile.is-wide-last .worldly-interest-tile-top {
-  order: 2;
-  width: auto;
-  gap: 8px;
+html:not(.dark) .worldly-mixed-card.no-photo .worldly-mixed-count,
+html:not(.dark) .worldly-mixed-card.no-photo .worldly-mixed-desc {
+  color: rgb(26 24 22 / 68%);
 }
-.worldly-interest-tile.is-wide-last .worldly-interest-title {
-  order: 1;
+html:not(.dark) .worldly-mixed-card.no-photo .worldly-mixed-arrow-wrap {
+  background: rgb(17 17 20 / 7%);
+  color: #1a1816;
+}
+html:not(.dark) .worldly-mixed-card.no-photo .worldly-int-art {
+  color: #1a1816;
 }
 
-.worldly-interest-tile-top {
+/* Photographic Background + Subtle Dark Readability Scrim */
+.worldly-mixed-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.worldly-mixed-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(10 10 12 / 78%) 0%,
+    rgb(10 10 12 / 32%) 52%,
+    rgb(10 10 12 / 18%) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle Accent Mist & Bespoke Editorial SVG Artwork on Illustrated & Solid Cards */
+.worldly-mixed-card.is-illustrated::before,
+.worldly-mixed-card.is-solid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 86% 74% at 92% 8%,
+    var(--card-accent-soft) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+.worldly-int-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 126px;
+  height: 108px;
+  color: var(--card-accent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.worldly-mixed-top {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-.worldly-int-glyph {
-  color: var(--muted-foreground);
-  opacity: 0.8;
-  flex: 0 0 auto;
+.worldly-mixed-count {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: 0.03em;
+  color: rgb(255 255 255 / 78%);
+  font-variant-numeric: tabular-nums;
 }
-.worldly-interest-chev {
-  color: var(--muted-foreground);
-  opacity: 0.44;
-  flex: 0 0 auto;
-}
-.worldly-interest-title {
-  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: 16.5px;
-  font-weight: 560;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--foreground);
-}
-
-@media (min-width: 560px) {
-  .worldly-interest-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .worldly-interest-tile.is-wide-last {
-    grid-column: auto;
-    min-height: 80px;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-  }
-  .worldly-interest-tile.is-wide-last .worldly-interest-tile-top {
-    order: 0;
-    width: 100%;
-  }
-  .worldly-interest-tile.is-wide-last .worldly-interest-title {
-    order: 0;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   3) MADE FOR MOMENTS — Compact Editorial Rows Separated by Thin Dividers
-   -------------------------------------------------------------------------- */
-.worldly-moments-list {
+.worldly-mixed-arrow-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
   display: grid;
-  border-top: 1px solid rgb(17 17 20 / 8%);
-}
-html.dark .worldly-moments-list,
-html.dark.oled .worldly-moments-list {
-  border-top-color: rgb(255 255 255 / 8%);
+  place-items: center;
+  flex: 0 0 26px;
 }
 
-.worldly-moment-row {
-  width: 100%;
-  padding: 15px 2px;
-  border: 0;
-  border-bottom: 1px solid rgb(17 17 20 / 8%);
-  background: transparent;
-  color: var(--foreground);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  text-align: left;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.dark .worldly-moment-row,
-html.dark.oled .worldly-moment-row {
-  border-bottom-color: rgb(255 255 255 / 8%);
-}
-.worldly-moment-row:active {
-  opacity: 0.68;
-  transform: translate3d(3px, 0, 0);
-}
-.worldly-moment-copy {
-  flex: 1 1 auto;
-  min-width: 0;
+.worldly-mixed-copy {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 3px;
+  min-width: 0;
 }
-.worldly-moment-title {
+.worldly-mixed-title {
   font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-size: 18.5px;
-  font-weight: 560;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.012em;
-  color: var(--foreground);
+  color: inherit;
 }
-.worldly-moment-desc {
+.worldly-mixed-desc {
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.38;
-  color: var(--muted-foreground);
-  opacity: 0.86;
+  font-size: 11.8px;
+  font-weight: 480;
+  line-height: 1.32;
+  color: rgb(255 255 255 / 74%);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.worldly-moment-arrow {
-  flex: 0 0 auto;
-  color: var(--muted-foreground);
-  opacity: 0.64;
+
+@media (min-width: 580px) {
+  .worldly-mixed-interest-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   4) POPULAR RIGHT NOW — Compact Minimal Horizontal Editorial Strip
+   3) MADE FOR MOMENTS — HORIZONTAL EDITORIAL COLLECTION CARDS
+   -------------------------------------------------------------------------- */
+.worldly-moments-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 11px;
+  width: calc(100% + 32px);
+  margin-left: -16px;
+  margin-right: -16px;
+  padding: 2px 0 6px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.worldly-moments-rail::after {
+  content: "";
+  flex: 0 0 16px;
+  display: block;
+}
+.worldly-moments-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.worldly-moment-card {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 218px;
+  min-height: 144px;
+  padding: 15px 15px 13px;
+  border-radius: 15px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  background: var(--mom-surface);
+  color: #f4f2ee;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+  transform: translateZ(0);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+}
+html:not(.dark) .worldly-moment-card {
+  background: var(--mom-surface-light);
+  color: #181615;
+  border-color: rgb(17 17 20 / 9%);
+}
+.worldly-moment-card:active {
+  transform: translateZ(0) scale3d(0.972, 0.972, 1);
+}
+.worldly-moment-card-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--mom-accent);
+  opacity: 0.85;
+}
+.worldly-moment-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.worldly-moment-card-idx {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 720;
+  letter-spacing: 0.08em;
+  color: var(--mom-accent);
+  font-variant-numeric: tabular-nums;
+}
+.worldly-moment-card-count {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 60%);
+  font-variant-numeric: tabular-nums;
+}
+html:not(.dark) .worldly-moment-card-count {
+  color: rgb(24 22 21 / 56%);
+}
+.worldly-moment-card-body {
+  display: grid;
+  gap: 4px;
+}
+.worldly-moment-card-title {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  color: inherit;
+}
+.worldly-moment-card-desc {
+  font-family: var(--font-sans);
+  font-size: 12.2px;
+  line-height: 1.38;
+  color: rgb(255 255 255 / 68%);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html:not(.dark) .worldly-moment-card-desc {
+  color: rgb(24 22 21 / 66%);
+}
+.worldly-moment-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--mom-accent);
+}
+html:not(.dark) .worldly-moment-card-foot {
+  border-top-color: rgb(17 17 20 / 8%);
+  color: #2b2724;
+}
+
+/* --------------------------------------------------------------------------
+   4) UNEXPECTED FINDS — COMPACT DISTINCTIVE EDITORIAL DISCOVERY CARD
+   -------------------------------------------------------------------------- */
+.worldly-find-card {
+  position: relative;
+  padding: 16px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgb(17 17 20 / 10%);
+  background: #ffffff;
+  color: var(--foreground);
+  display: grid;
+  gap: 14px;
+}
+html.dark .worldly-find-card {
+  background: #111115;
+  border-color: rgb(255 255 255 / 9.5%);
+}
+html.dark.oled .worldly-find-card {
+  background: #0b0b0e;
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-find-word-btn {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  display: grid;
+  gap: 5px;
+  cursor: pointer;
+}
+.worldly-find-word-btn:active {
+  opacity: 0.78;
+}
+.worldly-find-word-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.worldly-find-word {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+.worldly-find-pron {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--muted-foreground);
+  opacity: 0.78;
+}
+.worldly-find-meaning {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13.8px;
+  line-height: 1.44;
+  color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.worldly-find-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(17 17 20 / 8%);
+}
+html.dark .worldly-find-actions,
+html.dark.oled .worldly-find-actions {
+  border-top-color: rgb(255 255 255 / 8%);
+}
+.worldly-find-act-btn {
+  position: relative;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgb(17 17 20 / 9%);
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 12.8px;
+  font-weight: 640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+html.dark .worldly-find-act-btn,
+html.dark.oled .worldly-find-act-btn {
+  border-color: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 3%);
+}
+.worldly-find-act-btn.is-active,
+.worldly-find-act-btn.is-packed {
+  background: var(--wl-cta-bg);
+  color: var(--wl-cta-fg);
+  border-color: transparent;
+}
+.worldly-find-act-btn.is-discover {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.worldly-find-act-btn:active {
+  transform: scale(0.95);
+}
+.worldly-find-bp-btn {
+  overflow: visible;
+}
+
+/* --------------------------------------------------------------------------
+   5) POPULAR RIGHT NOW — COMPACT HORIZONTAL EDITORIAL WORD STRIP
    -------------------------------------------------------------------------- */
 .worldly-popular-section {
   padding-bottom: 6px;
@@ -13174,12 +13422,11 @@ html.dark.oled .worldly-moment-row {
 .worldly-popular-rail::-webkit-scrollbar {
   display: none;
 }
-
 .worldly-popular-chip {
   flex: 0 0 auto;
-  min-width: 122px;
+  min-width: 120px;
   padding: 12px 15px;
-  border-radius: 12px;
+  border-radius: 13px;
   border: 1px solid rgb(17 17 20 / 9%);
   background: #ffffff;
   color: var(--foreground);
@@ -13188,15 +13435,15 @@ html.dark.oled .worldly-moment-row {
   text-align: left;
   cursor: pointer;
   touch-action: pan-x pan-y;
-  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease;
 }
 html.dark .worldly-popular-chip {
   background: #121215;
-  border-color: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 8.5%);
 }
 html.dark.oled .worldly-popular-chip {
   background: #0c0c0f;
-  border-color: rgb(255 255 255 / 8.5%);
+  border-color: rgb(255 255 255 / 9%);
 }
 .worldly-popular-chip:active {
   transform: translateZ(0) scale(0.97);
@@ -13219,7 +13466,7 @@ html.dark.oled .worldly-popular-chip {
 }
 
 /* --------------------------------------------------------------------------
-   5) DEDICATED INTEREST, ALL INTERESTS, SUBTOPIC & COLLECTION PAGES
+   6) DEDICATED CATEGORY, ALL INTERESTS, SUBTOPIC & COLLECTION PAGES
    -------------------------------------------------------------------------- */
 .worldly-exp-subpage {
   gap: 20px;
@@ -13232,7 +13479,7 @@ html.dark.oled .worldly-popular-chip {
 .worldly-exp-serif-h1 {
   margin: 0;
   font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
-  font-size: clamp(29px, 8vw, 36px);
+  font-size: clamp(28px, 7.6vw, 35px);
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -13242,7 +13489,7 @@ html.dark.oled .worldly-popular-chip {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.48;
+  line-height: 1.46;
   color: var(--muted-foreground);
 }
 .worldly-exp-subhead-actions {
@@ -13263,9 +13510,9 @@ html.dark.oled .worldly-popular-chip {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgb(17 17 20 / 12%);
-  background: var(--wl-cta-bg);
-  color: var(--wl-cta-fg);
+  border: 1px solid var(--exp-accent, rgb(255 255 255 / 20%));
+  background: var(--exp-accent-soft, rgb(255 255 255 / 10%));
+  color: var(--foreground);
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 680;
@@ -13278,10 +13525,65 @@ html.dark.oled .worldly-popular-chip {
 }
 .worldly-exp-practise-pill:active {
   transform: scale(0.95);
-  opacity: 0.88;
+  opacity: 0.85;
 }
 
-/* Subtopic Rows Inside Dedicated Interest Page */
+/* Category Identity Banner (Subtle Category Accent Without Abandoning Pure Black Base) */
+.worldly-int-hero-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 16px 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--exp-accent) 32%, transparent);
+  background: var(--exp-surface, #111115);
+  color: #f6f4f0;
+}
+html:not(.dark) .worldly-int-hero-banner {
+  background: #f5f3ef;
+  color: #181615;
+}
+.worldly-int-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.44;
+  pointer-events: none;
+  z-index: 0;
+}
+.worldly-int-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgb(10 10 12 / 46%) 0%, rgb(10 10 12 / 84%) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+.worldly-int-hero-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+}
+.worldly-int-hero-banner .worldly-exp-serif-h1 {
+  color: inherit;
+}
+.worldly-int-hero-banner .worldly-exp-subnote,
+.worldly-int-hero-banner .worldly-exp-count-meta {
+  color: rgb(255 255 255 / 74%);
+}
+html:not(.dark) .worldly-int-hero-banner .worldly-exp-subnote,
+html:not(.dark) .worldly-int-hero-banner .worldly-exp-count-meta {
+  color: rgb(24 22 21 / 68%);
+}
+.worldly-int-hero-banner .worldly-exp-practise-pill {
+  color: #ffffff;
+}
+html:not(.dark) .worldly-int-hero-banner .worldly-exp-practise-pill {
+  color: #181615;
+}
+
+/* Subtopic Rows */
 .worldly-subtopic-list {
   display: grid;
   border-top: 1px solid rgb(17 17 20 / 8%);
@@ -13292,7 +13594,7 @@ html.dark.oled .worldly-subtopic-list {
 }
 .worldly-subtopic-row {
   width: 100%;
-  padding: 15px 2px;
+  padding: 14px 2px;
   border: 0;
   border-bottom: 1px solid rgb(17 17 20 / 8%);
   background: transparent;
@@ -13317,10 +13619,10 @@ html.dark.oled .worldly-subtopic-row {
   flex: 0 0 22px;
   font-family: var(--font-display);
   font-size: 11.5px;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--muted-foreground);
-  opacity: 0.62;
+  color: var(--exp-accent, var(--muted-foreground));
+  opacity: 0.88;
   font-variant-numeric: tabular-nums;
 }
 .worldly-subtopic-copy {
@@ -13360,7 +13662,75 @@ html.dark.oled .worldly-subtopic-row {
   font-variant-numeric: tabular-nums;
 }
 
-/* All Interests Directory (SEE ALL) */
+/* Editorial Rows Inside "All Collections" */
+.worldly-moments-list {
+  display: grid;
+  border-top: 1px solid rgb(17 17 20 / 8%);
+}
+html.dark .worldly-moments-list,
+html.dark.oled .worldly-moments-list {
+  border-top-color: rgb(255 255 255 / 8%);
+}
+.worldly-moment-row {
+  width: 100%;
+  padding: 15px 2px;
+  border: 0;
+  border-bottom: 1px solid rgb(17 17 20 / 8%);
+  background: transparent;
+  color: var(--foreground);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.dark .worldly-moment-row,
+html.dark.oled .worldly-moment-row {
+  border-bottom-color: rgb(255 255 255 / 8%);
+}
+.worldly-moment-row:active {
+  opacity: 0.68;
+  transform: translate3d(3px, 0, 0);
+}
+.worldly-moment-dot,
+.worldly-all-int-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 8px;
+}
+.worldly-moment-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.worldly-moment-title {
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
+  font-size: 18.5px;
+  font-weight: 560;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.worldly-moment-desc {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--muted-foreground);
+  opacity: 0.86;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.worldly-moment-arrow {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  opacity: 0.64;
+}
+
+/* All Interests Directory */
 .worldly-all-interests-list {
   display: grid;
   gap: 18px;
@@ -13441,7 +13811,7 @@ html.dark.oled .worldly-subtopic-chip {
   transform: scale(0.96);
 }
 
-/* In-Collection Search & Interactive Word Rows */
+/* Search & Sort/Filter Controls Inside Category & Collection Pages */
 .worldly-exp-inner-search {
   width: 100%;
   height: 44px;
@@ -13475,6 +13845,38 @@ html.dark.oled .worldly-exp-inner-search {
   outline: none;
 }
 
+.worldly-exp-sort-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.worldly-exp-sort-pill {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(17 17 20 / 10%);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+html.dark .worldly-exp-sort-pill,
+html.dark.oled .worldly-exp-sort-pill {
+  border-color: rgb(255 255 255 / 10%);
+}
+.worldly-exp-sort-pill.is-active {
+  border-color: var(--exp-accent, var(--foreground));
+  background: var(--exp-accent-soft, rgb(255 255 255 / 10%));
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+/* Interactive Word Rows */
 .worldly-col-word-list {
   display: grid;
   border-top: 1px solid rgb(17 17 20 / 8%);
@@ -13567,16 +13969,8 @@ html.dark.oled .worldly-col-act-icon {
 .worldly-col-act-icon.is-active,
 .worldly-col-act-icon.is-packed {
   color: var(--foreground);
-  border-color: rgb(17 17 20 / 22%);
-  background: rgb(17 17 20 / 5%);
-}
-html.dark .worldly-col-act-icon.is-active,
-html.dark .worldly-col-act-icon.is-packed,
-html.dark.oled .worldly-col-act-icon.is-active,
-html.dark.oled .worldly-col-act-icon.is-packed {
-  color: #ffffff;
-  border-color: rgb(255 255 255 / 22%);
-  background: rgb(255 255 255 / 8%);
+  border-color: var(--exp-accent, rgb(255 255 255 / 22%));
+  background: var(--exp-accent-soft, rgb(255 255 255 / 8%));
 }
 .worldly-col-act-icon:active {
   transform: scale(0.9);

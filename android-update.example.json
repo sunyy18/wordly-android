@@ -1,12 +1,12 @@
 {
   "appId": "com.wordly.app",
-  "versionName": "7.2.43",
-  "versionCode": 7002043,
+  "versionName": "7.2.44",
+  "versionCode": 7002044,
   "apkUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/wordly-release.apk",
-  "releaseNotes": "Version 7.2.43 is ready.",
+  "releaseNotes": "Version 7.2.44 is ready.",
   "changes": [
-    "Redesigned Explore below the search bar into an interest-driven editorial discovery experience: Explore intro, Browse by Interest (9 interests with subtopics), Made for Moments collections, and Popular Right Now",
-    "Added full Interests -> Topics -> Words -> Practice navigation with in-collection search, inline audio, animated Backpack packing, and built-in swipe practice",
-    "Added subtle GSAP entrance and transition animations with scroll-position preservation while keeping the search bar, Backpack icon, and bottom navigation completely unchanged"
+    "Redesigned Explore with a mixed visual discovery approach combining editorial photography, custom botanical & literary illustrations, and solid muted-colour cards across 8 interests",
+    "Added Made for Moments horizontal collection cards (including Words That Hit Different) and a compact Unexpected Finds discovery card with Listen, Backpack, and Discover another actions",
+    "Upgraded dedicated category pages with subtle category accent colours, subtopics, in-category search, sorting/filtering, and smooth GSAP animations while keeping the search bar, Backpack icon, and bottom navigation untouched"
   ]
 }

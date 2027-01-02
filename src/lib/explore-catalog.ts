@@ -1,29 +1,27 @@
 import type { VocabularyCategory, VocabularyWord } from "@/lib/worldly-data";
 
-export type InterestGlyphKey =
-  | "everyday"
-  | "feelings"
-  | "conversations"
-  | "confidence"
-  | "social"
-  | "work"
-  | "slang"
-  | "writing"
-  | "culture";
+export type InterestVisualKind = "photo" | "illustrated" | "solid";
+export type InterestArtKind = "none" | "botanical" | "manuscript" | "urban" | "desk";
 
 export interface ExploreSubtopic {
   id: string;
   title: string;
   note: string;
   wordIds: readonly string[];
-  fallbackCategories?: readonly VocabularyCategory[];
 }
 
 export interface ExploreInterest {
   id: string;
   title: string;
+  shortDesc: string;
   subtitle: string;
-  glyph: InterestGlyphKey;
+  visualKind: InterestVisualKind;
+  artKind: InterestArtKind;
+  imageSrc?: string;
+  surfaceColor: string;
+  surfaceLight: string;
+  accentColor: string;
+  accentSoft: string;
   categories: readonly VocabularyCategory[];
   subtopics: readonly ExploreSubtopic[];
 }
@@ -32,17 +30,27 @@ export interface ExploreMomentCollection {
   id: string;
   title: string;
   description: string;
-  featured: boolean;
+  surfaceColor: string;
+  surfaceLight: string;
+  accentColor: string;
+  accentSoft: string;
+  motif: "sand" | "terracotta" | "rose" | "olive" | "blue" | "lavender";
   wordIds: readonly string[];
-  fallbackCategories?: readonly VocabularyCategory[];
 }
 
 export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
   {
     id: "everyday",
     title: "Everyday",
-    subtitle: "Natural, crisp vocabulary for daily life and routines.",
-    glyph: "everyday",
+    shortDesc: "Natural & familiar daily life",
+    subtitle: "Warm, comfortable words that elevate ordinary moments and routines.",
+    visualKind: "photo",
+    artKind: "none",
+    imageSrc: "/explore-media/everyday.webp",
+    surfaceColor: "#2C241B",
+    surfaceLight: "#EFE8DC",
+    accentColor: "#D1BE9F",
+    accentSoft: "rgba(209, 190, 159, 0.16)",
     categories: ["Everyday English"],
     subtopics: [
       {
@@ -80,8 +88,14 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
   {
     id: "feelings-emotions",
     title: "Feelings & Emotions",
-    subtitle: "Precise language for inner states, moods, and calm.",
-    glyph: "feelings",
+    shortDesc: "Moods, calm & inner depth",
+    subtitle: "Expressive, nuanced language for stillness, warmth, and shifting moods.",
+    visualKind: "illustrated",
+    artKind: "botanical",
+    surfaceColor: "#2B1E22",
+    surfaceLight: "#F2E6E9",
+    accentColor: "#D49DA6",
+    accentSoft: "rgba(212, 157, 166, 0.16)",
     categories: ["Personality & Emotions"],
     subtopics: [
       {
@@ -91,7 +105,7 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
         wordIds: ["solitude", "composed", "mindful", "contentment", "stoic", "equanimity", "placid", "serene"],
       },
       {
-        id: "joy-elation",
+        id: "joy-warmth",
         title: "Joy & warmth",
         note: "Bright, uplifted emotional states",
         wordIds: ["elated", "jubilant", "euphoria", "buoyant", "exuberant", "optimistic", "ardent", "effervescent"],
@@ -103,7 +117,7 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
         wordIds: ["nostalgia", "nostalgic", "wistful", "ambivalent", "introspective", "apprehensive", "overwhelmed", "vulnerable"],
       },
       {
-        id: "inner-strength",
+        id: "inner-resilience",
         title: "Inner resilience",
         note: "Steadfastness through tough moments",
         wordIds: ["resilient", "steadfast", "valiant", "fortitude", "tenacity", "catharsis", "solace", "humble"],
@@ -117,49 +131,17 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
     ],
   },
   {
-    id: "conversations",
-    title: "Conversations",
-    subtitle: "Words that sharpen dialogue, listening, and persuasion.",
-    glyph: "conversations",
-    categories: ["Communication & Speaking"],
-    subtopics: [
-      {
-        id: "clear-speaking",
-        title: "Clear speaking",
-        note: "Put thoughts into sharp, clean words",
-        wordIds: ["articulate", "clarify", "succinct", "convey", "elucidate", "enunciate", "lucidity", "paraphrase"],
-      },
-      {
-        id: "listening-rapport",
-        title: "Listening & rapport",
-        note: "Warm connection and open dialogue",
-        wordIds: ["rapport", "approachable", "receptive", "candid", "elaborate", "reiterate", "resonant", "chitchat"],
-      },
-      {
-        id: "persuasion-rhetoric",
-        title: "Persuasion & rhetoric",
-        note: "Make an idea land with conviction",
-        wordIds: ["persuasive", "eloquence", "eloquent", "rhetoric", "cogent", "compelling", "forthright", "assertive"],
-      },
-      {
-        id: "tact-diplomacy",
-        title: "Tact & diplomacy",
-        note: "Handle delicate moments smoothly",
-        wordIds: ["tactful", "diplomatic", "cadence", "inflection", "hesitant", "subtle", "nuance", "impartial"],
-      },
-      {
-        id: "wit-repartee",
-        title: "Wit & repartee",
-        note: "Quick, clever, memorable exchanges",
-        wordIds: ["repartee", "witty", "charismatic", "laconic", "verve", "humorous", "sarcastic", "expressive"],
-      },
-    ],
-  },
-  {
     id: "confidence-expression",
     title: "Confidence & Expression",
-    subtitle: "Presence, poise, and owning your voice in any room.",
-    glyph: "confidence",
+    shortDesc: "Poise, voice & presence",
+    subtitle: "Strong, sophisticated vocabulary for owning your voice in any room.",
+    visualKind: "photo",
+    artKind: "none",
+    imageSrc: "/explore-media/confidence.webp",
+    surfaceColor: "#1D2419",
+    surfaceLight: "#E8EDE3",
+    accentColor: "#94A682",
+    accentSoft: "rgba(148, 166, 130, 0.17)",
     categories: ["Communication & Speaking", "Personality & Emotions", "Professional English"],
     subtopics: [
       {
@@ -201,88 +183,16 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
     ],
   },
   {
-    id: "social-life",
-    title: "Social Life",
-    subtitle: "Warmth, presence, charm, and modern human connection.",
-    glyph: "social",
-    categories: ["Everyday English", "Modern Slang & Expressions", "Personality & Emotions"],
-    subtopics: [
-      {
-        id: "warmth-charm",
-        title: "Warmth & charm",
-        note: "Easygoing magnetism in company",
-        wordIds: ["affable", "amiable", "gracious", "approachable", "charismatic", "wholesome", "radiant", "sincere"],
-      },
-      {
-        id: "reading-the-room",
-        title: "Reading the room",
-        note: "Social awareness and sharp intuition",
-        wordIds: ["perceptive", "tactful", "diplomatic", "sonder", "empathy", "nuance", "attentive", "receptive"],
-      },
-      {
-        id: "modern-connections",
-        title: "Modern connections",
-        note: "How people bond, drift, and talk today",
-        wordIds: ["rapport", "vibe", "ghosting", "fomo", "gaslight", "genuine", "vulnerable", "candid"],
-      },
-      {
-        id: "style-taste",
-        title: "Style & taste",
-        note: "Personal aesthetic and refinement",
-        wordIds: ["aesthetic", "polished", "curate", "stylish", "exquisite", "ostentatious", "tasteless", "subtle"],
-      },
-      {
-        id: "social-grace",
-        title: "Social grace",
-        note: "Poise and manners that feel natural",
-        wordIds: ["courteous", "mannerly", "humble", "considerate", "generous", "ethical", "rude", "alienating"],
-      },
-    ],
-  },
-  {
-    id: "work-study",
-    title: "Work & Study",
-    subtitle: "Sharp language for careers, strategy, exams, and research.",
-    glyph: "work",
-    categories: ["Professional English", "Academic Vocabulary", "IELTS Vocabulary", "Competitive Exams"],
-    subtopics: [
-      {
-        id: "workplace-strategy",
-        title: "Workplace strategy",
-        note: "Sound sharp on calls and projects",
-        wordIds: ["leverage", "pragmatic", "feasible", "scalable", "roadmap", "synergy", "consensus", "benchmark"],
-      },
-      {
-        id: "execution-focus",
-        title: "Execution & focus",
-        note: "Precision, ownership, and shipping work",
-        wordIds: ["meticulous", "diligent", "streamline", "delegate", "deliverable", "iterate", "agile", "adept"],
-      },
-      {
-        id: "academic-rigour",
-        title: "Academic rigour",
-        note: "Structured, credible analytical writing",
-        wordIds: ["empirical", "hypothesis", "methodology", "synthesize", "correlate", "paradigm", "criterion", "rigour"],
-      },
-      {
-        id: "ielts-essays",
-        title: "IELTS & exams",
-        note: "High-band connectors and precision words",
-        wordIds: ["pivotal", "substantial", "mitigate", "exacerbate", "alleviate", "detrimental", "paramount", "comprehensive"],
-      },
-      {
-        id: "critical-thinking",
-        title: "Critical thinking",
-        note: "Evaluate claims and reason cleanly",
-        wordIds: ["scrutinize", "deduce", "infer", "discern", "substantiate", "plausible", "skeptical", "acumen"],
-      },
-    ],
-  },
-  {
     id: "slang-vibes",
     title: "Slang & Vibes",
-    subtitle: "Contemporary expressions, digital culture, and modern moods.",
-    glyph: "slang",
+    shortDesc: "Modern tone & urban culture",
+    subtitle: "Youthful, expressive vocabulary for contemporary conversations.",
+    visualKind: "solid",
+    artKind: "urban",
+    surfaceColor: "#211D2B",
+    surfaceLight: "#ECE8F4",
+    accentColor: "#B4A4D4",
+    accentSoft: "rgba(180, 164, 212, 0.16)",
     categories: ["Modern Slang & Expressions"],
     subtopics: [
       {
@@ -314,8 +224,14 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
   {
     id: "writing-stories",
     title: "Writing & Stories",
-    subtitle: "Evocative, luminous words for prose, journals, and essays.",
-    glyph: "writing",
+    shortDesc: "Prose, imagery & rhythm",
+    subtitle: "Literary, atmospheric words crafted for stories, journals, and essays.",
+    visualKind: "illustrated",
+    artKind: "manuscript",
+    surfaceColor: "#261E18",
+    surfaceLight: "#F0E9E2",
+    accentColor: "#C4A181",
+    accentSoft: "rgba(196, 161, 129, 0.16)",
     categories: ["Creative & Literary Words", "Advanced English"],
     subtopics: [
       {
@@ -351,10 +267,63 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
     ],
   },
   {
+    id: "social-life",
+    title: "Social Life",
+    shortDesc: "Warmth, charm & banter",
+    subtitle: "Friendly, conversational words for connection, wit, and social grace.",
+    visualKind: "photo",
+    artKind: "none",
+    imageSrc: "/explore-media/social.webp",
+    surfaceColor: "#2D1C17",
+    surfaceLight: "#F3E7E2",
+    accentColor: "#D48B73",
+    accentSoft: "rgba(212, 139, 115, 0.16)",
+    categories: ["Communication & Speaking", "Everyday English", "Modern Slang & Expressions"],
+    subtopics: [
+      {
+        id: "warmth-charm",
+        title: "Warmth & charm",
+        note: "Easygoing magnetism in company",
+        wordIds: ["affable", "amiable", "gracious", "approachable", "charismatic", "wholesome", "radiant", "sincere"],
+      },
+      {
+        id: "reading-the-room",
+        title: "Reading the room",
+        note: "Social awareness and sharp intuition",
+        wordIds: ["perceptive", "tactful", "diplomatic", "sonder", "empathy", "nuance", "attentive", "receptive"],
+      },
+      {
+        id: "wit-banter",
+        title: "Wit & banter",
+        note: "Playful, memorable exchanges",
+        wordIds: ["rapport", "repartee", "witty", "humorous", "chitchat", "eloquent", "candid", "verve"],
+      },
+      {
+        id: "style-taste",
+        title: "Style & taste",
+        note: "Personal aesthetic and refinement",
+        wordIds: ["aesthetic", "polished", "curate", "stylish", "exquisite", "ostentatious", "tasteless", "subtle"],
+      },
+      {
+        id: "social-grace",
+        title: "Social grace",
+        note: "Poise and manners that feel natural",
+        wordIds: ["courteous", "mannerly", "humble", "considerate", "generous", "ethical", "rude", "alienating"],
+      },
+    ],
+  },
+  {
     id: "culture-travel",
     title: "Culture & Travel",
-    subtitle: "Places, perspectives, heritage, and the wider world.",
-    glyph: "culture",
+    shortDesc: "Places, art & horizons",
+    subtitle: "Exploratory words for journeys, cities, heritage, and the wider world.",
+    visualKind: "photo",
+    artKind: "none",
+    imageSrc: "/explore-media/culture.webp",
+    surfaceColor: "#162230",
+    surfaceLight: "#E4ECF4",
+    accentColor: "#80A6CC",
+    accentSoft: "rgba(128, 166, 204, 0.17)",
     categories: ["IELTS Vocabulary", "Creative & Literary Words", "Academic Vocabulary"],
     subtopics: [
       {
@@ -389,15 +358,64 @@ export const EXPLORE_INTERESTS: readonly ExploreInterest[] = [
       },
     ],
   },
+  {
+    id: "work-study",
+    title: "Work & Study",
+    shortDesc: "Strategy, focus & rigour",
+    subtitle: "Focused, professional vocabulary for careers, research, and exams.",
+    visualKind: "solid",
+    artKind: "desk",
+    surfaceColor: "#191C22",
+    surfaceLight: "#E8EBF0",
+    accentColor: "#9CA6B5",
+    accentSoft: "rgba(156, 166, 181, 0.16)",
+    categories: ["Professional English", "Academic Vocabulary", "IELTS Vocabulary", "Competitive Exams"],
+    subtopics: [
+      {
+        id: "workplace-strategy",
+        title: "Workplace strategy",
+        note: "Sound sharp on calls and projects",
+        wordIds: ["leverage", "pragmatic", "feasible", "scalable", "roadmap", "synergy", "consensus", "benchmark"],
+      },
+      {
+        id: "execution-focus",
+        title: "Execution & focus",
+        note: "Precision, ownership, and shipping work",
+        wordIds: ["meticulous", "diligent", "streamline", "delegate", "deliverable", "iterate", "agile", "adept"],
+      },
+      {
+        id: "academic-rigour",
+        title: "Academic rigour",
+        note: "Structured, credible analytical writing",
+        wordIds: ["empirical", "hypothesis", "methodology", "synthesize", "correlate", "paradigm", "criterion", "rigour"],
+      },
+      {
+        id: "ielts-essays",
+        title: "IELTS & exams",
+        note: "High-band connectors and precision words",
+        wordIds: ["pivotal", "substantial", "mitigate", "exacerbate", "alleviate", "detrimental", "paramount", "comprehensive"],
+      },
+      {
+        id: "critical-thinking",
+        title: "Critical thinking",
+        note: "Evaluate claims and reason cleanly",
+        wordIds: ["scrutinize", "deduce", "infer", "discern", "substantiate", "plausible", "skeptical", "acumen"],
+      },
+    ],
+  },
 ];
 
-// Curated editorial collections — ZERO duplicate words across all 7 collections!
+// 6 Curated "Made for Moments" collections — ZERO duplicate words across all 6!
 export const EXPLORE_MOMENT_COLLECTIONS: readonly ExploreMomentCollection[] = [
   {
     id: "sound-more-natural",
     title: "Sound More Natural",
     description: "Everyday phrasing that flows without trying too hard.",
-    featured: true,
+    surfaceColor: "#241F19",
+    surfaceLight: "#F2ECE3",
+    accentColor: "#D1BE9F",
+    accentSoft: "rgba(209, 190, 159, 0.16)",
+    motif: "sand",
     wordIds: [
       "effortless", "genuine", "breezy", "crisp", "reliable", "practical",
       "heartfelt", "adaptable", "attentive", "resourceful", "wholesome", "unassuming",
@@ -407,7 +425,11 @@ export const EXPLORE_MOMENT_COLLECTIONS: readonly ExploreMomentCollection[] = [
     id: "better-conversations",
     title: "Better Conversations",
     description: "Speak with clarity, warmth, and effortless presence.",
-    featured: true,
+    surfaceColor: "#261915",
+    surfaceLight: "#F4E9E5",
+    accentColor: "#D48B73",
+    accentSoft: "rgba(212, 139, 115, 0.16)",
+    motif: "terracotta",
     wordIds: [
       "candid", "rapport", "articulate", "tactful", "diplomatic", "receptive",
       "repartee", "clarify", "convey", "approachable", "eloquent", "persuasive",
@@ -417,52 +439,77 @@ export const EXPLORE_MOMENT_COLLECTIONS: readonly ExploreMomentCollection[] = [
     id: "express-yourself",
     title: "Express Yourself",
     description: "Exact language for subtle thoughts and shifting moods.",
-    featured: true,
+    surfaceColor: "#251B1E",
+    surfaceLight: "#F4E8EB",
+    accentColor: "#D49DA6",
+    accentSoft: "rgba(212, 157, 166, 0.16)",
+    motif: "rose",
     wordIds: [
-      "nuance", "ambivalent", "wistful", "sonder", "evocative", "nostalgic",
-      "introspective", "earnest", "vulnerable", "elated", "empathy", "catharsis",
+      "nuance", "ambivalent", "wistful", "evocative", "nostalgic", "introspective",
+      "earnest", "vulnerable", "elated", "empathy", "catharsis", "equanimity",
     ],
   },
   {
     id: "art-of-confidence",
     title: "The Art of Confidence",
     description: "Composure, quiet authority, and decisive presence.",
-    featured: true,
+    surfaceColor: "#1B2118",
+    surfaceLight: "#EAF0E6",
+    accentColor: "#94A682",
+    accentSoft: "rgba(148, 166, 130, 0.17)",
+    motif: "olive",
     wordIds: [
       "poised", "composed", "assertive", "forthright", "resolute", "charismatic",
-      "decisive", "intrepid", "steadfast", "fortitude", "nonchalant", "initiative",
+      "decisive", "intrepid", "steadfast", "fortitude", "initiative", "stoic",
     ],
   },
   {
     id: "beyond-basic-english",
     title: "Beyond Basic English",
     description: "Sharp single-word upgrades for overused expressions.",
-    featured: true,
+    surfaceColor: "#151F2B",
+    surfaceLight: "#E6EEF6",
+    accentColor: "#80A6CC",
+    accentSoft: "rgba(128, 166, 204, 0.17)",
+    motif: "blue",
     wordIds: [
       "ephemeral", "lucid", "succinct", "pragmatic", "meticulous", "pivotal",
       "ubiquitous", "cogent", "tenacious", "perspicacious", "paramount", "inevitable",
     ],
   },
   {
-    id: "quiet-clarity",
-    title: "Quiet Clarity",
-    description: "Unhurried words for reflection, calm, and deep focus.",
-    featured: false,
+    id: "words-that-hit-different",
+    title: "Words That Hit Different",
+    description: "Rare, atmospheric words that linger in memory.",
+    surfaceColor: "#1F1B28",
+    surfaceLight: "#EEEAF6",
+    accentColor: "#B4A4D4",
+    accentSoft: "rgba(180, 164, 212, 0.16)",
+    motif: "lavender",
     wordIds: [
-      "equanimity", "solitude", "stoic", "mindful", "placid", "serene",
-      "tranquil", "solace", "contentment", "prudent", "diligent", "clarity",
+      "sonder", "petrichor", "vellichor", "ineffable", "liminal", "halcyon",
+      "apricity", "chiaroscuro", "nonchalant", "solace", "epiphany", "luminous",
     ],
   },
-  {
-    id: "sharp-writing",
-    title: "Sharp Writing",
-    description: "Precision vocabulary for essays, emails, and stories.",
-    featured: false,
-    wordIds: [
-      "coherent", "mellifluous", "luminous", "vivid", "synthesize", "scrutinize",
-      "substantiate", "salient", "concise", "resonant", "quintessential", "veracity",
-    ],
-  },
+];
+
+export const UNEXPECTED_FINDS_IDS: readonly string[] = [
+  "petrichor",
+  "vellichor",
+  "apricity",
+  "sonder",
+  "mellifluous",
+  "ineffable",
+  "chiaroscuro",
+  "halcyon",
+  "liminal",
+  "reverie",
+  "zephyr",
+  "iridescent",
+  "epiphany",
+  "luminary",
+  "serendipity",
+  "equanimity",
 ];
 
 export const POPULAR_RIGHT_NOW_IDS: readonly string[] = [
@@ -541,12 +588,27 @@ export function getInterestWords(
   return list;
 }
 
+export function getInterestWordCount(interest: ExploreInterest): number {
+  const seen = new Set<string>();
+  for (const sub of interest.subtopics) {
+    for (const wid of sub.wordIds) seen.add(wid);
+  }
+  return seen.size;
+}
+
 export function getMomentWords(
   collection: ExploreMomentCollection,
   catalogueById: ReadonlyMap<string, VocabularyWord>,
   catalogue: readonly VocabularyWord[],
 ): VocabularyWord[] {
   return resolveWordsByIds(collection.wordIds, catalogueById, catalogue);
+}
+
+export function getUnexpectedFindsWords(
+  catalogueById: ReadonlyMap<string, VocabularyWord>,
+  catalogue: readonly VocabularyWord[],
+): VocabularyWord[] {
+  return resolveWordsByIds(UNEXPECTED_FINDS_IDS, catalogueById, catalogue);
 }
 
 export function getPopularRightNowWords(
